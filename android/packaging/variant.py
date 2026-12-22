@@ -129,7 +129,7 @@ def patch_resources(source):
     return bytes(out.replace(old, new))
 
 
-def make_variant(base, bundle, destination, build, icon_files, update_dex=None):
+def make_variant(base, bundle, destination, build, icon_files, update_dex=None, primary_dex=None):
     from icons import apply_icons, OLD_FOREGROUNDS
     require(file_digest(base) == BASE_DIGEST, "Unknown base APK. This patch supports only AI-HUB 0.5.183 build 603.")
     require(bundle[:12] == bytes.fromhex("c61fbc03c103191f63000000"), "Expected a Hermes v99 bundle")
@@ -149,6 +149,8 @@ def make_variant(base, bundle, destination, build, icon_files, update_dex=None):
             METADATA: (json.dumps(metadata, ensure_ascii=False, separators=(",", ":")) + "\n").encode(),
             **icon_files,
         }
+        if primary_dex is not None:
+            changes["classes.dex"] = primary_dex
         if update_dex:
             import updates
             require(updates.DEX not in original.namelist(), "Unexpected DEX slot")

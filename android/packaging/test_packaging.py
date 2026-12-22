@@ -18,6 +18,14 @@ import icons
 
 
 class TestPackage(unittest.TestCase):
+    def test_album_rejects_unknown_base_strings(self):
+        with tempfile.TemporaryDirectory() as folder:
+            apk = Path(folder) / "example.apk"
+            with zipfile.ZipFile(apk, "w") as z:
+                z.writestr("classes.dex", b"dex\n037\0")
+            with self.assertRaisesRegex(ValueError, "album strings"):
+                build.album_dex(apk, None, Path(folder))
+
     def test_unsigned_forbids_signing_options(self):
         for field in ("test_key", "init_key", "keystore"):
             opts = Namespace(unsigned=True, test_key=False, init_key=False, keystore=None)
@@ -106,7 +114,7 @@ class TestPackage(unittest.TestCase):
             with zipfile.ZipFile(base) as source:
                 bundle.write_bytes(source.read(v.BUNDLE))
             out = folder / "smoke.apk"
-            opts = Namespace(base=base, bundle=bundle, output=out, build=v.BASE_BUILD + 1,
+            opts = Namespace(base=base, bundle=bundle, output=out, build=v.V1_BUILD + 1,
                              report=folder / "check.json", test_key=True, keystore=None, alias=build.ALIAS,
                              android_jar=None, build_tools=None, fetch_tools=False)
             result = build.build(opts)
@@ -116,7 +124,12 @@ class TestPackage(unittest.TestCase):
             self.assertEqual(result["caseSensitiveEntriesPreserved"], 14)
             with zipfile.ZipFile(out) as signed, zipfile.ZipFile(base) as source:
                 for name in source.namelist():
-                    if name.startswith("lib/") or name.endswith(".dex"):
+                    if name == "classes.dex":
+                        code = signed.read(name)
+                        self.assertNotIn(b"AI-HUB", code)
+                        self.assertIn("相册/Codeex/".encode(), code)
+                        self.assertEqual(code[96:100], source.read(name)[96:100])
+                    elif name.startswith("lib/") or name.endswith(".dex"):
                         self.assertEqual(v.digest(source.read(name)), v.digest(signed.read(name)))
                 for density, regular, round_icon in zip(icons.DENSITIES, icons.NORMAL, icons.ROUND):
                     png = (icons.ROOT / ("mipmap-" + density) / "ic_codeex.png").read_bytes()
@@ -126,7 +139,7 @@ class TestPackage(unittest.TestCase):
                     self.assertNotEqual(source.read(name), image)
                     self.assertEqual(signed.read(name), image)
                 meta = json.loads(signed.read(v.METADATA))
-                self.assertEqual(meta["nativeBuild"], v.BASE_BUILD + 1)
+                self.assertEqual(meta["nativeBuild"], v.V1_BUILD + 1)
                 self.assertEqual(meta["packageId"], v.PACKAGE)
                 self.assertEqual(meta["embeddedJsSha256"], v.BUNDLE_DIGEST)
             with self.assertRaises(ValueError):
