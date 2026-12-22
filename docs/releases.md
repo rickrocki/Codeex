@@ -4,7 +4,7 @@
 
 从旧版升级时，可直接下载 [Codeex 最新正式版](https://github.com/rickrocki/Codeex-Updates/releases/latest)的 APK，覆盖安装并保留配对。v1.0 起默认使用 `rickrocki/Codeex-Updates`，无需登录 GitHub。打开「设置 → 应用更新」即可检查。清空自定义地址后点「恢复默认并检查」即可切回默认仓库。若只需要手动检查，关闭「新版本提醒」后保存。
 
-源码位于私有仓库 `rickrocki/Codeex`。公开仓库 `rickrocki/Codeex-Updates` 使用单独的空提交历史。v1.0 的 Windows 安装程序和[公开使用说明](distribution/v1.0/README.md)与原有手机附件在同一 Release。不得将源码分支、私有仓库的标签或源代码压缩包推到公开仓库。GitHub 自动生成的源码包对应公开空提交。
+[源码仓库](https://github.com/rickrocki/Codeex) 公开接受 Pull Request。独立更新仓库 `rickrocki/Codeex-Updates` 使用单独的空提交历史。v1.0 的 Windows 安装程序和[公开使用说明](distribution/v1.0/README.md)与原有手机附件在同一 Release。代码提交和 PR 统一放在源码仓库。更新仓库的自动源码包对应空提交，完整维护代码请从源码仓库的 main 分支获取。
 
 - 仅支持 GitHub Releases 标记为 Latest 的正式版。仅推送代码或新建标签不会触发更新。
 - 开启「新版本提醒」并允许通知。前台恢复时检查，成功检查后 10 分钟内不重复请求。后台每 30 分钟安排一次联网检查，具体执行时间由 Android 决定。没有外部推送服务，离线、系统省电和强制停止会延迟通知。可点「检查更新」立即查询。

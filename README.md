@@ -2,7 +2,11 @@
 
 # Codeex
 
-左侧栏的 **Deepseek** 和 **Codex** 分别连接 DeepSeek Harness（DSH）和 Codex。每个标签只显示对应的设备、项目和会话。两边各自扫码，可以只连一边，也可以同时使用。
+Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对话。你可以查看项目和历史消息、跟进任务进度、追加指令和下载文件。左侧栏的 **Deepseek** 与 **Codex** 各自扫码，可以只连一边，也可以同时使用。
+
+[下载与安装](https://github.com/rickrocki/Codeex-Updates/releases/tag/v1.0) · [使用说明](docs/distribution/v1.0/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
+
+本项目为非官方学习实践，供个人学习交流，请勿商用。各组件适用各自的许可，详见下方的来源和许可说明。
 
 <p align="center">
   <img width="30%" src="docs/codeex/deepseek-608.png" alt="Deepseek 工作区">
@@ -21,7 +25,7 @@
 | Codex | Windows 开始菜单 → Codeex → 扫码配对 → 显示二维码 | Codeex 托盘服务运行，本机 Codex 可用。可以退出 DSH |
 | Deepseek | DeepSeek Harness 左下角 → 手机面板 | DSH 和本地固定版插件运行。可以退出 Codeex 托盘服务 |
 
-添加第二个服务时，点手机侧栏底部的 **设置 → 设备管理 → 右上角 ＋ → 扫码添加**。同一台电脑出现两条配对记录是正常的。已配对的服务无需重复扫码。旧版 Codeex 中共用的配对记录继续用于 DSH，请单独添加 Codex。首次从 AI-HUB 换到 Codeex 需要分别配对。
+添加第二个服务时，点手机侧栏底部的 **设置 → 设备管理 → 右上角 ＋ → 扫码添加**。同一台电脑出现两条配对记录是正常的。已配对的服务无需重复扫码。旧版 Codeex 中共用的配对记录继续用于 DSH，请单独添加 Codex。
 
 两个服务各有自己的配对码、设备权限、连接设置和历史密钥。两边可填相同或不同的中继地址。局域网可用时，手机可以直接连接电脑。设备名称下方会显示当前线路和可用的中继来源。地址只显示协议、主机和端口。发生异常时，原有警告优先显示。
 
@@ -70,7 +74,7 @@
 
 | 内容 | 入口 |
 | --- | --- |
-| 电脑安装、自启、备份、升级与回滚 | [电脑端维护手册](AIHUB-LOCAL.md) |
+| 电脑安装、自启、备份、升级与回滚 | [帮助与维护入口](SUPPORT.md) |
 | Windows 配套构建与隔离验收 | [安装包维护](docs/windows-distribution.md) |
 | 独立的 Codex 服务与 Windows 配对窗口 | [desktop](desktop) |
 | 会话目录、项目、历史和追加指令 | [lib/mobile/codex](lib/mobile/codex) |
@@ -90,8 +94,12 @@
 
 不要把电脑的配置目录、签名私钥、二维码、会话、真实中继地址或备份上传到仓库。
 
+## 参与贡献
+
+欢迎提交修复、功能改进、测试和文档。请先 [Fork 本仓库](https://github.com/rickrocki/Codeex/fork)，在自己的分支完成修改，再向 `rickrocki/Codeex` 的 `main` 分支提交 Pull Request。详见[贡献指南](CONTRIBUTING.md)。安装包和手机更新由独立的发布仓库维护。
+
 ## 来源和许可
 
 电脑端基于 [WNLUO/dsh-mobile-plugin](https://github.com/WNLUO/dsh-mobile-plugin) 0.5.209，基线 `3f0c32bc3142c7306f3a865ce2fe1009c15dc879`，保留 [MIT 许可和版权声明](LICENSE)。部分目录名和内部标识用于兼容 DSH。原始说明在 [上游文档存档](docs/upstream/README.md)。
 
-安卓部分提供自行维护的界面函数、字节码补丁、构建工具和 Codeex 图标。上游没有在插件仓库中公开完整安卓工程，构建仍需自行提供指定的 AI-HUB 0.5.183（603）原包。原始 APK 和签名材料均不在仓库中。上游客户端、商标、图标和第三方组件适用各自的许可。公开发布前请确认相应权利。
+安卓目录提供自行维护的界面函数、字节码补丁、构建工具和 Codeex 图标。完整上游安卓工程、原始 APK 和签名材料均不在仓库中。构建要求见[安卓手册](android/README.md)。客户端、商标、图标及第三方组件适用各自的许可。安卓改版的再分发授权尚待确认，请勿转发安装包。

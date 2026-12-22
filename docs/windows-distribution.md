@@ -4,7 +4,7 @@
 
 ## 构建
 
-从私有工程根目录在 64 位 Windows 上构建。使用 Windows PowerShell 5.1、.NET Framework 4.8 编译器、Git、Python 3.12 以上、官方签名的 Node.js 24.18.0 x64、npm、pnpm 和 Windows 自带 tar。首次在源码库执行 `pnpm install --frozen-lockfile --ignore-scripts`。锁文件中 npm 依赖的许可与版本也需要复核。
+从源码仓库根目录在 64 位 Windows 上构建。使用 Windows PowerShell 5.1、.NET Framework 4.8 编译器、Git、Python 3.12 以上、官方签名的 Node.js 24.18.0 x64、npm、pnpm 和 Windows 自带 tar。首次在源码库执行 `pnpm install --frozen-lockfile --ignore-scripts`。锁文件中 npm 依赖的许可与版本也需要复核。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
@@ -33,6 +33,6 @@ if ($LASTEXITCODE) { throw 'Installation tests failed' }
 ## 发布核验
 
 1. 使用空白 Codex 主目录和独立桌面插件副本执行安装测试。测试过程会短暂启动测试服务和扫码面板，不使用真实设备配对。检查界面、状态、二维码、即时追加、文件预览、权限及还原。
-2. 私有源代码库维护构建器。公开 v1.0 的变更范围为 Windows EXE、`README.md` 和发布正文。原安卓附件保持不动，不在其他附件中复制 APK。安卓再分发注意事项见[发布流程](releases.md)。
+2. 构建器在 Codeex 源码仓库维护。公开 v1.0 的变更范围为 Windows EXE、`README.md` 和发布正文。原安卓附件保持不动，不在其他附件中复制 APK。安卓再分发注意事项见[发布流程](releases.md)。
 3. 核对 EXE 内嵌清单及每个文件摘要，确认无用户目录、个人中继、凭据、测试资料、项目源码包或源映射。核对 README 的链接和最终二进制摘要。只把审核过的 EXE 和公开 README 上传至 Release。
-4. 核对 GitHub 附件名、文件大小和摘要，使用无登录凭据的下载链接回读。原安卓附件应保持原编号和摘要。保持私有仓库的源码、公开仓库的空树和已发布标签相互独立。
+4. 核对 GitHub 附件名、文件大小和摘要，使用无登录凭据的下载链接回读。原安卓附件应保持原编号和摘要。保持源码仓库、更新仓库的空树和各自已发布的标签相互独立。
