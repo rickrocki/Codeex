@@ -3,6 +3,7 @@
 from pathlib import Path
 import argparse
 import json
+import re
 import struct
 import sys
 import zipfile
@@ -249,16 +250,35 @@ def tunnel_compat(e):
         e.headers[fid][7] += 14
 
 
+DISPLAY_NAME = re.compile(r"(?<![a-zA-Z0-9_])ai[ _\u00a0\u2010-\u2015-]?hub(?![a-zA-Z0-9_])", re.I)
+TECHNICAL_NAMES = {
+    "ai-hub-logo", "ai-hub-logo-dark", "aihub.lifetime", "aihub.monthly", "aihub.quarter",
+    "aihub-local-codex", "aihub-local-codex-", "ai-hub-de-1.wnluo.com", "ai-hub-jd-1.wnluo.com",
+}
+
+
+def branded_text(text):
+    # Preserve server addresses, product IDs, and the asset registry.
+    if text in TECHNICAL_NAMES or not DISPLAY_NAME.search(text):
+        return text
+    return "".join(part if "://" in part else DISPLAY_NAME.sub("Codeex", part)
+                   for part in re.split(r"([a-zA-Z]+://[^\s]+)", text))
+
+
+def verify_brand(table):
+    check(table.text(800) == "Codeex", "Unexpected application name")
+    for i in range(table.count):
+        text = table.text(i)
+        check(branded_text(text) == text, f"Old product name in display string {i}")
+
+
 def identity(e, build):
     check(e.text(800) == "AI-HUB", "Unexpected product name")
-    # Repoint entire strings instead of editing shared substrings in place.
-    # Keep all service domains, credentials, third-party notices and SKU IDs.
     for i in range(e.count):
-        if i >= 41239 and i != 81827:
-            continue
-        s = e.text(i)
-        if "AI-HUB" in s and len(s) < 1600 and "://" not in s:
-            e.rewritten[i] = s.replace("AI-HUB", "Codeex")
+        text = e.rewritten.get(i, e.text(i))
+        replacement = branded_text(text)
+        if replacement != text:
+            e.rewritten[i] = replacement
     check(e.text(81829).startswith("黔ICP备"), "Unexpected footer")
     e.rewritten[81827] = ""
     e.rewritten[81829] = ""
@@ -350,8 +370,14 @@ def activity_lines(e):
     chat = e.body(17191)
     check(chat[2013:2021] == bytes([82, 13, 19, 3, 82, 13, 18, 4])
           and chat[2979:] == bytes([111, 5, 7, 1, 6, 5, 118, 5]), "Unexpected chat region")
-    capture = bytes([9, 86, 8, 0, 59, 87, 23, 2, 90, 86, 87, 0, 59, 87, 23, 3, 90, 86, 87, 1])
-    for index, reg in enumerate((31, 30, 56, 37, 19, 83), start=2):
+    # Reuse the native "completed" disclosure. Capture the same process ID
+    # and row objects used by useChatRowRenderer, including paged history.
+    for pos, dst, name in ((899, 58, "renderRows"), (1193, 42, "openProcessId"),
+                           (1199, 71, "setOpenProcessId")):
+        op, reg, _, _, idx = struct.unpack_from("<BBBBH", chat, pos)
+        check(op == 69 and reg == dst and e.text(idx) == name, f"Unexpected chat binding: {name}")
+    capture = bytes([9, 86, 11, 0, 59, 87, 23, 2, 90, 86, 87, 0, 59, 87, 23, 3, 90, 86, 87, 1])
+    for index, reg in enumerate((31, 30, 56, 37, 19, 83, 58, 42, 71), start=2):
         capture += bytes([90, 86, reg, index])
     wrap = closure(6, 1, e.helpers['codeexActivityScope']) + bytes([111, 5, 6, 1, 86, 5])
     e.patch(17191, 2985, 2985, wrap, opcode=118, resize=True)
@@ -399,6 +425,7 @@ def build_bundle(apk, hermesc, build=RELEASE_BUILD):
     settings(e)
     output = e.link()
     table = Table(output)
+    verify_brand(table)
     check(table.text(800) == base.NAME and table.body(8858) == bytes([FALSE, 0, 118, 0]), "Policy mismatch")
     report = {"product": base.NAME, "package": base.PACKAGE, "version": base.version_name(build),
               "sha256": base.digest(output), "baseBundle": base.digest(blob), "functions": table.functions,

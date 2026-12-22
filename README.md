@@ -4,7 +4,7 @@
 
 Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对话。你可以查看项目和历史消息、跟进任务进度、追加指令和下载文件。左侧栏的 **Deepseek** 与 **Codex** 各自扫码，可以只连一边，也可以同时使用。
 
-[下载与安装](https://github.com/rickrocki/Codeex-Updates/releases/tag/v1.0) · [使用说明](docs/distribution/v1.0/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
+[安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v1.0/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
 
 本项目为非官方学习实践，供个人学习交流，请勿商用。各组件适用各自的许可，详见下方的来源和许可说明。
 
@@ -18,7 +18,7 @@ Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对
 
 新电脑可从 [v1.0 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/v1.0)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/v1.0/Codeex-Windows-v1.0-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v1.0/README.md)。已有开发版安装的电脑继续使用原有维护入口。
 
-安装 [Codeex v1.0](https://github.com/rickrocki/Codeex-Updates/releases/tag/v1.0)（构建号 612）。默认简体中文，支持 ARM64，包名为 `app.codeex.mobile`。使用同一签名的旧版可直接覆盖安装，保留配对。请勿卸载旧版或清空数据。首次使用请扫描相应服务的二维码。
+安装 [Codeex 安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest)。默认简体中文，支持 ARM64，包名为 `app.codeex.mobile`。使用同一签名的旧版可直接覆盖安装，保留配对。请勿卸载旧版或清空数据。首次使用请扫描相应服务的二维码。
 
 | 想连接的服务 | 从哪里获取二维码 | 运行条件 |
 | --- | --- | --- |
@@ -43,7 +43,9 @@ Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对
 
 ## 使用 Codex
 
-任务执行时，灰色小字会显示「正在思考」「正在编辑文件」「正在运行测试」等状态。操作完成后，同类操作合并计数，失败或停止会单独标明。回到历史会话时，电脑会根据仍然保留的操作记录恢复这些灰字。操作行不含思考正文、命令参数、工具输出或本机路径。
+任务执行时，手机会实时显示进度说明和灰色操作记录。任务完成后，默认收起这些内容，保留你的提问、追加指令和最终回复。点「已完成」右侧的箭头可展开或收起过程。失败或中途停止时，过程保持可见。
+
+同类操作合并计数。回到历史会话时，电脑会根据仍然保留的记录恢复操作摘要。操作行不含思考正文、命令参数、工具输出或本机路径。
 
 <p align="center">
   <img width="30%" src="docs/codeex/activity-611.png" alt="深色模式中的实时进度">
@@ -83,6 +85,8 @@ Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对
 | 隐私与资料范围 | [PRIVACY.md](PRIVACY.md) |
 
 ## 更新手机
+
+v1.1 起，新保存的图片会放入「Codeex」相册，之前保存的图片仍在原位置。
 
 上游更新保持关闭。v1.0 起，**设置 → 应用更新** 默认使用 [rickrocki/Codeex-Updates](https://github.com/rickrocki/Codeex-Updates)，无需登录 GitHub。点击「检查更新」可立即查询。清空地址并保存可恢复默认更新源。关闭「新版本提醒」并保存后只手动检查。安装需要本人确认。发布文件和构建命令见 [GitHub 发布说明](docs/releases.md)。
 

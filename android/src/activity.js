@@ -12,21 +12,29 @@ function codeexActivityScope(env, child) {
     const el = react.createElement;
     const style = JSON.parse('{"fontSize":13,"lineHeight":21,"marginTop":8,"marginBottom":3,"paddingHorizontal":13}');
     const heartbeats = new WeakMap();
-    function codeexActivityLine(props) {
+    function codeexActivityRow(props) {
       const value = react.useContext(scope);
-      if (!value || value[0] !== props.sessionId) return null;
-      const entry = value[1].get(props.seq);
-      if (!entry || (typeof props.id === 'string' && props.id.startsWith('codex-') && props.id !== entry.id)) return null;
+      const child = props.children;
+      if (!value || value[0] !== props.sessionId) return child;
+      const final = value[4].get(props.turn);
+      if (final && props.seq <= final) {
+        // Keep user follow-ups and the original final bubble (Markdown, files,
+        // images and all). Activity can also be attached to a user message.
+        return props.role === 'assistant' && !props.kind && props.seq < final ? null : child;
+      }
+      const entry = value[1] && value[1].get(props.seq);
+      if (!entry || (typeof props.id === 'string' && props.id.startsWith('codex-') && props.id !== entry.id)) return child;
       const tint = {};
       tint.color = value[2].textMuted || value[2].textSecondary;
       const caption = {};
       caption.style = [style, tint];
       const text = entry.text;
       const live = value[3] && entry.live;
-      if (!text && !live) return null;
+      if (!text && !live) return child;
       const mark = text.indexOf('编辑') !== -1 ? '✎  ' : '›_  ';
       const label = text ? mark + text : '';
-      return el(ui.Text, caption, label + (live ? (text ? '\n' : '') + '◌  ' + live + '…' : ''));
+      const line = el(ui.Text, caption, label + (live ? (text ? '\n' : '') + '◌  ' + live + '…' : ''));
+      return el(react.Fragment, null, child, line);
     }
     function codeexObserveActivity(props) {
       const args = props.value;
@@ -35,6 +43,44 @@ function codeexActivityScope(env, child) {
       const messages = args[4];
       const running = args[5];
       const visible = args[6];
+      const rows = args[8] || [];
+      const open = args[9];
+      const setOpen = args[10];
+      // Base 603 uses a single openProcessId for the native turn disclosures.
+      // Derive visibility locally, even before the first activity poll returns.
+      const folds = react.useMemo(function codeexTurnFolds() {
+        const closed = new Map();
+        const finals = new Map();
+        let active = null;
+        let finishedOpen = false;
+        rows.forEach(function codeexFindProcess(row) {
+          if (row.kind !== 'turn-process' || !row.id) return;
+          if (row.running) active = row.id;
+          else if (row.status === 'closed') closed.set(row.turn, row.id);
+        });
+        rows.forEach(function codeexFindConclusion(row) {
+          if (row.kind !== 'message' || !row.item) return;
+          const item = row.item;
+          const end = item.turnLifecycle;
+          // Transcript.finish appends turn/end immediately after the answer.
+          // An older partial page, failure or interrupted turn stays readable.
+          if (item.role === 'assistant' && !item.kind && item.text && end &&
+              Number.isSafeInteger(item.turn) && Number.isSafeInteger(item.seq) &&
+              end.state === 'completed' && end.turn === item.turn && end.seq === item.seq + 1 &&
+              closed.has(item.turn)) {
+            if (closed.get(item.turn) === open) finishedOpen = true;
+            else finals.set(item.turn, item.seq);
+          }
+        });
+        return [finals, active, finishedOpen];
+      }, [rows, open]);
+      // If the user opened the running strip, close only that strip on finish.
+      const previous = react.useRef(null);
+      react.useEffect(function codeexCloseFinished() {
+        const prev = previous.current;
+        previous.current = [api, session, folds[1]];
+        if (folds[2] && prev && prev[0] === api && prev[1] === session && prev[2] === open) setOpen(null);
+      }, [api, session, folds[1], folds[2], open, setOpen]);
       const first = messages[0] && messages[0].seq || 1;
       const tail = messages.length && messages[messages.length - 1].seq;
       const data = react.useState(null);
@@ -107,10 +153,11 @@ function codeexActivityScope(env, child) {
       }, [session, api, visible, focus[0], running, first, tail]);
       const state = data[0];
       const provider = {};
-      provider.value = state && state[0] === api && state[1] === session ? [session, state[2], args[7], running] : null;
+      const entries = state && state[0] === api && state[1] === session ? state[2] : null;
+      provider.value = [session, entries, args[7], running, folds[0]];
       return el(scope.Provider, provider, props.children);
     }
-    globalThis[key] = [codeexObserveActivity, codeexActivityLine, el, react.Fragment, heartbeats];
+    globalThis[key] = [codeexObserveActivity, codeexActivityRow, el, heartbeats];
   }
   const props = {};
   props.value = env;
@@ -124,8 +171,10 @@ function codeexAfterMessage(child, item, original) {
   props.sessionId = original.sessionId;
   props.seq = item.seq;
   props.id = item.id;
-  const el = shared[2];
-  return el(shared[3], null, child, el(shared[1], props));
+  props.turn = item.turn;
+  props.role = item.role;
+  props.kind = item.kind;
+  return shared[2](shared[1], props, child);
 }
 
 // The native stall detector only sees the text stream. Count an authenticated
@@ -133,6 +182,6 @@ function codeexAfterMessage(child, item, original) {
 // heartbeat still expires through the original reconnect timeout.
 function codeexProgressTime(api, session, last) {
   const shared = globalThis[Symbol.for('app.codeex.activity')];
-  const seen = shared && shared[4].get(api);
+  const seen = shared && shared[3].get(api);
   return seen && seen[0] === session ? Math.max(last || 0, seen[1]) : last;
 }

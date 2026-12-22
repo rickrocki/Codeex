@@ -3,6 +3,7 @@
 
 import argparse
 import ctypes
+import hashlib
 import json
 import os
 import re
@@ -13,6 +14,7 @@ import sys
 import tempfile
 import urllib.request
 import zipfile
+import zlib
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -184,6 +186,34 @@ def verify_apk(path, tools, hashes, build, *, unsigned=False):
     }
 
 
+def album_dex(base, aapt, work):
+    """Rename only the three ImageSaveModule literals from the pinned 603 base."""
+    with zipfile.ZipFile(base) as source:
+        code = bytearray(source.read("classes.dex"))
+    labels = (b"AI-HUB", b"/AI-HUB", "相册/AI-HUB/".encode())
+    v.require(code.startswith(b"dex\n037\0") and code.count(labels[0]) == len(labels)
+              and all(code.count(bytes([len(x.decode())]) + x + b"\0") == 1 for x in labels),
+              "Unexpected native image album strings")
+    code = code.replace(labels[0], b"Codeex")
+    # Repair the DEX header before re-indexing. Even same-length replacements
+    # can change the required lexicographic order of the DEX string table.
+    code[12:32] = hashlib.sha1(code[32:]).digest()
+    code[8:12] = zlib.adler32(code[12:]).to_bytes(4, "little")
+    src = work / "album.dex"
+    src.write_bytes(code)
+    dest = work / "album"
+    dest.mkdir()
+    d8 = aapt.parent / "lib/d8.jar"
+    v.require(d8.is_file(), "Missing Android Build Tools lib/d8.jar")
+    run(java_tool("java"), "-cp", d8, "com.android.tools.r8.D8", "--release", "--min-api", "24",
+        "--no-desugaring", "--output", dest, src)
+    result = (dest / "classes.dex").read_bytes()
+    v.require(result[96:100] == code[96:100] and len(list(dest.glob("*.dex"))) == 1
+              and labels[0] not in result and all(x.replace(labels[0], b"Codeex") in result for x in labels),
+              "Image album rewrite failed")
+    return result
+
+
 def build(opts):
     no_sign = getattr(opts, "unsigned", False)
     v.require(not no_sign or not (opts.keystore or opts.test_key or opts.init_key),
@@ -212,7 +242,8 @@ def build(opts):
         if getattr(opts, "codeex_updates", False):
             import updates
             update_dex = updates.compile_dex(run, java_tool, opts.android_jar, aapt, work)
-        hashes = v.make_variant(base, data, unsigned, opts.build, icon_files, update_dex)
+        primary = album_dex(base, aapt, work) if opts.build > v.V1_BUILD else None
+        hashes = v.make_variant(base, data, unsigned, opts.build, icon_files, update_dex, primary)
         run(align, "-P", "16", "4", unsigned, aligned)
         result = aligned
         if not no_sign:

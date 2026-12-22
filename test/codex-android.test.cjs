@@ -27,6 +27,7 @@ test('operation lines and heartbeat stay on the same device, conversation and me
     createContext: () => ({ Provider: 'provider' }), Fragment: 'group',
     createElement: (type, props, ...children) => ({ type, props, children }),
     useContext: () => value, useEffect: fn => hooks.push(fn),
+    useMemo: fn => fn(), useRef: current => ({ current }),
     useState: initial => [initial === null ? state : initial, v => { state = v; }],
   };
   const api = {
@@ -39,9 +40,9 @@ test('operation lines and heartbeat stay on the same device, conversation and me
     },
   };
   const ui = { AppState: { currentState: 'active' }, Text: 'Text' };
-  const screen = scope([react, ui, api, sessionId, [{ seq: 7 }], true, true, { textMuted: '#888' }], bubble);
+  const screen = scope([react, ui, api, sessionId, [{ seq: 7 }], true, true, { textMuted: '#888' }, []], bubble);
   screen.type(screen.props);
-  const stop = hooks[1]();
+  const stop = hooks.find(fn => fn.name === 'codeexActivityWatch')();
   await new Promise(resolve => setImmediate(resolve));
   stop();
   assert.equal(request.signal.aborted, true);
@@ -51,14 +52,103 @@ test('operation lines and heartbeat stay on the same device, conversation and me
   value = screen.type(screen.props).props.value;
   const line = (id, sessionId) => {
     const wrapped = after(bubble, { id, seq: 7 }, { sessionId });
-    assert.equal(wrapped.children[0], bubble);
-    const entry = wrapped.children[1];
-    return entry.type(entry.props);
+    const row = wrapped.type({ ...wrapped.props, children: wrapped.children[0] });
+    if (row === bubble) return null;
+    assert.equal(row.children[0], bubble);
+    return row.children[1];
   };
   assert.equal(line('codex-old-7', sessionId), null);
   assert.equal(line('codex-turn-7', 'codex-two'), null);
   assert.match(line('codex-turn-7', sessionId).children[0], /运行了命令\n.*正在思考/);
   assert.equal(after(bubble, { seq: 7 }, { sessionId: 'dsh' }), bubble);
+});
+
+test('native completed disclosure folds only progress, including activity attached to user rows', () => {
+  const mod = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/activity.js'), 'utf8'), mod);
+  const api = {}, session = 'codex-one', ref = { current: null };
+  const entries = new Map();
+  const ui = { AppState: { currentState: 'active' }, Text: 'Text' };
+  let value, open = null, reset;
+  const react = {
+    createContext: () => ({ Provider: 'provider' }), Fragment: 'group',
+    createElement: (type, props, ...children) => ({ type, props: { ...props, children: children[0] }, children }),
+    useContext: () => value, useMemo: fn => fn(), useRef: () => ref,
+    useState: initial => [initial === null ? [api, session, entries] : initial],
+    useEffect: fn => { if (fn.name === 'codeexCloseFinished') reset = fn; },
+  };
+  const { Transcript } = require('../lib/mobile/codex/history.js');
+  const { deriveMessages } = require('../lib/mobile/history-derive.js');
+  const transcript = new Transcript();
+  transcript.start({ id: 't', startedAt: 100 });
+  transcript.item({ type: 'userMessage', content: [{ type: 'text', text: '检查项目' }] }, 100000);
+  transcript.item({ type: 'agentMessage', phase: 'commentary', text: '正在检查' }, 101000);
+  transcript.item({ type: 'userMessage', content: [{ type: 'text', text: '也看一下测试' }] }, 103000);
+  transcript.item({ type: 'agentMessage', phase: 'final_answer', text: '检查完成' }, 107000);
+  transcript.finish({ id: 't', status: 'completed', completedAt: 108 });
+  const [user, progress, followUp, answer] = deriveMessages(transcript.events, session)
+    .map(item => Object.freeze({ kind: 'message', item: Object.freeze(item) }));
+  const header = { kind: 'turn-process', id: 'process-codex-t-3', status: 'closed', turn: 1 };
+  const bubble = Object.freeze({ markdown: 'answer', images: ['image'], files: ['file'] });
+  function render(rows, running = false) {
+    const messages = rows.filter(row => row.item).map(row => row.item);
+    const scope = mod.codeexActivityScope([react, ui, api, session, messages, running, true, {},
+      rows, open, next => { open = next; }], bubble);
+    value = scope.type(scope.props).props.value;
+    reset();
+  }
+  function show(row, id = session) {
+    const element = mod.codeexAfterMessage(bubble, row.item, { sessionId: id });
+    return element.type(element.props);
+  }
+  const rows = [user, header, progress, followUp, answer];
+  render(rows); // No activity response required to hide progress text.
+  assert.equal(show(progress), null);
+  assert.equal(show(answer), bubble);
+  assert.equal(show(user), bubble);
+  assert.equal(show(followUp), bubble);
+  assert.equal(show(progress, 'codex-other'), bubble);
+  for (const { item } of [user, progress, followUp]) {
+    entries.set(item.seq, { id: item.id, text: '运行了命令 ×4', live: '' });
+  }
+  render(rows);
+  assert.equal(show(user), bubble);
+  assert.equal(show(followUp), bubble);
+  assert.equal(show(progress), null);
+  open = header.id;
+  render(rows);
+  for (const row of [user, progress, followUp]) {
+    assert.match(show(row).children[1].children[0], /运行了命令 ×4/);
+  }
+  assert.equal(show(answer), bubble);
+  render([user, { ...header, running: true }, progress], true);
+  assert.ok(show(progress));
+  render(rows);
+  assert.equal(open, null);
+  render(rows);
+  assert.equal(show(progress), null);
+  const next = { kind: 'message', item: { role: 'assistant', turn: 2, seq: 9, id: 'codex-n-9', text: '进行中' } };
+  render([...rows, { ...header, turn: 2, id: 'process-next', running: true }, next], true);
+  assert.equal(show(progress), null);
+  assert.equal(show(next), bubble);
+  for (const state of ['running', 'error', 'aborted', 'max-tokens', undefined]) {
+    render([user, header, progress, { ...answer, item: { ...answer.item,
+      turnLifecycle: state && { state, turn: 1, seq: 6 } } }]);
+    assert.ok(show(progress));
+  }
+  render([user, header, { ...progress, item: { ...progress.item, turnLifecycle: answer.item.turnLifecycle } }]);
+  assert.ok(show(progress)); // Page does not include the actual answer yet.
+  render([user, progress, answer]);
+  assert.ok(show(progress)); // No reachable disclosure in this window.
+  render([user, { ...header, running: true }, progress], true);
+  open = header.id;
+  render([user, { ...header, running: true }, progress], true);
+  render([user, { ...header, status: 'aborted' }, progress]);
+  assert.equal(open, header.id);
+  assert.ok(show(progress));
+  open = null;
+  render([user, header, { ...answer, item: { ...answer.item, seq: 3, turnLifecycle: { turn: 1, seq: 4, state: 'completed' } } }]);
+  assert.equal(show(user), bubble); // A single answer can also have command summaries.
 });
 
 test('app updates open the Codeex update settings without any credentials or external URL', () => {
