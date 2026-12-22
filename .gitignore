@@ -1,0 +1,69 @@
+# 开发包复用的本机原生助手不提交二进制
+/native/
+
+# 依赖目录（本包与嵌在里面的 React 面板）
+node_modules/
+
+# 打包 / 构建产物：OTA 归档与 tgz 不入库
+# ⚠️ lib/panel/index.html 是面板构建产物，但它是**提交物**，别顺手排除 lib/
+dist/
+*.tgz
+
+# TypeScript 增量编译缓存
+*.tsbuildinfo
+.build/
+
+# macOS
+.DS_Store
+
+# Codeex ships source, artwork and build recipes only.
+*.apk
+*.apks
+*.aab
+*.idsig
+*.hbc
+*.bundle
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.dpapi
+*.pem
+*.key
+relay.json
+relay-device-credentials.json
+.env
+.env.*
+__pycache__/
+*.py[cod]
+android/build/
+android/private/
+android/local.properties
+/releases/
+*.log
+*.p8
+*.mobileprovision
+*.zip
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+/.codex/
+/.dsh/
+/private/
+/backups/
+/signing/
+/data/
+host.json
+host.lock
+node.path
+*.exe
+*.lnk
+*.dmp
+*.tmp
+local.properties
+keystore.properties
+google-services.json
+auth.json
+devices.json
+/Codeex-Release/

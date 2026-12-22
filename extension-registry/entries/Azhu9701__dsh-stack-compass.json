@@ -1,0 +1,50 @@
+{
+  "name": "dsh-stack-compass",
+  "repo": "https://github.com/Azhu9701/dsh-stack-compass",
+  "owner": "Azhu9701",
+  "title": {
+    "zh-Hans": "技术罗盘",
+    "zh-Hant": "技術羅盤",
+    "en": "StackCompass",
+    "ja": "StackCompass",
+    "ko": "StackCompass",
+    "de": "StackCompass",
+    "es": "StackCompass",
+    "fr": "StackCompass",
+    "pt": "StackCompass",
+    "ru": "StackCompass",
+    "tr": "StackCompass"
+  },
+  "description": {
+    "zh-Hans": "阅读 GitHub 热门项目的完整简介，切换项目查看技术栈风险，在电脑端校验后逐项确认更新。",
+    "zh-Hant": "閱讀 GitHub 熱門專案的完整簡介，切換專案查看技術棧風險，在電腦端檢查後逐項確認更新。",
+    "en": "Read full GitHub Trending descriptions, switch projects to review dependency risks, and confirm individual updates after desktop checks.",
+    "ja": "GitHub トレンドの説明を全文で読み、プロジェクトを切り替えて依存関係のリスクを確認し、デスクトップでの検証後に更新を個別に承認できます。",
+    "ko": "GitHub 인기 프로젝트의 전체 소개를 읽고 프로젝트를 전환해 의존성 위험을 살펴보며, 데스크톱에서 검증한 뒤 업데이트를 개별적으로 승인할 수 있습니다.",
+    "de": "Lesen Sie vollständige Beschreibungen auf GitHub Trending, wechseln Sie zwischen Projekten und bestätigen Sie einzelne Updates nach der Prüfung auf dem Desktop.",
+    "es": "Lee las descripciones completas de GitHub Trending, cambia de proyecto para revisar los riesgos de las dependencias y confirma cada actualización tras la comprobación en el ordenador.",
+    "fr": "Lisez les descriptions complètes de GitHub Trending, changez de projet pour évaluer les risques des dépendances et confirmez chaque mise à jour après vérification sur ordinateur.",
+    "pt": "Leia as descrições completas do GitHub Trending, alterne entre projetos para avaliar os riscos das dependências e confirme cada atualização após a verificação no computador.",
+    "ru": "Читайте полные описания из GitHub Trending, переключайтесь между проектами для оценки рисков зависимостей и подтверждайте обновления по одному после проверки на компьютере.",
+    "tr": "GitHub Trending açıklamalarının tamamını okuyun, bağımlılık risklerini incelemek için proje değiştirin ve masaüstü denetiminden sonra güncellemeleri tek tek onaylayın."
+  },
+  "category": "dev",
+  "icon": "https://raw.githubusercontent.com/Azhu9701/dsh-stack-compass/main/assets/icon-180.png",
+  "capabilities": [
+    "host.data"
+  ],
+  "version": "1.8.0",
+  "added": "2026-12-10",
+  "extensions": [
+    {
+      "slug": "dsh-stack-compass.stack-compass",
+      "name": "技术罗盘 StackCompass",
+      "purpose": "阅读开源早报，切换电脑端项目，查看技术栈风险。更新前需在电脑端校验，确认更新后可能修改项目、插件或 Skill。",
+      "sourceUrl": "https://github.com/Azhu9701/dsh-stack-compass",
+      "publicUrl": "https://ai-hub.wnluo.com/extensions/dsh-stack-compass.stack-compass/",
+      "capabilities": [
+        "host.data"
+      ]
+    }
+  ]
+}

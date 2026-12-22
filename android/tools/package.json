@@ -1,0 +1,7 @@
+{
+  "name": "codeex-android-tools",
+  "private": true,
+  "dependencies": {
+    "hermes-compiler": "260318099.0.9"
+  }
+}

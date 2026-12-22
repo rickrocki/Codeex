@@ -1,0 +1,94 @@
+<p align="center"><img src="icon.png" width="84" alt="Codeex"></p>
+
+# Codeex
+
+左侧栏的 **Deepseek** 和 **Codex** 分别连接 DeepSeek Harness（DSH）和 Codex。每个标签只显示对应的设备、项目和会话。两边各自扫码，可以只连一边，也可以同时使用。
+
+<p align="center">
+  <img width="30%" src="docs/codeex/deepseek-608.png" alt="Deepseek 工作区">
+  <img width="30%" src="docs/codeex/codex-608.png" alt="Codex 工作区">
+  <img width="30%" src="docs/codeex/dark-608.png" alt="Codex 深色主题">
+</p>
+
+## 连接手机
+
+安装 [Codeex v1.0](https://github.com/rickrocki/Codeex-Updates/releases/tag/v1.0)（构建号 612）。默认简体中文，支持 ARM64，包名为 `app.codeex.mobile`。使用同一签名的旧版可直接覆盖安装，保留配对。请勿卸载旧版或清空数据。首次使用请扫描相应服务的二维码。
+
+| 想连接的服务 | 从哪里获取二维码 | 运行条件 |
+| --- | --- | --- |
+| Codex | Windows 开始菜单 → Codeex → 扫码配对 → 显示二维码 | Codeex 托盘服务运行，本机 Codex 可用。可以退出 DSH |
+| Deepseek | DeepSeek Harness 左下角 → 手机面板 | DSH 和本地固定版插件运行。可以退出 Codeex 托盘服务 |
+
+添加第二个服务时，点手机侧栏底部的 **设置 → 设备管理 → 右上角 ＋ → 扫码添加**。同一台电脑出现两条配对记录是正常的。已配对的服务无需重复扫码。旧版 Codeex 中共用的配对记录继续用于 DSH，请单独添加 Codex。首次从 AI-HUB 换到 Codeex 需要分别配对。
+
+两个服务各有自己的配对码、设备权限、连接设置和历史密钥。两边可填相同或不同的中继地址。局域网可用时，手机可以直接连接电脑。设备名称下方会显示当前线路和可用的中继来源。地址只显示协议、主机和端口。发生异常时，原有警告优先显示。
+
+## 查看和下载会话文件
+
+打开原会话，点回复里的文件名或下方的文件卡。详情页显示文件名、格式、大小和可用的缩略图。选 **查看文件** 时按需缓存并打开，选 **下载到手机** 时通过系统保存窗口选位置。关闭详情页不会下载原文件。APK、压缩包、3D 模型等不支持直接打开的格式也能保存。同名文件更新后，按新的大小和修改时间识别缓存。单个文件上限为 512 MiB。
+
+电脑端同步更新后，历史 Codex 回复里明确分享的 Markdown 文件链接和桌面交付引用也适用。文件留在原电脑上，手机不批量下载。电脑须在线，原文件须仍在原路径。如果 608 版点链接提示打不开，可以先从回复下方的文件卡点下载图标，保存新版安装包后覆盖安装。
+
+<p align="center">
+  <img width="29%" src="docs/codeex/files-610.png" alt="插图和文件卡">
+  <img width="29%" src="docs/codeex/book-609.png" alt="查看或保存表格">
+  <img width="29%" src="docs/codeex/model-609.png" alt="模型缩略图和下载">
+</p>
+
+## 使用 Codex
+
+任务执行时，灰色小字会显示「正在思考」「正在编辑文件」「正在运行测试」等状态。操作完成后，同类操作合并计数，失败或停止会单独标明。回到历史会话时，电脑会根据仍然保留的操作记录恢复这些灰字。操作行不含思考正文、命令参数、工具输出或本机路径。
+
+<p align="center">
+  <img width="30%" src="docs/codeex/activity-611.png" alt="深色模式中的实时进度">
+  <img width="30%" src="docs/codeex/activity-history-611.png" alt="历史消息之间的操作摘要">
+</p>
+
+需要配套的 Windows 服务。电脑上已有的 Codex 转发器更新后，请在当前任务结束时完全退出 Codex，再正常打开一次。手机保留原来的配对。
+
+- 点击左上角，选择 **Codex**，再点项目名展开。没有项目归属的会话在「默认工作区」。同一目录可以分别属于两个服务。
+- 可以继续已有的主会话，或在项目里点「＋ 对话」。正在处理时直接发送补充指令，电脑会核对并追加到同一回合。若回合已切换，请刷新核对，避免重复发送。
+- 桌面已经答完但仍开着这条对话时，可以从手机直接发下一条。只有更换电脑端转发器后，才需要等当前任务结束，完全退出并重新打开一次 Codex。
+- 电脑发送的截图在手机里显示为缩略图，点按可查看大图。正文保留你的提问，自动生成的附件说明和本机路径会被隐藏。旧对话可以退出再进入，重新读取图片。
+- 手机发起的任务可由手机停止。电脑发起的任务通过本机后台转发追加指令。当前回合里带选项的问题可在手机答题卡上选择或填写，历史回答显示为正常文字。桌面审批仍在电脑处理。
+- 安装 `codeex@codeex-local` 后，可直接对 Codex 说「查看 Codeex 手机连接状态」或「打开 Codeex 扫码配对窗口」。二维码仍由本人在电脑上点按显示。
+- Codex 回复中的本机插图会在原来的位置显示，点按可放大。电脑端也要更新到本版服务。每张本地插图上限 2.5 MiB，超限或原图和缓存均不可用时，会显示中文提示。
+- 右侧栏、侧轨悬浮按钮和双向滑动提示已移除。左侧栏底部的齿轮可以打开设置，聊天右上角的三点菜单仍可用。原来的归档记录保留在各自服务中。
+- 关闭 Windows 配对窗口后，服务留在托盘。双击托盘图标重新打开，进入「我的设备」修改权限或解绑，进入「中继设置」修改 Codex 的连接。DSH 的中继仍在 DSH 手机面板管理。
+
+<p align="center"><img src="docs/codeex/windows.png" width="700" alt="Windows 配对窗口示意，所有数据均为测试数据"></p>
+
+<p align="center">
+  <img width="29%" src="docs/codeex/reply-608.png" alt="回复正文里的图片">
+  <img width="29%" src="docs/codeex/preview-608.png" alt="点开查看大图">
+  <img width="29%" src="docs/codeex/devices-608.png" alt="独立配对的两个测试服务">
+</p>
+
+## 维护
+
+| 内容 | 入口 |
+| --- | --- |
+| 电脑安装、自启、备份、升级与回滚 | [电脑端维护手册](AIHUB-LOCAL.md) |
+| 独立的 Codex 服务与 Windows 配对窗口 | [desktop](desktop) |
+| 会话目录、项目、历史和追加指令 | [lib/mobile/codex](lib/mobile/codex) |
+| 安卓界面、构建与签名 | [android/README.md](android/README.md) |
+| 版本记录和实测范围 | [docs/verification.md](docs/verification.md) |
+| 隐私与资料范围 | [PRIVACY.md](PRIVACY.md) |
+
+## 更新手机
+
+上游更新保持关闭。v1.0 起，**设置 → 应用更新** 默认使用 [rickrocki/Codeex-Updates](https://github.com/rickrocki/Codeex-Updates)，无需登录 GitHub。点击「检查更新」可立即查询。清空地址并保存可恢复默认更新源。关闭「新版本提醒」并保存后只手动检查。安装需要本人确认。发布文件和构建命令见 [GitHub 发布说明](docs/releases.md)。
+
+<p align="center">
+  <img width="29%" src="docs/codeex/settings-607.png" alt="设置页底部">
+  <img width="29%" src="docs/codeex/update-607.png" alt="更新源设置">
+  <img width="29%" src="docs/codeex/update-607-dark.png" alt="更新源深色界面">
+</p>
+
+不要把电脑的配置目录、签名私钥、二维码、会话、真实中继地址或备份上传到仓库。
+
+## 来源和许可
+
+电脑端基于 [WNLUO/dsh-mobile-plugin](https://github.com/WNLUO/dsh-mobile-plugin) 0.5.209，基线 `3f0c32bc3142c7306f3a865ce2fe1009c15dc879`，保留 [MIT 许可和版权声明](LICENSE)。部分目录名和内部标识用于兼容 DSH。原始说明在 [上游文档存档](docs/upstream/README.md)。
+
+安卓部分提供自行维护的界面函数、字节码补丁、构建工具和 Codeex 图标。上游没有在插件仓库中公开完整安卓工程，构建仍需自行提供指定的 AI-HUB 0.5.183（603）原包。原始 APK 和签名材料均不在仓库中。上游客户端、商标、图标和第三方组件适用各自的许可。公开发布前请确认相应权利。

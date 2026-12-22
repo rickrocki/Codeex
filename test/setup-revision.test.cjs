@@ -1,0 +1,724 @@
+// 本次改动：CLI 与镜像预取失败都只通知不落部署 notice；换正式名短重试并给人话；守卫补对应断言。
+// 2026-12-15：一键搭建网络审计修订的回归守卫。
+// 钉住：状态损坏不静默重来、心跳过期立刻自愈、reset 代次、安全组与交换机同 VPC、
+// 页面序号只回退、上一张、凭证必填与校验、地域失败拦截、正向通知清理、AI 收尾教程。
+// 2026-12-18：续跑文案必须写清 POST 带 Content-Type: application/json 与 body {}，不再只说「空 body」。
+// 2026-12-18：CLI 预取的暂存名保留可执行扩展名（Windows 上 `.tmp` 结尾 spawn 会 EPERM）。
+// 2026-12-19：付款超时文案断言跟 12-18 的「保留订单、重进先核实」改动对齐。
+// 2026-12-19：请求体语法错直接 400，不把 PowerShell 掉引号的空 action 误当续跑。
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { EventEmitter } = require('node:events');
+const Module = require('node:module');
+
+const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-setup-revision-'));
+process.env.DSH_HOME = HOME;
+
+const ROOT = path.join(__dirname, '..');
+const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8');
+const DEPLOY_FILE = path.join(HOME, 'mobile-deploy-state.json');
+const HEARTBEAT = path.join(HOME, 'mobile-deploy-heartbeat');
+
+const STEP_IDS = ['precheck', 'image', 'instance', 'network', 'frps', 'writeback'];
+function writeDeploy(extra = {}) {
+  fs.writeFileSync(DEPLOY_FILE, JSON.stringify({
+    status: 'idle', step: 0,
+    steps: STEP_IDS.map((id, index) => ({ id, label: id, status: index === 0 ? 'done' : 'pending' })),
+    error: '', notice: '', updatedAt: Date.now(), generation: 0, ...extra,
+  }));
+}
+
+test('部署状态文件损坏时落 error 并停下，不静默从头再买机器', async () => {
+  fs.writeFileSync(DEPLOY_FILE, '{坏掉的 json');
+  const mod = await import('../lib/agent/setup-deploy.js');
+  const current = mod.state();
+  assert.equal(current.status, 'error');
+  assert.equal(current.corrupt, true);
+  assert.match(current.error, /状态文件损坏/);
+  const after = await mod.driveToCompletion();
+  assert.equal(after.status, 'error', '损坏态不许继续跑步骤');
+  assert.equal(after.corrupt, true);
+});
+
+test('入口两种地址都能开页：裸 /setup-network 与反代子路径同源推算', () => {
+  const cp = read('lib', 'routes', 'control-plane.js');
+  assert.match(cp, /path: '\/setup-network'/, '正式宿主也要注册短地址，用户贴短地址不能 404');
+  const launch = read('React', 'src', 'components', 'AISetupLaunch.tsx');
+  // 2026-12-17：入口按配置状态在「一键搭建」和「管理我的网络」之间切换，目标不再是一个常量。
+  assert.match(launch, /panelApiUrl\(target\)/, '悬浮按钮打开的地址要走同源推算，反代子路径不丢前缀');
+  assert.match(launch, /if \(!opened\) void browserUrl\(target\)\.then\(setFallbackUrl\)/, 'window.open 被拦要给复制链接兜底');
+});
+
+test('心跳过期时 running 立刻自愈，不再等 15 分钟', async () => {
+  const mod = await import('../lib/agent/setup-deploy.js');
+  writeDeploy({
+    status: 'running', step: 1, updatedAt: Date.now(),
+    steps: STEP_IDS.map((id, index) => ({ id, label: id, status: index === 0 ? 'done' : index === 1 ? 'running' : 'pending' })),
+  });
+  fs.writeFileSync(HEARTBEAT, String(Date.now() - 2 * 60_000));
+  const current = await mod.resumeAfterPayment();
+  assert.equal(current.status, 'idle');
+  assert.match(current.notice, /自动恢复/);
+});
+
+test('心跳新鲜时仍不误判换代中的执行', async () => {
+  const mod = await import('../lib/agent/setup-deploy.js');
+  writeDeploy({
+    status: 'running', step: 1, updatedAt: Date.now() - 2 * 60 * 60_000,
+    steps: STEP_IDS.map((id, index) => ({ id, label: id, status: index === 0 ? 'done' : index === 1 ? 'running' : 'pending' })),
+  });
+  fs.writeFileSync(HEARTBEAT, String(Date.now()));
+  const current = await mod.resumeAfterPayment();
+  assert.equal(current.status, 'running');
+});
+
+test('重置递增代次，旧快照收尾时不会盖掉新状态', async () => {
+  const mod = await import('../lib/agent/setup-deploy.js');
+  writeDeploy();
+  const first = mod.resetState();
+  assert.equal(first.generation, 1);
+  const second = mod.resetState();
+  assert.equal(second.generation, 2);
+  const source = read('lib', 'agent', 'setup-deploy.js');
+  assert.match(source, /latest\.generation !== gen/);
+  assert.match(source, /driveToCompletion/);
+});
+
+test('交换机只在规格状态与 cloud_essd 都有货时才可选', async () => {
+  const { pickVSwitchId } = await import('../lib/agent/setup-deploy.js');
+  const switches = { VSwitches: { VSwitch: [{ VSwitchId: 'vsw-a', ZoneId: 'z-a' }] } };
+  const zone = (diskStatus, diskCategory, withStatus) => ({
+    AvailableZones: { AvailableZone: [{
+      ZoneId: 'z-a',
+      ...(withStatus ? { Status: 'Available', StatusCategory: 'WithStock' } : {}),
+      AvailableResources: { AvailableResource: [{
+        Type: 'SystemDisk',
+        SupportedResources: { SupportedResource: [{ Value: diskCategory, Status: diskStatus, StatusCategory: diskStatus === 'Available' ? 'WithStock' : 'WithoutStock' }] },
+      }] },
+    }] },
+  });
+  assert.equal(pickVSwitchId(switches, zone('SoldOut', 'cloud_essd', true)), null, '规格有货但磁盘售罄不能下单');
+  assert.equal(pickVSwitchId(switches, zone('Available', 'cloud_efficiency', true)), null, '磁盘不是 cloud_essd 不能下单');
+  assert.equal(pickVSwitchId(switches, zone('Available', 'cloud_essd', true)), 'vsw-a');
+  assert.equal(pickVSwitchId(switches, zone('Available', 'cloud_essd', false)), 'vsw-a', '老接口缺可用区状态时按磁盘能力判');
+});
+
+test('付款超时文案区分已付款和未付款，不再一律叫重新下单', () => {
+  const source = read('lib', 'agent', 'setup-deploy.js');
+  // 2026-12-18 需求变更：付款超时保留订单与实例 ID，重进实例步骤先向云端核实再决定重新下单。
+  // 文案随之收成一句，已付款指付款页的「我已付款，重新检查」，未付款重试会先核实订单。
+  assert.match(source, /已停止自动检测；已付款请点『我已付款，重新检查』/);
+  assert.doesNotMatch(source, /点页面『重试这一步』继续/);
+  assert.match(source, /未付款可以重试，重试时会先核实这笔订单/);
+  assert.match(source, /--VpcId/, '建安全组显式指定 VPC');
+  assert.match(source, /DescribeSecurityGroupAttribute/, '旧组 VPC 不一致时核验并重建');
+});
+
+test('地域查询失败不再伪装成没库存', () => {
+  const source = read('lib', 'agent', 'setup-regions.js');
+  assert.match(source, /阿里云凭证无效或没有查库存的权限/);
+  assert.match(source, /查询阿里云地域库存失败/);
+  assert.match(source, /AUTH_FAILURE\.test/, '按 stderr 判定鉴权失败');
+});
+
+test('页面序号只回退、授权进度可轮询且地域不可用拦截', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  assert.match(page, /const clickable = i < state\.step && i <= maxStep/, '不许点序号往前跳');
+  // 2026-12-17 需求变更：登录/注册先分叉，主账号授权与权限检查拆成两页；不再有 RAM 截图与 AccessKey 输入。
+  // 旧断言（prevShot、AccessKey 必填、清空 Secret、删子账号按钮）随流程删除而删除，不是放宽实现。
+  assert.match(page, /'主账号授权'/, '步骤条标题随流程改成主账号授权，不再显示子账号 AccessKey');
+  assert.match(page, /'权限检查'/, '授权后要有独立权限检查页');
+  assert.match(page, /'登录或注册'/, '第三步先问有没有阿里云账号');
+  assert.match(page, /'实名与关联'/, '推广步骤恢复为第四步');
+  assert.match(page, /accountMode/, '已注册/未注册要有分支选择');
+  assert.match(page, /\/api\/relay\/agent\/aliyun-oauth/, '主账号授权页调授权口');
+  assert.match(page, /awaiting-auth/, '页面认等待授权态并据此轮询');
+  assert.match(page, /state\.step === 4 && oauth\?\.status !== 'done'/, '授权未完成时底部「下一步」隐藏，不放行也不误导');
+  assert.match(page, /runPermissionCheck/, '进权限检查页自动跑七项');
+  assert.match(page, /permissionsOk/, '七项全绿才允许进下一步');
+  assert.match(page, /goBackTo\(4\)/, '权限失效时回主账号授权页');
+  assert.match(page, /oauthStarted/, '恢复 GET 与「开始授权」竞态有标记防护');
+  assert.match(page, /setup-balance/, '余额仍在付款步检查');
+  assert.doesNotMatch(page, /AccessKey ID/, '不再让填 AccessKey');
+  assert.match(page, /\(state\.step === 6 && \(!!catalogError \|\| regionsLoading \|\| noRegions/, '地域失败、加载中或没有可开地区时下一步禁用');
+  assert.match(page, /event\.key === 'Escape'/);
+  assert.match(page, /确定重新走一遍？/);
+  assert.match(page, /已有服务器不会被删除/);
+  assert.match(page, /查看我的网络/, '完成页进管理页，不再是删子账号');
+  assert.match(page, /连不上本机，请确认 DSH 开着后重试/);
+  assert.match(page, /const detail = deployState\.notice \|\| deployState\.error/);
+  assert.doesNotMatch(page, /\$\{deployState\.error \|\| deployState\.notice\}/);
+  assert.doesNotMatch(page, /patch\(\{ \.\.\.reply\.state/);
+  assert.match(page, /const POSITIVE_NOTICES = \[/);
+});
+
+test('第二步复用会话只认本轮新建，状态文件残留的旧 id 必须真的建新会话', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  assert.match(page, /const sessionCreatedHere = useRef\(false\)/, '要有「本轮是否建过会话」的标记');
+  // 复用判断必须同时看本轮标记和 sessionId。只看恢复出来的旧 id 会让第二步点「开启对话」直接跳过建会话，
+  // 页面照常推进到第三步，但工作区里根本没有新对话（用户报的 bug）。
+  assert.match(page, /if \(!force && sessionCreatedHere\.current && state\.sessionId\) return true/);
+  assert.doesNotMatch(page, /if \(!force && state\.sessionId\) return true/, '不许只凭 state.sessionId 就复用');
+  assert.match(page, /patch\(\{ sessionId: reply\.sessionId \}\)\s*\n\s*sessionCreatedHere\.current = true/, '建成后要立标记');
+  assert.match(page, /sessionCreatedHere\.current = false/, '重新走一遍要清标记');
+});
+
+test('右下角 AI 状态分连接中 / 在线 / 未连接三态，文案随状态变而非写死', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  // 三态判据：请求在途=连接中；有本轮会话且没失联=在线；否则未连接。
+  assert.match(page, /const aiStatus: 'connecting' \| 'online' \| 'offline' = aiConnecting/, '要有连接中这一态');
+  assert.match(page, /aiHasSession && !aiLost \? 'online' : 'offline'/, '在线要同时看会话和失联标志');
+  // 建会话请求发出时亮连接中，结束（成功 / 失败 / 抛错）都收掉。
+  assert.match(page, /setAiConnecting\(true\)/);
+  assert.match(page, /launching\.current = false\s*\n\s*setAiConnecting\(false\)/, 'finally 里必须收连接态');
+  // 三态各有文案，不能再是「点变色、字不变」的固定文案。
+  assert.match(page, /'AI 正在连接…'/, '连接中文案');
+  assert.match(page, /'AI 未连接，开对话后可找它'/, '未连接文案');
+  assert.match(page, /'AI在线，有问题请回到DSH'/, '在线仍用原文案');
+  assert.match(page, /aiStatus === 'connecting' \?[\s\S]*aiStatus === 'offline' \?/, '文案要按 aiStatus 分支');
+  assert.doesNotMatch(page, /\{aiStatus === 'online' \? 'bg-green-500' : 'bg-orange-500'\}\s*\n\s*AI在线/, '不许退回固定文案');
+});
+
+test('授权页 CLI 没就绪会主动触发预取，cli-missing 各页给提示，不让用户干等', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  // 授权页读预取状态时，idle（从没开始过，如刷新恢复到本步）要主动 POST 启动。
+  assert.match(page, /cli\.status === 'idle'[\s\S]{0,240}?apiPost\('\/api\/relay\/agent\/setup-prepare'/, 'idle 要主动触发预取');
+  assert.match(page, /prepareKicked/, '要有防重复触发的标记');
+  // 2026-12-17 需求变更：旧 verifyCredential 的 cli-missing 分支随 AK 流程删除。
+  // CLI 没就绪现在由授权页的预取提示 + 重试准备、权限自检与余额页各自的 cli-missing 文案兜底。
+  assert.ok(page.includes("check.code === 'cli-missing'"), '权限自检认出没装 CLI');
+  assert.ok(page.includes("balanceCode === 'cli-missing'"), '余额页认出没装 CLI');
+  assert.match(page, /重试准备/, '预取失败有重试入口');
+});
+
+test('正向 notice 不再假装叫了 AI', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  for (const prefix of ['已检测到付款', 'AI 接手完成', '全部步骤已完成', '上一次执行中断']) {
+    assert.ok(page.includes(`'${prefix}'`), `正向通知 ${prefix} 要被排除`);
+  }
+  assert.match(page, /POSITIVE_NOTICES\.some/);
+});
+
+test('引导页把 FRP 算作已就绪，搭建页固定中文语种', () => {
+  const onboarding = read('React', 'src', 'Onboarding.tsx');
+  assert.match(onboarding, /status\.frp\?\.running === true && Boolean\(status\.frp\?\.remoteAddress\)/);
+  const shell = read('React', 'src', 'Shell.tsx');
+  assert.match(shell, /quietPage \? 'zh-Hans' : language/);
+  const launch = read('React', 'src', 'components', 'AISetupLaunch.tsx');
+  // 需求变更（2026-12-15 全流程修复）：旧判据只看 1.2s 那一下 hasFocus，Windows/Linux 上新窗
+  // 默认不抢焦点会误报「浏览器没打开」。改成盯真实的 blur / visibilitychange 事件，期间失焦过
+  // 就算打开成功；这一点断言随之改，不是放宽实现。
+  assert.match(launch, /addEventListener\('blur', onAway/);
+  assert.match(launch, /addEventListener\('visibilitychange', onAway/);
+  assert.match(launch, /if \(!opened\) setFallbackUrl\(url\)/);
+  assert.doesNotMatch(launch, /!document\.hasFocus\(\)/);
+  // 独立浏览器 window.open 被拦也要给复制链接兜底，按钮不能点了没反应。
+  assert.match(launch, /if \(!opened\) void browserUrl\(target\)\.then\(setFallbackUrl\)/);
+});
+
+test('AI 教程要求收尾总结、失败也回反馈并提醒回 App 扫码', () => {
+  const guide = read('config', 'agent-presets', 'standard', 'skills', 'dsh-mobile-kb', 'references', 'aliyun-cn-1g-frp-guide.md');
+  assert.match(guide, /收尾：总结 → 反馈 → 停/);
+  assert.match(guide, /修不好、卡住、需要用户去控制台处理/);
+  // 2026-12-17 需求变更：线路靠心跳自动下发、完成页没有二维码，旧教程「提醒回 App 重新扫码
+  // 绑定」会误导用户做一次不需要的操作。改成明确禁止，故断言从「提醒扫码」改为「不要让用户扫码」。
+  assert.match(guide, /不要让用户重新扫码绑定/);
+  assert.doesNotMatch(guide, /并提醒他回手机 App 重新扫码绑定/);
+  assert.match(guide, /OperationDenied\.InconsistentNetwork/);
+  assert.match(guide, /AuthorizeSecurityGroup/);
+});
+
+test('会话失效时 duplicate 不再被当成已送达，会手动补投一次叫醒 AI', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  const idx = page.indexOf('const notifyFailure');
+  const body = page.slice(idx, idx + 1400);
+  // 送达判定只看 delivered，不再把 duplicate 当成功。
+  assert.match(body, /if \(reply\.ok && reply\.delivered\)/, '只有真送达才算成功');
+  assert.doesNotMatch(body, /reply\.delivered \|\| reply\.reason === 'duplicate'/, '不许把 duplicate 当送达');
+  // duplicate 时用 manual=true 补投一次（后端手动呼救不受正文去重限制）。
+  assert.match(body, /reply\.reason === 'duplicate' && !manual/);
+  assert.match(body, /manual: true/, 'duplicate 要手动补投');
+});
+
+test('喂给 AI 的措辞：反馈成功失败都发、付款超时指的是付款页按钮', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  assert.match(page, /流程结束（跑通、修好、没修好、卡住都一样）都要用 dsh_feedback/, '成功和失败都要发反馈');
+  assert.doesNotMatch(page, /全部完成后用 dsh_feedback/);
+  // 付款超时告诉用户点付款页的真实按钮，不是第 8 步那个。
+  const notify = read('lib', 'agent', 'setup-notify.js');
+  assert.match(notify, /流程结束（跑通、修好、没修好、卡住都一样）都要用 dsh_feedback/);
+  const deploy = read('lib', 'agent', 'setup-deploy.js');
+  // 2026-12-18 需求变更：付款超时文案收成一句，按钮仍指向付款页的「我已付款，重新检查」。
+  assert.match(deploy, /已停止自动检测；已付款请点『我已付款，重新检查』/);
+  // 2026-12-17 需求变更：11 张 RAM 子账号截图整段删除，授权改为浏览器主账号登录。
+  assert.match(page, /主账号在浏览器里登录授权/, '授权引导要说清是主账号浏览器登录');
+  assert.doesNotMatch(page, /勾选六个策略/);
+});
+
+test('权限自检失败按项给控制台入口，处理完能原地重查', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  assert.match(page, /我已开通，重新检查/, '权限失败要有原地重查按钮');
+  assert.match(page, /去 OSS 控制台开通/, 'OSS 未开通要给开通入口');
+  assert.match(page, /oss\.console\.aliyun\.com/, 'OSS 入口要指向控制台');
+  assert.match(page, /vpc\.console\.aliyun\.com\/eip/, 'EIP 未就绪要给控制台入口');
+  assert.match(page, /CONSOLE_ACTIONS/, '按检查项映射控制台入口');
+  assert.match(page, /第三方应用/, 'CLI OAuth 应用按官方叫法给路径');
+  const guide = read('config', 'agent-presets', 'standard', 'skills', 'dsh-mobile-kb', 'references', 'aliyun-cn-1g-frp-guide.md');
+  assert.match(guide, /第三方应用/, '教程同步官方 OAuth 应用路径');
+  assert.match(guide, /CreateDefaultVpc/, '教程说明没有 VPC 时自动创建');
+  assert.match(guide, /可原地重新检查/, '教程说明权限失败可原地重查');
+  assert.match(guide, /2=登录\/注册.*3=实名与关联.*4=主账号授权.*5=权限检查/, '教程 step 映射同步新步骤');
+});
+
+test('盯流程首句要求 AI 接手即主动读状态报进度，不再空等结束', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  const idx = page.indexOf('const LAUNCH_PROMPT');
+  const prompt = page.slice(idx, page.indexOf("].join('\\n')", idx));
+  // 首句第一条必须是主动 curl 读两个状态口、判断进度并回报，不能只是「我会盯着」。
+  assert.match(prompt, /第一件事不是等待/, '不许空等');
+  assert.match(prompt, /主动读本机 GET \/api\/relay\/agent\/setup-state/);
+  assert.match(prompt, /GET \/api\/relay\/agent\/setup-deploy/);
+  assert.match(prompt, /判断用户现在走到第几步/);
+  assert.match(prompt, /如实回报/, '要让用户看到 AI 已接手并看清进度');
+  // 给出明确的 step/status/corrupt 判据，AI 才知道怎么判断卡在哪。
+  assert.match(prompt, /corrupt 为真/, '要给状态损坏判据');
+  assert.match(prompt, /awaiting-payment/, '要给付款状态判据');
+  assert.match(prompt, /不要等用户出问题才来看/, '要主动发现故障');
+
+  // 知识库教程要有「接手先盘点」章节，和首句一致，AI 二次被唤醒也照此办理。
+  const guide = read('config', 'agent-presets', 'standard', 'skills', 'dsh-mobile-kb', 'references', 'aliyun-cn-1g-frp-guide.md');
+  assert.match(guide, /## 接手先盘点，不要空等/);
+  assert.match(guide, /第一件事不是回一句/);
+  assert.match(guide, /setup-deploy\.status/);
+  assert.match(guide, /不要等用户来问才去看/);
+  // 过时的「付款后脚本自己继续」说法要改掉。
+  assert.doesNotMatch(guide, /脚本会自己检测到并继续/);
+});
+
+test('部署 done 必须与页面 step 交叉校验，手动阶段的 done 是旧残留不许收尾', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  const idx = page.indexOf('const LAUNCH_PROMPT');
+  const prompt = page.slice(idx, page.indexOf("].join('\\n')", idx));
+  // 首句必须要求把 step 和 status 对着看，且明确 step>=8 才算本次完成。
+  assert.match(prompt, /必须把 step 和 status 对着看/, '不许只看 status=done');
+  assert.match(prompt, /step≥8.*status=done.*本次真完成/, '要有本次完成的联合判据');
+  // step<8 的 done 必须判定为旧残留，并禁止收尾/发反馈/建议关会话。
+  assert.match(prompt, /step<8.*旧状态/, '手动阶段的 done 要认成旧残留');
+  assert.match(prompt, /不许收尾、不许发反馈、不许说「可以关掉会话」/, '明确禁止这些收尾动作');
+  // 不能再有「读到 done 就收尾」这种不看 step 的裸指令。
+  assert.doesNotMatch(prompt, /读到 done 就按收尾要求发反馈并停止/);
+
+  const guide = read('config', 'agent-presets', 'standard', 'skills', 'dsh-mobile-kb', 'references', 'aliyun-cn-1g-frp-guide.md');
+  assert.match(guide, /`done` 要和 `step` 对着看/);
+  assert.match(guide, /`step≥8`.*`status=done`/, 'guide 也要有联合判据');
+  assert.match(guide, /上一次跑完残留的旧状态/);
+  assert.match(guide, /不许收尾、不许发反馈、不许说「可以关掉会话」/);
+});
+
+test('付款确认后自动续跑、长步骤不喊 AI 接手、订单号缺失也拦付款校验', () => {
+  const source = read('lib', 'agent', 'setup-deploy.js');
+  // 检测到已付要自己往下跑，不再停在 idle 等页面 / AI。
+  assert.match(source, /已检测到付款，正在自动继续部署/);
+  assert.match(source, /void driveToCompletion\(\)/, '付款后自动续跑');
+  // 长步骤仍在执行是正常耗时，不再喊 AI 接手（它接不了 running）。
+  assert.match(source, /暂时不用你动手/, '长步骤如实报进度');
+  assert.doesNotMatch(source, /若需要你处理请接手/);
+  // 包年包月不管订单号有没有查到，都必须确认 paid 才算实例建好。
+  const idx = source.indexOf('if (current.instanceId) {');
+  const seg = source.slice(idx, idx + 700);
+  // 2026-12-20：按标签认领回来的 Running 实例属于另一笔已付款订单，跳过这道付款门（用户批准的续跑认领）。
+  assert.match(seg, /if \(prepaid && !adopted\) \{/, '付款校验不再要求先有 orderId，但认领的实例不走付款门');
+  assert.doesNotMatch(seg, /if \(prepaid && current\.orderId\)/);
+});
+
+test('设备接入失败通知脱敏、frpc 端口不越界、Linux CLI 指引与权限 cli-missing', () => {
+  const frpc = read('lib', 'agent', 'setup-frpc.js');
+  const notifyIdx = frpc.indexOf('async function notifyDeviceIssue');
+  const notifyBody = frpc.slice(notifyIdx, notifyIdx + 600);
+  assert.ok(notifyBody.includes('<IP>'), '通知前抹公网 IP');
+  assert.ok(notifyBody.includes('notifyAI(safe'), '脱敏后再发给 AI');
+  // nextPort 起始端口超过 65535 就回绕到 1024 重找，绝不算出 65536（守卫钉在函数开头这处，
+  // 不是 while 循环里那处回绕，否则删错一处仍会绿）。
+  assert.match(frpc, /let port = Math\.max\(\.\.\.used, LOCAL_PORT\) \+ 1;\s*\n\s*if \(port > PORT_MAX\) port = PORT_MIN;/, '起始端口回绕');
+  const regions = read('lib', 'agent', 'setup-regions.js');
+  assert.match(regions, /process\.platform === 'linux'/, 'Linux 给 Linux 指引');
+  const perm = read('lib', 'agent', 'setup-permissions.js');
+  assert.match(perm, /return 'cli-missing'/, '权限自检认出没装 CLI');
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  assert.ok(page.includes("check.code === 'cli-missing'"), '页面识别权限自检的 cli-missing');
+  assert.ok(page.includes('本机 CLI 还没装好，正在后台准备'), '页面给 cli-missing 专门文案');
+});
+
+test('CLI 与镜像并行预取、状态写入串行不互相覆盖', () => {
+  const prepare = read('lib', 'agent', 'setup-prepare.js');
+  assert.match(prepare, /Promise\.all\(\[ensureCli\(\), ensureImage\(\)\]\)/, '并行预取');
+  assert.match(prepare, /function patchSerial/, '状态写入串行');
+  assert.match(prepare, /await writeChain/, '返回前等写入落盘');
+});
+
+test('CLI 暂存名保留可执行扩展名，Windows 语义下不以 .tmp 收尾', async () => {
+  const { stagingCliPath } = await import('../lib/agent/setup-prepare.js');
+  const winTarget = path.join(HOME, 'tools', 'aliyun', 'aliyun.exe');
+  const winStaging = stagingCliPath(winTarget);
+  assert.equal(path.dirname(winStaging), path.dirname(winTarget), '暂存与正式文件同目录，rename 才是原子换名');
+  assert.match(winStaging, /\.exe$/, 'Windows 上 spawn 只认可执行扩展名，暂存名要以 .exe 收尾');
+  assert.doesNotMatch(winStaging, /\.tmp$/, '.tmp 结尾会让 cliWorks 永远 EPERM，预取永远不 ready');
+  assert.notEqual(path.basename(winStaging), 'aliyun.exe', '不能先落到正式名上，验过跑得起来才换名');
+  const posixStaging = stagingCliPath(path.join(HOME, 'tools', 'aliyun', 'aliyun'));
+  assert.doesNotMatch(posixStaging, /\.tmp$/, '其他平台也不再用 .tmp 收尾');
+});
+
+test('预取用暂存名验跑再换成正式名，失败路径清掉暂存文件', () => {
+  const prepare = read('lib', 'agent', 'setup-prepare.js');
+  assert.match(prepare, /const staging = stagingCliPath\(target\)/, '暂存名由同一个 helper 生成');
+  assert.match(prepare, /await cliWorks\(staging\)/, '要验的就是随后换到正式位置的那份');
+  assert.match(prepare, /await renameIntoPlace\(staging, target\)/, '验过才换成正式名');
+  assert.ok(prepare.indexOf('await cliWorks(staging)') < prepare.indexOf('await renameIntoPlace(staging, target)'), '先验跑再换名，顺序不能反');
+  assert.match(prepare, /finally \{\n\s*\/\/[^\n]*\n\s*fs\.rmSync\(staging, \{ force: true \}\)/, '失败或抛错都在 finally 里清暂存');
+});
+
+test('CLI 预取失败只通知不占部署 notice，换正式名短重试并给人话', () => {
+  const prepare = read('lib', 'agent', 'setup-prepare.js');
+  // notice 那一格只表示「当前这一步的失败原因」：预取是后台准备，失败写进去会挡住第八步推送与付款页自愈下单。
+  const cliNotify = prepare.split('\n').find((line) => line.includes('阿里云 CLI 自动下载失败'));
+  assert.ok(cliNotify, 'CLI 预取失败仍要通知盯流程的 AI');
+  assert.match(cliNotify, /notifyAI\(/, '原通知口不变');
+  assert.match(cliNotify, /\{ persist: false \}\)/, '只发消息，不落部署 notice');
+  assert.match(cliNotify, /不要为此调用部署口/, '不破坏原有的人话提示');
+  assert.match(cliNotify, /手动安装/, '仍告诉用户可以手动安装');
+  // 镜像预取是同一类后台准备，失败同样不能占「当前这一步的失败原因」。
+  const imageNotify = prepare.split('\n').find((line) => line.includes('系统镜像提前下载失败'));
+  assert.ok(imageNotify, '镜像预取失败仍要通知盯流程的 AI');
+  assert.match(imageNotify, /\{ persist: false \}\)/, '镜像预取失败也只发消息，不落部署 notice');
+  assert.match(imageNotify, /部署到镜像那一步会再试一次/, '不破坏原有的人话提示');
+  // 换正式名只对「目录不可写 / 文件被占用」这几类系统错误短重试，其它错误照原样抛。
+  assert.match(prepare, /RENAME_ATTEMPTS = 3/, '换名失败要短重试 3 次');
+  assert.match(prepare, /RENAME_INTERVAL_MS = 300/, '每次间隔 300ms');
+  assert.match(prepare, /RENAME_RETRY_CODES = \['EPERM', 'EBUSY', 'EACCES'\]/, '只重试这几类错误');
+  assert.match(prepare, /await renameIntoPlace\(staging, target\)/, '换正式名走带重试的 helper');
+  assert.match(prepare, /if \(attempt \+ 1 >= RENAME_ATTEMPTS\)/, '用满次数才放弃');
+  assert.match(prepare, /await sleep\(RENAME_INTERVAL_MS\)/, '两次重试之间等一拍');
+  const humanStart = prepare.indexOf('安装阿里云 CLI 失败');
+  const human = prepare.slice(humanStart, prepare.indexOf('原始错误', humanStart));
+  assert.ok(human.includes('插件工具目录写不进去'), '重试仍失败要给能照做的说明');
+  assert.ok(human.includes('安全软件占用'), '把被安全软件占用的情况说清楚');
+  assert.ok(human.includes('手动安装'), '给出手动安装这条退路');
+  assert.match(prepare, /原始错误：\$\{String\(error && error\.message/, '保留原始错误便于取证');
+});
+
+test('授权页终端保留预取与授权记录，付款确认和完成页回读不被跳过', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  const prepare = read('lib', 'agent', 'setup-prepare.js');
+  const oauth = read('lib', 'agent', 'aliyun-oauth.js');
+  // 预取日志：从下载到安装、镜像校验都要留痕，授权页才有「之前跑过什么」可看。
+  assert.match(prepare, /logs: Array\.isArray\(saved\.logs\)/, '预取状态要带日志数组');
+  assert.match(prepare, /开始下载系统镜像/, '要记开始下载');
+  assert.match(prepare, /下载完毕，正在解压/, '要记下载完毕');
+  assert.match(prepare, /阿里云 CLI 安装完毕/, '要记安装完毕');
+  assert.match(prepare, /系统镜像校验通过/, '要记镜像校验通过');
+  // 授权日志：拿到链接、等待、完成都要进同一份记录。
+  assert.match(oauth, /logs: \[\]/, '授权状态要带日志数组');
+  assert.match(oauth, /已获取授权链接，正在打开浏览器/, '要记拿到链接并打开');
+  assert.match(oauth, /授权完成，凭证已交给阿里云 CLI 自动管理/, '要记授权完成');
+  // 页面用终端框把两边日志按时间并起来显示。
+  assert.match(page, /const authLogs = \[\.\.\.prepareLogs, \.\.\.\(oauth\?\.logs \|\| \[\]\)\]/, '合并预取与授权日志');
+  assert.match(page, /title="准备与授权日志"/, '授权页有终端框');
+  // 下单完成后订单号回写以付款页为准；旧编号 6 会让 orderId 永远空着。
+  assert.match(page, /if \(orderId && stepRef\.current === 7\) patch\(\{ orderId \}\)/, '订单号回写认第 7 步');
+  // 部署完成进完成页前先读回本机状态，避免完成页拿旧值闪「还没同步」。
+  const doneAt = page.indexOf('第 8 步配置完成自动进第 9 步');
+  const doneSeg = page.slice(doneAt, doneAt + 900);
+  assert.match(doneSeg, /\/api\/relay\/agent\/setup-state/, '完成页前回读 setup 状态');
+  assert.match(doneSeg, /serverIp: saved\.serverIp/, '把服务器地址一起带进完成页');
+  // 权限没通过时给一句进去以后做什么，不只是一个控制台链接。
+  assert.match(page, /const PERMISSION_GUIDES/, '权限失败要有操作说明');
+  assert.match(page, /立即开通/, 'OSS 要写清立即开通');
+});
+
+test('权限自检加 CDT 公网流量开通，CDT 与 OSS 的开通示意图随包', () => {
+  const perms = read('lib', 'agent', 'setup-permissions.js');
+  // CDT 没进 CLI 产品表，走固定 endpoint + --force 的只读状态查询；返回 Enabled 才算开通。
+  assert.match(perms, /id: 'cdt'/, '权限检查要有 CDT');
+  assert.match(perms, /GetCdtInternetServiceStatus/, '查 CDT 公网流量开通状态');
+  assert.match(perms, /cdt-disabled/, '没开通要回可识别的失败');
+  assert.match(perms, /validate: \(stdout\)/, 'CDT 不能只看退出码，返回 Enabled=false 也要判失败');
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  assert.match(page, /cdt: \{ href: 'https:\/\/cdt\.console\.aliyun\.com\/overview'/, 'CDT 给控制台入口');
+  assert.match(page, /shotCdt/, 'CDT 引导图要接进页面');
+  assert.match(page, /shotOss/, 'OSS 引导图要接进页面');
+  // 根仓 docs 里的示意图只有私有仓检出才有；公开仓独立检出时跳过这条跨仓对账。
+  const assets = path.join(ROOT, '..', 'docs', 'aliyun-setup-assets');
+  if (fs.existsSync(assets)) {
+    assert.ok(fs.existsSync(path.join(assets, '31-CDT升级状态.png')), 'CDT 示意图文件要随包');
+    assert.ok(fs.existsSync(path.join(assets, '32-OSS立即开通.jpg')), 'OSS 示意图文件要随包');
+  }
+  const guide = read('config', 'agent-presets', 'standard', 'skills', 'dsh-mobile-kb', 'references', 'aliyun-cn-1g-frp-guide.md');
+  assert.match(guide, /七个产品的只读权限自检/, '教程同步七项权限');
+  assert.match(guide, /CDT 控制台.*一键升级/, '教程写清 CDT 升级入口');
+});
+
+test('盯流程通知发不出去时自动重建一次会话再补发', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  assert.match(page, /const autoRelaunched = useRef\(false\)/, '只自动救一次');
+  const idx = page.indexOf('const recoverAiLink');
+  const seg = page.slice(idx, idx + 900);
+  assert.match(seg, /launchConversation\(true\)/, '自动重建会话');
+  assert.match(seg, /manual: true/, '重建后补发通知');
+});
+
+test('文档：真实搭建的反馈不算连通性探测、六步与 step id 对齐、付款后自续跑', () => {
+  const guide = read('config', 'agent-presets', 'standard', 'skills', 'dsh-mobile-kb', 'references', 'aliyun-cn-1g-frp-guide.md');
+  assert.match(guide, /不是连通性测试或自动探测/, '讲清反馈契约');
+  assert.match(guide, /## 脚本的六步（对应 action:complete 的 step id）/);
+  assert.match(guide, /检测到付款后脚本自动继续往下跑/);
+  assert.match(guide, /在有货可用区新建一个，不用你去控制台/);
+});
+
+test('续跑文案写清 POST 要带 Content-Type: application/json 与 body {}', () => {
+  for (const file of ['setup-notify.js', 'setup-deploy.js']) {
+    const lines = read('lib', 'agent', file).split('\n').filter((line) => line.includes('一键搭建流程有更新'));
+    assert.ok(lines.length > 0, `${file} 要有续跑通知文案`);
+    for (const line of lines) {
+      assert.match(line, /Content-Type: application\/json/, `${file} 的通知要写清 JSON 头`);
+      assert.match(line, /body \{\}/, `${file} 的通知要写清 body {}`);
+    }
+  }
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  assert.doesNotMatch(page, /空 body POST/, '启动首句不再只说「空 body POST」');
+  const guide = read('config', 'agent-presets', 'standard', 'skills', 'dsh-mobile-kb', 'references', 'aliyun-cn-1g-frp-guide.md');
+  assert.doesNotMatch(guide, /空 body/, '教程不再只说「空 body」');
+  assert.ok((guide.match(/Content-Type: application\/json/g) || []).length >= 3, '教程三处续跑都要写清 JSON 头');
+});
+
+test('AI 实时感知进度：页面推进主动报进度，盯流程会话收得到', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  // 页面 step 往前推进时主动 POST 进度，只在本轮会话建好后、同一 step 只报一次。
+  assert.match(page, /action: 'progress', step: state\.step/, '页面报进度');
+  assert.match(page, /reportedStep\.current >= state\.step/, '同一步只报一次');
+  assert.match(page, /sessionCreatedHere\.current[\s\S]{0,120}state\.sessionId/, '只在本轮会话报');
+  assert.match(page, /进度是实时推给你的/, '首句告诉 AI 进度会推来');
+  // 后端有 progress 分支，按 step 固定 requestId 去重，不写失败通道 notice。
+  const deploy = read('lib', 'agent', 'setup-deploy.js');
+  assert.match(deploy, /body\.action === 'progress'/, '后端认 progress');
+  assert.match(deploy, /panel-setup-progress:/, '按 step 固定 id 去重');
+  const idx = deploy.indexOf("body.action === 'progress'");
+  const seg = deploy.slice(idx, idx + 700);
+  assert.doesNotMatch(seg, /writeNotice|patch\(/, '进度不写失败通道');
+  const guide = read('config', 'agent-presets', 'standard', 'skills', 'dsh-mobile-kb', 'references', 'aliyun-cn-1g-frp-guide.md');
+  assert.match(guide, /进度更新：用户已走到第 N 步/, 'guide 说明进度推送');
+});
+
+test('同机 agent 模块用 require 加载，dev reload 能真正换掉而不是吃旧 ESM 缓存', () => {
+  const mountAll = read('lib', 'agent', 'mount-all.js');
+  // 根因：静态 import 的 ESM 子模块不进 require.cache，外壳 evictCommonJsTree 清不到，
+  // 于是 reload 报成功、agent 口却还是旧实现。改成 createRequire 后子模块进 require.cache 可被清。
+  assert.match(mountAll, /createRequire/, '用 createRequire 加载 agent 子模块');
+  assert.match(mountAll, /require\('\.\/setup-billing\.js'\)/, '凭证校验模块走 require');
+  assert.doesNotMatch(mountAll, /^import \{ registerAgentBillingRoutes \}/m, '不再静态 import 子模块');
+});
+
+test('陈旧的 done（本轮无任何云侧产物）要清掉，付款页生成订单才不会看似没反应', () => {
+  const source = read('lib', 'agent', 'setup-deploy.js');
+  assert.match(source, /function isStaleDone/, '要有陈旧 done 判据');
+  assert.match(source, /!setup\.instanceId && !setup\.serverIp && !setup\.orderId/, '三样本轮产物都没有才算陈旧');
+  assert.match(source, /function resetStaleDeploy/, '要有清陈旧状态的函数');
+  // 下单和自动续跑两个入口都要在开头处理陈旧 done。
+  const orderIdx = source.indexOf('async function driveToOrder');
+  const orderBody = source.slice(orderIdx, orderIdx + 300);
+  assert.match(orderBody, /if \(isStaleDone\(start\)\) start = resetStaleDeploy\(\)/, '下单入口要清陈旧 done');
+  const driveIdx = source.indexOf('async function driveToCompletion');
+  const driveBody = source.slice(driveIdx, driveIdx + 300);
+  assert.match(driveBody, /if \(isStaleDone\(start\)\) start = resetStaleDeploy\(\)/, '续跑入口要清陈旧 done');
+});
+
+test('前端下单前先清陈旧 done：部署说完成但本轮无产物就 reset 再下单', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  const idx = page.indexOf('const startOrder');
+  const body = page.slice(idx, idx + 1400);
+  // 下单前读部署状态 + 真实 setup 状态（云侧字段页面自己不写，必须读后端）。
+  assert.ok(body.includes("apiGet<{ ok: boolean; state?: { status?: string } }>('/api/relay/agent/setup-deploy'"), '读部署状态');
+  assert.ok(body.includes("instanceId?: string"), '读真实 setup 状态（云侧字段）');
+  // 判据：done 且 instanceId/serverIp/orderId 全空。
+  assert.match(body, /status === 'done'/, '看 done');
+  assert.match(body, /!s\.instanceId && !s\.serverIp && !s\.orderId/, '三样本轮产物都没有');
+  // 命中就先 reset，再走原来的 order。
+  assert.match(body, /if \(stale\) \{/, '命中陈旧');
+  assert.match(body, /action: 'reset'/, '先 reset');
+  const orderAt = body.indexOf("action: 'order'");
+  const resetAt = body.indexOf("action: 'reset'");
+  assert.ok(resetAt >= 0 && resetAt < orderAt, 'reset 必须在 order 之前');
+});
+
+test('付款页部署停在 idle 但实例没建时自动续推下单，不让日志停住订单空着', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  assert.ok(page.includes('lastAutoOrderKick'), '要有自愈防抖标记');
+  // 轮询拿到状态后的自愈判据：包年包月 + idle + instance 未 done + 无 error/notice + 不在下单中。
+  const idx = page.indexOf('// 自愈：付款页包年包月');
+  const seg = page.slice(idx, idx + 600);
+  assert.match(seg, /state\.step === 7 && state\.billing === 'five-years' && status === 'idle'/, '付款页包年包月且 idle');
+  assert.match(seg, /s\.id === 'instance' && s\.status === 'done'/, '实例还没建才续推');
+  assert.match(seg, /!reply\.state\.error && !reply\.state\.notice/, '无报错才续推');
+  assert.match(seg, /!orderRequested\.current/, '不在下单进行中');
+  assert.match(seg, /Date\.now\(\) - lastAutoOrderKick\.current > 10_000/, '10 秒防抖');
+  assert.match(seg, /void startOrder\(\)/, '续推下单');
+});
+
+test('主账号授权的版本门槛与 RAM 应用前置：准备口与授权口同一门槛，文档无旧截图残留', () => {
+  const prepare = read('lib', 'agent', 'setup-prepare.js');
+  const cliWorksIdx = prepare.indexOf('function cliWorks');
+  const cliWorksBody = prepare.slice(cliWorksIdx, prepare.indexOf('\n}', cliWorksIdx));
+  assert.match(cliWorksBody, /versionAtLeast\(String\(stdout \|\| stderr \|\| ''\), MIN_VERSION\)/, 'cliWorks 要用同一版本门槛判定，低版本继续下载升级');
+  assert.doesNotMatch(cliWorksBody, /resolve\(true\)/, '不能退化成「能跑就 ready」');
+  assert.match(prepare, /MIN_VERSION/, '门槛从授权口导入，不另写一份');
+  const oauth = read('lib', 'agent', 'aliyun-oauth.js');
+  assert.match(oauth, /staleIfNeeded/, 'GET 口认领陈旧态，避免前端恢复 awaiting 后卡死');
+  assert.match(oauth, /generation/, '状态带代次，旧进程回调不覆盖新一轮');
+  // 没有图形浏览器的宿主（反馈 5537）会显式传 --no-browser 让用户把回调贴回来；
+  // 默认那条路（页面点开始授权）仍然只是打开浏览器登录同意，不能无条件带上这个参数。
+  assert.match(oauth, /if \(noBrowser\) args\.push\('--no-browser'\)/, '默认浏览器模式不带 --no-browser，只有无浏览器宿主才带');
+  assert.match(oauth, /Default Region Id/i, 'stdin 按 CLI 提示分阶段喂，地域等提示出现才喂');
+  assert.match(oauth, /Default Language/i, '语言等提示出现才喂');
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  assert.match(page, /登录并点同意/, '页面只引导登录点同意');
+  assert.doesNotMatch(page, /贴到下面提交|提交授权结果/, '不让用户复制粘贴回调链接');
+  assert.match(page, /未被授权/, '页面给 RAM OAuth 应用未安装的前置提示');
+  const guide = read('config', 'agent-presets', 'standard', 'skills', 'dsh-mobile-kb', 'references', 'aliyun-cn-1g-frp-guide.md');
+  assert.doesNotMatch(guide, /第 11 张图/, 'RAM 截图流程已删，教程不能再说第 11 张图');
+  assert.match(guide, /未被授权/, '教程也要给 RAM 应用前置指引');
+});
+
+test('本机部署状态被清理后不再自动开跑，点「继续配置」才重新开始', () => {
+  const page = read('React', 'src', 'components', 'AISetupPage.tsx');
+  // 判据：轮询见过非空态之后又读到干净空态（idle、无 error/notice、步骤全 pending、代次 0）。
+  const readIdx = page.indexOf('const fetchState');
+  const fetch = page.slice(readIdx, readIdx + 1600);
+  assert.match(fetch, /const empty = status === 'idle' && !reply\.state\.error && !reply\.state\.notice/, '干净空态要无报错');
+  assert.match(fetch, /\(Number\(reply\.state\.generation\) \|\| 0\) === 0/, '代次 0 才算没跑过');
+  assert.match(fetch, /steps\.every\(\(step\) => step\.status === 'pending'\)/, '干净空态要求步骤全 pending');
+  assert.match(fetch, /if \(deploySeenLiveRef\.current\) deployCleanedRef\.current = true/, '见过非空态才算被清理');
+  assert.match(fetch, /deployCleanedRef\.current = false/, '收到非空态要复位');
+  // 自动开跑分支必须先看清理标记，否则删掉的文件会被页面的自动 POST 写回来。
+  const autoIdx = page.indexOf('// 进第 8 步就自动开跑');
+  assert.ok(autoIdx > 0, '自动开跑入口还在');
+  const auto = page.slice(autoIdx, autoIdx + 500);
+  assert.match(auto, /if \(deployCleanedRef\.current\) return/, '本机状态被清理后不许自动开跑');
+  // 「重新走一遍」复位标记，重新开始仍按设计自动跑。
+  const restartIdx = page.indexOf('const restart = async');
+  const restart = page.slice(restartIdx, restartIdx + 1600);
+  assert.match(restart, /deploySeenLiveRef\.current = false/, '重新走一遍复位「见过非空态」');
+  assert.match(restart, /deployCleanedRef\.current = false/, '重新走一遍复位清理标记');
+  // 停下来要给用户一句能照着做的说明。
+  assert.match(page, /本机状态已被清理，点「继续配置」才会重新开始。/);
+});
+
+/** 路由测试专用：编译独立模块；续跑入口只走到陈旧 done 清态，不碰 CLI / 云资源。 */
+function loadDeployForRoute() {
+  const filename = path.join(__dirname, '..', 'lib', 'agent', 'setup-deploy.js');
+  const mod = new Module(filename, module);
+  mod.filename = filename;
+  mod.paths = Module._nodeModulePaths(path.dirname(filename));
+  mod._compile(fs.readFileSync(filename, 'utf8'), filename);
+  return mod.exports;
+}
+
+function writeStaleDoneState() {
+  fs.writeFileSync(DEPLOY_FILE, JSON.stringify({
+    status: 'done', step: 8,
+    steps: STEP_IDS.map((id) => ({ id, label: id, status: 'done' })),
+    error: '', notice: '', updatedAt: 1, generation: 7,
+  }));
+  fs.writeFileSync(path.join(HOME, 'mobile-setup-state.json'), JSON.stringify({ step: 0 }));
+}
+
+function routeRequest(raw) {
+  const req = new EventEmitter();
+  req.method = 'POST';
+  process.nextTick(() => {
+    req.emit('data', Buffer.from(raw));
+    req.emit('end');
+  });
+  return req;
+}
+
+function routeResponse() {
+  return {
+    status: 0,
+    payload: null,
+    writeHead(status) { this.status = status; },
+    end(raw) { this.payload = JSON.parse(String(raw)); },
+  };
+}
+
+function mountDeployForRoute(mod) {
+  let handler = null;
+  const sent = [];
+  mod.registerAgentDeployRoutes({
+    registerRoute: (entry) => { handler = entry.handler; },
+    localOnly: (_methods, fn) => fn,
+    readJson: async () => { throw new Error('路由不该再读已解开的请求体'); },
+    sendJson: (_res, status, payload) => { sent.push({ status, payload }); },
+    ctx: {},
+  });
+  return { handler, sent };
+}
+
+test('部署口：请求体语法错回 400，不触发 driveToCompletion', async () => {
+  writeStaleDoneState();
+  const before = fs.readFileSync(DEPLOY_FILE, 'utf8');
+  const { handler, sent } = mountDeployForRoute(loadDeployForRoute());
+
+  await handler(routeRequest('{"action" "order"}'), routeResponse());
+
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].status, 400);
+  assert.equal(sent[0].payload.ok, false);
+  assert.match(sent[0].payload.error.message, /合法 JSON/);
+  assert.equal(fs.readFileSync(DEPLOY_FILE, 'utf8'), before, '语法错不能把 done 重置成 idle');
+});
+
+test('部署口：信封守卫解出的 rawBody 语法错同样回 400', async () => {
+  writeStaleDoneState();
+  const before = fs.readFileSync(DEPLOY_FILE, 'utf8');
+  const { handler, sent } = mountDeployForRoute(loadDeployForRoute());
+
+  await handler({ method: 'POST', rawBody: Buffer.from('{"action" cancel}') }, routeResponse());
+
+  assert.equal(sent[0].status, 400);
+  assert.equal(sent[0].payload.ok, false);
+  assert.equal(fs.readFileSync(DEPLOY_FILE, 'utf8'), before, 'rawBody 语法错也不能触发续跑');
+});
+
+test('部署口：合法空对象与空体仍走 driveToCompletion', async () => {
+  for (const raw of ['{}', '']) {
+    writeStaleDoneState();
+    const { handler, sent } = mountDeployForRoute(loadDeployForRoute());
+    await handler(routeRequest(raw), routeResponse());
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].status, 200, `请求体 ${JSON.stringify(raw)} 应走续跑`);
+    assert.equal(sent[0].payload.ok, true);
+    assert.equal(sent[0].payload.state.status, 'idle', '陈旧 done 应被清成新一轮 idle');
+    assert.match(sent[0].payload.state.notice, /页面还没走到付款这一步/, '续跑返回的页面门槛提示');
+  }
+});
+
+test('部署口：协议 v2 已解开的 req.body 对象照旧生效，不再读流', async () => {
+  writeStaleDoneState();
+  const { handler, sent } = mountDeployForRoute(loadDeployForRoute());
+
+  await handler({ method: 'POST', body: { action: 'reset' } }, routeResponse());
+
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].status, 200);
+  assert.equal(sent[0].payload.ok, true);
+  assert.equal(sent[0].payload.state.status, 'idle');
+  assert.ok(sent[0].payload.state.generation > 7, 'req.body 的 reset 必须真生效');
+});
+
+test.after(() => {
+  fs.rmSync(HOME, { recursive: true, force: true });
+});

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="referrer" content="no-referrer">
+  <title>工作区</title>
+  <link rel="stylesheet" href="app.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 4v6h-6m6-1a8.5 8.5 0 1 0-.7 7"/></symbol>
+    <symbol id="i-computer" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m2 5 8-1.2v7.5H2zm9.4-1.4L22 2v9.3H11.4zM2 12.7h8v7.5L2 19zm9.4 0H22V22l-10.6-1.6z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2.5 2.5H19a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 11h14"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M2.5 18V6a2 2 0 0 1 2-2h5L12 6.5h6a2 2 0 0 1 2 2V10M2.5 18l2.3-6.6A2 2 0 0 1 6.7 10H21a1 1 0 0 1 1 1.3l-2.6 7.3A2 2 0 0 1 17.5 20H4.1a1.6 1.6 0 0 1-1.6-2z"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M8 19.5a8.5 8.5 0 1 0-3.5-3.6L3 21zM12 8v7m-3.5-3.5h7"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="m15 3 6 6-2.6.6-4.5 4.6.3 3.4-7.8-7.8 3.4.3 4.6-4.5zM10.3 13.7 3 21"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+  <main id="app">
+    <section id="home" class="page" aria-label="工作区">
+      <header class="bar">
+        <button type="button" class="icon" id="close" aria-label="返回 Codeex"><svg><use href="#i-back"/></svg></button>
+        <h1>工作区</h1>
+        <button type="button" class="icon" id="searchToggle" aria-label="搜索工作区和对话" aria-expanded="false" aria-controls="searchBar"><svg><use href="#i-search"/></svg></button>
+        <button type="button" class="icon" id="refresh" aria-label="刷新工作区"><svg><use href="#i-refresh"/></svg></button>
+      </header>
+      <div class="device">
+        <button type="button" id="device" aria-expanded="false" aria-controls="routes">
+          <svg><use href="#i-computer"/></svg>
+          <strong id="computer" class="truncate">已配对的电脑</strong>
+          <span id="channel">正在连接</span>
+          <svg class="chevron"><use href="#i-down"/></svg>
+        </button>
+        <div id="routes" hidden></div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="服务">
+        <button type="button" role="tab" id="dsh" aria-controls="projects" aria-selected="true">DSH</button>
+        <button type="button" role="tab" id="codex" aria-controls="projects" aria-selected="false">Codex</button>
+      </div>
+      <div id="searchBar" hidden>
+        <label><svg><use href="#i-search"/></svg><input id="search" type="search" aria-label="搜索当前工作区和对话" placeholder="搜索工作区和对话" autocomplete="off"></label>
+        <button type="button" class="link" id="searchCancel">取消</button>
+      </div>
+      <div id="listNotice" role="status" class="notice" hidden></div>
+      <div id="projects" role="tabpanel" class="scroll" aria-labelledby="dsh">
+        <div class="empty">正在读取工作区…</div>
+      </div>
+    </section>
+    <section id="chat" class="page" aria-label="对话" hidden>
+      <header class="bar">
+        <button type="button" class="icon" id="back" aria-label="返回工作区"><svg><use href="#i-back"/></svg></button>
+        <div class="chatTitle">
+          <h1 class="truncate" id="chatName"></h1>
+          <div class="truncate" id="location"></div>
+        </div>
+        <button type="button" class="icon" id="reload" aria-label="刷新对话"><svg><use href="#i-refresh"/></svg></button>
+      </header>
+      <div id="messages" class="scroll">
+        <button type="button" class="link" id="older" hidden>加载更早的消息</button>
+        <div id="log"></div>
+        <div id="pending"></div>
+        <div id="preview" class="reply" hidden></div>
+        <div id="task" aria-live="polite" hidden></div>
+        <div id="decision" hidden></div>
+      </div>
+      <div id="chatNotice" role="status" class="notice" hidden></div>
+      <footer>
+        <button type="button" class="icon" id="bottom" aria-label="回到最新消息" hidden><svg><use href="#i-down"/></svg></button>
+        <div id="readonly" class="hint" hidden>这台设备只能查看对话</div>
+        <form id="composer">
+          <textarea rows="1" id="input" placeholder="发消息" aria-label="发消息"></textarea>
+          <button type="button" id="stop" class="icon" aria-label="停止任务" hidden><svg><use href="#i-stop"/></svg></button>
+          <button type="submit" id="send" class="icon" aria-label="发送" disabled><svg><use href="#i-up"/></svg></button>
+        </form>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

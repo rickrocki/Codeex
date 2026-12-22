@@ -1,0 +1,209 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+function ui() {
+  const module = {};
+  const js = fs.readFileSync(path.join(__dirname, '../android/src/drawer.js'), 'utf8');
+  vm.runInNewContext(js, module, { filename: 'drawer.js' });
+  return module;
+}
+
+const defaultId = 'aihub-local-codex';
+test('operation lines and heartbeat stay on the same device, conversation and message', async () => {
+  const mod = { AbortController, setTimeout, clearTimeout };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/activity.js'), 'utf8'), mod);
+  const { codeexActivityScope: scope, codeexAfterMessage: after, codeexProgressTime: clock } = mod;
+  const sessionId = 'codex-one';
+  const bubble = Object.freeze({ text: 'answer' });
+  assert.equal(scope([null, null, null, 'dsh'], bubble), bubble);
+  let state, value, request;
+  const hooks = [];
+  const react = {
+    createContext: () => ({ Provider: 'provider' }), Fragment: 'group',
+    createElement: (type, props, ...children) => ({ type, props, children }),
+    useContext: () => value, useEffect: fn => hooks.push(fn),
+    useState: initial => [initial === null ? state : initial, v => { state = v; }],
+  };
+  const api = {
+    headers: () => ({}), base: q => q, unwrap: r => r,
+    request: async (path, req) => {
+      request = req;
+      assert.match(path, /session\/head\?activity=1&sessionId=codex-one/);
+      return { version: 12, running: true, live: '正在思考', seq: 7,
+        items: [{ seq: 7, id: 'codex-turn-7', text: '运行了命令', live: '正在思考' }] };
+    },
+  };
+  const ui = { AppState: { currentState: 'active' }, Text: 'Text' };
+  const screen = scope([react, ui, api, sessionId, [{ seq: 7 }], true, true, { textMuted: '#888' }], bubble);
+  screen.type(screen.props);
+  const stop = hooks[1]();
+  await new Promise(resolve => setImmediate(resolve));
+  stop();
+  assert.equal(request.signal.aborted, true);
+  assert.ok(clock(api, sessionId, 5) > 5);
+  assert.equal(clock({}, sessionId, 5), 5);
+  assert.equal(clock(api, 'codex-two', 5), 5);
+  value = screen.type(screen.props).props.value;
+  const line = (id, sessionId) => {
+    const wrapped = after(bubble, { id, seq: 7 }, { sessionId });
+    assert.equal(wrapped.children[0], bubble);
+    const entry = wrapped.children[1];
+    return entry.type(entry.props);
+  };
+  assert.equal(line('codex-old-7', sessionId), null);
+  assert.equal(line('codex-turn-7', 'codex-two'), null);
+  assert.match(line('codex-turn-7', sessionId).children[0], /运行了命令\n.*正在思考/);
+  assert.equal(after(bubble, { seq: 7 }, { sessionId: 'dsh' }), bubble);
+});
+
+test('app updates open the Codeex update settings without any credentials or external URL', () => {
+  const args = ui().codeexOpenUpdates({Linking:{sendIntent:(...params)=>params}});
+  assert.equal(args[0],'app.codeex.mobile.UPDATES');
+  assert.equal(args[1].length,0);
+});
+test('tabs retain their header styling and respect a display cutout or split screen', () => {
+  const { codeexHeader } = ui();
+  const original = Object.freeze({ flexDirection: 'row' });
+  const normal = codeexHeader(original, { topInset: 26 });
+  assert.equal(normal[0], original);
+  assert.equal(normal[1].marginTop, 26);
+  assert.equal(codeexHeader(original, { topInset: 0 })[1].marginTop, 8);
+  assert.equal(codeexHeader(original, {})[1].marginTop, 8);
+});
+const id = defaultId + '-00000000-0000-4000-8000-000000000000';
+const rows = Object.freeze([
+  Object.freeze({ workspaceId: 'dsh', name: '共享项目', path: 'C:\\Projects\\app' }),
+  Object.freeze({ workspaceId: defaultId, name: '默认工作区' }),
+  Object.freeze({ workspaceId: id, name: '移动端开发', path: 'C:\\Projects\\app' }),
+  Object.freeze({ name: '默认工作区' }),
+]);
+const ids = arr => Array.from(arr, row => row.workspaceId);
+
+test('Android keeps explicit Codex project identity even when DSH shares its directory', () => {
+  const { codeexGroupKey: key } = ui();
+  const byPath = new Map();
+  for (const row of [rows[0], rows[2], rows[1]]) {
+    const group = key(byPath, rows[0].path, row);
+    assert.ok(group);
+    byPath.set(group, row);
+    assert.equal(key(byPath, rows[0].path, row), null);
+  }
+  assert.deepEqual([...byPath.keys()], [rows[0].path, id, defaultId]);
+});
+
+test('native flat drawer separates both default groups and does not leak prefix lookalikes', () => {
+  const { codeexDrawer: list } = ui();
+  assert.deepEqual(ids(list(rows, true, false)), [defaultId, id]);
+  assert.deepEqual(ids(list(rows, false, false)), ['dsh', undefined]);
+  assert.equal(list([{ workspaceId: defaultId + 'backup' }], true, false).length, 0);
+  assert.equal(list(undefined, false, false), undefined);
+  assert.equal(list(null, true, true), null);
+});
+
+test('device order, empty devices, session order and immutable snapshots survive tab switches', () => {
+  const { codeexDrawer: list } = ui();
+  const all = Object.freeze([Object.freeze({ deviceId: 'A', groups: rows }),
+    Object.freeze({ deviceId: 'B', groups: [rows[0]] })]);
+  const a = list(all, true, true);
+  assert.deepEqual(Array.from(a, d => d.deviceId), ['A']);
+  assert.deepEqual(ids(a[0].groups), [defaultId, id]);
+  assert.equal(a[0].groups[1], rows[2]);
+  assert.equal(all[0].groups.length, 4);
+  for (let i = 0; i < 2000; i++) {
+    assert.equal(list(all, true, true), a);
+    assert.equal(list(all, false, true)[1].groups[0], rows[0]);
+  }
+  const changed = [{ ...all[0], groups: rows.slice(0, 2) }];
+  assert.deepEqual(ids(list(changed, true, true)[0].groups), [defaultId]);
+});
+
+test('independently paired instances never create an empty twin in the other tab', () => {
+  const { codeexDrawer: list, codeexFlat } = ui();
+  const pair = [{ deviceId: 'host-a', name: 'LAPTOP', groups: [rows[0], rows[3]] },
+    { deviceId: 'host-b', name: 'Codex · LAPTOP', groups: [rows[1], rows[2]] }];
+  for (const codex of [true, false]) {
+    const wanted = Number(codex);
+    const filtered = list(pair, codex, true);
+    assert.equal(codeexFlat([], filtered), filtered[0].groups);
+    assert.equal(codeexFlat(pair[1 - wanted].groups, filtered), filtered[0].groups);
+    assert.deepEqual(Array.from(list(pair, codex, true), d => d.deviceId), [pair[wanted].deviceId]);
+    assert.equal(list([pair[1 - wanted]], codex, true).length, 0);
+    const offline = pair.map(d => ({ ...d, online: false, groups: [] }));
+    assert.deepEqual(Array.from(list(offline, codex, true), d => d.deviceId), [pair[wanted].deviceId]);
+  }
+});
+
+test('a Codex-only phone starts on Codex and can still switch tabs after adding DSH', () => {
+  const { codeexSelected: select } = ui();
+  assert.equal(select(false, [], []), false);
+  const solo = [{ name:'Codex · LAPTOP', groups:[rows[1], rows[2]] }];
+  assert.equal(select(false, solo, []), true);
+  assert.equal(select(true, solo, []), false);
+  const both = [...solo, {name:'LAPTOP', groups:[rows[0]]}];
+  assert.equal(select(false, both, [rows[0]]), true);
+  assert.equal(select(true, both, [rows[1]]), false);
+  assert.equal(ui().codeexSelected(false, both, [rows[0]]), false);
+  assert.equal(ui().codeexSelected(false, null, [rows[1]]), true);
+  assert.equal(ui().codeexSelected(false, null, [rows[0]]), false);
+});
+
+test('native composer sends directly for Codex and respects the DSH setting', () => {
+  const { codeexImmediate: send } = ui();
+  assert.equal(send('codex-123', false), true);
+  assert.equal(send('other', false), false);
+  assert.equal(send('other', true), true);
+  assert.equal(send(undefined, false), false);
+});
+
+test('native device note distinguishes active LAN from configured relay, never displays credentials or paths', () => {
+  const { codeexRelayNote: note } = ui();
+  const report = { relayUrl: 'https://sample:example@relay.example.org:8443/route?hello=world#x' };
+  note({ instanceId: 'A' }, null, report);
+  const lan = { kind: 'lan' };
+  assert.equal(note({ deviceId: 'A' }, null, lan), '局域网直连 · 自建中继\nhttps://relay.example.org:8443');
+  assert.equal(note({ deviceId: 'B' }, null, lan), '局域网直连');
+  assert.equal(note({ deviceId: 'A' }, '离线', lan), '离线');
+  assert.equal(note({ deviceId: 'A' }, null, { kind: 'relay' }), '当前 · 自建中继\nhttps://relay.example.org:8443');
+  note({ instanceId: 'A' }, null, { relayUrl: null, relayUrls: [] });
+  assert.equal(note({ deviceId: 'A' }, null, lan), '局域网直连');
+});
+
+test('only real public route metadata marks a relay official', () => {
+  const { codeexRelayNote: note } = ui();
+  const url = 'https://relay.example.org';
+  const customRoutes = [{ transport: 'public', url }];
+  assert.equal(note({ customRoutes, baseUrl: url }, null, { kind: 'custom' }), '当前 · 官方中继\n' + url);
+  assert.equal(note({ customRoutes, baseUrl: url + '.test' }, null, { kind: 'relay' }), '当前 · 自建中继\n' + url + '.test');
+  assert.equal(note({ baseUrl: 'https://[2001:db8::1]:8443/route' }, null, { kind: 'relay' }),
+    '当前 · 自建中继\nhttps://[2001:db8::1]:8443');
+});
+
+test('public metadata survives projection and a new status clears outdated routes', () => {
+  const { codeexRelayNote: note } = ui();
+  const url = 'https://relay.example.org';
+  const route = { transport: 'public', url };
+  const active = { deviceId: 'A', baseUrl: url };
+  note(active, null, { relayUrl: url, customRoutes: [route] });
+  assert.equal(note(active, null, { kind: 'relay' }), '当前 · 官方中继\n' + url);
+  assert.match(note({ ...active, deviceId: 'B' }, null, { kind: 'relay' }), /自建中继/);
+  note(active, null, { relayUrl: null, relayConfiguredUrls: [url], customRoutes: [] });
+  assert.equal(note({ deviceId: 'A' }, null, { kind: 'lan' }), '局域网直连 · 自建中继\n' + url);
+  note({ ...active, relayUrl: url }, null, { relayUrl: null, relayUrls: [], remoteEnabled: false });
+  assert.equal(note({ deviceId: 'A' }, null, { kind: 'lan' }), '局域网直连');
+});
+
+test('only the incompatible x86_64 Google emulator omits the optional Go transports', () => {
+  const { codeexTunnel: tunnel } = ui();
+  const rn = { NativeModules: { DSHP2P: { id: 'p2p' }, DSHTailcat: { id: 'tailcat' } },
+    Platform: { constants: { Model: 'Phone' } } };
+  assert.equal(tunnel(rn, true), rn.NativeModules.DSHP2P);
+  assert.equal(tunnel(rn, false), rn.NativeModules.DSHTailcat);
+  rn.Platform.constants.Model = 'sdk_gphone64_x86_64';
+  assert.equal(tunnel(rn, true), undefined);
+  assert.equal(tunnel(rn, false), undefined);
+});

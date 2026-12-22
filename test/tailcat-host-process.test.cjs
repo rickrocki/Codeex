@@ -1,0 +1,305 @@
+// 2026-12-12：换代实例 ID 随启动配置下发并进入状态；关闭收净在途等待。
+// 2026-11-30：需求变为不接外部组件老形状，助手事件缺 peerKey 丢弃、密钥不齐抛错。
+// 身份重启、空状态与单 peer 收尾的真实 IPC 守卫。
+// 2026-12-06：助手被系统安全策略拦下时 spawn 的异步 error 要记进状态并重试，不能卡在「正在启动」。
+// 2026-12-07：新增助手 EFTYPE spawn 错误必须说成人话的断言。
+'use strict';
+
+/**
+ * 助手进程这条 IPC 的守卫：只盯「报上来的失败原因会不会被丢掉」这一条。
+ *
+ * 背景：助手起节点失败时会把底层原因（比如取 DERP 地图时 x509 证书校验失败）当 `error`
+ * 事件的 code 报上来，这类串很长。插件早先按「code 超过 64 字当脏数据丢掉」，于是真实原因
+ * 被吞、界面永远停在「正在启动」。这条把「长原因必须原样传到 onEvent」钉死。
+ */
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { test } = require('node:test');
+const { EventEmitter } = require('node:events');
+const { PassThrough, Writable } = require('node:stream');
+
+const { createTailcatHost, platformId, binaryName } = require('../lib/tailcat/host-process.cjs');
+
+/** 造一个假的助手可执行文件：吐一行给定 JSON、然后假装还在跑。 */
+function fakeHelper(jsonLine) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-tailcat-hp-'));
+  const file = path.join(dir, 'helper.sh');
+  fs.writeFileSync(file, `#!/bin/sh\nprintf '%s\\n' '${JSON.stringify(jsonLine)}'\nsleep 2\n`);
+  fs.chmodSync(file, 0o755);
+  return file;
+}
+
+test('助手报的失败原因是长串（x509 证书校验）时也要如实抛出来，不能因为超过 64 字被丢掉', async () => {
+  const code = 'fetching DERPMap for region -1: Get "https://tailcat.dev/derpmap.json": tls: failed to verify certificate: x509: certificate signed by unknown authority';
+  assert.ok(code.length > 64, '前提：这条原因本来就超过 64 字');
+  const helper = fakeHelper({ event: 'error', code });
+  const events = [];
+  const host = createTailcatHost({
+    localPort: 12345,
+    allowedClients: [`nodekey:${'a'.repeat(64)}`],
+    onEvent: (event) => events.push(event),
+    resolve: () => helper,
+  });
+  host.start();
+  try {
+    for (let i = 0; i < 60 && !events.some((event) => event.event === 'error'); i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    const err = events.find((event) => event.event === 'error');
+    assert.ok(err, '必须收到 error 事件，且不是空的');
+    assert.equal(err.code, code, '长错误串要原样传上来（不被 64 字上限吞掉）');
+    assert.equal(host.status().ready, false);
+  } finally {
+    await host.close();
+  }
+});
+
+/** 起一个假助手，等一类事件出现（最多 3 秒），返回收到的那条。 */
+async function firstEvent(jsonLine, kind) {
+  const helper = fakeHelper(jsonLine);
+  const events = [];
+  const host = createTailcatHost({
+    localPort: 12345,
+    allowedClients: [],
+    onEvent: (event) => events.push(event),
+    resolve: () => helper,
+  });
+  host.start();
+  try {
+    for (let i = 0; i < 60 && !events.some((event) => event.event === kind); i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  } finally {
+    await host.close();
+  }
+  return events.find((event) => event.event === kind);
+}
+
+test('一台电脑接多台手机之后，事件里的 peerKey 要能穿过来（否则插件分不清是哪台）', async () => {
+  // 这一层的白名单是**严格**的：多一个键就整条当脏数据丢掉。多台手机之后助手会在
+  // `p2pReady` / `p2pStatus` 里多带一个 `peerKey`（手机公钥），插件据此把状态路由到
+  // 对应那台。白名单不认这一格的话，事件在**进程这一层**就被丢了 —— 会话永远收不到，
+  // 表现是「手机来会合了、电脑也起来了，面板却一直是空的」。
+  const ready = await firstEvent({ event: 'p2pReady', url: 'http://x', candidates: [], peerKey: 'phone-a' }, 'p2pReady');
+  assert.ok(ready, '带 peerKey 的 p2pReady 必须穿过来');
+  assert.equal(ready.peerKey, 'phone-a');
+
+  const state = await firstEvent({
+    event: 'p2pStatus', running: true, url: 'http://x', path: 'direct', active: true, detail: '', candidates: [], peerKey: 'phone-a',
+  }, 'p2pStatus');
+  assert.ok(state, '带 peerKey 的 p2pStatus 必须穿过来');
+  assert.equal(state.peerKey, 'phone-a');
+});
+
+test('需求变为不接外部组件老形状：不带 peerKey 的 p2p 事件要丢弃，不再猜落点', async () => {
+  // 老助手的事件没有 peerKey，早先退回「最近会合那台 / 匿名槽」。现在缺标识就丢，
+  // 插件不会把老助手的状态路由到哪台手机。
+  const ready = await firstEvent({ event: 'p2pReady', url: 'http://x', candidates: [] }, 'p2pReady');
+  assert.equal(ready, undefined, '缺 peerKey 的 p2pReady 必须丢掉');
+
+  const state = await firstEvent({
+    event: 'p2pStatus', running: true, url: 'http://x', path: 'waiting', active: false, detail: '', candidates: [],
+  }, 'p2pStatus');
+  assert.equal(state, undefined, '缺 peerKey 的 p2pStatus 必须丢掉');
+
+  const stopped = await firstEvent({ event: 'p2pStopped' }, 'p2pStopped');
+  assert.equal(stopped, undefined, '缺 peerKey 的 p2pStopped 必须丢掉');
+});
+
+test('需求变为不接外部组件老形状：密码学桥缺私钥 / 公钥必须抛错，不写空实现', async () => {
+  const host = createTailcatHost({ localPort: 12345, resolve: () => 'helper' });
+  assert.throws(() => host.startP2P({ privateKey: `privkey:${'a'.repeat(64)}` }), /公钥或私钥缺失/);
+  assert.throws(() => host.startP2P({ peerKey: 'phone-a' }), /公钥或私钥缺失/);
+  assert.throws(() => host.stopP2P(), /缺少对端公钥/);
+  await host.close();
+});
+
+test('给这两个事件开的口子不能变成「什么都收」（别的键照旧算脏数据）', async () => {
+  // 放宽成「随便多一个键」的话，这一层用来挡脏数据的作用就没了：stdout 是私有 IPC，
+  // 一个多出来的键意味着要么助手的版本与插件对不上、要么有东西在往里写。
+  const polluted = await firstEvent({
+    event: 'p2pStatus', running: true, url: 'http://x', path: 'direct', active: true, detail: '', candidates: [], peerKey: 'phone-a', extra: 'nope',
+  }, 'p2pStatus');
+  assert.equal(polluted, undefined, '多出 peerKey 之外的键必须整条丢掉');
+});
+
+
+function processFixture() {
+  const proc = new EventEmitter();
+  proc.exitCode = null;
+  proc.stdout = new PassThrough();
+  proc.commands = [];
+  proc.stdin = new Writable({ write(chunk, _encoding, done) {
+    proc.commands.push(JSON.parse(String(chunk))); done();
+  } });
+  proc.reply = value => proc.stdout.write(`${JSON.stringify(value)}\n`);
+  proc.kill = () => { proc.exitCode = 1; proc.emit('exit', 1); };
+  proc.stdin.on('finish', proc.kill);
+  return proc;
+}
+
+test('助手被系统安全策略拦截：spawn 的异步 error 要记进状态、running 落回假并安排重试', async t => {
+  // Windows 智能应用控制 / AppLocker / Defender 拦 CreateProcess：spawn 不抛同步异常，
+  // 失败走 libuv 的 error 事件，Node 只发 error/close 不发 exit。早先这里挂的是空处理器，
+  // 失败句柄留在 child 上，既不报错也不重拉，面板于是永远停在「正在启动」。
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const children = [];
+  const host = createTailcatHost({
+    localPort: 12345,
+    resolve: () => 'helper',
+    onEvent: () => {},
+    spawn: () => {
+      const proc = processFixture();
+      proc.pid = 4242;
+      children.push(proc);
+      return proc;
+    },
+  });
+  host.start();
+  assert.equal(children.length, 1);
+  assert.equal(host.status().running, true, '前提：句柄还在且没收到 error 时算运行中');
+
+  children[0].emit('error', Object.assign(new Error('spawn EPERM'), { code: 'EPERM' }));
+  const failed = host.status();
+  assert.ok(failed.error, 'spawn 失败原因必须进状态，不能停在「正在启动」却没有任何报错');
+  assert.match(failed.error, /被系统安全策略拦截/, 'Windows 权限拦截要说成人话');
+  assert.equal(failed.running, false, '失败的句柄不能冒充运行中');
+  assert.equal(failed.restarts, 1, '失败路径必须安排重试');
+
+  t.mock.timers.tick(1000);
+  assert.equal(children.length, 2, '退避到点后要真的重新拉起');
+  children[1].exitCode = 1; // 假进程不必走 close 的 3 秒强杀定时器
+  await host.close();
+});
+
+test('助手 EFTYPE：旧系统不支持二进制格式要说成人话，不给原始 errno', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const children = [];
+  const host = createTailcatHost({
+    localPort: 12345,
+    resolve: () => 'helper',
+    onEvent: () => {},
+    spawn: () => {
+      const proc = processFixture();
+      proc.pid = 4242;
+      children.push(proc);
+      return proc;
+    },
+  });
+  host.start();
+  children[0].emit('error', Object.assign(new Error('spawn EFTYPE'), { code: 'EFTYPE' }));
+  const failed = host.status();
+  assert.match(failed.error, /系统版本|架构/, '要点明是系统版本或架构不支持');
+  assert.match(failed.error, /Win10/, '要给「Win10+ 才能跑」这种能照着判断的例子');
+  assert.doesNotMatch(failed.error, /^启动助手失败：spawn EFTYPE$/, '不能只剩原始报错');
+  assert.equal(failed.running, false);
+  children[0].exitCode = 1;
+  await host.close();
+});
+
+test('重启使用存储当前身份和名单，单peer停止带公钥，老空状态被丢弃', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const children = [];
+  const events = [];
+  const state = { identity: null, allowed: [] };
+  const host = createTailcatHost({ localPort: 19000, state: null, allowedClients: [],
+    readState: () => state, resolve: () => 'helper',
+    spawn: () => { const proc = processFixture(); children.push(proc); return proc; },
+    onEvent: event => { events.push(event); if (event.event === 'persist') host.ack(event.id, true); },
+  });
+  host.start();
+  children[0].reply({ event: 'persist', id: '1', state: 'identity-a', allowedClients: ['old'] });
+  state.identity = 'identity-a'; state.allowed = ['new']; host.setAllowed(['new']);
+  children[0].kill(); t.mock.timers.tick(1000);
+  assert.equal(children.length, 2);
+  assert.equal(children[1].commands[0].state, 'identity-a');
+  assert.deepEqual(children[1].commands[0].allowedClients, ['new']);
+  host.stopP2P('phone-b');
+  assert.deepEqual(children[1].commands.at(-1), { command: 'p2pStop', p2pPeerKey: 'phone-b' });
+  children[1].reply({ event: 'p2pStopped', peerKey: 'phone-b' });
+  // 需求变为不接外部组件老形状：老助手只回 running:false 的空状态不再补齐，整条丢。
+  children[1].reply({ event: 'p2pStatus', running: false });
+  assert.ok(events.some(event => event.event === 'p2pStopped' && event.peerKey === 'phone-b'));
+  // 2026-12-18 改判据：这条就是「空隧道表」（助手一条隧道都没有，没有对端可写 peerKey）。
+  // 插件要靠它收回上一代那张表，不能再整条丢掉。
+  assert.ok(events.some(event => event.event === 'p2pStatus' && event.running === false), '空表状态必须穿过来');
+  await host.close();
+});
+
+test('空隧道表的两代形状都要穿过来；在跑的状态缺 peerKey 仍丢', async t => {
+  // 助手崩溃重拉之后表是空的，它只能发一条 running:false 的状态：没有对端就没有 peerKey。
+  // 这是插件收回上一代那张「直连·已打通」的唯一入口，整条丢掉就永远没有回收入口。
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const children = [];
+  const events = [];
+  const host = createTailcatHost({ localPort: 12345, state: null, allowedClients: [],
+    resolve: () => 'helper',
+    spawn: () => { const proc = processFixture(); children.push(proc); return proc; },
+    onEvent: (event) => { events.push(event); },
+  });
+  host.start();
+  // 新版形状：七格里少 peerKey，其余照报。
+  children[0].reply({ event: 'p2pStatus', running: false, url: '', path: 'unknown', active: false, detail: '', candidates: [] });
+  // 更老的一代：只报 running:false。
+  children[0].reply({ event: 'p2pStatus', running: false });
+  assert.equal(events.filter((event) => event.event === 'p2pStatus').length, 2, '两代空表形状都要收');
+  // 有对端在跑的状态缺 peerKey 仍要丢：那才是不猜落点的老规矩。
+  children[0].reply({ event: 'p2pStatus', running: true, url: 'http://x', path: 'direct', active: true, detail: '', candidates: [] });
+  assert.equal(events.filter((event) => event.event === 'p2pStatus').length, 2, '在跑的状态缺 peerKey 必须丢');
+  await host.close();
+});
+
+test('Windows ARM64 有独立平台包，助手文件名按 .exe 走', () => {
+  // 平台白名单漏掉 win32-arm64，就会把 ARM64 的 Windows 误判成「没装助手」——P2P/Tailcat
+  // 都起不来。这条把平台 id 与文件名钉死：改坏平台表或退回只认 win32-x64 都要红。
+  assert.equal(platformId('win32', 'arm64'), 'win32-arm64', 'Win ARM64 必须有自己的平台 id');
+  assert.equal(platformId('win32', 'x64'), 'win32-x64');
+  assert.equal(platformId('win32', 'ia32'), undefined, '32 位仍不支持');
+  assert.equal(binaryName('win32-arm64'), 'dsh-tailcat-host.exe');
+  assert.equal(binaryName('win32-x64'), 'dsh-tailcat-host.exe');
+  assert.equal(binaryName('linux-arm64'), 'dsh-tailcat-host');
+});
+
+test('换代实例 ID 随启动配置下发，同一把身份密钥不随代次重造', () => {
+  let proc;
+  const host = createTailcatHost({
+    localPort: 12345, state: 'persisted-identity', allowedClients: [], instanceId: 'gen-7',
+    resolve: () => 'helper',
+    spawn: () => {
+      proc = processFixture();
+      proc.pid = 1234;
+      return proc;
+    },
+  });
+  host.start();
+  const config = proc.commands[0];
+  assert.ok(config, '助手要拿到首行启动配置');
+  assert.equal(config.instanceId, 'gen-7', '进程代次随配置下发，助手据此认出是哪一代');
+  assert.equal(config.state, 'persisted-identity', '密钥保持持久化那份，不按代次换新');
+  assert.equal(host.status().instanceId, 'gen-7');
+});
+
+test('换代关闭时收净重拉定时器，不留后台任务', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const children = [];
+  const host = createTailcatHost({
+    localPort: 12345,
+    resolve: () => 'helper',
+    onEvent: () => {},
+    spawn: () => {
+      const proc = processFixture();
+      proc.pid = 4242;
+      children.push(proc);
+      return proc;
+    },
+  });
+  host.start();
+  children[0].emit('error', Object.assign(new Error('spawn EPERM'), { code: 'EPERM' }));
+  assert.equal(host.status().restarts, 1, '前提：失败已安排重拉');
+  await host.close();
+  t.mock.timers.tick(1000);
+  assert.equal(children.length, 1, '关闭后重拉定时器已收净，不再起新进程');
+});

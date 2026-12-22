@@ -1,0 +1,84 @@
+// 2026-12-15：交互终端 + OSC 8 控制码这段 usage 原文不再透传，翻成可操作中文。
+// 2026-11-29：permission denied 不再误报成设备名额满 / 管理员拒绝，单列本机目录不可写提示。
+// ZeroNews 登录报错分类：本机目录权限与控制台准入是两回事，其余分类行为保持原样。
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const { loginErrorHint, friendlyAuthError } = require('../lib/zeronews/login-error.cjs');
+
+const DENIED_ACTION = /请到控制台「关联客户端」检查/;
+
+test('permission denied 归到本机工作目录不可写，不再误报成设备未被允许接入', () => {
+  const denied = friendlyAuthError('denied');
+  for (const raw of ['permission denied', 'Permission denied', 'open /etc/zeronews failed: permission denied',
+    'mkdir: permission denied', 'permission_denied', 'EACCES: permission denied', 'cannot create directory']) {
+    const hint = friendlyAuthError(raw);
+    assert.match(hint, /工作目录不可写.*写权限|写权限.*工作目录不可写|本机.*工作目录不可写/, `${raw} 要提示本机目录权限`);
+    assert.notEqual(hint, denied, `${raw} 不能套用「设备未被允许」那句`);
+    assert.doesNotMatch(hint, DENIED_ACTION, `${raw} 不该把人支去控制台查名额`);
+  }
+  assert.match(loginErrorHint('permission denied'), /工作目录不可写/, '枚举入口也走同一句');
+});
+
+test('原有 denied 分类不变：仍说设备未被允许接入、去控制台查', () => {
+  for (const raw of ['denied', 'login denied by admin', 'DENIED']) {
+    const hint = friendlyAuthError(raw);
+    assert.match(hint, /未被允许接入/, `${raw} 保持原分类`);
+    assert.match(hint, DENIED_ACTION, `${raw} 保持原动作`);
+  }
+  assert.match(loginErrorHint('denied'), /未被允许接入/, '枚举 denied 不变');
+  assert.notEqual(friendlyAuthError('denied'), friendlyAuthError('permission denied'));
+});
+
+test('原有 quota / expired / invalid / failed 分类不变', () => {
+  assert.match(friendlyAuthError('client count limit reached for this plan'), /名额|一台设备/);
+  assert.match(loginErrorHint('quota_exceeded'), /名额|一台设备/);
+  assert.match(friendlyAuthError('login expired'), /过期/);
+  assert.match(loginErrorHint('expired'), /过期/);
+  assert.match(friendlyAuthError('invalid authtoken'), /重新复制|无效/);
+  assert.match(loginErrorHint('invalid'), /重新复制|无效/);
+  assert.match(loginErrorHint('failed'), /登录失败/);
+  assert.equal(friendlyAuthError('something unknown'), '', '认不出仍返回空串交给调用方');
+  assert.equal(loginErrorHint('something unknown'), '登录失败：something unknown', '枚举兜底原样带出');
+});
+
+test('客户端起不来（被系统拦）：归到启动失败可操作提示，且先于目录权限', () => {
+  for (const raw of ['could not start login', 'could not start login: EACCES: permission denied',
+    'An Application Control policy has blocked this file', 'could not start login: UNKNOWN: spawn ENOENT']) {
+    const hint = friendlyAuthError(raw);
+    assert.match(hint, /智能应用控制|启动失败|Cloudflare/, `${raw} 要提示系统拦 / 换快隧道`);
+    assert.doesNotMatch(hint, /工作目录不可写/, `${raw} 不能被当成目录权限`);
+  }
+  const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'zeronews', 'login-error.cjs'), 'utf8');
+  const atStart = source.indexOf('return HINTS.start;');
+  const atWorkdir = source.indexOf('return HINTS.workdir;');
+  assert.ok(atStart > 0 && atStart < atWorkdir, '启动失败分支必须排在目录权限之前');
+  const mutated = source.replace(/if \(\/could not start login[^\n]*HINTS\.start;/, '');
+  assert.doesNotMatch(mutated, /return HINTS\.start;/, '抹掉该分支后守卫必须转红');
+});
+
+test('变异证明：把 permission denied 分支还原成 denied，守卫必须转红', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'zeronews', 'login-error.cjs'), 'utf8');
+  assert.match(source, /return HINTS\.workdir;/, '本机目录提示要在分类表里');
+  const atWorkdir = source.indexOf('return HINTS.workdir;');
+  const atDenied = source.indexOf('return HINTS.denied;');
+  assert.ok(atWorkdir > 0 && atWorkdir < atDenied, '本机目录分支必须排在通用 denied 之前');
+  const mutated = source.replace(/if \(\/permission denied[^\n]*HINTS\.workdir;/, '');
+  assert.doesNotMatch(mutated, /return HINTS\.workdir;/, '抹掉该分支后守卫必须转红');
+});
+
+test('交互终端 usage 原文翻成中文提示，不再把整段英文甩给用户', () => {
+  const raw = '→ 请点击或复制下面登录 URL 链接 |8;;https://user.zeronews.cc/cli/login?code=abc \ Error: '
+    + 'login requires an interactive terminal; complete authorization in a Terminal session '
+    + 'Usage: zeronews login [flags] Flags: --client string Global Flags: --workdir string';
+  const hint = friendlyAuthError(raw);
+  assert.match(hint, /交互式终端|重新点|登录好/, '给出能照做的下一步');
+  assert.doesNotMatch(hint, /Usage:|interactive terminal|zeronews login \[flags\]/, '英文 usage 不许透传');
+  assert.match(loginErrorHint(raw), /交互式终端/, '枚举兜底入口也走同一句');
+  const source = fs.readFileSync(path.join(__dirname, '..', 'lib', 'zeronews', 'login-error.cjs'), 'utf8');
+  const mutated = source.replace(/if \(\/interactive terminal[^\n]*HINTS\.interactive;/, '');
+  assert.doesNotMatch(mutated, /return HINTS\.interactive;/, '抹掉该分支后守卫必须转红');
+});

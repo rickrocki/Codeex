@@ -1,0 +1,12 @@
+{
+  "name": "codeex-local",
+  "interface": { "displayName": "Codeex" },
+  "plugins": [
+    {
+      "name": "codeex",
+      "source": { "source": "local", "path": "./plugins/codeex" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

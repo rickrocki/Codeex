@@ -1,0 +1,144 @@
+{
+  "name": "dsh-mobile-plugin",
+  "private": true,
+  "aihubLocal": true,
+  "dshMobileExtensions": "extensions",
+  "dshMobileHostActions": [
+    {
+      "action": "workspace",
+      "description": "在已配对电脑的 Codex 和 DSH 工作区查看会话并发送指令"
+    }
+  ],
+  "version": "0.5.209",
+  "description": "Codeex 安卓客户端的电脑服务，Codex 和 DeepSeek Harness 各自配对，可选择不同中继。",
+  "license": "MIT",
+  "icon": "./icon.png",
+  "engines": {
+    "dsh": ">=0.2.0-0 || ^0.3.0-0"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "bin": {
+    "dsh-mobile-plugin": "host.js",
+    "dsh-mobile-plugin-pair": "lib/cli/pair.cjs"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "deepseek-harness-plugin",
+    "cordis-plugin",
+    "plugin",
+    "mobile",
+    "remote-control",
+    "headless",
+    "relay",
+    "tunnel",
+    "lan",
+    "android",
+    "ios"
+  ],
+  "files": [
+    "host.js",
+    "cordis.patch.yml",
+    "cordis.mobile-host.yml",
+    "config/**/*.yml",
+    "config/**/skills/**",
+    "lib/**/*.js",
+    "lib/**/*.cjs",
+    "lib/**/*.html",
+    "lib/**/package.json",
+    "native/**",
+    "dsh-mobile-credentials",
+    "locale/*.json",
+    "icon.png",
+    "skills/**",
+    "extensions/**",
+    "extension-registry/index.json",
+    "docs/extension-authoring.md",
+    "docs/chat-embed.md",
+    "docs/extension-distribution.md",
+    "docs/extension-balance-cutover.md",
+    "docs/extension-sample/**",
+    "README.md"
+  ],
+  "scripts": {
+    "test:codeex": "node --test --test-concurrency=2 test/codex-*.test.cjs",
+    "android:build": "python -B android/build_codeex.py",
+    "start": "node host.js",
+    "test": "node scripts/run-tests.mjs",
+    "test:failed": "node scripts/run-tests.mjs --failed",
+    "sync:author-docs": "node scripts/sync-author-docs.mjs",
+    "check:author-docs": "node scripts/sync-author-docs.mjs --check",
+    "release:check": "node scripts/preflight-release.mjs"
+  },
+  "dependencies": {
+    "bonjour-service": "1.4.4",
+    "qrcode": "1.5.4",
+    "ws": "8.23.2"
+  },
+  "optionalDependencies": {
+    "dsh-mobile-shell-darwin-arm64": "0.1.3",
+    "dsh-mobile-shell-darwin-x64": "0.1.3",
+    "dsh-mobile-shell-linux-arm64": "0.1.3",
+    "dsh-mobile-shell-linux-x64": "0.1.3",
+    "dsh-mobile-shell-win32-x64": "0.1.3",
+    "dsh-mobile-tailcat-darwin-arm64": "1.1.14",
+    "dsh-mobile-tailcat-darwin-x64": "1.1.14",
+    "dsh-mobile-tailcat-linux-arm64": "1.1.14",
+    "dsh-mobile-tailcat-linux-x64": "1.1.14",
+    "dsh-mobile-tailcat-win32-x64": "1.1.14",
+    "dsh-mobile-tailcat-win32-arm64": "1.1.14"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.1 || >=4.0.1-rc.1 <4.0.2-0 || >=4.0.5-alpha.1 <4.0.6-0 || >=4.0.6-alpha.1 <4.0.7-0 || >=4.2.0-alpha.1 <4.2.1-0",
+    "@deepseek-ai/dsh-client-locale": "^0.1.1-rc.2 || ^0.2.0-rc.1 || ^0.2.1-rc.2 || ^0.2.2-rc.1 || ^0.2.3-alpha.1 || ^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-settings": "^0.1.1-rc.2 || ^0.2.0-rc.1 || ^0.2.1-rc.2 || ^0.2.2-rc.1 || ^0.2.3-alpha.1 || ^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-tools": "^0.1.1-rc.2 || ^0.2.0-rc.1 || ^0.2.1-rc.2 || ^0.2.2-rc.1 || ^0.2.3-alpha.1 || ^0.3.0-alpha.1",
+    "@deepseek-ai/schemastery": ">=3.18.1 || >=3.18.1-rc.1 <3.18.2-0 || >=3.18.5-alpha.1 <3.18.6-0 || >=3.18.6-alpha.1 <3.18.7-0 || >=3.20.0-alpha.1 <3.20.1-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-renderer"
+      ]
+    }
+  },
+  "devDependencies": {
+    "@deepseek-ai/dsh-host-directory-picker-browse": "^0.2.1-rc.3 || ^0.2.2-rc.1 || ^0.2.3-alpha.1 || ^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-tool-ask-user": "^0.2.1-rc.3 || ^0.2.2-rc.1 || ^0.2.3-alpha.1 || ^0.3.0-alpha.1",
+    "@deepseek-ai/dsh-tool-present": "^0.2.1-rc.3 || ^0.2.2-rc.1 || ^0.2.3-alpha.1 || ^0.3.0-alpha.1",
+    "yaml": "2.9.1"
+  },
+  "dshMobileReleaseNotes": {
+    "version": "0.5.209",
+    "kinds": [
+      "fix"
+    ],
+    "notes": {
+      "zh-Hans": "- 修复插件更新后残留的清理任务可能把桌面端带崩，重开即可恢复\n- 删除设备后不再误报 500，凭据吊销照常生效\n- 一键搭建上传文件被安全软件删除时，直接提示加信任并重试\n- 一键搭建授权超时提示不再被命令行原文盖掉\n- 长步骤进度不再被当成失败提示重复推送\n- 正文图片支持带标题的写法，标签里的方括号不再被截断",
+      "zh-Hant": "- 修正外掛更新後殘留的清理工作可能把桌面端帶走，重新開啟即可恢復\n- 刪除裝置後不再誤報 500，憑證撤銷照常生效\n- 一鍵架設上傳檔案被防毒軟體刪除時，直接提示加入信任並重試\n- 一鍵架設授權逾時提示不再被命令列原文蓋掉\n- 長步驟進度不再被當成失敗提示重複推送\n- 正文圖片支援帶標題的寫法，標籤裡的方括號不再被截斷",
+      "en": "- Fixed a desktop host crash caused by a leftover cleanup task after a plugin update; just reopen to recover\n- Removing a device no longer returns a false 500; revocation still applies\n- Setup now tells you to add the folder to your antivirus trust list and retry when an upload gets deleted\n- The setup authorization timeout message is no longer overwritten by raw CLI output\n- Long-running step progress is no longer pushed as a failure notice\n- Inline images now accept a title, and square brackets inside the alt text are no longer truncated",
+      "ja": "- プラグイン更新後に残ったクリーンアップ処理でデスクトップ側が落ちる問題を修正（開き直せば復旧）\n- 端末削除時に誤って 500 を返さなくなり、認証情報の失効はそのまま有効\n- セットアップ中にアップロードがセキュリティソフトに削除された場合、信頼設定と再試行を案内\n- セットアップの認証タイムアウト案内がコマンドラインの生出力で上書きされなくなりました\n- 長時間ステップの進捗が失敗通知として重複表示されなくなりました\n- 本文中の画像でタイトル付きの記法に対応し、代替テキスト内の角括弧が切れなくなりました",
+      "ko": "- 플러그인 업데이트 후 남은 정리 작업 때문에 데스크톱이 종료되던 문제를 수정했습니다(다시 열면 복구됩니다)\n- 기기 삭제 시 잘못된 500 오류가 더 이상 발생하지 않으며, 자격 증명 폐기는 그대로 적용됩니다\n- 설정 중 업로드 파일이 보안 소프트웨어에 삭제되면 신뢰 추가와 재시도를 안내합니다\n- 설정의 인증 시간 초과 안내가 명령줄 원문으로 덮어쓰이지 않습니다\n- 긴 단계의 진행 상황이 실패 알림으로 중복 표시되지 않습니다\n- 본문 이미지에 제목 표기를 지원하고, 대체 텍스트 안의 대괄호가 잘리지 않습니다",
+      "de": "- Absturz des Desktop-Hosts durch eine übrig gebliebene Aufräumaufgabe nach einem Plugin-Update behoben; erneutes Öffnen genügt\n- Beim Entfernen eines Geräts wird kein falscher 500-Fehler mehr gemeldet; der Widerruf greift weiterhin\n- Löscht die Sicherheitssoftware einen Upload, wird jetzt zum Freigeben und Wiederholen aufgefordert\n- Die Setup-Meldung bei Autorisations-Timeout wird nicht mehr von roher CLI-Ausgabe überschrieben\n- Fortschritt langer Schritte wird nicht mehr als Fehlermeldung doppelt angezeigt\n- Bilder im Text akzeptieren jetzt einen Titel; eckige Klammern im Alternativtext werden nicht mehr abgeschnitten",
+      "es": "- Corregido el cierre del host de escritorio por una tarea de limpieza residual tras actualizar el plugin; basta con volver a abrirlo\n- Eliminar un dispositivo ya no devuelve un 500 falso; la revocación sigue aplicándose\n- Si el antivirus elimina un archivo durante la instalación, ahora se indica añadir la carpeta a la confianza y reintentar\n- El aviso de tiempo de autorización agotado de la instalación ya no se sobrescribe con la salida original de la CLI\n- El progreso de pasos largos ya no se muestra como un aviso de fallo\n- Las imágenes en el texto aceptan título y los corchetes del texto alternativo ya no se cortan",
+      "fr": "- Correction d'un plantage du poste de bureau dû à une tâche de nettoyage résiduelle après mise à jour du plugin ; il suffit de le rouvrir\n- La suppression d'un appareil ne renvoie plus de faux 500 ; la révocation reste effective\n- Si l'antivirus supprime un fichier lors de l'installation, l'app vous invite à l'autoriser et à réessayer\n- Le message de délai d'autorisation de l'installation n'est plus remplacé par la sortie brute de la CLI\n- La progression des étapes longues n'est plus affichée comme un échec\n- Les images dans le texte acceptent un titre et les crochets du texte alternatif ne sont plus tronqués",
+      "pt": "- Corrigido o fechamento do host do desktop por uma tarefa de limpeza residual após atualizar o plugin; basta reabrir\n- Remover um dispositivo não retorna mais um 500 falso; a revogação continua valendo\n- Se o antivírus apagar um arquivo durante a instalação, agora indicamos liberar a pasta e tentar de novo\n- O aviso de tempo de autorização esgotado da instalação não é mais sobrescrito pela saída original da CLI\n- O progresso de etapas longas não é mais exibido como aviso de falha\n- As imagens no texto aceitam título e os colchetes do texto alternativo não são mais cortados",
+      "ru": "- Исправлено падение настольного хоста из-за оставшейся задачи очистки после обновления плагина; достаточно открыть заново\n- Удаление устройства больше не возвращает ложную ошибку 500; отзыв доступа по-прежнему срабатывает\n- Если антивирус удаляет файл при установке, теперь предлагается добавить папку в исключения и повторить\n- Сообщение об истечении времени авторизации при установке больше не перекрывается исходным выводом CLI\n- Ход долгих шагов больше не показывается как уведомление об ошибке\n- Изображения в тексте теперь принимают заголовок, а квадратные скобки в подписи больше не обрезаются",
+      "tr": "- Eklenti güncellemesinden kalan temizlik görevinin masaüstü ana sürecini kapatması düzeltildi; yeniden açmanız yeterli\n- Cihaz silme artık yanlış 500 hatası vermiyor; kimlik iptali yine geçerli\n- Kurulum sırasında antivirüs bir dosyayı silerse, klasörü güvenilir listeye ekleyip yeniden denemeniz söylenir\n- Kurulumdaki yetkilendirme zaman aşımı iletisi artık CLI çıktısıyla ezilmiyor\n- Uzun adımların ilerlemesi artık hata bildirimi olarak tekrar gösterilmiyor\n- Metin içindeki görseller artık başlık kabul ediyor ve alternatif metindeki köşeli parantezler kesilmiyor"
+    }
+  }
+}
