@@ -1,0 +1,104 @@
+function 10276 applyReportedRelayAddress
+  LoadParam 7 2
+  LoadParam 6 1
+  LoadConstUndefined 8
+  CreateClosure 9 8 @codeexRelayNote
+  Call4 5 9 8 6 8 7
+  LoadParam 7 2
+  JmpFalseLong :L8 7
+  GetById 5 7 0 50332 # "relayDeclared"
+  LoadConstFalse 4
+  JStrictEqualLong :L8 5 4
+  GetById 5 7 1 44785 # "relayUrl"
+  LoadConstUndefined 2
+  JStrictNotEqual :L0 5 2
+  GetGlobalObject 5
+  TryGetById 8 5 2 2 # "Array"
+  GetByIdShort 6 8 3 1 # "isArray"
+  GetById 5 7 4 44786 # "relayUrls"
+  Call2 5 6 8 5
+  JmpFalseLong :L8 5
+L0:
+  GetParentEnvironment 11 0
+  LoadFromEnvironment 6 11 5
+  GetById 8 7 1 44785 # "relayUrl"
+  NewArray 5 1
+  DefineOwnInDenseArray 5 8 0
+  LoadFromEnvironment 10 11 8
+  GetById 8 7 4 44786 # "relayUrls"
+  Call2 16 10 2 8
+  LoadConstUInt8 0 1
+  Mov 17 5
+  Mov 15 0
+  CallBuiltin 1 48 4
+  Call2 3 6 2 5
+  GetById 6 7 1 44785 # "relayUrl"
+  NewArray 5 1
+  DefineOwnInDenseArray 5 6 0
+  Call2 5 10 2 5
+  GetByIndex 5 5 0
+  GetById 6 7 1 44785 # "relayUrl"
+  JStrictNotEqual :L2 6 2
+  GetById 6 7 4 44786 # "relayUrls"
+  Call2 6 10 2 6
+  GetByIndex 6 6 0
+  LoadConstNull 3
+  JNotEqual :L1 6 3
+  LoadConstNull 6
+L1:
+  Jmp :L4
+L2:
+  LoadConstNull 3
+  Mov 8 5
+  JNotEqual :L3 8 3
+  LoadConstNull 8
+L3:
+  Mov 6 8
+L4:
+  GetById 8 7 1 44785 # "relayUrl"
+  JmpFalse :L5 8
+  JmpTrue :L5 5
+  Ret 4
+L5:
+  LoadParam 9 1
+  GetById 5 9 5 42432 # "connectedRelayUrl"
+  PutByIdLoose 9 6 0 42432 # "connectedRelayUrl"
+  JmpFalseLong :L7 6
+  LoadFromEnvironment 8 11 16
+  NewArray 13 1
+  DefineOwnInDenseArray 13 6 0
+  GetById 7 7 4 44786 # "relayUrls"
+  Call2 16 10 2 7
+  Mov 17 13
+  Mov 15 0
+  CallBuiltin 0 48 4
+  LoadFromEnvironment 7 11 15
+  Call2 12 7 2 9
+  NewArray 14 1
+  DefineOwnInDenseArray 14 6 0
+  JStrictNotEqual :L6 12 2
+  NewArray 12 0
+L6:
+  NewArray 7 0
+  LoadConstZero 0
+  Mov 17 7
+  Mov 16 14
+  LoadConstZero 15
+  CallBuiltin 15 48 4
+  Mov 17 7
+  Mov 16 13
+  CallBuiltin 15 48 4
+  Mov 17 7
+  Mov 16 12
+  CallBuiltin 1 48 4
+  Call2 10 10 2 7
+  GetByIdShort 7 10 6 208 # "slice"
+  LoadFromEnvironment 4 11 3
+  Call3 7 7 10 0 4
+  Call3 2 8 2 9 7
+L7:
+  StrictNeq 2 5 6
+  Ret 2
+L8:
+  LoadConstFalse 2
+  Ret 2

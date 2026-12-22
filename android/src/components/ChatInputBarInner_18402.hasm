@@ -1,0 +1,997 @@
+function 18402 ChatInputBarInner
+  LoadParam 8 1
+  GetById 71 8 0 50045 # "draftKey"
+  LoadConstUndefined 1
+  JStrictNotEqual :L0 71 1
+  LoadConstString 71 41239 # ""
+L0:
+  CreateFunctionEnvironment 14 31
+  GetById 13 8 1 42615 # "input"
+  GetById 31 8 2 62429 # "onChangeInput"
+  StoreToEnvironment 14 0 31
+  GetById 30 8 3 45990 # "sending"
+  GetById 9 8 4 50714 # "sendingKey"
+  GetByIdShort 57 8 5 199 # "running"
+  JStrictNotEqual :L1 57 1
+  LoadConstFalse 57
+L1:
+  GetById 12 8 6 42075 # "onSend"
+  GetById 28 8 7 57134 # "onStop"
+  GetById 86 8 8 49388 # "onPickImage"
+  StoreToEnvironment 14 1 86
+  GetById 87 8 9 62687 # "onPickCamera"
+  StoreToEnvironment 14 2 87
+  GetById 78 8 10 42604 # "attachments"
+  GetById 22 8 11 51446 # "attachmentsKey"
+  GetById 77 8 12 61922 # "onRemoveAttachment"
+  GetById 75 8 13 61472 # "onRetryAttachment"
+  GetById 62 8 14 50819 # "onComposerFocus"
+  GetById 82 8 15 46724 # "commands"
+  JStrictNotEqual :L2 82 1
+  NewArray 82 0
+L2:
+  GetById 76 8 16 42240 # "skills"
+  JStrictNotEqual :L3 76 1
+  NewArray 76 0
+L3:
+  GetById 85 8 17 46498 # "hasMessages"
+  JStrictNotEqual :L4 85 1
+  LoadConstFalse 85
+L4:
+  GetByIdShort 29 8 18 203 # "sessionId"
+  JStrictNotEqual :L5 29 1
+  LoadConstString 29 41239 # ""
+L5:
+  GetById 26 8 19 44526 # "plain"
+  JStrictNotEqual :L6 26 1
+  LoadConstFalse 26
+L6:
+  GetById 53 8 20 47715 # "inlineControls"
+  GetById 79 8 21 52210 # "cardHeader"
+  GetByIdShort 66 8 22 181 # "placeholder"
+  GetById 43 8 23 63478 # "modelLabel"
+  GetById 42 8 24 44909 # "modelBadge"
+  GetById 41 8 25 44910 # "modelBadgeTone"
+  GetById 40 8 26 59022 # "modelEffortLabel"
+  GetById 39 8 27 63796 # "modelEffortColor"
+  GetById 38 8 28 54406 # "modelOpen"
+  JStrictNotEqual :L7 38 1
+  LoadConstFalse 38
+L7:
+  GetById 37 8 29 61742 # "onOpenModel"
+  GetById 20 8 30 48275 # "stats"
+  GetById 60 8 31 46580 # "permissions"
+  GetById 59 8 32 50251 # "onPermissionChange"
+  GetById 46 8 33 53631 # "permissionPending"
+  JStrictNotEqual :L8 46 1
+  LoadConstFalse 46
+L8:
+  GetById 45 8 34 60444 # "planMode"
+  GetById 44 8 35 41828 # "onExitPlanMode"
+  GetById 61 8 36 56481 # "bottomInset"
+  JStrictNotEqual :L9 61 1
+  LoadConstZero 61
+L9:
+  StoreToEnvironment 14 3 61
+  GetById 80 8 37 42381 # "cardBackdrop"
+  GetById 65 8 38 52234 # "onBelowCardHeight"
+  StoreToEnvironment 14 4 65
+  GetById 6 8 39 55536 # "onCardTop"
+  StoreToEnvironment 14 5 6
+  GetById 19 8 40 53146 # "statsKeyboardStyle"
+  GetById 81 8 41 45980 # "presetChip"
+  GetById 23 8 42 61391 # "contextTrimmed"
+  JStrictNotEqual :L10 23 1
+  LoadConstFalse 23
+L10:
+  GetById 72 8 43 57783 # "forwardedFiles"
+  GetById 70 8 44 45231 # "forwardedKey"
+  GetById 68 8 45 52484 # "onRetryForwarded"
+  GetById 67 8 46 54836 # "onCancelForwarded"
+  GetById 69 8 47 61877 # "onRemoveForwardedFile"
+  GetById 7 8 48 61566 # "onMentionQuery"
+  GetById 10 8 49 45642 # "mentionResult"
+  GetById 90 8 50 43851 # "mentionLoading"
+  JStrictNotEqual :L11 90 1
+  LoadConstFalse 90
+L11:
+  GetById 73 8 51 50575 # "launcherOpen"
+  GetById 64 8 52 60584 # "onLauncherOpenChange"
+  GetById 63 8 53 51393 # "commandsOpen"
+  GetById 54 8 54 50157 # "onCommandsOpenChange"
+  GetById 84 8 55 51573 # "onPickFile"
+  StoreToEnvironment 14 6 84
+  GetById 56 8 56 60337 # "onAddDiagnosticBundle"
+  StoreToEnvironment 14 7 56
+  GetById 15 8 57 47465 # "onAddNetworkReport"
+  StoreToEnvironment 14 8 15
+  GetById 25 8 58 43265 # "busySendOpen"
+  GetById 34 8 59 43750 # "onBusySendOpenChange"
+  GetById 6 8 60 43871 # "skipBusySendMenu"
+  JStrictNotEqual :L12 6 1
+  LoadConstFalse 6
+L12:
+  CreateClosure 55 1 @codeexImmediate
+  Call3 6 55 1 29 6
+  GetById 55 8 61 47016 # "busySendModes"
+  GetById 47 8 62 55598 # "permissionOpen"
+  GetById 21 8 63 41730 # "onPermissionOpenChange"
+  StoreToEnvironment 14 9 21
+  GetById 58 8 64 54342 # "globalPermission"
+  GetById 11 8 65 45388 # "onRunCommand"
+  StoreToEnvironment 14 10 11
+  GetById 33 8 66 55841 # "showRecentPhotoToggle"
+  JStrictNotEqual :L13 33 1
+  LoadConstFalse 33
+L13:
+  GetById 83 8 67 56412 # "fanLauncher"
+  JStrictNotEqual :L14 83 1
+  LoadConstFalse 83
+L14:
+  GetById 16 8 68 55594 # "offlineReadOnly"
+  JStrictNotEqual :L15 16 1
+  LoadConstFalse 16
+L15:
+  GetParentEnvironment 11 0
+  StoreNPToEnvironment 14 11 1
+  StoreNPToEnvironment 14 12 1
+  StoreNPToEnvironment 14 13 1
+  StoreNPToEnvironment 14 14 1
+  StoreNPToEnvironment 14 15 1
+  StoreNPToEnvironment 14 16 1
+  StoreNPToEnvironment 14 17 1
+  StoreNPToEnvironment 14 18 1
+  StoreNPToEnvironment 14 19 1
+  StoreNPToEnvironment 14 20 1
+  StoreNPToEnvironment 14 21 1
+  StoreNPToEnvironment 14 22 1
+  StoreNPToEnvironment 14 23 1
+  StoreNPToEnvironment 14 24 1
+  StoreNPToEnvironment 14 25 1
+  StoreNPToEnvironment 14 26 1
+  StoreNPToEnvironment 14 27 1
+  StoreNPToEnvironment 14 28 1
+  StoreNPToEnvironment 14 29 1
+  StoreNPToEnvironment 14 30 1
+  LoadFromEnvironment 18 11 0
+  LoadFromEnvironment 17 11 1
+  GetByIndex 8 17 15
+  Call2 8 18 1 8
+  GetByIdShort 8 8 69 248 # "useT"
+  Call1 35 8 1
+  StoreToEnvironment 14 11 35
+  GetByIndex 8 17 16
+  Call2 8 18 1 8
+  GetById 8 8 70 62371 # "useRawPhotoSend"
+  Call1 36 8 1
+  StoreToEnvironment 14 12 36
+  GetByIndex 8 17 17
+  Call2 8 18 1 8
+  GetById 8 8 71 65377 # "useRecentPhotoPreview"
+  Call1 27 8 1
+  StoreToEnvironment 14 13 27
+  GetByIndex 8 17 18
+  Call2 8 18 1 8
+  GetById 8 8 72 65231 # "useComposerDraftText"
+  Call3 32 8 1 71 13
+  StoreToEnvironment 14 14 32
+  GetByIndex 8 17 19
+  Call2 8 18 1 8
+  GetById 8 8 73 65228 # "useComposerAttachments"
+  LoadConstNull 4
+  JNotEqual :L16 22 4
+  LoadConstString 22 41239 # ""
+L16:
+  Call2 24 8 1 22
+  Mov 8 24
+  IteratorBegin 22 8
+  IteratorNext 24 22 8
+  Mov 8 22
+  StrictEq 2 8 1
+  LoadConstUndefined 8
+  JmpTrue :L17 2
+  Mov 8 24
+L17:
+  JmpTrue :L18 2
+  IteratorClose 22 0
+L18:
+  JNotEqual :L19 78 4
+  Mov 78 8
+L19:
+  GetByIndex 8 17 20
+  Call2 8 18 1 8
+  GetById 8 8 74 56165 # "useComposerSending"
+  JNotEqual :L20 9 4
+  LoadConstString 9 41239 # ""
+L20:
+  Call2 8 8 1 9
+  JNotEqual :L21 30 4
+  Mov 30 8
+L21:
+  GetByIndex 8 17 21
+  Call2 8 18 1 8
+  GetById 9 8 75 65335 # "useLongTextDraft"
+  NewObjectWithBufferLong 8 6041 70128
+  PutOwnBySlotIdx 8 32 0
+  PutOwnBySlotIdx 8 31 1
+  PutOwnBySlotIdx 8 71 2
+  StrictNeq 2 13 1
+  PutOwnBySlotIdx 8 2 3
+  Call2 74 9 1 8
+  GetByIndex 8 17 22
+  Call2 8 18 1 8
+  GetByIdShort 8 8 76 249 # "useTheme"
+  Call1 8 8 1
+  GetByIdShort 24 8 77 82 # "colors"
+  GetByIndex 8 17 23
+  Call2 8 18 1 8
+  GetById 8 8 78 65414 # "useStreamDraftPresence"
+  Call2 8 8 1 29
+  JNotEqual :L24 66 4
+  JmpTrue :L22 85
+  JmpTrue :L22 8
+  LoadConstString 8 59631 # "chat.composer.placeholderHero"
+  Call2 8 35 1 8
+  Jmp :L23
+L22:
+  LoadConstString 9 59630 # "chat.composer.placeholder"
+  Call2 8 35 1 9
+L23:
+  Mov 66 8
+L24:
+  GetByIndex 8 17 24
+  Call2 8 18 1 8
+  GetById 8 8 79 65448 # "useWindowSize"
+  Call1 8 8 1
+  GetByIdShort 49 8 80 254 # "width"
+  GetByIndex 8 17 25
+  Call2 8 18 1 8
+  GetById 8 8 81 57677 # "isTabletLayout"
+  Call2 52 8 1 49
+  LoadFromEnvironment 9 11 2
+  GetByIdShort 8 9 82 247 # "useState"
+  Call2 22 8 1 4
+  Mov 13 22
+  IteratorBegin 8 13
+  Mov 22 13
+  IteratorNext 22 8 22
+  Mov 48 8
+  StrictEq 2 48 1
+  LoadConstUndefined 48
+  JmpTrue :L25 2
+  Mov 48 22
+L25:
+  LoadConstUndefined 50
+  JmpTrue :L26 2
+  IteratorNext 13 8 13
+  Mov 22 8
+  StrictEq 3 22 1
+  LoadConstUndefined 50
+  Mov 2 3
+  JmpTrue :L26 3
+  Mov 50 13
+  Mov 2 3
+L26:
+  JmpTrue :L27 2
+  IteratorClose 8 0
+L27:
+  Eq 2 45 4
+  LoadConstUndefined 8
+  JmpTrue :L28 2
+  GetById 8 45 83 52138 # "active"
+L28:
+  LoadConstTrue 3
+  StrictEq 2 8 3
+  JmpTrue :L30 2
+  Eq 5 45 4
+  LoadConstUndefined 8
+  JmpTrue :L29 5
+  GetByIdShort 8 45 84 100 # "pending"
+L29:
+  StrictEq 2 8 3
+L30:
+  Mov 51 52
+  JmpTrue :L32 51
+  Not 8 2
+  JmpTrue :L31 2
+  GetByIndex 13 17 25
+  Call2 13 18 1 13
+  GetById 22 13 85 41894 # "permissionIconFits"
+  GetByIndex 13 17 25
+  Call2 13 18 1 13
+  GetById 13 13 86 45719 # "composerCardWidth"
+  Call2 13 13 1 49
+  Call3 8 22 1 13 48
+L31:
+  Mov 51 8
+L32:
+  StoreToEnvironment 14 15 51
+  LoadFromEnvironment 22 11 10
+  GetById 8 22 87 61674 # "currentPermissionOf"
+  Call2 48 8 1 60
+  GetByIndex 8 17 26
+  Call2 8 18 1 8
+  GetById 13 8 88 65235 # "useComposerPopovers"
+  NewObjectWithBufferLong 8 6042 77595
+  PutOwnBySlotIdx 8 32 0
+  PutOwnBySlotIdx 8 82 1
+  PutOwnBySlotIdx 8 76 2
+  PutOwnBySlotIdx 8 26 3
+  PutOwnBySlotIdx 8 73 4
+  PutOwnBySlotIdx 8 64 5
+  PutOwnBySlotIdx 8 63 6
+  PutOwnBySlotIdx 8 54 7
+  Not 2 87
+  Not 2 2
+  PutOwnBySlotIdx 8 2 8
+  Not 2 86
+  Not 2 2
+  PutOwnBySlotIdx 8 2 9
+  Not 2 84
+  Not 2 2
+  PutOwnBySlotIdx 8 2 10
+  Not 2 56
+  Not 2 2
+  PutOwnBySlotIdx 8 2 11
+  Not 2 15
+  Not 2 2
+  PutOwnBySlotIdx 8 2 12
+  LoadConstUndefined 15
+  JmpFalse :L33 86
+  Mov 15 36
+L33:
+  PutOwnBySlotIdx 8 15 13
+  LoadConstUndefined 15
+  JmpFalse :L34 33
+  GetByIndex 33 17 27
+  Call2 33 18 1 33
+  GetById 33 33 89 52187 # "canCatchAlbumPhoto"
+  Call1 33 33 1
+  LoadConstUndefined 15
+  JmpFalse :L34 33
+  Mov 15 27
+L34:
+  PutOwnBySlotIdx 8 15 14
+  LoadConstUndefined 15
+  JmpTrue :L37 52
+  LoadConstUndefined 15
+  JmpFalse :L37 48
+  JmpTrue :L35 46
+  GetById 27 22 90 51737 # "permissionLabel"
+  Call3 27 27 1 48 35
+  Jmp :L36
+L35:
+  LoadConstString 33 51099 # "chat.composer.permissionSwitching"
+  Call2 27 35 1 33
+L36:
+  Mov 15 27
+L37:
+  PutOwnBySlotIdx 8 15 15
+  PutOwnBySlotIdx 8 57 16
+  Call2 8 13 1 8
+  GetById 88 8 51 50575 # "launcherOpen"
+  GetById 56 8 91 58384 # "menuVisible"
+  StoreToEnvironment 14 16 56
+  GetById 95 8 92 51535 # "sections"
+  GetById 94 8 93 50495 # "launcherEmpty"
+  GetById 93 8 94 47004 # "menuCommands"
+  GetById 63 8 95 62611 # "setCommandsOpen"
+  GetById 13 8 96 64904 # "setLauncherOpen"
+  StoreToEnvironment 14 17 13
+  GetById 8 8 97 61066 # "closePanels"
+  StoreToEnvironment 14 18 8
+  GetByIdShort 8 9 82 247 # "useState"
+  Call2 13 8 1 4
+  Mov 27 13
+  IteratorBegin 8 27
+  Mov 13 27
+  IteratorNext 13 8 13
+  Mov 15 8
+  StrictEq 2 15 1
+  LoadConstUndefined 15
+  JmpTrue :L38 2
+  Mov 15 13
+L38:
+  LoadConstUndefined 13
+  JmpTrue :L39 2
+  IteratorNext 27 8 27
+  Mov 33 8
+  StrictEq 3 33 1
+  LoadConstUndefined 13
+  Mov 2 3
+  JmpTrue :L39 3
+  Mov 13 27
+  Mov 2 3
+L39:
+  StoreToEnvironment 14 19 13
+  JmpTrue :L40 2
+  IteratorClose 8 0
+L40:
+  GetByIdShort 8 9 98 245 # "useRef"
+  LoadConstZero 0
+  Call2 8 8 1 0
+  StoreToEnvironment 14 20 8
+  GetByIdShort 27 9 99 242 # "useCallback"
+  NewArray 13 0
+  CreateClosure 8 14 29196
+  Call3 76 27 1 8 13
+  GetByIndex 8 17 28
+  Call2 8 18 1 8
+  GetById 8 8 100 49011 # "useSendGuard"
+  Call3 33 8 1 12 16
+  Mov 13 72
+  JNotEqual :L41 13 4
+  NewArray 13 0
+L41:
+  GetByIdShort 12 13 101 210 # "some"
+  CreateClosure 8 1 29197
+  Call2 8 12 13 8
+  GetByIdShort 12 32 102 238 # "trim"
+  Call1 12 12 32
+  GetByIdShort 12 12 103 145 # "length"
+  Greater 36 12 0
+  JmpTrue :L42 36
+  GetByIdShort 12 78 103 145 # "length"
+  Greater 36 12 0
+L42:
+  JmpTrue :L43 36
+  Mov 36 8
+L43:
+  GetByIdShort 8 32 102 238 # "trim"
+  Call1 13 8 32
+  GetByIdShort 12 13 104 215 # "startsWith"
+  LoadConstString 8 720 # "/"
+  Call2 8 12 13 8
+  Mov 35 36
+  JmpFalse :L44 35
+  Not 35 57
+L44:
+  JmpFalse :L45 35
+  Not 35 16
+L45:
+  GetByIndex 12 17 29
+  Call2 12 18 1 12
+  GetById 13 12 105 65229 # "useComposerBusySend"
+  NewObjectWithBufferLong 12 6043 74164
+  PutOwnBySlotIdx 12 25 0
+  PutOwnBySlotIdx 12 34 1
+  PutOwnBySlotIdx 12 57 2
+  PutOwnBySlotIdx 12 36 3
+  PutOwnBySlotIdx 12 30 4
+  GetById 27 74 106 42556 # "longText"
+  LoadConstString 25 41239 # ""
+  JmpTrue :L46 27
+  Mov 25 32
+L46:
+  PutOwnBySlotIdx 12 25 5
+  PutOwnBySlotIdx 12 31 6
+  PutOwnBySlotIdx 12 33 7
+  PutOwnBySlotIdx 12 28 8
+  PutOwnBySlotIdx 12 55 9
+  Call2 25 13 1 12
+  StoreToEnvironment 14 21 25
+  GetByIndex 12 17 29
+  Call2 12 18 1 12
+  GetById 13 12 107 65374 # "useQueuedSend"
+  NewObjectWithBufferLong 12 6044 70169
+  PutOwnBySlotIdx 12 71 0
+  PutOwnBySlotIdx 12 30 1
+  PutOwnBySlotIdx 12 57 2
+  PutOwnBySlotIdx 12 36 3
+  PutOwnBySlotIdx 12 33 4
+  Call2 12 13 1 12
+  GetById 27 12 108 53635 # "queueSend"
+  GetByIdShort 12 9 82 247 # "useState"
+  LoadConstFalse 2
+  Call2 12 12 1 2
+  Mov 82 12
+  IteratorBegin 13 82
+  Mov 12 82
+  IteratorNext 73 13 12
+  Mov 12 13
+  StrictEq 2 12 1
+  LoadConstUndefined 12
+  JmpTrue :L47 2
+  Mov 12 73
+L47:
+  LoadConstUndefined 73
+  JmpTrue :L48 2
+  IteratorNext 82 13 82
+  Mov 89 13
+  StrictEq 3 89 1
+  LoadConstUndefined 73
+  Mov 2 3
+  JmpTrue :L48 3
+  Mov 73 82
+  Mov 2 3
+L48:
+  StoreToEnvironment 14 22 73
+  JmpTrue :L49 2
+  IteratorClose 13 0
+L49:
+  JNotEqual :L50 47 4
+  Mov 47 12
+L50:
+  StoreToEnvironment 14 23 47
+  GetByIdShort 73 9 99 242 # "useCallback"
+  NewArray 13 1
+  DefineOwnInDenseArray 13 21 0
+  CreateClosure 12 14 29198
+  Call3 12 73 1 12 13
+  StoreToEnvironment 14 24 12
+  GetByIdShort 13 9 98 245 # "useRef"
+  Call2 13 13 1 51
+  StoreToEnvironment 14 25 13
+  GetByIdShort 73 9 109 243 # "useEffect"
+  NewArray 13 3
+  DefineOwnInDenseArray 13 51 0
+  DefineOwnInDenseArray 13 47 1
+  DefineOwnInDenseArray 13 12 2
+  CreateClosure 12 14 29199
+  Call3 12 73 1 12 13
+  GetByIndex 12 17 30
+  Call2 12 18 1 12
+  GetById 13 12 110 65236 # "useComposerUnmountReport"
+  NewObjectWithBufferLong 12 6045 70169
+  PutOwnBySlotIdx 12 65 0
+  PutOwnBySlotIdx 12 64 1
+  PutOwnBySlotIdx 12 54 2
+  PutOwnBySlotIdx 12 34 3
+  PutOwnBySlotIdx 12 21 4
+  Call2 12 13 1 12
+  GetByIndex 12 17 31
+  Call2 12 18 1 12
+  GetById 12 12 111 59881 # "splitCommandDraft"
+  Call3 73 12 1 32 93
+  Mov 34 8
+  JmpTrue :L51 34
+  Mov 34 6
+L51:
+  GetByIndex 6 17 32
+  Call2 6 18 1 6
+  GetById 8 6 112 65233 # "useComposerMentions"
+  NewObjectWithBufferLong 6 6046 70128
+  PutOwnBySlotIdx 6 32 0
+  PutOwnBySlotIdx 6 31 1
+  PutOwnBySlotIdx 6 7 2
+  PutOwnBySlotIdx 6 10 3
+  Call2 6 8 1 6
+  GetById 8 6 113 41646 # "token"
+  GetById 92 6 114 41933 # "rows"
+  StoreToEnvironment 14 26 92
+  GetByIdShort 89 6 115 104 # "error"
+  GetById 91 6 116 44653 # "loading"
+  GetById 82 6 117 44626 # "choose"
+  StoreToEnvironment 14 27 82
+  GetByIdShort 6 9 82 247 # "useState"
+  Call2 6 6 1 4
+  Mov 13 6
+  IteratorBegin 10 13
+  Mov 6 13
+  IteratorNext 12 10 6
+  Mov 6 10
+  StrictEq 2 6 1
+  LoadConstUndefined 6
+  JmpTrue :L52 2
+  Mov 6 12
+L52:
+  LoadConstUndefined 12
+  JmpTrue :L53 2
+  IteratorNext 13 10 13
+  Mov 21 10
+  StrictEq 3 21 1
+  LoadConstUndefined 12
+  Mov 2 3
+  JmpTrue :L53 3
+  Mov 12 13
+  Mov 2 3
+L53:
+  StoreToEnvironment 14 28 12
+  JmpTrue :L54 2
+  IteratorClose 10 0
+L54:
+  GetByIdShort 12 9 109 243 # "useEffect"
+  NewArray 10 1
+  DefineOwnInDenseArray 10 32 0
+  CreateClosure 9 14 29200
+  Call3 9 12 1 9 10
+  StrictNeq 2 8 4
+  JmpFalse :L55 2
+  Not 3 7
+  Not 2 3
+L55:
+  JmpFalse :L56 2
+  Not 2 56
+L56:
+  JmpFalse :L57 2
+  StrictNeq 2 6 32
+L57:
+  Mov 7 56
+  JmpTrue :L58 7
+  Mov 7 2
+L58:
+  StoreToEnvironment 14 29 7
+  GetByIndex 6 17 33
+  Call2 6 18 1 6
+  GetById 6 6 118 65227 # "useComposerAnchors"
+  Call3 54 6 1 7 88
+  StoreToEnvironment 14 30 54
+  GetByIndex 6 17 29
+  Call2 6 18 1 6
+  GetById 7 6 119 47657 # "useComposerEnter"
+  NewObjectWithBufferLong 6 6047 70445
+  PutOwnBySlotIdx 6 56 0
+  PutOwnBySlotIdx 6 2 1
+  GetByIndex 8 17 34
+  Call2 8 18 1 8
+  GetById 8 8 120 43813 # "mentionItemCount"
+  Call2 8 8 1 92
+  PutOwnBySlotIdx 6 8 2
+  CreateClosure 8 14 29201 # confirmMention
+  PutOwnBySlotIdx 6 8 3
+  PutOwnBySlotIdx 6 57 4
+  PutOwnBySlotIdx 6 36 5
+  PutOwnBySlotIdx 6 35 6
+  PutOwnBySlotIdx 6 34 7
+  PutOwnBySlotIdx 6 30 8
+  PutOwnBySlotIdx 6 25 9
+  PutOwnBySlotIdx 6 27 10
+  PutOwnBySlotIdx 6 33 11
+  Call2 6 7 1 6
+  GetById 65 6 121 60825 # "submitFromKeyboard"
+  GetById 64 6 122 47654 # "submitHardwareEnter"
+  LoadFromEnvironment 12 11 14
+  GetByIdShort 8 12 123 144 # "jsxs"
+  LoadFromEnvironment 10 11 3
+  GetByIdShort 7 10 124 33 # "View"
+  NewObjectWithBuffer 6 2660 28504
+  LoadFromEnvironment 21 11 15
+  GetById 13 21 125 42059 # "wrap"
+  NewArray 9 2
+  DefineOwnInDenseArray 9 13 0
+  NewObjectWithBuffer 13 772 28500
+  LoadConstUInt8 0 2
+  Add 61 0 61
+  PutOwnBySlotIdx 13 61 0
+  DefineOwnInDenseArray 9 13 1
+  PutOwnBySlotIdx 6 9 0
+  GetByIdShort 61 12 126 143 # "jsx"
+  LoadFromEnvironment 9 11 5
+  GetByIdShort 13 9 127 91 # "default"
+  NewObjectWithBufferLong 9 6048 72766
+  PutOwnBySlotIdx 9 56 0
+  PutOwnBySlotIdx 9 95 1
+  PutOwnBySlotIdx 9 94 2
+  GetByIdShort 93 93 103 145 # "length"
+  PutOwnBySlotIdx 9 93 3
+  GetById 93 54 128 60088 # "cardAnchor"
+  PutOwnBySlotIdx 9 93 4
+  LoadConstNull 96
+  JmpFalse :L59 88
+  GetById 96 54 129 46392 # "addAnchor"
+L59:
+  CreateClosure 88 14 29190 # closeMenus
+  CreateClosure 95 14 29193 # pressLauncherEntry
+  CreateClosure 94 14 29194 # toggleLauncherEntry
+  CreateClosure 93 14 29195 # toggleRecentPhoto
+  PutOwnBySlotIdx 9 96 5
+  PutOwnBySlotIdx 9 88 6
+  PutOwnBySlotIdx 9 95 7
+  PutOwnBySlotIdx 9 94 8
+  PutOwnBySlotIdx 9 93 9
+  PutOwnBySlotIdx 9 2 10
+  PutOwnBySlotIdx 9 92 11
+  JmpTrue :L60 90
+  Mov 90 91
+L60:
+  PutOwnBySlotIdx 9 90 12
+  PutOwnBySlotIdx 9 89 13
+  PutOwnBySlotIdx 9 82 14
+  LoadConstUndefined 82
+  JmpFalse :L61 83
+  NewObjectWithBufferLong 83 6049 69192
+  PutOwnBySlotIdx 83 56 0
+  GetById 89 54 129 46392 # "addAnchor"
+  PutOwnBySlotIdx 83 89 1
+  PutOwnBySlotIdx 83 88 2
+  PutOwnBySlotIdx 83 87 3
+  PutOwnBySlotIdx 83 86 4
+  PutOwnBySlotIdx 83 84 5
+  Mov 82 83
+L61:
+  PutOwnBySlotIdx 9 82 15
+  Call3 13 61 1 13 9
+  NewArray 9 8
+  DefineOwnInDenseArray 9 13 0
+  LoadConstNull 13
+  JmpFalse :L62 23
+  GetByIdShort 82 12 126 143 # "jsx"
+  GetByIdShort 61 10 124 33 # "View"
+  NewObjectWithBuffer 23 2660 28504
+  GetById 83 21 130 61392 # "contextTrimmedRow"
+  PutOwnBySlotIdx 23 83 0
+  GetByIdShort 86 12 126 143 # "jsx"
+  GetByIndex 83 17 28
+  Call2 83 18 1 83
+  GetById 84 83 131 41305 # "ContextTrimmedNotice"
+  NewObject 83
+  Call3 83 86 1 84 83
+  PutOwnBySlotIdx 23 83 1
+  Call3 13 82 1 61 23
+L62:
+  DefineOwnInDenseArray 9 13 1
+  LoadConstNull 13
+  JmpFalse :L63 16
+  GetByIdShort 61 12 126 143 # "jsx"
+  GetByIdShort 23 10 124 33 # "View"
+  NewObjectWithBuffer 16 2660 28504
+  GetById 82 21 130 61392 # "contextTrimmedRow"
+  PutOwnBySlotIdx 16 82 0
+  GetByIdShort 84 12 126 143 # "jsx"
+  GetByIndex 82 17 28
+  Call2 82 18 1 82
+  GetById 83 82 132 51806 # "OfflineReadOnlyNotice"
+  NewObjectWithBuffer 82 6050 28500
+  PutOwnBySlotIdx 82 85 0
+  Call3 82 84 1 83 82
+  PutOwnBySlotIdx 16 82 1
+  Call3 13 61 1 23 16
+L63:
+  DefineOwnInDenseArray 9 13 2
+  LoadConstNull 13
+  JmpFalse :L64 81
+  GetByIdShort 61 12 126 143 # "jsx"
+  GetByIdShort 23 10 124 33 # "View"
+  NewObjectWithBuffer 16 2660 28504
+  GetById 82 21 133 45981 # "presetChipRow"
+  PutOwnBySlotIdx 16 82 0
+  PutOwnBySlotIdx 16 81 1
+  Call3 13 61 1 23 16
+L64:
+  DefineOwnInDenseArray 9 13 3
+  LoadConstNull 13
+  JmpFalse :L65 79
+  GetByIdShort 61 12 126 143 # "jsx"
+  GetByIdShort 23 10 124 33 # "View"
+  NewObjectWithBuffer 16 2660 28504
+  GetById 81 21 134 52211 # "cardHeaderRow"
+  PutOwnBySlotIdx 16 81 0
+  PutOwnBySlotIdx 16 79 1
+  Call3 13 61 1 23 16
+L65:
+  DefineOwnInDenseArray 9 13 4
+  GetByIdShort 16 12 123 144 # "jsxs"
+  GetByIdShort 13 10 124 33 # "View"
+  NewObjectWithBufferLong 10 5475 213949
+  GetById 23 54 135 60106 # "cardRef"
+  PutOwnBySlotIdx 10 23 0
+  GetByIdShort 23 21 136 70 # "card"
+  NewArray 21 2
+  DefineOwnInDenseArray 21 23 0
+  Eq 2 80 4
+  LoadConstUndefined 23
+  JmpTrue :L66 2
+  GetById 23 80 137 43636 # "onCard"
+L66:
+  JmpTrue :L67 23
+  GetById 61 24 138 42616 # "inputBg"
+  Jmp :L68
+L67:
+  GetById 61 24 139 41451 # "background"
+L68:
+  NewObjectWithBuffer 23 3493 28504
+  PutOwnBySlotIdx 23 61 0
+  GetByIdShort 24 24 140 57 # "border"
+  PutOwnBySlotIdx 23 24 1
+  DefineOwnInDenseArray 21 23 1
+  PutOwnBySlotIdx 10 21 2
+  CreateClosure 21 14 29202 # onLayout
+  PutOwnBySlotIdx 10 21 3
+  GetByIdShort 24 12 126 143 # "jsx"
+  LoadFromEnvironment 21 11 8
+  GetByIdShort 23 21 127 91 # "default"
+  NewObject 21
+  Call3 23 24 1 23 21
+  NewArray 21 7
+  DefineOwnInDenseArray 21 23 0
+  Eq 2 80 4
+  LoadConstUndefined 24
+  JmpTrue :L69 2
+  GetById 24 80 137 43636 # "onCard"
+L69:
+  LoadConstNull 23
+  JmpFalse :L70 24
+  GetByIdShort 79 12 126 143 # "jsx"
+  GetByIndex 24 17 39
+  Call2 24 18 1 24
+  GetById 61 24 141 41918 # "ComposerCardWallpaper"
+  NewObject 24
+  Mov 98 24
+  Mov 97 80
+  CallBuiltin 80 46 3
+  Call3 23 79 1 61 24
+L70:
+  DefineOwnInDenseArray 21 23 1
+  GetByIdShort 61 12 126 143 # "jsx"
+  LoadFromEnvironment 23 11 11
+  GetByIdShort 24 23 127 91 # "default"
+  NewObjectWithBufferLong 23 6051 70128
+  PutOwnBySlotIdx 23 78 0
+  PutOwnBySlotIdx 23 77 1
+  PutOwnBySlotIdx 23 76 2
+  PutOwnBySlotIdx 23 75 3
+  Call3 23 61 1 24 23
+  DefineOwnInDenseArray 21 23 2
+  GetByIdShort 61 12 126 143 # "jsx"
+  LoadFromEnvironment 23 11 9
+  GetByIdShort 24 23 127 91 # "default"
+  NewObjectWithBufferLong 23 6052 71982
+  PutOwnBySlotIdx 23 71 0
+  PutOwnBySlotIdx 23 32 1
+  GetById 75 74 2 62429 # "onChangeInput"
+  PutOwnBySlotIdx 23 75 2
+  GetById 75 74 106 42556 # "longText"
+  PutOwnBySlotIdx 23 75 3
+  GetById 75 74 142 48869 # "nativeRevision"
+  PutOwnBySlotIdx 23 75 4
+  GetById 74 74 143 62626 # "focusRevision"
+  PutOwnBySlotIdx 23 74 5
+  PutOwnBySlotIdx 23 73 6
+  PutOwnBySlotIdx 23 72 7
+  JmpTrue :L71 70
+  Mov 70 29
+L71:
+  JmpTrue :L72 70
+  Mov 70 71
+L72:
+  PutOwnBySlotIdx 23 70 8
+  PutOwnBySlotIdx 23 69 9
+  PutOwnBySlotIdx 23 68 10
+  PutOwnBySlotIdx 23 67 11
+  PutOwnBySlotIdx 23 66 12
+  PutOwnBySlotIdx 23 65 13
+  PutOwnBySlotIdx 23 64 14
+  PutOwnBySlotIdx 23 63 15
+  CreateClosure 63 14 29203 # onDismissBusyMenu
+  PutOwnBySlotIdx 23 63 16
+  PutOwnBySlotIdx 23 62 17
+  Call3 23 61 1 24 23
+  DefineOwnInDenseArray 21 23 3
+  GetByIdShort 24 12 126 143 # "jsx"
+  GetByIdShort 23 22 127 91 # "default"
+  NewObjectWithBufferLong 22 6053 70169
+  PutOwnBySlotIdx 22 47 0
+  PutOwnBySlotIdx 22 60 1
+  PutOwnBySlotIdx 22 59 2
+  CreateClosure 59 14 29204 # onClose
+  PutOwnBySlotIdx 22 59 3
+  PutOwnBySlotIdx 22 58 4
+  Call3 22 24 1 23 22
+  DefineOwnInDenseArray 21 22 4
+  GetByIdShort 24 12 126 143 # "jsx"
+  LoadFromEnvironment 22 11 7
+  GetByIdShort 23 22 127 91 # "default"
+  NewObjectWithBufferLong 22 6054 69192
+  GetById 58 25 144 42274 # "open"
+  PutOwnBySlotIdx 22 58 0
+  GetById 58 25 145 55890 # "choice"
+  PutOwnBySlotIdx 22 58 1
+  PutOwnBySlotIdx 22 30 2
+  PutOwnBySlotIdx 22 55 3
+  GetById 55 25 117 44626 # "choose"
+  PutOwnBySlotIdx 22 55 4
+  LoadConstUndefined 58
+  JmpFalse :L73 28
+  GetById 58 25 146 54255 # "chooseStop"
+L73:
+  CreateClosure 55 14 29191 # toggleLauncher
+  PutOwnBySlotIdx 22 58 5
+  Call3 22 24 1 23 22
+  DefineOwnInDenseArray 21 22 5
+  GetByIdShort 24 12 126 143 # "jsx"
+  LoadFromEnvironment 22 11 6
+  GetByIdShort 23 22 127 91 # "default"
+  NewObjectWithBufferLong 22 6055 222988
+  PutOwnBySlotIdx 22 26 0
+  PutOwnBySlotIdx 22 30 1
+  PutOwnBySlotIdx 22 57 2
+  PutOwnBySlotIdx 22 56 3
+  PutOwnBySlotIdx 22 55 4
+  GetById 55 54 147 56997 # "addRef"
+  PutOwnBySlotIdx 22 55 5
+  GetById 54 54 148 45714 # "onAddLayout"
+  PutOwnBySlotIdx 22 54 6
+  PutOwnBySlotIdx 22 53 7
+  PutOwnBySlotIdx 22 52 8
+  PutOwnBySlotIdx 22 51 9
+  PutOwnBySlotIdx 22 50 10
+  PutOwnBySlotIdx 22 49 11
+  PutOwnBySlotIdx 22 48 12
+  PutOwnBySlotIdx 22 47 13
+  PutOwnBySlotIdx 22 46 14
+  CreateClosure 46 14 29205 # onTogglePermission
+  PutOwnBySlotIdx 22 46 15
+  PutOwnBySlotIdx 22 45 16
+  PutOwnBySlotIdx 22 44 17
+  PutOwnBySlotIdx 22 43 18
+  PutOwnBySlotIdx 22 42 19
+  PutOwnBySlotIdx 22 41 20
+  PutOwnBySlotIdx 22 40 21
+  PutOwnBySlotIdx 22 39 22
+  PutOwnBySlotIdx 22 38 23
+  PutOwnBySlotIdx 22 37 24
+  PutOwnBySlotIdx 22 36 25
+  PutOwnBySlotIdx 22 35 26
+  PutOwnBySlotIdx 22 34 27
+  GetById 34 25 144 42274 # "open"
+  PutOwnBySlotIdx 22 34 28
+  PutOwnBySlotIdx 22 33 29
+  PutOwnBySlotIdx 22 27 30
+  LoadConstUndefined 27
+  JmpFalse :L74 28
+  GetById 27 25 146 54255 # "chooseStop"
+L74:
+  CreateClosure 25 14 29192 # toggleBusySendMenu
+  PutOwnBySlotIdx 22 27 31
+  GetByIndex 27 17 40
+  Call2 27 18 1 27
+  GetById 27 27 149 48854 # "dismissActiveComposerKeyboard"
+  PutOwnBySlotIdx 22 27 32
+  PutOwnBySlotIdx 22 25 33
+  LoadConstUndefined 25
+  JmpTrue :L75 26
+  GetByIdShort 28 12 126 143 # "jsx"
+  LoadFromEnvironment 26 11 13
+  GetByIdShort 27 26 127 91 # "default"
+  NewObjectWithBufferLong 26 6056 70128
+  PutOwnBySlotIdx 26 32 0
+  PutOwnBySlotIdx 26 31 1
+  Not 2 30
+  Not 2 2
+  PutOwnBySlotIdx 26 2 2
+  PutOwnBySlotIdx 26 29 3
+  Call3 25 28 1 27 26
+L75:
+  PutOwnBySlotIdx 22 25 34
+  Call3 22 24 1 23 22
+  DefineOwnInDenseArray 21 22 6
+  PutOwnBySlotIdx 10 21 4
+  Call3 10 16 1 13 10
+  DefineOwnInDenseArray 9 10 5
+  GetByIdShort 16 12 126 143 # "jsx"
+  LoadFromEnvironment 10 11 12
+  GetByIdShort 13 10 127 91 # "default"
+  NewObjectWithBufferLong 10 6057 281999
+  PutOwnBySlotIdx 10 19 2
+  CreateClosure 19 14 29206 # onLayout
+  PutOwnBySlotIdx 10 19 3
+  GetByIdShort 19 12 126 143 # "jsx"
+  GetByIndex 17 17 41
+  Call2 17 18 1 17
+  GetById 18 17 150 56548 # "ComposerStatsBar"
+  NewObjectWithBuffer 17 3327 28500
+  PutOwnBySlotIdx 17 20 0
+  Call3 17 19 1 18 17
+  PutOwnBySlotIdx 10 17 4
+  Call3 10 16 1 13 10
+  DefineOwnInDenseArray 9 10 6
+  LoadConstNull 10
+  JmpFalse :L76 15
+  GetByIdShort 13 12 126 143 # "jsx"
+  LoadFromEnvironment 11 11 4
+  GetByIdShort 12 11 127 91 # "default"
+  NewObjectWithBufferLong 11 6058 70128
+  GetByIdShort 16 15 151 240 # "uri"
+  PutOwnBySlotIdx 11 16 0
+  GetById 16 15 152 42842 # "origin"
+  PutOwnBySlotIdx 11 16 1
+  GetById 15 15 153 55577 # "requestId"
+  PutOwnBySlotIdx 11 15 2
+  CreateClosure 14 14 29207 # onClose
+  PutOwnBySlotIdx 11 14 3
+  Call3 10 13 1 12 11
+L76:
+  DefineOwnInDenseArray 9 10 7
+  PutOwnBySlotIdx 6 9 1
+  Call3 6 8 1 7 6
+  Ret 6

@@ -1,0 +1,94 @@
+function 500 module
+  CreateFunctionEnvironment 2 14
+  LoadParam 9 2
+  StoreToEnvironment 2 0 9
+  LoadParam 10 6
+  LoadParam 8 7
+  StoreToEnvironment 2 1 8
+  CreateClosure 6 2 5639 # emit
+  StoreToEnvironment 2 9 6
+  CreateClosure 7 2 5643 # detectSystemLocaleTag
+  StoreToEnvironment 2 10 7
+  CreateClosure 5 2 5644 # pushLanguageToNative
+  StoreToEnvironment 2 11 5
+  CreateClosure 3 2 5645 # refreshLanguage
+  StoreToEnvironment 2 12 3
+  CreateClosure 4 2 5647 # _setLanguagePreference
+  StoreToEnvironment 2 13 4
+  GetGlobalObject 4
+  TryGetById 14 4 0 21 # "Object"
+  GetByIdShort 13 14 1 92 # "defineProperty"
+  LoadConstString 12 57879 # "__esModule"
+  NewObjectWithBufferLong 11 6 69145
+  Call4 11 13 14 10 12 11
+  PutByIdLoose 10 7 0 51059 # "detectSystemLocaleTag"
+  CreateClosure 11 2 5640 # getLanguage
+  PutByIdLoose 10 11 1 47490 # "getLanguage"
+  CreateClosure 11 2 5641 # getLanguagePreference
+  PutByIdLoose 10 11 2 47491 # "getLanguagePreference"
+  PutByIdLoose 10 3 3 47114 # "refreshLanguage"
+  CreateClosure 3 2 5646 # setLanguagePreference
+  PutByIdLoose 10 3 4 64903 # "setLanguagePreference"
+  CreateClosure 3 2 5642 # subscribeLanguage
+  PutByIdLoose 10 3 5 51773 # "subscribeLanguage"
+  GetByIndex 3 8 0
+  LoadConstUndefined 0
+  Call2 11 9 0 3
+  GetByIdShort 10 11 2 91 # "default"
+  GetByIndex 3 8 1
+  Call2 3 9 0 3
+  Call2 3 10 11 3
+  StoreToEnvironment 2 2 3
+  GetByIndex 3 8 0
+  Call2 11 9 0 3
+  GetByIdShort 10 11 2 91 # "default"
+  GetByIndex 3 8 2
+  Call2 3 9 0 3
+  Call2 3 10 11 3
+  StoreToEnvironment 2 3 3
+  GetByIndex 3 8 3
+  Call2 3 9 0 3
+  StoreToEnvironment 2 4 3
+  LoadConstString 10 2066 # "dsh.mobile.language.v1"
+  StoreToEnvironment 2 5 10
+  LoadConstString 10 48599 # "zh-Hans"
+  StoreToEnvironment 2 6 10
+  LoadConstString 10 48599 # "zh-Hans"
+  StoreToEnvironment 2 7 10
+  TryGetById 10 4 3 27 # "Set"
+  CreateThisForNew 11 10 4
+  Mov 18 11
+  Construct 10 10 1
+  SelectObject 10 11 10
+  StoreToEnvironment 2 8 10
+  GetByIndex 8 8 5
+  Call2 8 9 0 8
+  GetById 9 8 5 51847 # "resolveLanguage"
+  LoadFromEnvironment 8 2 6
+  Call1 7 7 0
+  Call3 7 9 0 8 7
+  LoadFromEnvironment 8 2 7
+  JStrictEqual :L0 7 8
+  StoreToEnvironment 2 7 7
+  Call1 1 5 0
+  Call1 1 6 0
+L0:
+  Call1 1 5 0
+  TryGetById 5 4 6 26 # "Promise"
+  GetByIdShort 4 5 7 194 # "resolve"
+  Call1 6 4 5
+  GetByIdShort 5 6 8 231 # "then"
+  CreateClosure 4 2 5648
+  Call2 6 5 6 4
+  GetByIdShort 5 6 8 231 # "then"
+  CreateClosure 4 2 5649
+  Call2 6 5 6 4
+  GetByIdShort 5 6 9 72 # "catch"
+  CreateClosure 4 0 5650
+  Call2 4 5 6 4
+  GetById 5 3 10 56164 # "AppState"
+  GetById 4 5 11 41332 # "addEventListener"
+  LoadConstString 3 44874 # "change"
+  CreateClosure 2 2 5651
+  Call3 2 4 5 3 2
+  Ret 0

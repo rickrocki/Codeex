@@ -70,7 +70,8 @@ class Fixture extends EventEmitter {
       case 'config/read': return { config: { sandbox_mode: 'danger-full-access', model: 'model-a', privateField: 'private-config' } };
       case 'model/list': return { data: ['model-a', 'model-b'].map(model => ({
         model, displayName: model, defaultReasoningEffort: 'high',
-        supportedReasoningEfforts: [{ reasoningEffort: 'high' }, { reasoningEffort: 'low' }],
+        supportedReasoningEfforts: [{ reasoningEffort: 'high' }, { reasoningEffort: 'low' },
+          ...(model === 'model-b' ? [{ reasoningEffort: 'persistent' }] : [])],
       })) };
       case 'turn/start': {
         const turn = { id: 'current', status: 'inProgress', startedAt: 100 };
@@ -475,6 +476,25 @@ test('same mobile list and workspace, safe lazy history, paging, head, DSH remai
   assert.equal((await request('archive', { sessionId })).error.code, 'codex-unsupported');
   assert.equal((await request('update', {})).error.code, 'local-fork');
   assert.equal((await request('auto', { enabled: true })).error.code, 'local-fork');
+});
+
+test('Codex exposes an explicit route and passes only supported Persistent effort into turn/start', async t => {
+  const { client, request } = await fixture(t);
+  const catalog = await request('models?sessionId=' + sessionId);
+  assert.deepEqual(catalog.routableProviders, ['codex']);
+  assert.equal(catalog.routable, true);
+  assert.equal(catalog.groups[0].models[1].reasoning.efforts.at(-1).name, 'Persistent');
+  const choice = { sessionId, provider: 'codex', reasoningEffort: 'persistent' };
+  assert.equal((await request('select', { ...choice, model: 'model-a' })).ok, false);
+  assert.equal((await request('select', { ...choice, model: 'model-b' })).ok, true);
+  const message = { sessionId, content: [txt('check')], clientMessageId: 'persistent-1' };
+  assert.equal((await request('send', message)).accepted, true);
+  const starts = client.calls.filter(c => c.method === 'turn/start');
+  assert.equal(starts.length, 1);
+  assert.equal(starts[0].p.effort, 'persistent');
+  assert.equal(starts[0].p.model, 'model-b');
+  assert.equal(starts[0].p.input[0].text, 'check');
+  assert.equal(client.calls.some(c => c.method.startsWith('thread/goal/')), false);
 });
 
 test('model choice, existing id, prefixes, prompt receipts, approval and question cards, stop', async t => {

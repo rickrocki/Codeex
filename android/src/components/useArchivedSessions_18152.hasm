@@ -1,0 +1,315 @@
+function 18152 useArchivedSessions
+  GetParentEnvironment 6 0
+  CreateFunctionEnvironment 5 22
+  LoadParam 8 1
+  GetByIdShort 21 8 0 50 # "api"
+  StoreToEnvironment 5 0 21
+  GetById 7 8 1 61782 # "deviceApis"
+  StoreToEnvironment 5 1 7
+  GetById 20 8 2 61647 # "currentDeviceId"
+  StoreToEnvironment 5 2 20
+  LoadConstFalse 18
+  LoadConstFalse 18
+  LoadConstFalse 18
+  StoreToEnvironment 5 3 18
+  GetById 22 8 4 64626 # "refreshKey"
+  GetById 17 8 5 47823 # "onError"
+  StoreToEnvironment 5 4 17
+  GetByIdShort 8 8 6 7 # "t"
+  StoreToEnvironment 5 5 8
+  LoadConstUndefined 2
+  StoreNPToEnvironment 5 6 2
+  StoreNPToEnvironment 5 7 2
+  StoreNPToEnvironment 5 8 2
+  StoreNPToEnvironment 5 9 2
+  StoreNPToEnvironment 5 10 2
+  StoreNPToEnvironment 5 11 2
+  StoreNPToEnvironment 5 12 2
+  StoreNPToEnvironment 5 13 2
+  StoreNPToEnvironment 5 14 2
+  StoreNPToEnvironment 5 15 2
+  StoreNPToEnvironment 5 16 2
+  StoreNPToEnvironment 5 17 2
+  StoreNPToEnvironment 5 18 2
+  StoreNPToEnvironment 5 19 2
+  StoreNPToEnvironment 5 20 2
+  StoreNPToEnvironment 5 21 2
+  LoadFromEnvironment 15 6 3
+  GetByIdShort 9 15 7 247 # "useState"
+  NewArray 8 0
+  Call2 9 9 2 8
+  Mov 10 9
+  IteratorBegin 8 10
+  Mov 9 10
+  IteratorNext 9 8 9
+  Mov 11 8
+  StrictEq 3 11 2
+  LoadConstUndefined 14
+  JmpTrue :L0 3
+  Mov 14 9
+L0:
+  LoadConstUndefined 9
+  JmpTrue :L1 3
+  IteratorNext 10 8 10
+  Mov 11 8
+  StrictEq 1 11 2
+  LoadConstUndefined 9
+  Mov 3 1
+  JmpTrue :L1 1
+  Mov 9 10
+  Mov 3 1
+L1:
+  StoreToEnvironment 5 6 9
+  JmpTrue :L2 3
+  IteratorClose 8 0
+L2:
+  GetByIdShort 8 15 7 247 # "useState"
+  LoadConstFalse 3
+  Call2 9 8 2 3
+  Mov 10 9
+  IteratorBegin 8 10
+  Mov 9 10
+  IteratorNext 9 8 9
+  Mov 11 8
+  StrictEq 1 11 2
+  LoadConstUndefined 13
+  JmpTrue :L3 1
+  Mov 13 9
+L3:
+  LoadConstUndefined 9
+  JmpTrue :L4 1
+  IteratorNext 10 8 10
+  Mov 11 8
+  StrictEq 4 11 2
+  LoadConstUndefined 9
+  Mov 1 4
+  JmpTrue :L4 4
+  Mov 9 10
+  Mov 1 4
+L4:
+  StoreToEnvironment 5 7 9
+  JmpTrue :L5 1
+  IteratorClose 8 0
+L5:
+  GetByIdShort 8 15 7 247 # "useState"
+  Call2 9 8 2 3
+  Mov 10 9
+  IteratorBegin 8 10
+  Mov 9 10
+  IteratorNext 9 8 9
+  Mov 11 8
+  StrictEq 1 11 2
+  LoadConstUndefined 11
+  JmpTrue :L6 1
+  Mov 11 9
+L6:
+  LoadConstUndefined 9
+  JmpTrue :L7 1
+  IteratorNext 10 8 10
+  Mov 12 8
+  StrictEq 4 12 2
+  LoadConstUndefined 9
+  Mov 1 4
+  JmpTrue :L7 4
+  Mov 9 10
+  Mov 1 4
+L7:
+  StoreToEnvironment 5 8 9
+  JmpTrue :L8 1
+  IteratorClose 8 0
+L8:
+  GetByIdShort 8 15 7 247 # "useState"
+  Call2 9 8 2 3
+  Mov 12 9
+  IteratorBegin 8 12
+  Mov 9 12
+  IteratorNext 9 8 9
+  Mov 10 8
+  StrictEq 1 10 2
+  LoadConstUndefined 10
+  JmpTrue :L9 1
+  Mov 10 9
+L9:
+  LoadConstUndefined 9
+  JmpTrue :L10 1
+  IteratorNext 12 8 12
+  Mov 16 8
+  StrictEq 4 16 2
+  LoadConstUndefined 9
+  Mov 1 4
+  JmpTrue :L10 4
+  Mov 9 12
+  Mov 1 4
+L10:
+  StoreToEnvironment 5 9 9
+  JmpTrue :L11 1
+  IteratorClose 8 0
+L11:
+  GetByIdShort 8 15 7 247 # "useState"
+  Call2 9 8 2 3
+  Mov 16 9
+  IteratorBegin 8 16
+  Mov 9 16
+  IteratorNext 12 8 9
+  Mov 9 8
+  StrictEq 1 9 2
+  LoadConstUndefined 9
+  JmpTrue :L12 1
+  Mov 9 12
+L12:
+  StoreToEnvironment 5 10 9
+  LoadConstUndefined 12
+  JmpTrue :L13 1
+  IteratorNext 16 8 16
+  Mov 19 8
+  StrictEq 4 19 2
+  LoadConstUndefined 12
+  Mov 1 4
+  JmpTrue :L13 4
+  Mov 12 16
+  Mov 1 4
+L13:
+  StoreToEnvironment 5 11 12
+  JmpTrue :L14 1
+  IteratorClose 8 0
+L14:
+  GetByIdShort 8 15 7 247 # "useState"
+  LoadConstZero 0
+  Call2 12 8 2 0
+  Mov 16 12
+  IteratorBegin 8 16
+  Mov 12 16
+  IteratorNext 12 8 12
+  Mov 19 8
+  StrictEq 1 19 2
+  LoadConstUndefined 19
+  JmpTrue :L15 1
+  Mov 19 12
+L15:
+  LoadConstUndefined 12
+  JmpTrue :L16 1
+  IteratorNext 16 8 16
+  Mov 23 8
+  StrictEq 4 23 2
+  LoadConstUndefined 12
+  Mov 1 4
+  JmpTrue :L16 4
+  Mov 12 16
+  Mov 1 4
+L16:
+  StoreToEnvironment 5 12 12
+  JmpTrue :L17 1
+  IteratorClose 8 0
+L17:
+  GetByIdShort 8 15 7 247 # "useState"
+  Call2 12 8 2 3
+  Mov 23 12
+  IteratorBegin 8 23
+  Mov 12 23
+  IteratorNext 16 8 12
+  Mov 12 8
+  StrictEq 1 12 2
+  LoadConstUndefined 12
+  JmpTrue :L18 1
+  Mov 12 16
+L18:
+  LoadConstUndefined 16
+  JmpTrue :L19 1
+  IteratorNext 23 8 23
+  Mov 24 8
+  StrictEq 4 24 2
+  LoadConstUndefined 16
+  Mov 1 4
+  JmpTrue :L19 4
+  Mov 16 23
+  Mov 1 4
+L19:
+  StoreToEnvironment 5 13 16
+  JmpTrue :L20 1
+  IteratorClose 8 0
+L20:
+  GetByIdShort 23 15 8 245 # "useRef"
+  GetGlobalObject 8
+  TryGetById 16 8 9 15 # "Map"
+  CreateThisForNew 24 16 10
+  Mov 27 24
+  Construct 16 16 1
+  SelectObject 16 24 16
+  Call2 16 23 2 16
+  StoreToEnvironment 5 14 16
+  GetByIdShort 23 15 8 245 # "useRef"
+  TryGetById 16 8 9 15 # "Map"
+  CreateThisForNew 24 16 10
+  Mov 27 24
+  Construct 16 16 1
+  SelectObject 16 24 16
+  Call2 16 23 2 16
+  StoreToEnvironment 5 15 16
+  GetByIdShort 16 15 8 245 # "useRef"
+  TryGetById 8 8 11 27 # "Set"
+  CreateThisForNew 23 8 10
+  Mov 27 23
+  Construct 8 8 1
+  SelectObject 8 23 8
+  Call2 8 16 2 8
+  StoreToEnvironment 5 16 8
+  GetByIdShort 8 15 8 245 # "useRef"
+  Call2 8 8 2 0
+  StoreToEnvironment 5 17 8
+  GetByIdShort 8 15 8 245 # "useRef"
+  Call2 8 8 2 3
+  StoreToEnvironment 5 18 8
+  GetByIdShort 8 15 8 245 # "useRef"
+  LoadConstNull 1
+  Call2 8 8 2 1
+  StoreToEnvironment 5 19 8
+  GetByIdShort 8 15 8 245 # "useRef"
+  Call2 8 8 2 3
+  StoreToEnvironment 5 20 8
+  GetByIdShort 16 15 12 242 # "useCallback"
+  NewArray 8 3
+  DefineOwnInDenseArray 8 21 0
+  DefineOwnInDenseArray 8 20 1
+  DefineOwnInDenseArray 8 7 2
+  CreateClosure 7 5 28747
+  Call3 16 16 2 7 8
+  StoreToEnvironment 5 21 16
+  GetByIdShort 20 15 12 242 # "useCallback"
+  NewArray 8 0
+  CreateClosure 7 5 28748
+  Call3 8 20 2 7 8
+  GetByIdShort 21 15 12 242 # "useCallback"
+  NewArray 20 1
+  DefineOwnInDenseArray 20 9 0
+  CreateClosure 7 5 28749
+  Call3 7 21 2 7 20
+  GetByIdShort 21 15 13 243 # "useEffect"
+  NewArray 20 5
+  DefineOwnInDenseArray 20 18 0
+  DefineOwnInDenseArray 20 17 1
+  DefineOwnInDenseArray 20 22 2
+  DefineOwnInDenseArray 20 19 3
+  DefineOwnInDenseArray 20 16 4
+  CreateClosure 19 5 28750
+  Call3 19 21 2 19 20
+  GetByIdShort 15 15 12 242 # "useCallback"
+  LoadFromEnvironment 6 6 2
+  GetByIdShort 6 6 14 91 # "default"
+  CreateClosure 5 5 28751
+  Call2 6 6 2 5
+  NewArray 5 3
+  DefineOwnInDenseArray 5 18 0
+  DefineOwnInDenseArray 5 17 1
+  DefineOwnInDenseArray 5 16 2
+  Call3 6 15 2 6 5
+  NewObjectWithBufferLong 5 5922 70279
+  PutOwnBySlotIdx 5 14 0
+  PutOwnBySlotIdx 5 13 1
+  PutOwnBySlotIdx 5 12 2
+  PutOwnBySlotIdx 5 11 3
+  PutOwnBySlotIdx 5 10 4
+  PutOwnBySlotIdx 5 9 5
+  PutOwnBySlotIdx 5 8 6
+  PutOwnBySlotIdx 5 7 7
+  PutOwnBySlotIdx 5 6 8
+  Ret 5

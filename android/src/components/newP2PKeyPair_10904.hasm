@@ -1,0 +1,44 @@
+function 10904 newP2PKeyPair
+frame 28
+  GetParentEnvironment 1 0
+  LoadFromEnvironment 2 1 1
+  LoadConstUndefined 14
+  CreateClosure 15 14 @codeexTunnel
+  LoadConstTrue 16
+  Call3 3 15 14 2 16
+  JmpFalse :L5 3
+  GetById 2 3 2 47887 # "newKeyPair"
+  JmpTypeOfIs :L5 2 383
+  LoadFromEnvironment 2 1 6
+  GetById 1 3 2 47887 # "newKeyPair"
+  Call1 1 1 3
+  LoadConstUndefined 0
+  Call2 1 2 0 1
+  GetByIdShort 2 1 3 174 # "ok"
+  JmpTrue :L0 2
+  LoadConstNull 0
+  Ret 0
+L0:
+  GetById 4 1 4 59786 # "private"
+  LoadConstString 2 41239 # ""
+  Mov 3 2
+  JmpTypeOfIs :L1 4 507
+  GetById 3 1 4 59786 # "private"
+L1:
+  GetById 4 1 5 43114 # "public"
+  JmpTypeOfIs :L2 4 507
+  GetById 2 1 5 43114 # "public"
+L2:
+  JmpFalse :L3 3
+  JmpTrue :L4 2
+L3:
+  LoadConstNull 0
+  Ret 0
+L4:
+  NewObjectWithBuffer 1 3857 28504
+  PutOwnBySlotIdx 1 3 0
+  PutOwnBySlotIdx 1 2 1
+  Ret 1
+L5:
+  LoadConstNull 0
+  Ret 0

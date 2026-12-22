@@ -1,0 +1,169 @@
+function 1840 module
+  CreateFunctionEnvironment 2 11
+  LoadParam 6 2
+  StoreToEnvironment 2 0 6
+  LoadParam 9 6
+  LoadParam 3 7
+  StoreToEnvironment 2 1 3
+  CreateClosure 5 2 12732 # openDeliverableFile
+  StoreToEnvironment 2 4 5
+  CreateClosure 4 2 12733 # _openDeliverableFile
+  StoreToEnvironment 2 5 4
+  CreateClosure 4 2 12735 # _saveDeliverableFile
+  StoreToEnvironment 2 6 4
+  LoadConstUndefined 1
+  CreateClosure 7 1 12736 # fileNameOfPath
+  StoreToEnvironment 2 7 7
+  CreateClosure 4 2 12737 # nextLinkPresentation
+  StoreToEnvironment 2 9 4
+  CreateClosure 4 2 12739 # _openLinkedFile
+  StoreToEnvironment 2 10 4
+  GetGlobalObject 4
+  TryGetById 12 4 0 21 # "Object"
+  GetByIdShort 11 12 1 92 # "defineProperty"
+  LoadConstString 10 57879 # "__esModule"
+  NewObjectWithBufferLong 8 6 69145
+  Call4 8 11 12 9 10 8
+  TryGetById 12 4 0 21 # "Object"
+  GetByIdShort 11 12 1 92 # "defineProperty"
+  NewObjectWithBuffer 10 19 28499
+  CreateClosure 8 2 12740 # get
+  PutOwnBySlotIdx 10 8 1
+  LoadConstString 8 47840 # "DeliverableRangeUnsupportedError"
+  Call4 8 11 12 9 8 10
+  TryGetById 12 4 0 21 # "Object"
+  GetByIdShort 11 12 1 92 # "defineProperty"
+  NewObjectWithBuffer 10 19 28499
+  CreateClosure 8 2 12741 # get
+  PutOwnBySlotIdx 10 8 1
+  LoadConstString 8 50779 # "SESSION_FILE_ROUTE"
+  Call4 8 11 12 9 8 10
+  TryGetById 12 4 0 21 # "Object"
+  GetByIdShort 11 12 1 92 # "defineProperty"
+  NewObjectWithBuffer 10 19 28499
+  CreateClosure 8 2 12742 # get
+  PutOwnBySlotIdx 10 8 1
+  LoadConstString 8 60039 # "canStreamMedia"
+  Call4 8 11 12 9 8 10
+  TryGetById 12 4 0 21 # "Object"
+  GetByIdShort 11 12 1 92 # "defineProperty"
+  NewObjectWithBuffer 10 19 28499
+  CreateClosure 8 2 12743 # get
+  PutOwnBySlotIdx 10 8 1
+  LoadConstString 8 60934 # "clearAllDeliverableCaches"
+  Call4 8 11 12 9 8 10
+  TryGetById 12 4 0 21 # "Object"
+  GetByIdShort 11 12 1 92 # "defineProperty"
+  NewObjectWithBuffer 10 19 28499
+  CreateClosure 8 2 12744 # get
+  PutOwnBySlotIdx 10 8 1
+  LoadConstString 8 55706 # "deliverableCacheBytes"
+  Call4 8 11 12 9 8 10
+  CreateClosure 8 2 12731 # deliverableTooLargeError
+  PutByIdLoose 9 8 0 61760 # "deliverableTooLargeError"
+  TryGetById 12 4 0 21 # "Object"
+  GetByIdShort 11 12 1 92 # "defineProperty"
+  NewObjectWithBuffer 10 19 28499
+  CreateClosure 8 2 12745 # get
+  PutOwnBySlotIdx 10 8 1
+  LoadConstString 8 62131 # "downloadDeliverableFile"
+  Call4 8 11 12 9 8 10
+  TryGetById 12 4 0 21 # "Object"
+  GetByIdShort 11 12 1 92 # "defineProperty"
+  NewObjectWithBuffer 10 19 28499
+  CreateClosure 8 2 12746 # get
+  PutOwnBySlotIdx 10 8 1
+  LoadConstString 8 62534 # "fetchDeliverableFile"
+  Call4 8 11 12 9 8 10
+  TryGetById 12 4 0 21 # "Object"
+  GetByIdShort 11 12 1 92 # "defineProperty"
+  NewObjectWithBuffer 10 19 28499
+  CreateClosure 8 2 12747 # get
+  PutOwnBySlotIdx 10 8 1
+  LoadConstString 8 62535 # "fetchDeliverablePreview"
+  Call4 8 11 12 9 8 10
+  TryGetById 12 4 0 21 # "Object"
+  GetByIdShort 11 12 1 92 # "defineProperty"
+  NewObjectWithBuffer 10 19 28499
+  CreateClosure 8 2 12748 # get
+  PutOwnBySlotIdx 10 8 1
+  LoadConstString 8 47839 # "fetchDeliverableRange"
+  Call4 8 11 12 9 8 10
+  PutByIdLoose 9 7 1 43464 # "fileNameOfPath"
+  TryGetById 11 4 0 21 # "Object"
+  GetByIdShort 10 11 1 92 # "defineProperty"
+  NewObjectWithBuffer 8 19 28499
+  CreateClosure 7 2 12749 # get
+  PutOwnBySlotIdx 8 7 1
+  LoadConstString 7 47837 # "hasLocalDeliverable"
+  Call4 7 10 11 9 7 8
+  TryGetById 11 4 0 21 # "Object"
+  GetByIdShort 10 11 1 92 # "defineProperty"
+  NewObjectWithBuffer 8 19 28499
+  CreateClosure 7 2 12750 # get
+  PutOwnBySlotIdx 8 7 1
+  LoadConstString 7 53134 # "hostFileRoute"
+  Call4 7 10 11 9 7 8
+  TryGetById 11 4 0 21 # "Object"
+  GetByIdShort 10 11 1 92 # "defineProperty"
+  NewObjectWithBuffer 8 19 28499
+  CreateClosure 7 2 12751 # get
+  PutOwnBySlotIdx 8 7 1
+  LoadConstString 7 61943 # "isStreamableKind"
+  Call4 7 10 11 9 7 8
+  TryGetById 11 4 0 21 # "Object"
+  GetByIdShort 10 11 1 92 # "defineProperty"
+  NewObjectWithBuffer 8 19 28499
+  CreateClosure 7 2 12752 # get
+  PutOwnBySlotIdx 8 7 1
+  LoadConstString 7 43459 # "mediaStreamFailureOf"
+  Call4 7 10 11 9 7 8
+  PutByIdLoose 9 5 2 64063 # "openDeliverableFile"
+  CreateClosure 5 2 12738 # openLinkedFile
+  GetByIndex 7 3 19
+  Call2 7 6 1 7
+  CreateClosure 8 2 @codeexLink
+  Call4 5 8 1 5 9 7
+  PutByIdLoose 9 5 3 64069 # "openLinkedFile"
+  TryGetById 10 4 0 21 # "Object"
+  GetByIdShort 8 10 1 92 # "defineProperty"
+  NewObjectWithBuffer 7 19 28499
+  CreateClosure 5 2 12753 # get
+  PutOwnBySlotIdx 7 5 1
+  LoadConstString 5 64075 # "openPdfRangePreview"
+  Call4 5 8 10 9 5 7
+  TryGetById 10 4 0 21 # "Object"
+  GetByIdShort 8 10 1 92 # "defineProperty"
+  NewObjectWithBuffer 7 19 28499
+  CreateClosure 5 2 12754 # get
+  PutOwnBySlotIdx 7 5 1
+  LoadConstString 5 61413 # "openStreamedMedia"
+  Call4 5 8 10 9 5 7
+  TryGetById 10 4 0 21 # "Object"
+  GetByIdShort 8 10 1 92 # "defineProperty"
+  NewObjectWithBuffer 7 19 28499
+  CreateClosure 5 2 12755 # get
+  PutOwnBySlotIdx 7 5 1
+  LoadConstString 5 64579 # "readDeliverableBytes"
+  Call4 5 8 10 9 5 7
+  CreateClosure 5 2 12734 # saveDeliverableFile
+  PutByIdLoose 9 5 4 64793 # "saveDeliverableFile"
+  TryGetById 8 4 0 21 # "Object"
+  GetByIdShort 7 8 1 92 # "defineProperty"
+  NewObjectWithBuffer 5 19 28499
+  CreateClosure 4 2 12756 # get
+  PutOwnBySlotIdx 5 4 1
+  LoadConstString 4 49105 # "subscribeMediaStreamFails"
+  Call4 4 7 8 9 4 5
+  GetByIndex 4 3 5
+  Call2 5 6 1 4
+  GetByIdShort 4 5 2 91 # "default"
+  GetByIndex 3 3 6
+  Call2 3 6 1 3
+  Call2 3 4 5 3
+  StoreToEnvironment 2 2 3
+  CreateClosure 3 2 12757 # sourceDeliverableText
+  StoreToEnvironment 2 3 3
+  LoadConstZero 0
+  StoreNPToEnvironment 2 8 0
+  Ret 1

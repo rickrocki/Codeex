@@ -1,0 +1,41 @@
+function 28723 t30
+  GetParentEnvironment 2 0
+  LoadFromEnvironment 3 2 9
+  Mov 3 3
+  Mov 3 3
+  LoadFromEnvironment 3 2 18
+  LoadConstTrue 1
+  LoadConstUndefined 0
+  Call2 3 3 0 1
+  GetParentEnvironment 3 1
+  LoadFromEnvironment 5 3 0
+  LoadFromEnvironment 4 3 1
+  GetByIndex 4 4 17
+  Call2 4 5 0 4
+  GetById 7 4 0 51948 # "refreshSidebar"
+  LoadFromEnvironment 12 2 8
+  LoadConstString 9 43479 # "user"
+  LoadConstString 11 99 # "enabled"
+  LoadConstUndefined 13
+  LoadConstUndefined 10
+  Call 7 7 5
+  GetGlobalObject 4
+  TryGetById 6 4 1 26 # "Promise"
+  GetById 5 6 2 41505 # "all"
+  LoadFromEnvironment 4 2 6
+  Call1 8 4 0
+  NewArray 4 2
+  DefineOwnInDenseArray 4 8 0
+  DefineOwnInDenseArray 4 7 1
+  Call2 5 5 6 4
+  GetByIdShort 4 5 3 231 # "then"
+  LoadFromEnvironment 3 3 12
+  Call2 5 4 5 3
+  GetById 4 5 4 48494 # "finally"
+  CreateClosure 3 2 34969
+  Call2 3 4 5 3
+  Ret 3
+  LoadFromEnvironment 2 2 10
+  LoadConstUndefined 0
+  Call1 2 2 0
+  Ret 2

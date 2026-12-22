@@ -15,7 +15,7 @@
 
 包名、内容提供程序标识、权限、任务归属、应用名和版本随变体更新。原生组件类名沿用 `com.dsh.mobile.MainActivity` 等原始名称，原生库保留原始内容。构建号 613 起，用 Build Tools 的 D8 重新索引主 DEX 中的相册名称和保存提示，其他原始 DEX 保持不变。两款应用可并存，配对及本机数据各自独立，首次使用 Codeex 需要重新配对。两款应用都注册了 `dshmobile://` 链接，系统可能提示选择应用。
 
-原生启动流程仍可读取本应用私有目录内的 OTA 文件。新包不会继承原版已下载的更新。禁用官方更新检查和下载由界面补丁负责，打包脚本只校验字节码格式和完整性。发布时应验证更新策略和双标签交互。
+原生启动流程仍可读取本应用私有目录内的 OTA 文件。新包不会继承原版已下载的更新。禁用官方更新检查和下载由客户端更新策略负责，打包脚本只校验字节码格式和完整性。发布时应验证更新策略和双标签交互。
 
 ## 准备工具
 
@@ -30,7 +30,7 @@
 
 ```powershell
 $base = "$HOME/Codeex-private/base.apk"
-$bundle = "$HOME/Codeex-private/patched.hbc"
+$bundle = "$HOME/Codeex-private/client.hbc"
 $out = "$HOME/Codeex-private/release"
 python -B android/packaging/build.py --base $base --bundle $bundle --build 604 --output "$out/Codeex-604.apk" --report "$out/Codeex-604.json" --init-key
 ```
@@ -53,4 +53,4 @@ python -B android/packaging/test_packaging.py -v
 - `variant.py` 校验原始 APK 和内置 Hermes 摘要，更新 Manifest、资源表和构建元数据。逐个 ZIP 条目处理，避免 Windows 解压合并 14 对仅大小写不同的资源。
 - `icons.py` 通过 aapt2 编译自适应及 Android 13 主题图标，沿用五档密度的普通、圆形图标。日夜启动图、通知小图标与两张应用内 Logo 来自 `icons/` 下的原图。实时通知的大图继续使用运行时提供的文件。
 - `build.py` 对原包验签，完成 16 KiB 原生库对齐、APK v2 和 v3 签名，检查应用身份、资源映射、签名和全部条目摘要后输出成品。报告含 APK、界面和证书公开指纹。包级测试无法验证真实设备的启动、配对、消息交互和更新行为。
-- 更换基线需要重新核对二进制格式、资源 ID、大小写冲突、包名相关字段、Hermes 补丁和更新策略，再调整固定值并执行测试。不要只替换摘要。
+- 更换基线需要重新核对二进制格式、资源 ID、大小写冲突、包名相关字段、Hermes 组件接口和更新策略，再调整固定值并执行测试。不要只替换摘要。

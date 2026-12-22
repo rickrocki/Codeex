@@ -1,0 +1,50 @@
+function 28511 module
+  LoadParam 7 3
+  LoadConstUndefined 2
+  JStrictNotEqual :L0 7 2
+  LoadConstZero 7
+L0:
+  LoadConstUInt8 12 0
+  LoadParam 5 2
+  GetParentEnvironment 6 1
+  LoadFromEnvironment 8 6 0
+  LoadFromEnvironment 4 6 1
+  GetByIndex 9 4 18
+  Call2 9 8 2 9
+  GetById 10 9 0 51510 # "traceMark"
+  LoadConstStringLongIndex 9 71496 # "drawer:tablet:left:request"
+  Call3 9 10 2 9 5
+  GetByIndex 9 4 18
+  Call2 9 8 2 9
+  GetById 10 9 0 51510 # "traceMark"
+  LoadConstStringLongIndex 9 67284 # "drawer:tablet:right:request"
+  Call3 9 10 2 9 12
+  LoadConstDouble 0 0x000000000000e03f
+  GreaterEq 3 5 0
+  LoadConstZero 0
+  JmpFalse :L1 3
+  LoadConstUInt8 0 1
+L1:
+  GetParentEnvironment 5 0
+  LoadFromEnvironment 9 5 26
+  LoadConstUInt8 1 1
+  StrictEq 3 12 1
+  Call2 9 9 2 3
+  LoadFromEnvironment 10 5 17
+  LoadFromEnvironment 6 6 4
+  GetById 11 6 1 57524 # "withSpring"
+  GetByIndex 9 4 16
+  Call2 9 8 2 9
+  GetById 9 9 2 65001 # "springConfig"
+  Call2 9 9 2 7
+  Call3 9 11 2 12 9
+  PutByIdLoose 10 9 0 250 # "value"
+  LoadFromEnvironment 5 5 16
+  GetById 6 6 1 57524 # "withSpring"
+  GetByIndex 4 4 16
+  Call2 4 8 2 4
+  GetById 4 4 2 65001 # "springConfig"
+  Call2 4 4 2 7
+  Call3 4 6 2 0 4
+  PutByIdLoose 5 4 0 250 # "value"
+  Ret 2

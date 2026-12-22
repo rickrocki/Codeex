@@ -1,0 +1,304 @@
+function 12633 buildDrawerGroups
+  GetParentEnvironment 1 0
+  LoadParam 11 2
+  LoadConstUndefined 6
+  JStrictNotEqual :L0 11 6
+  NewArray 11 0
+L0:
+  CreateFunctionEnvironment 14 4
+  LoadParam 12 1
+  LoadParam 5 3
+  StoreToEnvironment 14 0 5
+  LoadParam 18 4
+  LoadConstUndefined 22
+  LoadConstUndefined 21
+  LoadConstUndefined 16
+  LoadConstUndefined 9
+  LoadConstUndefined 8
+  LoadConstUndefined 20
+  LoadConstUndefined 19
+  StoreNPToEnvironment 14 1 6
+  StoreNPToEnvironment 14 2 6
+  LoadConstUndefined 13
+  StoreNPToEnvironment 14 3 6
+  NewArray 0 0
+  GetGlobalObject 2
+  TryGetById 3 2 0 15 # "Map"
+  CreateThisForNew 4 3 1
+  Mov 33 4
+  Construct 3 3 1
+  SelectObject 17 4 3
+  NewArray 10 0
+  Mov 4 12
+  JmpFalse :L1 5
+  GetByIdShort 7 12 2 108 # "filter"
+  CreateClosure 3 14 23841
+  Call2 4 7 12 3
+L1:
+  Mov 15 11
+  JmpFalse :L2 5
+  GetByIdShort 7 11 2 108 # "filter"
+  CreateClosure 3 14 23842
+  Call2 15 7 11 3
+L2:
+  Mov 3 15
+  IteratorBegin 7 3
+  LoadConstString 12 42665 # ":"
+  LoadConstString 11 41239 # ""
+L3:
+  Mov 23 3
+  IteratorNext 23 7 23
+  Mov 24 7
+  JStrictEqualLong :L8 24 6
+  Mov 22 23
+  GetByIdShort 24 23 3 180 # "path"
+  JmpTrue :L4 24
+  Mov 24 11
+L4:
+  GetByIdShort 23 24 4 238 # "trim"
+  Call1 24 23 24
+  Mov 21 24
+  LoadFromEnvironment 23 1 3
+  Call2 16 23 6 24
+  JmpFalseLong :L7 16
+  CreateClosure 24 6 @codeexGroupKey
+  Call4 16 24 6 17 16 22
+  JmpFalseLong :L7 16
+  LoadConstUndefined 24
+  LoadConstUndefined 24
+  Mov 25 16
+  JmpTrue :L5 5
+  Mov 23 25
+  Jmp :L6
+L5:
+  TryGetById 24 2 6 11 # "HermesInternal"
+  GetByIdShort 24 24 7 83 # "concat"
+  Call4 23 24 11 5 12 25
+L6:
+  NewObjectWithBufferLong 26 4172 78910
+  PutOwnBySlotIdx 26 23 0
+  PutOwnBySlotIdx 26 5 1
+  LoadFromEnvironment 27 1 7
+  Mov 23 21
+  Mov 25 22
+  GetByIdShort 24 25 8 232 # "title"
+  Call3 24 27 6 23 24
+  PutOwnBySlotIdx 26 24 2
+  LoadFromEnvironment 27 1 8
+  GetByIdShort 24 25 8 232 # "title"
+  Call3 24 27 6 23 24
+  PutOwnBySlotIdx 26 24 3
+  PutOwnBySlotIdx 26 23 4
+  GetById 23 25 9 47291 # "workspaceId"
+  PutOwnBySlotIdx 26 23 5
+  NewArray 23 0
+  PutOwnBySlotIdx 26 23 6
+  GetById 23 25 10 43881 # "git"
+  PutOwnBySlotIdx 26 23 8
+  GetByIdShort 23 0 11 190 # "push"
+  Call2 23 23 0 26
+  GetByIdShort 24 17 12 173 # "set"
+  Mov 23 16
+  Call3 23 24 17 23 26
+  GetByIdShort 24 10 11 190 # "push"
+  NewObjectWithBuffer 23 4173 28504
+  PutOwnBySlotIdx 23 26 0
+  PutOwnBySlotIdx 23 25 1
+  Call2 23 24 10 23
+  JmpLong :L3
+L7:
+  JmpLong :L3
+  Catch 3
+  IteratorClose 7 1
+  Throw 3
+L8:
+  TryGetById 3 2 0 15 # "Map"
+  CreateThisForNew 7 3 1
+  Mov 33 7
+  Construct 3 3 1
+  SelectObject 16 7 3
+  Mov 3 10
+  IteratorBegin 7 3
+L9:
+  Mov 10 3
+  IteratorNext 10 7 10
+  Mov 21 7
+  JStrictEqual :L14 21 6
+  GetById 9 10 13 41641 # "group"
+  GetById 10 10 14 42573 # "workspace"
+  GetById 22 10 15 41949 # "sessionIds"
+  JmpTrue :L10 22
+  NewArray 22 0
+L10:
+  Mov 10 22
+  IteratorBegin 21 10
+L11:
+  Mov 22 10
+  IteratorNext 23 21 22
+  Mov 22 21
+  JStrictEqual :L13 22 6
+  Mov 8 23
+  GetByIdShort 22 16 5 126 # "has"
+  Call2 22 22 16 23
+  JmpTrue :L12 22
+  GetByIdShort 24 16 12 173 # "set"
+  Mov 23 8
+  Mov 22 9
+  Call3 22 24 16 23 22
+L12:
+  Jmp :L11
+  Catch 10
+  IteratorClose 21 1
+  Throw 10
+L13:
+  Jmp :L9
+  Catch 3
+  IteratorClose 7 1
+  Throw 3
+L14:
+  NewArray 10 0
+  Mov 9 4
+  IteratorBegin 7 9
+  LoadConstNull 8
+  LoadConstString 3 42245 # "subagent"
+L15:
+  Mov 21 9
+  IteratorNext 21 7 21
+  Mov 22 7
+  JStrictEqualLong :L22 22 6
+  Mov 20 21
+  GetById 21 21 16 42842 # "origin"
+  JStrictEqualLong :L21 21 3
+  Mov 21 20
+  GetById 21 21 17 41904 # "blank"
+  JmpFalse :L16 21
+  Mov 21 20
+  GetByIdShort 21 21 18 203 # "sessionId"
+  JStrictNotEqual :L20 21 18
+L16:
+  GetByIdShort 23 16 19 122 # "get"
+  Mov 22 20
+  GetByIdShort 22 22 18 203 # "sessionId"
+  Call2 21 23 16 22
+  JNotEqual :L17 21 8
+  GetByIdShort 22 17 19 122 # "get"
+  LoadFromEnvironment 23 1 3
+  Mov 21 20
+  GetById 21 21 20 60121 # "cwd"
+  Call2 21 23 6 21
+  Call2 21 22 17 21
+L17:
+  Mov 19 21
+  JmpTrue :L18 21
+  GetByIdShort 22 10 11 190 # "push"
+  Mov 21 20
+  Call2 21 22 10 21
+  Jmp :L19
+L18:
+  Mov 21 19
+  GetById 23 21 21 42688 # "sessions"
+  GetByIdShort 22 23 11 190 # "push"
+  Mov 21 20
+  Call2 21 22 23 21
+L19:
+  JmpLong :L15
+L20:
+  JmpLong :L15
+L21:
+  JmpLong :L15
+  Catch 3
+  IteratorClose 7 1
+  Throw 3
+L22:
+  CreateClosure 9 6 23843 # byUpdated
+  StoreToEnvironment 14 1 9
+  TryGetById 3 2 0 15 # "Map"
+  CreateThisForNew 7 3 1
+  Mov 33 7
+  Construct 3 3 1
+  SelectObject 8 7 3
+  StoreToEnvironment 14 2 8
+  Mov 3 15
+  IteratorBegin 7 3
+L23:
+  Mov 15 3
+  IteratorNext 15 7 15
+  Mov 16 7
+  JStrictEqual :L25 16 6
+  Mov 13 15
+  GetById 15 15 9 47291 # "workspaceId"
+  JmpFalse :L24 15
+  GetByIdShort 16 8 5 126 # "has"
+  Mov 15 13
+  GetById 15 15 9 47291 # "workspaceId"
+  Call2 15 16 8 15
+  JmpTrue :L24 15
+  GetByIdShort 17 8 12 173 # "set"
+  Mov 16 13
+  GetById 15 16 9 47291 # "workspaceId"
+  Call3 15 17 8 15 16
+L24:
+  Jmp :L23
+  Catch 3
+  IteratorClose 7 1
+  Throw 3
+L25:
+  CreateClosure 13 14 23844 # _loop
+  Mov 3 0
+  IteratorBegin 8 3
+  LoadConstZero 7
+L26:
+  Mov 15 3
+  IteratorNext 15 8 15
+  Mov 16 8
+  JStrictEqual :L28 16 6
+  StoreToEnvironment 14 3 15
+  Call1 15 13 6
+  JStrictEqual :L27 15 7
+  Jmp :L26
+L27:
+  Jmp :L26
+  Catch 3
+  IteratorClose 8 1
+  Throw 3
+L28:
+  GetByIdShort 3 10 22 145 # "length"
+  JNotGreater :L31 3 7
+  GetByIdShort 3 0 11 190 # "push"
+  LoadFromEnvironment 8 1 2
+  JmpTrue :L29 5
+  Mov 7 8
+  Jmp :L30
+L29:
+  TryGetById 2 2 6 11 # "HermesInternal"
+  GetByIdShort 2 2 7 83 # "concat"
+  Call4 7 2 11 5 12 8
+L30:
+  NewObjectWithBufferLong 2 4174 222101
+  PutOwnBySlotIdx 2 7 0
+  PutOwnBySlotIdx 2 5 1
+  LoadFromEnvironment 7 1 6
+  PutOwnBySlotIdx 2 7 2
+  LoadFromEnvironment 8 1 0
+  LoadFromEnvironment 7 1 1
+  GetByIndex 7 7 3
+  Call2 7 8 6 7
+  GetById 8 7 23 47872 # "pinnedFirst"
+  GetByIdShort 7 10 24 211 # "sort"
+  Call2 7 7 10 9
+  Call2 7 8 6 7
+  PutOwnBySlotIdx 2 7 5
+  Call2 2 3 0 2
+L31:
+  LoadParam 3 5
+  JmpFalse :L32 3
+  LoadParam 28 6
+  LoadFromEnvironment 1 1 14
+  LoadConstUndefined 33
+  Mov 32 0
+  Mov 31 4
+  Mov 30 5
+  Mov 29 3
+  Call 1 1 6
+L32:
+  Ret 0

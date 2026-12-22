@@ -1,0 +1,41 @@
+function 27504 module
+  GetParentEnvironment 2 0
+  LoadFromEnvironment 3 2 31
+  Mov 3 3
+  Mov 3 3
+  LoadFromEnvironment 3 2 41
+  LoadConstTrue 1
+  LoadConstUndefined 0
+  Call2 3 3 0 1
+  GetParentEnvironment 3 1
+  LoadFromEnvironment 4 3 0
+  LoadFromEnvironment 3 3 1
+  GetByIndex 3 3 32
+  Call2 3 4 0 3
+  GetById 6 3 0 51948 # "refreshSidebar"
+  LoadFromEnvironment 11 2 29
+  LoadConstString 8 43479 # "user"
+  LoadConstString 10 99 # "enabled"
+  LoadConstUndefined 12
+  LoadConstUndefined 9
+  Call 6 6 5
+  GetGlobalObject 3
+  TryGetById 5 3 1 26 # "Promise"
+  GetById 4 5 2 41505 # "all"
+  LoadFromEnvironment 3 2 22
+  Call1 7 3 0
+  NewArray 3 2
+  DefineOwnInDenseArray 3 7 0
+  DefineOwnInDenseArray 3 6 1
+  Call2 5 4 5 3
+  GetByIdShort 4 5 3 231 # "then"
+  CreateClosure 3 0 34336
+  Call2 5 4 5 3
+  GetById 4 5 4 48494 # "finally"
+  CreateClosure 3 2 34337
+  Call2 3 4 5 3
+  Ret 3
+  LoadFromEnvironment 2 2 37
+  LoadConstUndefined 0
+  Call1 2 2 0
+  Ret 2

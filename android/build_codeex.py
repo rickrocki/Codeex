@@ -12,7 +12,7 @@ import tempfile
 import zipfile
 
 sys.dont_write_bytecode = True
-from patch_ui import ROOT, base, build_bundle, RELEASE_BUILD
+from client_ui import ROOT, base, build_bundle, RELEASE_BUILD
 from codeex_hbc import Table, check
 import build as packager
 
@@ -39,7 +39,7 @@ def compiler(path, fetch):
 def validate_code(hermesc, path, report):
     """Check every changed function with the official v99 disassembler."""
     data = Table(path.read_bytes())
-    targets = set(report["patched"]) | set(report["helpers"].values())
+    targets = set(report["components"]) | set(report["helpers"].values())
     verified = set()
     header = re.compile(rb"^(?:NCFunction|Function|Constructor)(?:<|\[)")
     instruction = re.compile(rb"^\[@ (\d+)\] (\w+)\s*(.*)")

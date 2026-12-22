@@ -1,0 +1,615 @@
+function 18270 DrawerDeviceRowInner
+writeCache 4
+  CreateFunctionEnvironment 20 7
+  LoadParam 5 1
+  GetById 38 5 0 41631 # "device"
+  StoreToEnvironment 20 0 38
+  GetById 30 5 1 46050 # "expanded"
+  GetByIdShort 31 5 2 82 # "colors"
+  GetById 19 5 3 57542 # "palette"
+  StoreToEnvironment 20 1 19
+  GetById 6 5 4 46965 # "onToggle"
+  StoreToEnvironment 20 2 6
+  GetById 17 5 5 47571 # "onAddWorkspace"
+  GetById 10 5 6 58227 # "gesture"
+  GetById 24 5 7 58364 # "onDragHandleLayout"
+  GetById 6 5 8 62339 # "onOpenStatus"
+  StoreToEnvironment 20 3 6
+  GetById 21 5 9 44653 # "loading"
+  LoadConstUndefined 1
+  JStrictNotEqual :L0 21 1
+  LoadConstFalse 21
+L0:
+  GetParentEnvironment 13 0
+  StoreNPToEnvironment 20 4 1
+  StoreNPToEnvironment 20 5 1
+  StoreNPToEnvironment 20 6 1
+  LoadFromEnvironment 7 13 0
+  LoadFromEnvironment 6 13 1
+  GetByIndex 5 6 8
+  Call2 5 7 1 5
+  GetByIdShort 5 5 10 248 # "useT"
+  Call1 18 5 1
+  GetByIndex 5 6 9
+  Call2 5 7 1 5
+  GetById 8 5 11 53933 # "useDeviceNeedsRestart"
+  GetByIdShort 5 38 12 95 # "deviceId"
+  Call2 9 8 1 5
+  GetByIndex 5 6 10
+  Call2 5 7 1 5
+  GetById 8 5 13 65249 # "useDeviceServiceDown"
+  GetByIdShort 5 38 12 95 # "deviceId"
+  Call2 8 8 1 5
+  GetById 5 38 14 42122 # "online"
+  LoadConstFalse 3
+  StrictEq 3 5 3
+  StoreNPToEnvironment 20 4 3
+  Mov 43 9
+  JmpTrue :L1 43
+  Mov 43 3
+L1:
+  JmpTrue :L2 43
+  Mov 43 8
+L2:
+  GetByIndex 5 6 11
+  Call2 5 7 1 5
+  GetByIdShort 5 5 15 249 # "useTheme"
+  Call1 5 5 1
+  GetByIdShort 5 5 2 82 # "colors"
+  JmpFalse :L3 9
+  JmpTrue :L3 3
+  JmpTrue :L3 8
+  GetById 49 5 16 53079 # "warnYellow"
+  Jmp :L4
+L3:
+  GetByIdShort 49 5 17 104 # "error"
+L4:
+  GetById 16 38 18 46055 # "remark"
+  JmpTrue :L5 16
+  GetByIdShort 16 38 19 167 # "name"
+L5:
+  JmpTrue :L6 16
+  LoadConstString 16 41239 # ""
+L6:
+  StoreToEnvironment 20 5 16
+  GetByIndex 5 6 12
+  Call2 5 7 1 5
+  GetById 8 5 20 64311 # "useReportRowHeight"
+  LoadConstString 5 41631 # "device"
+  Call2 12 8 1 5
+  GetByIndex 5 6 13
+  Call2 5 7 1 5
+  GetById 5 5 21 61828 # "deviceStatusNote"
+  Call3 5 5 1 38 18
+  LoadFromEnvironment 8 13 2
+  GetByIdShort 9 8 22 245 # "useRef"
+  NewObjectWithBuffer 8 5947 28504
+  GetByIdShort 11 38 12 95 # "deviceId"
+  PutOwnBySlotIdx 8 11 0
+  NewObject 11
+  PutOwnBySlotIdx 8 11 1
+  Call2 9 9 1 8
+  GetByIndex 8 6 13
+  Call2 8 7 1 8
+  GetById 14 8 23 55124 # "deviceLinkDisplay"
+  NewObject 11
+  Mov 53 11
+  Mov 52 38
+  CallBuiltin 8 46 3
+  GetByIndex 8 6 14
+  Call2 8 7 1 8
+  GetById 15 8 24 61986 # "forwardOriginOf"
+  GetByIdShort 8 38 25 55 # "baseUrl"
+  Call2 8 15 1 8
+  DefineOwnById 11 8 0 49832 # "originBaseUrl"
+  GetByIndex 8 6 15
+  Call2 8 7 1 8
+  GetById 15 8 26 65481 # "visibleCustomRoutes"
+  GetById 8 38 27 60135 # "customRoutes"
+  Call2 8 15 1 8
+  DefineOwnById 11 8 1 60135 # "customRoutes"
+  GetByIdShort 8 9 28 87 # "current"
+  GetByIdShort 22 8 12 95 # "deviceId"
+  GetByIdShort 15 38 12 95 # "deviceId"
+  LoadConstUndefined 8
+  JStrictNotEqual :L7 22 15
+  GetByIdShort 15 9 28 87 # "current"
+  GetById 8 15 29 44934 # "display"
+L7:
+  Call3 11 14 1 11 8
+  NewObjectWithBuffer 8 5947 28504
+  GetByIdShort 14 38 12 95 # "deviceId"
+  PutOwnBySlotIdx 8 14 0
+  PutOwnBySlotIdx 8 11 1
+  PutByIdLoose 9 8 2 87 # "current"
+  CreateClosure 8 1 @codeexRelayNote
+  Call4 5 8 1 38 5 11
+  GetByIdShort 9 11 30 149 # "kind"
+  LoadConstString 8 41543 # "relay"
+  JStrictEqualLong :L21 9 8
+  GetByIdShort 14 11 30 149 # "kind"
+  LoadConstString 8 1105 # "IPv6"
+  LoadConstString 9 59058 # "ipv6"
+  JStrictEqualLong :L20 14 9
+  GetByIdShort 14 11 30 149 # "kind"
+  LoadConstString 9 41544 # "tunnel"
+  JStrictEqualLong :L18 14 9
+  GetByIdShort 14 11 30 149 # "kind"
+  LoadConstString 9 61845 # "p2p"
+  JStrictEqualLong :L16 14 9
+  GetByIdShort 14 11 30 149 # "kind"
+  LoadConstString 9 61851 # "tcp"
+  JStrictEqual :L14 14 9
+  GetByIdShort 14 11 30 149 # "kind"
+  LoadConstString 9 61097 # "cloudflare"
+  JStrictEqual :L12 14 9
+  GetByIdShort 14 11 30 149 # "kind"
+  LoadConstString 9 42212 # "custom"
+  JStrictEqual :L9 14 9
+  GetByIdShort 14 11 30 149 # "kind"
+  LoadConstUndefined 9
+  JmpFalse :L8 14
+  GetByIndex 14 6 13
+  Call2 14 7 1 14
+  GetById 15 14 31 53449 # "DIRECT_CHANNEL_KEYS"
+  GetByIdShort 14 11 30 149 # "kind"
+  GetByVal 14 15 14
+  Call2 9 18 1 14
+L8:
+  Jmp :L11
+L9:
+  GetByIdShort 11 11 32 150 # "label"
+  JmpTrue :L10 11
+  LoadConstString 14 43854 # "devices.channel.custom"
+  Call2 11 18 1 14
+L10:
+  Mov 9 11
+L11:
+  Jmp :L13
+L12:
+  LoadConstString 11 47462 # "drawer.device.channel.cloudflare"
+  Call2 9 18 1 11
+L13:
+  Jmp :L15
+L14:
+  LoadConstString 11 62202 # "drawer.device.channel.tcp"
+  Call2 9 18 1 11
+L15:
+  Jmp :L17
+L16:
+  LoadConstString 11 57627 # "drawer.device.channel.p2p"
+  Call2 9 18 1 11
+L17:
+  Jmp :L19
+L18:
+  LoadConstString 11 62205 # "drawer.device.channel.tunnel"
+  Call2 9 18 1 11
+L19:
+  Mov 8 9
+L20:
+  Jmp :L22
+L21:
+  LoadConstString 9 62199 # "drawer.device.channel.relay"
+  Call2 8 18 1 9
+L22:
+  StoreToEnvironment 20 6 8
+  GetByIndex 8 6 16
+  Call2 8 7 1 8
+  GetById 9 8 33 65384 # "useRouteLatencySamples"
+  GetByIdShort 8 38 12 95 # "deviceId"
+  Call2 8 9 1 8
+  GetByIdShort 9 8 34 145 # "length"
+  LoadConstZero 0
+  Greater 2 9 0
+  LoadConstUndefined 11
+  JmpFalse :L23 2
+  GetByIdShort 9 8 34 145 # "length"
+  LoadConstUInt8 0 1
+  Sub 0 9 0
+  GetByVal 11 8 0
+L23:
+  GetByIndex 8 6 17
+  Call2 8 7 1 8
+  GetById 9 8 35 61991 # "formatLatencyCapped"
+  LoadConstNull 22
+  Eq 2 11 22
+  LoadConstUndefined 14
+  JmpTrue :L24 2
+  GetById 14 11 36 41442 # "ms"
+L24:
+  LoadConstUndefined 8
+  JmpTypeOfIs :L25 14 479
+  GetById 8 11 36 41442 # "ms"
+L25:
+  Call2 33 9 1 8
+  Mov 42 5
+  JmpFalse :L28 3
+  GetById 8 38 37 61608 # "credentialState"
+  JmpTrue :L27 8
+  GetById 9 38 38 49495 # "degraded"
+  LoadConstUndefined 8
+  JmpFalse :L26 9
+  LoadConstString 9 49494 # "devices.status.degraded"
+  Call2 8 18 1 9
+L26:
+  Mov 5 8
+L27:
+  Mov 42 5
+L28:
+  GetByIndex 5 6 18
+  Call2 5 7 1 5
+  GetById 8 5 39 65352 # "useNetworkHealthVerdict"
+  GetByIdShort 5 38 12 95 # "deviceId"
+  Call2 8 8 1 5
+  Not 2 43
+  JmpTrue :L30 43
+  Eq 4 8 22
+  LoadConstUndefined 5
+  JmpTrue :L29 4
+  GetById 5 8 40 41952 # "show"
+L29:
+  LoadConstTrue 4
+  StrictEq 2 5 4
+L30:
+  GetByIndex 5 6 19
+  Call2 5 7 1 5
+  GetById 5 5 41 65423 # "useTextScale"
+  Call1 8 5 1
+  GetByIndex 5 6 20
+  Call2 5 7 1 5
+  GetById 5 5 42 41829 # "deviceNetCellWidth"
+  Call2 37 5 1 8
+  LoadFromEnvironment 8 13 6
+  GetByIdShort 11 8 43 144 # "jsxs"
+  LoadFromEnvironment 23 13 3
+  GetByIdShort 9 23 44 33 # "View"
+  NewObjectWithBufferLong 5 2992 69559
+  LoadFromEnvironment 29 13 8
+  GetById 15 29 45 48164 # "deviceRow"
+  NewArray 14 2
+  DefineOwnInDenseArray 14 15 0
+  NewObjectWithBuffer 15 3898 28500
+  GetByIdShort 25 19 46 57 # "border"
+  PutOwnBySlotIdx 15 25 0
+  DefineOwnInDenseArray 14 15 1
+  PutOwnBySlotIdx 5 14 0
+  PutOwnBySlotIdx 5 12 1
+  GetByIdShort 15 8 43 144 # "jsxs"
+  GetByIdShort 14 23 47 25 # "Pressable"
+  NewObjectWithBufferLong 12 5948 213951
+  GetById 25 29 48 61622 # "devicePress"
+  PutOwnBySlotIdx 12 25 0
+  PutOwnBySlotIdx 12 24 1
+  CreateClosure 24 20 28934 # onPress
+  PutOwnBySlotIdx 12 24 2
+  NewObjectWithBuffer 24 3091 28500
+  PutOwnBySlotIdx 24 30 0
+  PutOwnBySlotIdx 12 24 4
+  NewObjectWithBuffer 25 2665 28500
+  PutOwnBySlotIdx 25 16 0
+  LoadConstString 24 54785 # "drawer.device.a11y"
+  Call3 24 18 1 24 25
+  PutOwnBySlotIdx 12 24 5
+  LoadConstNull 24
+  JmpFalse :L31 21
+  GetByIdShort 26 8 49 143 # "jsx"
+  GetByIdShort 25 23 44 33 # "View"
+  NewObjectWithBufferLong 21 5949 268042
+  NewObjectWithBuffer 28 2665 28500
+  PutOwnBySlotIdx 28 16 0
+  LoadConstString 27 62209 # "drawer.device.loading"
+  Call3 27 18 1 27 28
+  PutOwnBySlotIdx 21 27 1
+  GetByIdShort 32 8 49 143 # "jsx"
+  GetById 28 23 50 56369 # "ActivityIndicator"
+  NewObjectWithBufferLong 27 5950 281766
+  GetById 34 19 51 47915 # "tertiary"
+  PutOwnBySlotIdx 27 34 1
+  GetById 34 29 52 61822 # "deviceSpinner"
+  PutOwnBySlotIdx 27 34 2
+  Call3 27 32 1 28 27
+  PutOwnBySlotIdx 21 27 2
+  Call3 24 26 1 25 21
+L31:
+  NewArray 21 4
+  DefineOwnInDenseArray 21 24 0
+  GetByIdShort 26 8 49 143 # "jsx"
+  GetByIndex 24 6 22
+  Call2 24 7 1 24
+  GetById 25 24 53 56629 # "DevicePlatformIcon"
+  NewObjectWithBufferLong 24 4864 271387
+  GetByIndex 27 6 23
+  Call2 27 7 1 27
+  GetById 28 27 54 61801 # "deviceIconKind"
+  GetById 27 38 55 63071 # "hostPlatform"
+  Call2 27 28 1 27
+  PutOwnBySlotIdx 24 27 0
+  GetByIdShort 27 31 56 230 # "textSecondary"
+  PutOwnBySlotIdx 24 27 2
+  Call3 24 26 1 25 24
+  DefineOwnInDenseArray 21 24 1
+  GetByIdShort 27 8 49 143 # "jsx"
+  GetByIdShort 25 23 44 33 # "View"
+  NewObjectWithBuffer 24 2660 28504
+  GetById 26 29 57 41632 # "deviceIdentity"
+  PutOwnBySlotIdx 24 26 0
+  GetByIdShort 34 8 43 144 # "jsxs"
+  GetByIdShort 32 23 44 33 # "View"
+  NewObjectWithBuffer 28 2660 28504
+  CreateClosure 26 1 @codeexDeviceStyle
+  Call2 26 26 1 1
+  PutOwnBySlotIdx 28 26 0
+  GetByIdShort 39 8 43 144 # "jsxs"
+  GetByIdShort 36 23 44 33 # "View"
+  NewObjectWithBuffer 35 2660 28504
+  GetById 26 29 59 61809 # "deviceNameRow"
+  PutOwnBySlotIdx 35 26 0
+  GetByIdShort 44 8 49 143 # "jsx"
+  LoadFromEnvironment 26 13 4
+  GetByIdShort 41 26 60 91 # "default"
+  NewObjectWithBufferLong 40 4338 274099
+  GetById 46 29 61 41436 # "deviceLine"
+  NewArray 45 2
+  DefineOwnInDenseArray 45 46 0
+  NewObjectWithBuffer 46 116 28500
+  GetByIdShort 47 31 62 227 # "text"
+  PutOwnBySlotIdx 46 47 0
+  DefineOwnInDenseArray 45 46 1
+  PutOwnBySlotIdx 40 45 0
+  PutOwnBySlotIdx 40 16 3
+  Call3 41 44 1 41 40
+  NewArray 40 3
+  DefineOwnInDenseArray 40 41 0
+  LoadConstNull 41
+  JmpFalse :L32 2
+  GetByIdShort 46 8 49 143 # "jsx"
+  LoadFromEnvironment 44 13 5
+  GetByIdShort 45 44 60 91 # "default"
+  NewObjectWithBufferLong 44 5951 233428
+  CreateClosure 47 20 28935 # onPress
+  PutOwnBySlotIdx 44 47 1
+  LoadConstString 47 43494 # "devices.network.healthBadgeA11y"
+  Call2 47 18 1 47
+  PutOwnBySlotIdx 44 47 3
+  CreateClosure 47 13 28936 # style
+  PutOwnBySlotIdx 44 47 4
+  GetByIdShort 50 8 49 143 # "jsx"
+  GetByIndex 47 6 24
+  Call2 47 7 1 47
+  GetById 48 47 63 57146 # "IconWarningOutline16"
+  NewObjectWithBufferLong 47 3096 227784
+  GetByIdShort 51 31 62 227 # "text"
+  PutOwnBySlotIdx 47 51 1
+  Call3 47 50 1 48 47
+  PutOwnBySlotIdx 44 47 5
+  Call3 41 46 1 45 44
+L32:
+  DefineOwnInDenseArray 40 41 1
+  LoadConstNull 41
+  JmpFalse :L35 43
+  GetByIdShort 45 8 49 143 # "jsx"
+  LoadFromEnvironment 43 13 5
+  GetByIdShort 44 43 60 91 # "default"
+  NewObjectWithBufferLong 43 5951 233428
+  CreateClosure 46 20 28937 # onPress
+  PutOwnBySlotIdx 43 46 1
+  JmpTrue :L33 3
+  LoadConstString 46 62260 # "drawer.device.restartDshTitle"
+  Call2 46 18 1 46
+  Jmp :L34
+L33:
+  LoadConstString 47 44982 # "drawer.device.selfCheck"
+  Call2 46 18 1 47
+L34:
+  PutOwnBySlotIdx 43 46 3
+  CreateClosure 46 13 28938 # style
+  PutOwnBySlotIdx 43 46 4
+  GetByIdShort 48 8 49 143 # "jsx"
+  GetByIndex 46 6 24
+  Call2 46 7 1 46
+  GetById 47 46 63 57146 # "IconWarningOutline16"
+  NewObjectWithBufferLong 46 3096 227784
+  PutOwnBySlotIdx 46 49 1
+  Call3 46 48 1 47 46
+  PutOwnBySlotIdx 43 46 5
+  Call3 41 45 1 44 43
+L35:
+  DefineOwnInDenseArray 40 41 2
+  PutOwnBySlotIdx 35 40 1
+  Call3 36 39 1 36 35
+  NewArray 35 2
+  DefineOwnInDenseArray 35 36 0
+  LoadConstNull 36
+  JmpFalse :L36 42
+  GetByIdShort 41 8 49 143 # "jsx"
+  GetByIdShort 40 26 60 91 # "default"
+  NewObjectWithBufferLong 39 4338 274099
+  CreateClosure 44 1 @codeexDeviceStyle
+  Call2 44 44 1 42
+  NewArray 43 2
+  DefineOwnInDenseArray 43 44 0
+  NewObjectWithBuffer 44 116 28500
+  GetByIdShort 45 31 65 229 # "textMuted"
+  PutOwnBySlotIdx 44 45 0
+  DefineOwnInDenseArray 43 44 1
+  PutOwnBySlotIdx 39 43 0
+  LoadConstUInt8 44 5
+  PutByIdLoose 39 44 3 171 # "numberOfLines"
+  PutOwnBySlotIdx 39 42 3
+  Call3 36 41 1 40 39
+L36:
+  DefineOwnInDenseArray 35 36 1
+  PutOwnBySlotIdx 28 35 1
+  Call3 28 34 1 32 28
+  PutOwnBySlotIdx 24 28 1
+  Call3 24 27 1 25 24
+  DefineOwnInDenseArray 21 24 2
+  GetByIdShort 27 8 49 143 # "jsx"
+  GetByIdShort 25 23 44 33 # "View"
+  NewObjectWithBufferLong 24 5952 270239
+  GetById 28 29 66 55206 # "deviceChevronSlot"
+  PutOwnBySlotIdx 24 28 0
+  LoadConstNull 28
+  JmpTrue :L38 30
+  JmpFalse :L37 3
+  GetById 30 38 67 47961 # "dataReady"
+  LoadConstTrue 2
+  LoadConstNull 28
+  JStrictNotEqual :L38 30 2
+  GetGlobalObject 30
+  TryGetById 32 30 68 5 # "Boolean"
+  GetById 30 38 37 61608 # "credentialState"
+  Call2 30 32 1 30
+  LoadConstNull 28
+  JmpTrue :L38 30
+L37:
+  GetByIdShort 34 8 49 143 # "jsx"
+  GetByIndex 30 6 24
+  Call2 30 7 1 30
+  GetById 32 30 69 57069 # "IconChevronRightOutline14"
+  NewObjectWithBuffer 30 3096 870
+  GetByIdShort 35 31 65 229 # "textMuted"
+  PutOwnBySlotIdx 30 35 1
+  Call3 28 34 1 32 30
+L38:
+  PutOwnBySlotIdx 24 28 3
+  Call3 24 27 1 25 24
+  DefineOwnInDenseArray 21 24 3
+  PutOwnBySlotIdx 12 21 6
+  Call3 14 15 1 14 12
+  NewArray 12 3
+  DefineOwnInDenseArray 12 14 0
+  GetByIdShort 21 8 49 143 # "jsx"
+  GetByIdShort 15 23 44 33 # "View"
+  NewObjectWithBuffer 14 2660 28504
+  GetById 25 29 70 42564 # "deviceNetBlock"
+  NewArray 24 2
+  DefineOwnInDenseArray 24 25 0
+  NewObjectWithBuffer 25 371 28500
+  PutOwnBySlotIdx 25 37 0
+  DefineOwnInDenseArray 24 25 1
+  PutOwnBySlotIdx 14 24 0
+  JmpTrueLong :L40 3
+  LoadConstNull 22
+  JmpFalseLong :L39 33
+  GetByIdShort 27 8 43 144 # "jsxs"
+  GetByIdShort 25 8 71 10 # "Fragment"
+  NewObjectWithBuffer 24 2925 28500
+  GetByIdShort 32 8 49 143 # "jsx"
+  GetByIdShort 30 26 60 91 # "default"
+  NewObjectWithBufferLong 28 3093 213943
+  GetById 35 29 72 48077 # "deviceNetValue"
+  NewArray 34 2
+  DefineOwnInDenseArray 34 35 0
+  NewObjectWithBuffer 35 116 28500
+  GetByIdShort 36 31 56 230 # "textSecondary"
+  PutOwnBySlotIdx 35 36 0
+  DefineOwnInDenseArray 34 35 1
+  PutOwnBySlotIdx 28 34 0
+  PutOwnBySlotIdx 28 33 2
+  Call3 30 32 1 30 28
+  NewArray 28 2
+  DefineOwnInDenseArray 28 30 0
+  GetByIdShort 33 8 49 143 # "jsx"
+  GetByIdShort 32 23 47 25 # "Pressable"
+  NewObjectWithBufferLong 30 5951 270891
+  NewObjectWithBufferLong 34 2329 266029
+  PutOwnBySlotIdx 30 34 0
+  CreateClosure 34 20 28941 # onPress
+  PutOwnBySlotIdx 30 34 1
+  NewObjectWithBuffer 35 2665 28500
+  PutOwnBySlotIdx 35 16 0
+  LoadConstString 34 60980 # "drawer.device.net.a11y"
+  Call3 34 18 1 34 35
+  PutOwnBySlotIdx 30 34 3
+  CreateClosure 34 13 28942 # style
+  PutOwnBySlotIdx 30 34 4
+  GetByIdShort 36 8 49 143 # "jsx"
+  GetByIndex 34 6 25
+  Call2 34 7 1 34
+  GetById 35 34 73 45743 # "LatencyStrip"
+  NewObjectWithBufferLong 34 5953 69559
+  GetByIdShort 39 38 12 95 # "deviceId"
+  PutOwnBySlotIdx 34 39 0
+  GetById 38 38 14 42122 # "online"
+  PutOwnBySlotIdx 34 38 1
+  PutOwnBySlotIdx 34 37 2
+  Call3 34 36 1 35 34
+  PutOwnBySlotIdx 30 34 5
+  Call3 30 33 1 32 30
+  DefineOwnInDenseArray 28 30 1
+  PutOwnBySlotIdx 24 28 0
+  Call3 22 27 1 25 24
+L39:
+  JmpLong :L41
+L40:
+  GetByIdShort 25 8 49 143 # "jsx"
+  GetByIdShort 24 23 47 25 # "Pressable"
+  NewObjectWithBufferLong 23 5012 270891
+  CreateClosure 27 20 28939 # onPress
+  PutOwnBySlotIdx 23 27 0
+  NewObjectWithBufferLong 27 2329 278152
+  PutOwnBySlotIdx 23 27 1
+  LoadConstString 27 44982 # "drawer.device.selfCheck"
+  Call2 27 18 1 27
+  PutOwnBySlotIdx 23 27 3
+  CreateClosure 27 13 28940 # style
+  PutOwnBySlotIdx 23 27 4
+  GetByIdShort 28 8 49 143 # "jsx"
+  GetByIdShort 27 26 60 91 # "default"
+  NewObjectWithBufferLong 26 3093 213943
+  GetById 30 29 74 53669 # "deviceNetOffline"
+  NewArray 29 2
+  DefineOwnInDenseArray 29 30 0
+  NewObjectWithBuffer 30 116 28500
+  GetByIdShort 31 31 65 229 # "textMuted"
+  PutOwnBySlotIdx 30 31 0
+  DefineOwnInDenseArray 29 30 1
+  PutOwnBySlotIdx 26 29 0
+  LoadConstString 29 42105 # "devices.status.offline"
+  Call2 29 18 1 29
+  PutOwnBySlotIdx 26 29 2
+  Call3 26 28 1 27 26
+  PutOwnBySlotIdx 23 26 5
+  Call3 22 25 1 24 23
+L41:
+  PutOwnBySlotIdx 14 22 1
+  Call3 14 21 1 15 14
+  DefineOwnInDenseArray 12 14 1
+  GetByIdShort 15 8 49 143 # "jsx"
+  LoadFromEnvironment 13 13 5
+  GetByIdShort 14 13 60 91 # "default"
+  NewObjectWithBufferLong 13 4790 275874
+  CreateClosure 20 20 28943 # style
+  PutOwnBySlotIdx 13 20 1
+  PutOwnBySlotIdx 13 17 2
+  NewObjectWithBuffer 17 2665 28500
+  PutOwnBySlotIdx 17 16 0
+  LoadConstString 16 42660 # "drawer.device.addWorkspace"
+  Call3 16 18 1 16 17
+  PutOwnBySlotIdx 13 16 4
+  GetByIdShort 18 8 49 143 # "jsx"
+  GetByIndex 16 6 24
+  Call2 16 7 1 16
+  GetById 17 16 75 57111 # "IconProjectAddOutline16"
+  NewObjectWithBufferLong 16 3096 228341
+  GetById 19 19 51 47915 # "tertiary"
+  PutOwnBySlotIdx 16 19 1
+  Call3 16 18 1 17 16
+  PutOwnBySlotIdx 13 16 5
+  Call3 13 15 1 14 13
+  DefineOwnInDenseArray 12 13 2
+  PutOwnBySlotIdx 5 12 2
+  Call3 9 11 1 9 5
+  Mov 5 9
+  JmpFalse :L42 10
+  GetByIdShort 8 8 49 143 # "jsx"
+  GetByIndex 6 6 27
+  Call2 6 7 1 6
+  GetById 7 6 76 55277 # "GestureDetector"
+  NewObjectWithBuffer 6 3619 28504
+  PutOwnBySlotIdx 6 10 0
+  PutOwnBySlotIdx 6 9 1
+  Call3 5 8 1 7 6
+L42:
+  Ret 5

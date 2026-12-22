@@ -1,0 +1,105 @@
+function 10919 p2pState
+frame 38
+  GetParentEnvironment 3 0
+  LoadParam 4 1
+  GetById 5 4 0 61845 # "p2p"
+  Mov 4 5
+  JmpFalse :L2 4
+  GetById 11 5 1 55668 # "peerKey"
+  GetByIdShort 10 5 2 183 # "port"
+  LoadConstNull 5
+  JmpFalse :L1 11
+  LoadConstNull 5
+  JmpFalse :L1 10
+  LoadFromEnvironment 8 3 8
+  GetByIdShort 7 8 3 122 # "get"
+  GetGlobalObject 6
+  TryGetById 9 6 4 29 # "String"
+  LoadConstUndefined 1
+  Call2 11 9 1 11
+  GetByIdShort 9 11 5 238 # "trim"
+  Call1 12 9 11
+  TryGetById 9 6 6 20 # "Number"
+  Call2 11 9 1 10
+  TryGetById 6 6 7 11 # "HermesInternal"
+  GetByIdShort 10 6 8 83 # "concat"
+  LoadConstStringLongIndex 9 65678 # "|"
+  LoadConstString 6 41239 # ""
+  Call4 6 10 6 12 9 11
+  Call2 6 7 8 6
+  JmpTrue :L0 6
+  LoadConstNull 6
+L0:
+  Mov 5 6
+L1:
+  Mov 4 5
+L2:
+  JmpTrueLong :L6 4
+  LoadFromEnvironment 5 3 1
+  LoadConstUndefined 24
+  CreateClosure 25 24 @codeexTunnel
+  LoadConstTrue 26
+  Call3 5 25 24 5 26
+  LoadConstFalse 0
+  JmpFalse :L4 5
+  GetById 6 5 11 42049 # "stop"
+  LoadConstFalse 0
+  JmpTypeOfIs :L4 6 383
+  GetByIdShort 6 5 12 180 # "path"
+  LoadConstFalse 0
+  JmpTypeOfIs :L4 6 383
+  GetById 6 5 13 48436 # "diagnose"
+  LoadConstFalse 0
+  JmpTypeOfIs :L4 6 383
+  GetById 6 5 14 53934 # "startAsync"
+  TypeOfIs 1 6 128
+  JmpTypeOfIs :L3 6 128
+  GetByIdShort 5 5 15 214 # "start"
+  TypeOfIs 1 5 128
+L3:
+  Mov 0 1
+L4:
+  LoadConstStringLongIndex 6 89125 # "noModule"
+  JmpFalse :L5 0
+  LoadConstStringLongIndex 6 67922 # "not-started"
+L5:
+  NewObjectWithBufferLong 5 3859 275727
+  PutOwnBySlotIdx 5 6 1
+  Ret 5
+L6:
+  GetById 5 4 16 59694 # "snapshotSupported"
+  LoadConstTrue 0
+  JStrictNotEqual :L11 5 0
+  LoadFromEnvironment 5 3 29
+  GetById 3 4 17 47124 # "handle"
+  LoadConstUndefined 1
+  Call2 6 5 1 3
+  NewObjectWithBufferLong 3 3859 69559
+  PutOwnBySlotIdx 3 6 0
+  LoadConstString 5 41239 # ""
+  LoadConstString 7 41982 # "failed"
+  JStrictNotEqual :L10 6 7
+  GetById 8 4 18 49007 # "snapshot"
+  LoadConstNull 0
+  Eq 0 8 0
+  LoadConstUndefined 6
+  JmpTrue :L7 0
+  GetByIdShort 6 8 12 180 # "path"
+L7:
+  StrictEq 6 6 7
+  JmpFalse :L8 6
+  GetById 8 4 18 49007 # "snapshot"
+  GetByIdShort 6 8 19 104 # "error"
+L8:
+  JmpTrue :L9 6
+  Mov 6 7
+L9:
+  Mov 5 6
+L10:
+  PutOwnBySlotIdx 3 5 1
+  GetById 4 4 18 49007 # "snapshot"
+  PutOwnBySlotIdx 3 4 2
+  Ret 3
+L11:
+  NewObjectWithBufferLong 3 3859 276347
+  Ret 3

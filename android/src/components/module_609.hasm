@@ -1,0 +1,25 @@
+function 609 module
+  LoadParam 2 6
+  GetGlobalObject 1
+  TryGetById 5 1 0 21 # "Object"
+  GetByIdShort 4 5 1 92 # "defineProperty"
+  LoadConstString 3 57879 # "__esModule"
+  NewObjectWithBufferLong 1 6 69145
+  Call4 1 4 5 2 3 1
+  LoadConstUndefined 0
+  PutByIdLoose 2 0 0 50328 # "APP_BUILD_NUMBER"
+  PutByIdLoose 2 0 1 54705 # "APP_VERSION"
+  PutByIdLoose 2 0 2 52569 # "DEFAULT_UPDATE_SERVER"
+  PutByIdLoose 2 0 3 46220 # "PACKAGE_ID"
+  PutByIdLoose 2 0 4 51080 # "RUNTIME_VERSION"
+  LoadConstStringLongIndex 1 $version
+  PutByIdLoose 2 1 1 54705 # "APP_VERSION"
+  LoadConstStringLongIndex 1 $build
+  PutByIdLoose 2 1 0 50328 # "APP_BUILD_NUMBER"
+  LoadConstStringLongIndex 1 $package
+  PutByIdLoose 2 1 3 46220 # "PACKAGE_ID"
+  LoadConstStringLongIndex 1 69395 # "215"
+  PutByIdLoose 2 1 4 51080 # "RUNTIME_VERSION"
+  LoadConstStringLongIndex 1 68213 # "https://app.wnluo.com"
+  PutByIdLoose 2 1 2 52569 # "DEFAULT_UPDATE_SERVER"
+  Ret 0

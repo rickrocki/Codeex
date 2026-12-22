@@ -61,7 +61,7 @@ def version_name(build):
     return f"{BASE_VERSION}-codeex.{build - BASE_BUILD}"
 
 
-def patch_manifest(source, build):
+def client_manifest(source, build):
     """Rebuild the AXML string pool, preserving every original string index."""
     out = bytearray(source)
     require(struct.unpack_from("<HHI", source) == (3, 8, len(source)), "Unexpected AXML")
@@ -87,20 +87,41 @@ def patch_manifest(source, build):
     require(all(names.count(value) == 1 for value in replacements), "Unexpected Android app identity")
     raw.extend(bytes(-len(raw) % 4))
     changed = 0
-    for pos, kind, header, _ in chunks(source, at + size):
+    # Match whole XML elements. Do not remove camera permissions, outbound
+    # Android share targets, playback, or ordinary file picker operations.
+    removed = set()
+    omit = {("uses-permission", "android.permission.RECORD_AUDIO"),
+            ("uses-feature", "android.hardware.microphone"),
+            ("activity", "com.dsh.mobile.ExtensionActivity")}
+    skip = 0
+    body = bytearray()
+    for pos, kind, header, length in chunks(source, at + size):
+        if skip:
+            skip += (kind == 0x102) - (kind == 0x103)
+            continue
         if kind != 0x102:
+            body.extend(source[pos:pos + length])
             continue
         ext = pos + header
         name, first, stride, count = struct.unpack_from("<IHHH", source, ext + 4)
-        if names[name] != "manifest":
-            continue
+        element = names[name]
         for i in range(count):
             attr = ext + first + i * stride
             field, = struct.unpack_from("<I", source, attr + 4)
-            if names[field] == "versionCode":
+            if names[field] == "name" and source[attr + 15] == 3:
+                value = names[struct.unpack_from("<I", source, attr + 16)[0]]
+                if (element, value) in omit:
+                    removed.add((element, value))
+                    skip = 1
+                    break
+            if element == "manifest" and names[field] == "versionCode":
                 require(struct.unpack_from("<I", source, attr + 16)[0] == BASE_BUILD, "Invalid build code")
                 struct.pack_into("<I", out, attr + 16, build)
                 changed += 1
+        if not skip:
+            body.extend(out[pos:pos + length])
+    require(skip == 0 and removed == omit, "Unexpected optional Android components")
+    out[at + size:] = body
     require(changed == 1, "Missing Android build field")
     struct.pack_into(f"<{n}I", out, at + 28, *indices)
     out[at + start:at + size] = raw
@@ -109,7 +130,7 @@ def patch_manifest(source, build):
     return bytes(out)
 
 
-def patch_resources(source):
+def client_resources(source):
     """The base's label occupies exactly six UTF-8 and six UTF-16 code units."""
     out = bytearray(source)
     require(struct.unpack_from("<HHII", source) == (2, 12, len(source), 1), "Unexpected ARSC format")
@@ -143,8 +164,8 @@ def make_variant(base, bundle, destination, build, icon_files, update_dex=None, 
         metadata.update(packageId=PACKAGE, versionName=version_name(build), nativeBuild=build,
                         embeddedJsBuild=build, embeddedJsSha256=digest(bundle))
         changes = {
-            MANIFEST: patch_manifest(original.read(MANIFEST), build),
-            RESOURCES: apply_icons(patch_resources(original.read(RESOURCES))),
+            MANIFEST: client_manifest(original.read(MANIFEST), build),
+            RESOURCES: apply_icons(client_resources(original.read(RESOURCES))),
             BUNDLE: bundle,
             METADATA: (json.dumps(metadata, ensure_ascii=False, separators=(",", ":")) + "\n").encode(),
             **icon_files,

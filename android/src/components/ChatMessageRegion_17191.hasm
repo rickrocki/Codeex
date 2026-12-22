@@ -1,0 +1,663 @@
+function 17191 ChatMessageRegion
+  CreateFunctionEnvironment 5 25
+  LoadParam 6 1
+  GetByIdShort 31 6 0 50 # "api"
+  StoreToEnvironment 5 0 31
+  GetByIdShort 30 6 1 203 # "sessionId"
+  StoreToEnvironment 5 1 30
+  GetById 85 6 2 63929 # "sessionTitle"
+  StoreToEnvironment 5 2 85
+  GetById 57 6 3 54076 # "subagentAddress"
+  GetById 36 6 4 60467 # "subagentParentId"
+  GetById 14 6 5 60121 # "cwd"
+  GetById 15 6 6 42003 # "summaryCwd"
+  GetById 10 6 7 60553 # "newSession"
+  GetById 17 6 8 52077 # "openChatFileLink"
+  GetById 26 6 9 43924 # "pageBackground"
+  GetById 18 6 10 65502 # "windowHeight"
+  GetById 13 6 11 63474 # "onReady"
+  GetById 39 6 12 44762 # "reserveRunning"
+  LoadConstUndefined 1
+  JStrictNotEqual :L0 39 1
+  LoadConstFalse 39
+L0:
+  GetParentEnvironment 23 0
+  GetById 32 6 13 48840 # "lastSendAtRef"
+  GetById 29 6 14 63413 # "listAtBottom"
+  GetById 12 6 15 48210 # "onScrollState"
+  StoreToEnvironment 5 3 12
+  GetById 50 6 16 63417 # "listKeyboardShiftStyle"
+  GetById 49 6 17 58970 # "anchorBottomInset"
+  GetById 48 6 18 61455 # "coveredBottom"
+  GetById 46 6 19 63023 # "keyboardClaimed"
+  GetById 45 6 20 45936 # "listBottomInset"
+  GetById 77 6 21 61656 # "currentModel"
+  GetById 76 6 22 55642 # "modelGroups"
+  GetById 60 6 23 61806 # "deviceName"
+  StoreToEnvironment 5 4 60
+  GetById 69 6 24 54621 # "openTask"
+  GetById 68 6 25 58763 # "fetchDeliverableForCard"
+  GetById 67 6 26 54909 # "fetchDocAssetForCard"
+  LoadConstUndefined 66
+  GetById 61 6 28 51837 # "onContinueFailed"
+  GetById 65 6 29 44410 # "handleRetryImage"
+  GetById 64 6 30 45053 # "handleResendFailed"
+  GetById 63 6 31 44858 # "handleForkFromMessage"
+  GetById 62 6 32 50684 # "handleAskSelection"
+  GetById 40 6 33 59781 # "switchLoadingCovered"
+  GetById 20 6 34 43506 # "messageExtras"
+  StoreNPToEnvironment 5 5 1
+  StoreNPToEnvironment 5 6 1
+  StoreNPToEnvironment 5 7 1
+  StoreNPToEnvironment 5 8 1
+  StoreNPToEnvironment 5 9 1
+  StoreNPToEnvironment 5 10 1
+  StoreNPToEnvironment 5 11 1
+  StoreNPToEnvironment 5 12 1
+  StoreNPToEnvironment 5 13 1
+  StoreNPToEnvironment 5 14 1
+  StoreNPToEnvironment 5 15 1
+  StoreNPToEnvironment 5 16 1
+  StoreNPToEnvironment 5 17 1
+  StoreNPToEnvironment 5 18 1
+  StoreNPToEnvironment 5 19 1
+  StoreNPToEnvironment 5 20 1
+  StoreNPToEnvironment 5 21 1
+  StoreNPToEnvironment 5 22 1
+  StoreNPToEnvironment 5 23 1
+  StoreNPToEnvironment 5 24 1
+  LoadFromEnvironment 28 23 0
+  LoadFromEnvironment 27 23 1
+  GetByIndex 6 27 4
+  Call2 6 28 1 6
+  GetById 7 6 35 63870 # "useActionTraceRegion"
+  LoadConstStringLongIndex 6 81056 # "chat-messages"
+  Call3 6 7 1 6 30
+  GetByIndex 6 27 5
+  Call2 6 28 1 6
+  GetById 6 6 36 52220 # "useChatSessionSource"
+  Call1 8 6 1
+  GetByIdShort 6 31 37 202 # "session"
+  LoadConstNull 3
+  Eq 4 6 3
+  LoadConstUndefined 7
+  JmpTrue :L1 4
+  GetByIdShort 7 6 38 138 # "instanceId"
+L1:
+  GetByIndex 6 27 6
+  Call2 6 28 1 6
+  GetById 6 6 39 42252 # "LOCAL_MOBILE_INSTANCE_ID"
+  StrictEq 4 7 6
+  StoreNPToEnvironment 5 5 4
+  GetByIndex 6 27 7
+  Call2 6 28 1 6
+  GetById 7 6 40 44705 # "useChatSessionView"
+  LoadFromEnvironment 6 23 5
+  Call3 6 7 1 8 6
+  GetByIdShort 56 6 41 160 # "messages"
+  StoreToEnvironment 5 6 56
+  GetByIdShort 37 6 42 199 # "running"
+  StoreToEnvironment 5 7 37
+  GetById 81 6 43 48021 # "runningTurn"
+  StoreToEnvironment 5 8 81
+  GetById 54 6 44 54825 # "interrupted"
+  GetById 53 6 45 55663 # "stopAck"
+  GetById 7 6 46 44653 # "loading"
+  GetById 59 6 47 61594 # "historySettled"
+  GetById 8 6 48 47900 # "historyBehind"
+  GetById 34 6 49 48305 # "queue"
+  GetById 25 6 50 44283 # "presentedByTurn"
+  GetById 24 6 51 52736 # "turnFactsByTurn"
+  GetById 21 6 52 59646 # "streamState"
+  GetById 43 6 53 50950 # "hasMore"
+  GetById 55 6 54 60659 # "loadingOlder"
+  GetById 38 6 55 41809 # "loadOlder"
+  GetById 35 6 56 43066 # "retry"
+  GetById 33 6 57 50082 # "pendingQuestion"
+  GetByIndex 6 27 8
+  Call2 6 28 1 6
+  GetByIdShort 6 6 58 248 # "useT"
+  Call1 11 6 1
+  StoreToEnvironment 5 9 11
+  GetByIndex 6 27 9
+  Call2 6 28 1 6
+  GetByIdShort 6 6 59 249 # "useTheme"
+  Call1 6 6 1
+  GetByIdShort 83 6 60 82 # "colors"
+  GetByIndex 6 27 10
+  Call2 6 28 1 6
+  GetById 6 6 61 65378 # "useReduceMotionPreference"
+  Call1 82 6 1
+  GetByIndex 6 27 11
+  Call2 6 28 1 6
+  GetById 6 6 62 57315 # "usePageVisible"
+  Call1 19 6 1
+  LoadFromEnvironment 6 23 2
+  GetByIdShort 22 6 63 243 # "useEffect"
+  NewArray 16 1
+  DefineOwnInDenseArray 16 30 0
+  CreateClosure 9 23 27606
+  Call3 9 22 1 9 16
+  GetByIndex 9 27 13
+  Call2 9 28 1 9
+  GetById 16 9 64 62730 # "useChatMessageEntrance"
+  NewObjectWithBufferLong 9 5507 69559
+  PutOwnBySlotIdx 9 30 0
+  PutOwnBySlotIdx 9 7 1
+  PutOwnBySlotIdx 9 56 2
+  Call2 9 16 1 9
+  GetById 80 9 65 43980 # "animatedMessageKeys"
+  GetById 75 9 66 43471 # "messageAnimationReadyRef"
+  GetById 74 9 67 61321 # "knownMessageKeysRef"
+  GetByIndex 9 27 14
+  Call2 9 28 1 9
+  GetById 16 9 68 65411 # "useStopSummary"
+  NewObjectWithBufferLong 9 5508 69192
+  PutOwnBySlotIdx 9 31 0
+  PutOwnBySlotIdx 9 30 1
+  PutOwnBySlotIdx 9 56 2
+  PutOwnBySlotIdx 9 54 3
+  PutOwnBySlotIdx 9 37 4
+  PutOwnBySlotIdx 9 59 5
+  Call2 22 16 1 9
+  GetByIndex 9 27 15
+  Call2 9 28 1 9
+  GetById 16 9 69 65211 # "useChatRowProjection"
+  NewObjectWithBufferLong 9 5509 72766
+  PutOwnBySlotIdx 9 31 0
+  PutOwnBySlotIdx 9 30 1
+  PutOwnBySlotIdx 9 56 2
+  PutOwnBySlotIdx 9 14 3
+  PutOwnBySlotIdx 9 34 4
+  PutOwnBySlotIdx 9 37 5
+  PutOwnBySlotIdx 9 81 6
+  PutOwnBySlotIdx 9 54 7
+  Neq 2 33 3
+  PutOwnBySlotIdx 9 2 8
+  PutOwnBySlotIdx 9 25 9
+  PutOwnBySlotIdx 9 24 10
+  PutOwnBySlotIdx 9 22 11
+  PutOwnBySlotIdx 9 21 12
+  GetByIdShort 21 31 37 202 # "session"
+  GetById 21 21 70 61044 # "clockSkewMs"
+  JmpTrue :L2 21
+  LoadConstZero 21
+L2:
+  PutOwnBySlotIdx 9 21 13
+  PutOwnBySlotIdx 9 19 14
+  PutOwnBySlotIdx 9 11 15
+  Call2 51 16 1 9
+  GetById 58 51 71 44537 # "renderRows"
+  StoreToEnvironment 5 10 58
+  GetById 21 51 72 47927 # "runningProcessId"
+  GetById 34 51 73 65033 # "statusDeviceId"
+  GetById 73 51 74 60848 # "listRows"
+  GetById 33 51 75 57595 # "flatRows"
+  GetById 47 51 76 47998 # "flatIndexOfRow"
+  StoreToEnvironment 5 11 47
+  GetById 52 51 77 46963 # "listWindowSize"
+  GetByIndex 9 27 16
+  Call2 9 28 1 9
+  GetById 16 9 78 65210 # "useChatRowEntrance"
+  NewObjectWithBufferLong 9 5510 70128
+  PutOwnBySlotIdx 9 30 0
+  PutOwnBySlotIdx 9 7 1
+  PutOwnBySlotIdx 9 58 2
+  PutOwnBySlotIdx 9 82 3
+  Call2 9 16 1 9
+  GetById 79 9 79 53440 # "contentEntranceOf"
+  GetByIdShort 24 6 80 91 # "default"
+  GetByIdShort 22 24 81 244 # "useMemo"
+  NewArray 16 3
+  DefineOwnInDenseArray 16 56 0
+  DefineOwnInDenseArray 16 37 1
+  DefineOwnInDenseArray 16 81 2
+  CreateClosure 9 5 27607
+  Call3 78 22 24 9 16
+  GetByIdShort 24 6 80 91 # "default"
+  GetByIdShort 22 24 82 245 # "useRef"
+  GetGlobalObject 9
+  TryGetById 16 9 83 15 # "Map"
+  CreateThisForNew 25 16 84
+  Mov 91 25
+  Construct 16 16 1
+  SelectObject 16 25 16
+  Call2 16 22 24 16
+  StoreToEnvironment 5 12 16
+  GetByIdShort 24 6 80 91 # "default"
+  GetByIdShort 22 24 85 242 # "useCallback"
+  GetByIdShort 25 31 37 202 # "session"
+  NewArray 16 6
+  DefineOwnInDenseArray 16 25 0
+  DefineOwnInDenseArray 16 30 1
+  DefineOwnInDenseArray 16 85 2
+  DefineOwnInDenseArray 16 58 3
+  DefineOwnInDenseArray 16 60 4
+  DefineOwnInDenseArray 16 11 5
+  CreateClosure 11 5 27608
+  Call3 25 22 24 11 16
+  GetByIdShort 24 6 80 91 # "default"
+  GetByIdShort 22 24 85 242 # "useCallback"
+  NewArray 16 0
+  CreateClosure 11 5 27609
+  Call3 24 22 24 11 16
+  GetByIndex 11 27 20
+  Call2 11 28 1 11
+  GetById 16 11 86 65223 # "useChatTurnProcess"
+  NewObjectWithBuffer 11 5511 28504
+  PutOwnBySlotIdx 11 30 0
+  PutOwnBySlotIdx 11 21 1
+  Call2 11 16 1 11
+  GetById 42 11 87 47001 # "openProcessId"
+  GetById 71 11 88 54998 # "setOpenProcessId"
+  GetById 41 11 89 49630 # "toggleProcess"
+  GetById 72 11 90 55470 # "carriedSteps"
+  GetById 70 11 91 60102 # "cardOverrides"
+  GetByIdShort 16 6 80 91 # "default"
+  GetByIdShort 11 16 82 245 # "useRef"
+  Call2 11 11 16 13
+  StoreToEnvironment 5 13 11
+  PutByIdLoose 11 13 0 87 # "current"
+  GetByIdShort 13 6 80 91 # "default"
+  GetByIdShort 11 13 82 245 # "useRef"
+  LoadConstFalse 2
+  Call2 11 11 13 2
+  StoreToEnvironment 5 14 11
+  GetByIdShort 21 6 80 91 # "default"
+  GetByIdShort 16 21 85 242 # "useCallback"
+  NewArray 13 0
+  CreateClosure 11 5 27610
+  Call3 22 16 21 11 13
+  StoreToEnvironment 5 15 22
+  GetByIdShort 21 6 80 91 # "default"
+  GetByIdShort 16 21 85 242 # "useCallback"
+  NewArray 13 1
+  DefineOwnInDenseArray 13 22 0
+  CreateClosure 11 5 27611
+  Call3 21 16 21 11 13
+  StoreToEnvironment 5 16 21
+  GetByIndex 11 27 21
+  Call2 11 28 1 11
+  GetById 11 11 92 59006 # "answerFocusKeyOf"
+  Call4 84 11 1 34 30 56
+  GetByIdShort 16 6 80 91 # "default"
+  GetByIdShort 13 16 82 245 # "useRef"
+  CreateClosure 11 1 27612
+  Call2 13 13 16 11
+  StoreToEnvironment 5 17 13
+  GetByIdShort 86 6 80 91 # "default"
+  GetByIdShort 44 86 85 242 # "useCallback"
+  NewArray 16 0
+  CreateClosure 11 5 27613
+  Call3 44 44 86 11 16
+  GetByIndex 11 27 22
+  Call2 11 28 1 11
+  GetById 16 11 93 65212 # "useChatRowRenderer"
+  NewObjectWithBufferLong 11 5512 244479
+  PutOwnBySlotIdx 11 31 0
+  PutOwnBySlotIdx 11 30 1
+  PutOwnBySlotIdx 11 85 2
+  PutOwnBySlotIdx 11 57 3
+  PutOwnBySlotIdx 11 84 4
+  PutOwnBySlotIdx 11 83 5
+  PutOwnBySlotIdx 11 82 6
+  PutOwnBySlotIdx 11 37 7
+  PutOwnBySlotIdx 11 81 8
+  PutOwnBySlotIdx 11 80 9
+  PutOwnBySlotIdx 11 79 10
+  PutOwnBySlotIdx 11 78 11
+  PutOwnBySlotIdx 11 77 12
+  PutOwnBySlotIdx 11 76 13
+  PutOwnBySlotIdx 11 75 14
+  PutOwnBySlotIdx 11 74 15
+  PutOwnBySlotIdx 11 33 16
+  PutOwnBySlotIdx 11 58 17
+  PutOwnBySlotIdx 11 73 18
+  PutOwnBySlotIdx 11 72 19
+  PutOwnBySlotIdx 11 42 20
+  PutOwnBySlotIdx 11 71 21
+  PutOwnBySlotIdx 11 70 22
+  PutOwnBySlotIdx 11 69 23
+  PutOwnBySlotIdx 11 68 24
+  PutOwnBySlotIdx 11 67 25
+  PutOwnBySlotIdx 11 66 26
+  PutOwnBySlotIdx 11 65 27
+  PutOwnBySlotIdx 11 64 28
+  PutOwnBySlotIdx 11 63 29
+  PutOwnBySlotIdx 11 62 30
+  PutOwnBySlotIdx 11 60 31
+  CreateClosure 60 5 27614 # onOpenPage
+  PutOwnBySlotIdx 11 60 32
+  LoadConstUndefined 60
+  JmpTrue :L3 57
+  Mov 60 61
+L3:
+  PutOwnBySlotIdx 11 60 33
+  PutOwnBySlotIdx 11 44 34
+  PutOwnBySlotIdx 11 40 35
+  PutOwnBySlotIdx 11 21 36
+  PutOwnBySlotIdx 11 20 37
+  Call2 11 16 1 11
+  GetById 20 11 94 50121 # "renderChatRow"
+  StoreToEnvironment 5 18 20
+  GetByIndex 11 27 24
+  Call2 11 28 1 11
+  GetById 11 11 95 61140 # "useChatFollowReplies"
+  Call1 44 11 1
+  GetByIndex 11 27 25
+  Call2 11 28 1 11
+  GetById 16 11 96 53259 # "useChatListScroll"
+  NewObjectWithBufferLong 11 5513 71857
+  PutOwnBySlotIdx 11 30 0
+  PutOwnBySlotIdx 11 59 1
+  PutOwnBySlotIdx 11 56 2
+  PutOwnBySlotIdx 11 33 3
+  PutOwnBySlotIdx 11 58 4
+  PutOwnBySlotIdx 11 52 5
+  PutOwnBySlotIdx 11 47 6
+  PutOwnBySlotIdx 11 43 7
+  PutOwnBySlotIdx 11 55 8
+  PutOwnBySlotIdx 11 38 9
+  PutOwnBySlotIdx 11 32 10
+  PutOwnBySlotIdx 11 29 11
+  PutOwnBySlotIdx 11 44 12
+  PutOwnBySlotIdx 11 19 13
+  Call2 32 16 1 11
+  StoreToEnvironment 5 19 32
+  GetById 47 32 97 59139 # "atBottom"
+  GetById 29 32 98 50984 # "handleRowLayout"
+  StoreToEnvironment 5 20 29
+  CreateClosure 11 5 27615
+  PutByIdLoose 13 11 0 87 # "current"
+  GetByIndex 11 27 26
+  Call2 11 28 1 11
+  GetById 43 11 99 65333 # "useLocalChatReading"
+  LoadConstString 11 41239 # ""
+  Mov 38 11
+  JmpFalse :L4 4
+  Mov 38 30
+L4:
+  GetById 89 32 100 47995 # "listRef"
+  GetByIdShort 88 56 101 145 # "length"
+  StrictNeq 87 44 2
+  LoadConstUndefined 91
+  Mov 90 38
+  Call 13 43 5
+  StoreToEnvironment 5 21 13
+  GetByIdShort 43 6 80 91 # "default"
+  GetByIdShort 38 43 81 244 # "useMemo"
+  NewArray 16 3
+  DefineOwnInDenseArray 16 4 0
+  DefineOwnInDenseArray 16 32 1
+  DefineOwnInDenseArray 16 13 2
+  CreateClosure 13 5 27616
+  Call3 52 38 43 13 16
+  StoreToEnvironment 5 22 52
+  GetByIndex 13 27 27
+  Call2 13 28 1 13
+  GetById 16 13 102 65221 # "useChatTurnAnnounce"
+  NewObjectWithBufferLong 13 5514 69192
+  PutOwnBySlotIdx 13 56 0
+  PutOwnBySlotIdx 13 37 1
+  PutOwnBySlotIdx 13 54 2
+  PutOwnBySlotIdx 13 34 3
+  PutOwnBySlotIdx 13 30 4
+  TryGetById 38 9 103 5 # "Boolean"
+  Call2 38 38 1 36
+  PutOwnBySlotIdx 13 38 5
+  Call2 13 16 1 13
+  GetByIndex 13 27 21
+  Call2 13 28 1 13
+  GetById 16 13 104 45593 # "useChatAnswerFocus"
+  NewObjectWithBufferLong 13 5515 69192
+  PutOwnBySlotIdx 13 56 0
+  PutOwnBySlotIdx 13 37 1
+  PutOwnBySlotIdx 13 34 2
+  PutOwnBySlotIdx 13 30 3
+  PutOwnBySlotIdx 13 47 4
+  TryGetById 34 9 103 5 # "Boolean"
+  Call2 34 34 1 36
+  PutOwnBySlotIdx 13 34 5
+  Call2 13 16 1 13
+  GetByIndex 13 27 28
+  Call2 13 28 1 13
+  GetById 16 13 105 65213 # "useChatRowWindow"
+  NewObjectWithBufferLong 13 5516 70169
+  PutOwnBySlotIdx 13 33 0
+  GetById 32 32 106 55622 # "getItemLayout"
+  PutOwnBySlotIdx 13 32 1
+  PutOwnBySlotIdx 13 30 2
+  PutOwnBySlotIdx 13 19 3
+  NewArray 86 11
+  LoadFromEnvironment 87 23 2
+  DefineOwnInDenseArray 86 87 0
+  LoadFromEnvironment 87 23 3
+  DefineOwnInDenseArray 86 87 1
+  DefineOwnInDenseArray 86 31 2
+  DefineOwnInDenseArray 86 30 3
+  DefineOwnInDenseArray 86 56 4
+  DefineOwnInDenseArray 86 37 5
+  DefineOwnInDenseArray 86 19 6
+  DefineOwnInDenseArray 86 83 7
+  DefineOwnInDenseArray 86 58 8
+  DefineOwnInDenseArray 86 42 9
+  DefineOwnInDenseArray 86 71 10
+  PutOwnBySlotIdx 13 18 4
+  Call2 43 16 1 13
+  StoreToEnvironment 5 23 43
+  GetByIdShort 16 6 80 91 # "default"
+  GetByIdShort 13 16 82 245 # "useRef"
+  Call2 13 13 16 3
+  GetByIdShort 16 13 107 87 # "current"
+  JStrictNotEqual :L5 16 3
+  GetByIndex 16 27 29
+  Call2 16 28 1 16
+  GetById 16 16 108 41673 # "createRowLayoutHandlerCache"
+  Call1 16 16 1
+  PutByIdLoose 13 16 0 87 # "current"
+L5:
+  GetByIdShort 13 13 107 87 # "current"
+  StoreToEnvironment 5 24 13
+  GetByIdShort 19 6 80 91 # "default"
+  GetByIdShort 18 19 85 242 # "useCallback"
+  NewArray 16 6
+  DefineOwnInDenseArray 16 29 0
+  DefineOwnInDenseArray 16 22 1
+  DefineOwnInDenseArray 16 21 2
+  DefineOwnInDenseArray 16 20 3
+  DefineOwnInDenseArray 16 13 4
+  DefineOwnInDenseArray 16 43 5
+  CreateClosure 13 5 27617
+  Call3 44 18 19 13 16
+  JmpFalse :L6 7
+  GetByIdShort 13 56 101 145 # "length"
+  LoadConstZero 0
+  StrictEq 7 13 0
+L6:
+  JmpFalse :L7 7
+  TryGetById 13 9 103 5 # "Boolean"
+  Call2 7 13 1 30
+L7:
+  JmpFalse :L8 7
+  Not 7 10
+L8:
+  GetByIdShort 10 6 63 243 # "useEffect"
+  GetById 13 52 109 58523 # "showBackToBottom"
+  NewArray 6 3
+  DefineOwnInDenseArray 6 13 0
+  GetById 13 52 110 44482 # "scrollToBottom"
+  DefineOwnInDenseArray 6 13 1
+  DefineOwnInDenseArray 6 12 2
+  CreateClosure 5 5 27618
+  Call3 5 10 1 5 6
+  GetByIndex 5 27 30
+  Call2 5 28 1 5
+  GetById 5 5 111 64689 # "useChatListFrozen"
+  Call1 32 5 1
+  GetByIdShort 6 56 112 210 # "some"
+  CreateClosure 5 1 27619
+  Call2 36 6 56 5
+  GetByIndex 5 27 31
+  Call2 5 28 1 5
+  GetById 6 5 113 61414 # "conversationSyncHintVisible"
+  NewObjectWithBufferLong 5 5517 69559
+  TryGetById 9 9 103 5 # "Boolean"
+  Call2 9 9 1 30
+  PutOwnBySlotIdx 5 9 0
+  Not 2 8
+  PutOwnBySlotIdx 5 2 1
+  PutOwnBySlotIdx 5 7 2
+  Call2 37 6 1 5
+  LoadFromEnvironment 29 23 4
+  GetByIdShort 7 29 114 143 # "jsx"
+  GetByIndex 5 27 32
+  Call2 5 28 1 5
+  GetById 6 5 115 41577 # "AttachmentScopeProvider"
+  NewObjectWithBufferLong 5 5518 69559
+  PutOwnBySlotIdx 5 31 0
+  PutOwnBySlotIdx 5 30 1
+  GetByIdShort 10 29 114 143 # "jsx"
+  GetByIndex 8 27 33
+  Call2 8 28 1 8
+  GetById 9 8 116 55998 # "AnswerTextScopeProvider"
+  LoadConstString 12 44340 # "remote"
+  JmpFalse :L9 4
+  LoadConstString 12 42030 # "local"
+L9:
+  NewObjectWithBuffer 8 4360 28504
+  PutOwnBySlotIdx 8 12 0
+  GetByIdShort 13 29 114 143 # "jsx"
+  GetByIndex 12 27 34
+  Call2 12 28 1 12
+  GetById 12 12 117 52461 # "AnswerSaveDirProvider"
+  JNotEqual :L10 14 3
+  Mov 14 15
+L10:
+  JNotEqual :L11 14 3
+  Mov 14 11
+L11:
+  NewObjectWithBuffer 11 5519 28504
+  PutOwnBySlotIdx 11 14 0
+  GetByIdShort 16 29 114 143 # "jsx"
+  GetByIndex 14 27 35
+  Call2 14 28 1 14
+  GetById 15 14 118 52078 # "ChatFileLinkProvider"
+  NewObjectWithBuffer 14 5520 28504
+  PutOwnBySlotIdx 14 17 0
+  GetByIdShort 19 29 114 143 # "jsx"
+  GetByIndex 17 27 36
+  Call2 17 28 1 17
+  GetById 18 17 119 56504 # "ChatLocalImageProvider"
+  NewObjectWithBuffer 17 3009 28504
+  PutOwnBySlotIdx 17 31 0
+  GetByIdShort 22 29 114 143 # "jsx"
+  GetByIndex 20 27 37
+  Call2 20 28 1 20
+  GetById 21 20 120 47643 # "ChatImageGroupProvider"
+  NewObjectWithBufferLong 20 5521 70128
+  PutOwnBySlotIdx 20 25 0
+  PutOwnBySlotIdx 20 31 1
+  PutOwnBySlotIdx 20 24 2
+  GetByIdShort 25 29 121 144 # "jsxs"
+  LoadFromEnvironment 33 23 3
+  GetByIdShort 24 33 122 33 # "View"
+  NewObjectWithBuffer 23 2660 28504
+  GetByIndex 34 27 38
+  Call2 34 28 1 34
+  GetByIdShort 34 34 123 223 # "styles"
+  GetByIdShort 38 34 124 110 # "flex"
+  NewArray 34 2
+  DefineOwnInDenseArray 34 38 0
+  GetByIndex 38 27 38
+  Call2 38 28 1 38
+  GetByIdShort 38 38 123 223 # "styles"
+  GetById 38 38 125 51778 # "listViewport"
+  DefineOwnInDenseArray 34 38 1
+  PutOwnBySlotIdx 23 34 0
+  LoadConstNull 34
+  JmpTrue :L12 26
+  GetByIdShort 58 29 114 143 # "jsx"
+  GetByIndex 26 27 39
+  Call2 26 28 1 26
+  GetById 38 26 126 56500 # "ChatBackground"
+  NewObject 26
+  Call3 34 58 1 38 26
+L12:
+  NewArray 26 4
+  DefineOwnInDenseArray 26 34 0
+  GetByIdShort 38 29 114 143 # "jsx"
+  JmpTrue :L13 32
+  GetByIndex 32 27 40
+  Call2 32 28 1 32
+  GetById 34 32 127 56506 # "ChatMessageList"
+  NewObjectWithBufferLong 32 5522 71429
+  PutOwnBySlotIdx 32 31 0
+  PutOwnBySlotIdx 32 30 1
+  PutOwnBySlotIdx 32 57 2
+  PutOwnBySlotIdx 32 56 3
+  PutOwnBySlotIdx 32 55 4
+  PutOwnBySlotIdx 32 54 5
+  PutOwnBySlotIdx 32 53 6
+  PutOwnBySlotIdx 32 52 7
+  PutOwnBySlotIdx 32 51 8
+  PutOwnBySlotIdx 32 50 9
+  PutOwnBySlotIdx 32 49 10
+  PutOwnBySlotIdx 32 48 11
+  PutOwnBySlotIdx 32 47 12
+  PutOwnBySlotIdx 32 46 13
+  PutOwnBySlotIdx 32 45 14
+  PutOwnBySlotIdx 32 44 15
+  PutOwnBySlotIdx 32 43 16
+  PutOwnBySlotIdx 32 42 17
+  PutOwnBySlotIdx 32 41 18
+  PutOwnBySlotIdx 32 40 19
+  PutOwnBySlotIdx 32 39 20
+  Call3 32 38 1 34 32
+  Jmp :L14
+L13:
+  GetByIdShort 34 33 122 33 # "View"
+  NewObjectWithBuffer 33 2737 28500
+  GetByIndex 39 27 38
+  Call2 39 28 1 39
+  GetByIdShort 39 39 123 223 # "styles"
+  GetByIdShort 39 39 124 110 # "flex"
+  PutOwnBySlotIdx 33 39 0
+  Call3 32 38 1 34 33
+L14:
+  DefineOwnInDenseArray 26 32 1
+  GetByIdShort 34 29 114 143 # "jsx"
+  GetByIndex 32 27 41
+  Call2 32 28 1 32
+  GetById 33 32 128 49189 # "ConversationSyncHint"
+  NewObjectWithBufferLong 32 5523 69559
+  PutOwnBySlotIdx 32 37 0
+  PutOwnBySlotIdx 32 36 1
+  PutOwnBySlotIdx 32 35 2
+  Call3 32 34 1 33 32
+  DefineOwnInDenseArray 26 32 2
+  GetByIdShort 29 29 114 143 # "jsx"
+  GetByIndex 27 27 42
+  Call2 27 28 1 27
+  GetById 28 27 129 45413 # "ArtifactSelectionBar"
+  NewObjectWithBuffer 27 4387 28504
+  PutOwnBySlotIdx 27 31 0
+  PutOwnBySlotIdx 27 30 1
+  Call3 27 29 1 28 27
+  DefineOwnInDenseArray 26 27 3
+  PutOwnBySlotIdx 23 26 1
+  Call3 23 25 1 24 23
+  PutOwnBySlotIdx 20 23 3
+  Call3 20 22 1 21 20
+  PutOwnBySlotIdx 17 20 1
+  Call3 17 19 1 18 17
+  PutOwnBySlotIdx 14 17 1
+  Call3 14 16 1 15 14
+  PutOwnBySlotIdx 11 14 1
+  Call3 11 13 1 12 11
+  PutOwnBySlotIdx 8 11 1
+  Call3 8 10 1 9 8
+  PutOwnBySlotIdx 5 8 2
+  Call3 5 7 1 6 5
+  CreateClosure 6 1 @codeexActivityScope
+  Call3 5 6 1 86 5
+  Ret 5

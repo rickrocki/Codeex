@@ -77,6 +77,10 @@ test('POST /session/team-mode：成功回 enabled，开与关都发得出去', a
     body: JSON.stringify(body),
   });
   try {
+    const codex = await post({ sessionId: 'codex-example', enabled: true });
+    assert.equal(codex.status, 400);
+    assert.equal((await codex.json()).error.code, 'host-unsupported');
+    assert.equal(calls.length, 0);
     for (const enabled of [true, false]) {
       const res = await post({ sessionId: 's1', enabled });
       assert.equal(res.status, 200);

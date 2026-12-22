@@ -1,6 +1,6 @@
 # 维护 Codeex 安卓版
 
-本目录维护 Codeex 的界面逻辑与补丁工具。原客户端使用 React Native 和 Hermes v99。构建在本机读取固定原包，校验摘要后补入本项目编译出的函数，重写变体身份和图标，再以独立证书签名。原生组件和协议沿用固定基线。需要修改 Android 原生逻辑或升级基线时，应重新评估兼容性。
+本目录维护 Codeex 的 React Native 界面和安卓打包工具。业务逻辑写在 `src/*.js`，受维护的界面函数以完整的 Hermes v99 指令源码保存在 `src/components/`。构建时统一编译并链接这些组件。固定版本的依赖、资源和原生库仍从基线 APK 读取。
 
 ## 构建
 
@@ -14,16 +14,16 @@
 python -m pip install -r android/packaging/requirements.txt
 $base = Join-Path $env:LOCALAPPDATA 'Codeex\base\AI-HUB-0.5.183-603.apk'
 $out = Join-Path $HOME 'Documents\Codeex-Release'
-$next = 613
-$apk = Join-Path $out "Codeex-v1.1.apk"
+$next = 614
+$apk = Join-Path $out "Codeex-v1.2.apk"
 python -B android/build_codeex.py --base $base --build $next --output $apk --fetch-tools
 ```
 
-`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 612 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `patch_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 612 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
 
 ## 会话文件
 
-`src/files.js` 提供一份共享的文件详情页。`patch_ui.py` 在聊天链接和交付卡的入口注入回调，继续使用客户端已有的传输、取消、缓存、查看器和系统文件选择器。`codeex_hbc.py` 在编译时重定位这些回调及嵌套函数。基线改变时，要重新核对模块编号、环境槽、跳转位置和原生安全区。
+`src/files.js` 提供共享的文件详情页。`ChatMessageRegion`、`TurnTailCards` 和文件处理组件在源码中引用其回调，复用已有的传输、取消、缓存、查看器和系统文件选择器。
 
 `src/activity.js` 将 Codex 的操作行画在对应消息下。`ChatMessageRegion` 每个可见会话共享一个观察组件，使用已配对 API 的 `session/head?activity=1`，按会话、消息序号和标识关联。`MessageBubbleMemo` 保留原气泡与原操作。`RunningStatusStrip` 仅在收到同一设备和会话的操作心跳时更新停滞计时。新页面、切到后台或离开会话会取消旧请求。电脑端的 `lib/mobile/codex/activity.js` 统一生成固定词表，原始参数与输出不参与显示。
 
@@ -34,9 +34,9 @@ python -B android/build_codeex.py --base $base --build $next --output $apk --fet
 - `src/updates/` 维护 GitHub 仓库输入、通知、下载校验和安装页。`packaging/updates.py` 编译独立 DEX 并注册组件。`release_feed.py` 核对正式包并生成 [GitHub Releases 清单](../docs/releases.md)。
 
 - `src/drawer.js` 维护双设备筛选、首次选中服务、工作区归属、标签样式、顶部安全区域、线路文案和发送策略。手机分别扫描 Codex 与 DSH 的二维码。项目优先按工作区标识分组，同一路径允许属于不同服务。不要把电脑地址或用户凭据写入界面函数。
-- `patch_ui.py` 定义插入位置、会话归属、归档入口移除、简体中文默认值及上游更新开关。适配仅限指定客户端。标识不匹配时停止构建。
-- `left_drawer_only` 移除手机右面板、平板右列和拖动手柄、悬浮侧轨及其设置行。手势同时受 React 回调与 Reanimated 工作线程控制。回归时要检查左侧开合、右向左快滑和慢滑、聊天菜单、窄屏、深色主题与旋转。不要移除左右面板共用的 `SideDrawer`。
-- `codeex_hbc.py` 负责双向核对表结构、重定位函数和保留原始字节码。`build_codeex.py` 用固定编译器独立反汇编，逐个检查新增或变更函数的跳转目标。
+- `client_ui.py` 编译完整组件和资源。修改设置、菜单或模型面板时，在 `src/components/` 打开同名的 `.hasm` 文件。通过 `@函数名` 引用 JavaScript 回调，用 `:标签名` 指定跳转目标，构建时自动解析地址。
+- `src/models.js` 读取当前设备的模型和推理等级，兼容没有返回 `routableProviders` 的旧版 Codex 服务。模型提供 `persistent` 时，开关经 `session/select-model` 选择该档位，由电脑端随下一次 `turn/start` 发送。DeepSeek 沿用自己的团队开关。
+- `codeex_hbc.py` 链接组件、字符串和依赖。`build_codeex.py` 用固定版本的编译器逐一检查组件和回调的跳转目标。
 - `packaging/` 维护 Android 变体资源、用户提供的图标和签名校验。签名私钥、DPAPI 文件、原包、完整客户端字节码与正式安装包禁止进入版本库。
 
 ```powershell

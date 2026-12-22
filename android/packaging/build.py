@@ -169,7 +169,12 @@ def verify_apk(path, tools, hashes, build, *, unsigned=False):
                    "minSdkVersion:'24'", "targetSdkVersion:'37'", "native-code: 'arm64-v8a'"):
         v.require(marker in report, f"Badging check failed: {marker}")
     tree = run(aapt, "dump", "xmltree", "--file", v.MANIFEST, path)
+    for removed in ("android.permission.RECORD_AUDIO", "android.hardware.microphone",
+                    v.BASE_PACKAGE + ".ExtensionActivity", v.PACKAGE + ".extension"):
+        v.require(f'"{removed}"' not in tree, f"Retired component present: {removed}")
     for suffix in v.SUFFIXES:
+        if suffix == ".extension":
+            continue  # Task affinity belonged to ExtensionActivity.
         v.require(f'"{v.PACKAGE + suffix}"' in tree and f'"{v.BASE_PACKAGE + suffix}"' not in tree,
                   f"Application identity check failed: {suffix}")
     collisions = v.verify_payload(path, hashes)
@@ -230,7 +235,7 @@ def build(opts):
     aapt, align, signer = tools
     run(java_tool("java"), "-jar", signer, "verify", base)
     data = bundle.read_bytes()
-    v.require(opts.test_key or v.digest(data) != v.BUNDLE_DIGEST, "Use the patched UI bundle for release builds")
+    v.require(opts.test_key or v.digest(data) != v.BUNDLE_DIGEST, "Compile the Codeex UI before packaging")
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="codeex-apk-") as folder:
         work = Path(folder)

@@ -1,0 +1,79 @@
+function 10917 p2pCanRendezvous
+frame 37
+  GetParentEnvironment 4 0
+  LoadFromEnvironment 5 4 1
+  LoadConstUndefined 23
+  CreateClosure 24 23 @codeexTunnel
+  LoadConstTrue 25
+  Call3 7 24 23 5 25
+  Mov 5 7
+  LoadConstFalse 2
+  LoadConstFalse 0
+  JmpFalse :L1 5
+  GetById 6 5 2 42049 # "stop"
+  LoadConstFalse 0
+  JmpTypeOfIs :L1 6 383
+  GetByIdShort 6 5 3 180 # "path"
+  LoadConstFalse 0
+  JmpTypeOfIs :L1 6 383
+  GetById 6 5 4 48436 # "diagnose"
+  LoadConstFalse 0
+  JmpTypeOfIs :L1 6 383
+  GetById 6 5 5 53934 # "startAsync"
+  TypeOfIs 1 6 128
+  JmpTypeOfIs :L0 6 128
+  GetByIdShort 5 5 6 214 # "start"
+  TypeOfIs 1 5 128
+L0:
+  Mov 0 1
+L1:
+  JmpFalseLong :L6 0
+  JmpFalseLong :L6 7
+  LoadFromEnvironment 5 4 14
+  JmpFalseLong :L6 5
+  LoadFromEnvironment 6 4 22
+  GetByIdShort 5 6 7 126 # "has"
+  Call2 5 5 6 7
+  JmpTrueLong :L6 5
+  LoadParam 5 1
+  GetById 5 5 8 61845 # "p2p"
+  Not 0 5
+  JmpFalseLong :L5 5
+  GetById 10 5 9 55668 # "peerKey"
+  GetByIdShort 9 5 10 183 # "port"
+  LoadConstNull 1
+  LoadConstNull 5
+  JmpFalse :L3 10
+  LoadConstNull 5
+  JmpFalse :L3 9
+  LoadFromEnvironment 7 4 8
+  GetByIdShort 6 7 11 122 # "get"
+  GetGlobalObject 4
+  TryGetById 8 4 12 29 # "String"
+  LoadConstUndefined 3
+  Call2 10 8 3 10
+  GetByIdShort 8 10 13 238 # "trim"
+  Call1 11 8 10
+  TryGetById 8 4 14 20 # "Number"
+  Call2 10 8 3 9
+  TryGetById 4 4 15 11 # "HermesInternal"
+  GetByIdShort 9 4 16 83 # "concat"
+  LoadConstStringLongIndex 8 65678 # "|"
+  LoadConstString 4 41239 # ""
+  Call4 4 9 4 11 8 10
+  Call2 4 6 7 4
+  JmpTrue :L2 4
+  LoadConstNull 4
+L2:
+  Mov 5 4
+L3:
+  Eq 1 5 1
+  LoadConstUndefined 4
+  JmpTrue :L4 1
+  GetById 4 5 17 59694 # "snapshotSupported"
+L4:
+  StrictNeq 0 4 2
+L5:
+  Ret 0
+L6:
+  Ret 2

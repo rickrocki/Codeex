@@ -1,0 +1,106 @@
+function 18252 ViewSwitchMenu
+  GetParentEnvironment 9 0
+  CreateFunctionEnvironment 2 6
+  LoadParam 6 1
+  LoadFromEnvironment 5 9 0
+  LoadFromEnvironment 3 9 1
+  GetByIndex 4 3 6
+  LoadConstUndefined 1
+  Call2 4 5 1 4
+  GetByIdShort 4 4 0 22 # "c"
+  LoadConstUInt8 0 12
+  Call2 4 4 1 0
+  GetById 12 6 1 45452 # "archivedView"
+  StoreToEnvironment 2 0 12
+  GetById 8 6 2 48870 # "onToggleArchivedView"
+  StoreToEnvironment 2 1 8
+  GetByIdShort 11 6 3 82 # "colors"
+  StoreToEnvironment 2 2 11
+  GetById 10 6 4 58301 # "hover"
+  StoreToEnvironment 2 3 10
+  GetById 6 6 5 61816 # "sessionsMode"
+  LoadConstFalse 7
+  JStrictEqual :L0 6 1
+  Mov 7 6
+L0:
+  StoreToEnvironment 2 4 7
+  GetByIndex 3 3 7
+  Call2 3 5 1 3
+  GetByIdShort 3 3 6 248 # "useT"
+  Call1 3 3 1
+  StoreToEnvironment 2 5 3
+  GetByIndex 5 4 0
+  JStrictNotEqual :L1 5 3
+  GetByIndex 6 4 1
+  Jmp :L2
+L1:
+  LoadConstStringLongIndex 5 $switcher
+  Mov 5 5
+  LoadConstZero 0
+  PutByValLoose 4 0 3
+  LoadConstUInt8 0 1
+  PutByValLoose 4 0 5
+  Mov 6 5
+L2:
+  GetByIndex 5 4 2
+  JStrictNotEqual :L3 5 12
+  GetByIndex 5 4 3
+  JStrictNotEqual :L3 5 11
+  GetByIndex 5 4 4
+  JStrictNotEqual :L3 5 10
+  GetByIndex 5 4 5
+  JStrictNotEqual :L3 5 8
+  GetByIndex 5 4 6
+  JStrictNotEqual :L3 5 7
+  GetByIndex 5 4 7
+  JStrictNotEqual :L3 5 3
+  GetByIndex 5 4 8
+  Jmp :L4
+L3:
+  LoadFromEnvironment 14 9 7
+  GetByIdShort 13 14 7 153 # "map"
+  CreateClosure 2 2 28927
+  Call2 2 13 14 2
+  LoadConstUInt8 0 2
+  PutByValLoose 4 0 12
+  LoadConstUInt8 0 3
+  PutByValLoose 4 0 11
+  LoadConstUInt8 0 4
+  PutByValLoose 4 0 10
+  LoadConstUInt8 0 5
+  PutByValLoose 4 0 8
+  LoadConstUInt8 0 6
+  PutByValLoose 4 0 7
+  LoadConstUInt8 0 7
+  PutByValLoose 4 0 3
+  LoadConstUInt8 0 8
+  PutByValLoose 4 0 2
+  Mov 5 2
+L4:
+  GetByIndex 2 4 9
+  JStrictNotEqual :L5 2 6
+  GetByIndex 2 4 10
+  JStrictNotEqual :L5 2 5
+  GetByIndex 2 4 11
+  Jmp :L6
+L5:
+  LoadFromEnvironment 3 9 6
+  GetByIdShort 8 3 8 143 # "jsx"
+  LoadFromEnvironment 3 9 3
+  GetByIdShort 7 3 9 33 # "View"
+  NewObjectWithBufferLong 3 4571 274942
+  LoadFromEnvironment 9 9 8
+  GetById 9 9 10 55048 # "root"
+  PutOwnBySlotIdx 3 9 0
+  PutOwnBySlotIdx 3 6 2
+  PutOwnBySlotIdx 3 5 3
+  Call3 3 8 1 7 3
+  LoadConstUInt8 0 9
+  PutByValLoose 4 0 6
+  LoadConstUInt8 0 10
+  PutByValLoose 4 0 5
+  LoadConstUInt8 0 11
+  PutByValLoose 4 0 3
+  Mov 2 3
+L6:
+  Ret 2

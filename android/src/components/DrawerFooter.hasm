@@ -1,0 +1,33 @@
+# React, native components, theme, translations, icons, safe area, settings.
+function 18357 DrawerFooter
+  GetParentEnvironment 1 0
+  LoadParam 2 1
+  LoadConstUndefined 0
+  NewArray 3 7
+  LoadFromEnvironment 4 1 2
+  DefineOwnInDenseArray 3 4 0
+  LoadFromEnvironment 4 1 3
+  DefineOwnInDenseArray 3 4 1
+  LoadFromEnvironment 5 1 0
+  LoadFromEnvironment 6 1 1
+  GetByIndex 4 6 9
+  Call2 4 5 0 4
+  DefineOwnInDenseArray 3 4 2
+  GetByIndex 4 6 8
+  Call2 4 5 0 4
+  DefineOwnInDenseArray 3 4 3
+  GetByIndex 4 6 19
+  Call2 4 5 0 4
+  DefineOwnInDenseArray 3 4 4
+  GetByIndex 4 6 13
+  Call2 4 5 0 4
+  DefineOwnInDenseArray 3 4 5
+  LoadFromEnvironment 4 1 10
+  DefineOwnInDenseArray 3 4 6
+  CreateClosure 4 1 @codeexFooter
+  Call3 4 4 0 3 2
+  Ret 4
+
+function 18301 getAgentDrawerOpen
+  LoadConstFalse 0
+  Ret 0
