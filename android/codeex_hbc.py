@@ -1,8 +1,8 @@
 """Small linker for the pinned ARM64 client's Hermes bytecode v99.
 
-Only the new, standalone UI helpers are compiled. The original Metro graph,
-module IDs, strings used in object shapes and function IDs keep their positions.
-No extracted code is shipped with this project.
+Complete Codeex components and JS helpers are linked into the Metro graph.
+Existing module IDs, object shapes and function IDs stay stable.
+Component source uses the runtime ABI defined by src/components/opcodes.json.
 """
 from dataclasses import dataclass
 from hashlib import sha1
@@ -77,7 +77,7 @@ def pointer(ext):
     return SMALL.pack(ext & 0xffffff, (ext >> 24) << 14, 0x20000000)
 
 
-class Editor(Table):
+class Linker(Table):
     def __init__(self, data):
         super().__init__(data)
         check(self.size % 4 == 0 and read(data, self.identifiers - 4) >> 31, "Unexpected final string kind")
@@ -112,17 +112,6 @@ class Editor(Table):
         self.headers[fid] = list(meta)
         self.headers[fid][4] = self.constant(name)
         self.changed[fid] = code
-
-    def patch(self, fid, start, end, replacement, *, opcode=None, resize=False):
-        if fid not in self.headers:
-            self.headers[fid] = list(self.full(fid)[1])
-        block = self.changed.get(fid, self.body(fid))
-        check(0 <= start <= end <= len(block), f"Invalid splice in {fid}")
-        if opcode is not None:
-            check(block[start] == opcode, f"Unexpected instruction at {fid}+{start}")
-        if len(replacement) != end - start:
-            check(resize and not self.headers[fid][-1] & 0x18, f"Cannot relocate {fid} with exception/debug metadata")
-        self.changed[fid] = block[:start] + bytes(replacement) + block[end:]
 
     def link(self):
         # Append a regular string run, retaining the symbol/hash table exactly.

@@ -1,0 +1,407 @@
+function 17989 ChatHeaderMenu
+  LoadParam 8 1
+  LoadConstUndefined 2
+  LoadConstFalse 35
+  GetParentEnvironment 25 0
+  CreateFunctionEnvironment 28 15
+  GetById 39 8 1 41402 # "leadingAction"
+  StoreToEnvironment 28 0 39
+  LoadConstNull 36
+  LoadConstUndefined 27
+  GetById 26 8 4 42765 # "onBackHome"
+  StoreToEnvironment 28 3 26
+  StoreNPToEnvironment 28 4 2
+  StoreNPToEnvironment 28 5 2
+  StoreNPToEnvironment 28 6 2
+  StoreNPToEnvironment 28 7 2
+  StoreNPToEnvironment 28 8 2
+  StoreNPToEnvironment 28 9 2
+  StoreNPToEnvironment 28 10 2
+  StoreNPToEnvironment 28 11 2
+  StoreNPToEnvironment 28 12 2
+  StoreNPToEnvironment 28 13 2
+  StoreNPToEnvironment 28 14 2
+  LoadFromEnvironment 31 25 0
+  LoadFromEnvironment 29 25 1
+  GetByIndex 8 29 8
+  Call2 8 31 2 8
+  GetByIdShort 8 8 5 249 # "useTheme"
+  Call1 8 8 2
+  GetByIdShort 33 8 6 82 # "colors"
+  GetByIndex 8 29 9
+  Call2 8 31 2 8
+  GetByIdShort 8 8 7 248 # "useT"
+  Call1 30 8 2
+  LoadFromEnvironment 9 25 2
+  GetByIdShort 8 9 8 245 # "useRef"
+  LoadConstNull 5
+  Call2 14 8 2 5
+  StoreToEnvironment 28 4 14
+  GetByIdShort 8 9 8 245 # "useRef"
+  Call2 21 8 2 5
+  StoreToEnvironment 28 5 21
+  GetByIdShort 8 9 8 245 # "useRef"
+  Call2 8 8 2 5
+  StoreToEnvironment 28 6 8
+  GetByIdShort 8 9 9 247 # "useState"
+  LoadConstFalse 3
+  Call2 10 8 2 3
+  Mov 11 10
+  IteratorBegin 8 11
+  Mov 10 11
+  IteratorNext 10 8 10
+  Mov 12 8
+  StrictEq 3 12 2
+  LoadConstUndefined 19
+  JmpTrue :L1 3
+  Mov 19 10
+L1:
+  StoreToEnvironment 28 7 19
+  LoadConstUndefined 10
+  JmpTrue :L2 3
+  IteratorNext 11 8 11
+  Mov 12 8
+  StrictEq 4 12 2
+  LoadConstUndefined 10
+  Mov 3 4
+  JmpTrue :L2 4
+  Mov 10 11
+  Mov 3 4
+L2:
+  StoreToEnvironment 28 8 10
+  JmpTrue :L3 3
+  IteratorClose 8 0
+L3:
+  GetByIdShort 8 9 9 247 # "useState"
+  Call2 10 8 2 5
+  Mov 12 10
+  IteratorBegin 8 12
+  Mov 10 12
+  IteratorNext 10 8 10
+  Mov 11 8
+  StrictEq 3 11 2
+  LoadConstUndefined 11
+  JmpTrue :L4 3
+  Mov 11 10
+L4:
+  StoreToEnvironment 28 9 11
+  LoadConstUndefined 10
+  JmpTrue :L5 3
+  IteratorNext 12 8 12
+  Mov 13 8
+  StrictEq 4 13 2
+  LoadConstUndefined 10
+  Mov 3 4
+  JmpTrue :L5 4
+  Mov 10 12
+  Mov 3 4
+L5:
+  StoreToEnvironment 28 10 10
+  JmpTrue :L6 3
+  IteratorClose 8 0
+L6:
+  GetByIdShort 8 9 8 245 # "useRef"
+  Call2 8 8 2 5
+  JmpFalse :L7 11
+  PutByIdLoose 8 11 0 87 # "current"
+L7:
+  Mov 20 11
+  JNotEqual :L8 20 5
+  GetByIdShort 20 8 10 87 # "current"
+L8:
+  GetByIndex 8 29 10
+  Call2 8 31 2 8
+  GetById 8 8 11 57256 # "useMenuPresence"
+  Call2 24 8 2 19
+  GetById 12 9 12 43017 # "useSyncExternalStore"
+  GetByIndex 8 29 11
+  Call2 8 31 2 8
+  GetById 10 8 13 45883 # "subscribeChatViewMode"
+  GetByIndex 8 29 11
+  Call2 8 31 2 8
+  GetById 8 8 14 43295 # "getChatViewMode"
+  Call3 34 12 2 10 8
+  StoreToEnvironment 28 11 34
+  GetByIdShort 12 9 15 242 # "useCallback"
+  NewArray 10 0
+  CreateClosure 8 28 28494
+  Call3 8 12 2 8 10
+  StoreToEnvironment 28 12 8
+  GetByIdShort 13 9 15 242 # "useCallback"
+  NewArray 12 1
+  DefineOwnInDenseArray 12 8 0
+  CreateClosure 10 28 28495
+  Call3 18 13 2 10 12
+  GetByIdShort 10 9 16 243 # "useEffect"
+  NewArray 9 3
+  DefineOwnInDenseArray 9 19 0
+  DefineOwnInDenseArray 9 11 1
+  DefineOwnInDenseArray 9 8 2
+  CreateClosure 8 28 28496
+  Call3 8 10 2 8 9
+  CreateClosure 22 28 28498 # close
+  StoreToEnvironment 28 13 22
+  CreateClosure 8 28 28499 # run
+  StoreToEnvironment 28 14 8
+  Not 3 36
+  Not 3 3
+  JmpTrue :L9 3
+  LoadFromEnvironment 3 25 8
+  Jmp :L10
+L9:
+  LoadFromEnvironment 3 25 9
+L10:
+  Eq 4 20 5
+  LoadConstUndefined 16
+  JmpTrue :L11 4
+  GetById 8 20 17 42273 # "layer"
+  GetByIdShort 16 8 18 254 # "width"
+L11:
+  JNotEqual :L12 16 5
+  LoadConstZero 16
+L12:
+  Eq 4 20 5
+  LoadConstUndefined 8
+  JmpTrue :L13 4
+  GetById 8 20 19 43230 # "button"
+L13:
+  Not 4 8
+  Not 6 4
+  JmpFalse :L14 6
+  GetByIdShort 9 8 20 112 # "x"
+  GetByIdShort 10 8 18 254 # "width"
+  LoadConstUInt8 0 2
+  Div 1 10 0
+  Add 9 9 1
+  Div 0 16 0
+  Less 6 9 0
+L14:
+  GetGlobalObject 11
+  TryGetById 10 11 21 16 # "Math"
+  GetByIdShort 9 10 22 156 # "max"
+  LoadFromEnvironment 4 25 12
+  Sub 0 16 3
+  Sub 0 0 4
+  Call3 13 9 10 4 0
+  LoadConstUndefined 42
+  JmpFalse :L15 8
+  LoadConstUndefined 42
+  JmpFalse :L15 6
+  TryGetById 12 11 21 16 # "Math"
+  GetByIdShort 10 12 23 162 # "min"
+  TryGetById 17 11 21 16 # "Math"
+  GetByIdShort 15 17 22 156 # "max"
+  GetByIdShort 9 8 20 112 # "x"
+  Call3 9 15 17 4 9
+  Call3 42 10 12 9 13
+L15:
+  LoadConstUndefined 41
+  JmpFalse :L16 8
+  LoadConstUndefined 41
+  JmpTrue :L16 6
+  TryGetById 12 11 21 16 # "Math"
+  GetByIdShort 10 12 23 162 # "min"
+  TryGetById 17 11 21 16 # "Math"
+  GetByIdShort 15 17 22 156 # "max"
+  GetByIdShort 23 8 20 112 # "x"
+  GetByIdShort 9 8 18 254 # "width"
+  Add 9 23 9
+  Sub 9 16 9
+  Call3 9 15 17 4 9
+  Call3 41 10 12 9 13
+L16:
+  Mov 38 3
+  JmpFalse :L21 8
+  TryGetById 12 11 21 16 # "Math"
+  GetByIdShort 10 12 23 162 # "min"
+  LoadFromEnvironment 7 25 10
+  TryGetById 13 11 21 16 # "Math"
+  GetByIdShort 9 13 22 156 # "max"
+  JmpTrue :L18 6
+  Mov 15 41
+  JNotEqual :L17 15 5
+  LoadConstZero 15
+L17:
+  Jmp :L20
+L18:
+  Mov 17 42
+  JNotEqual :L19 17 5
+  LoadConstZero 17
+L19:
+  Mov 15 17
+L20:
+  Sub 15 16 15
+  Sub 0 15 4
+  Call3 9 9 13 3 0
+  Call3 38 10 12 7 9
+L21:
+  JmpTrue :L22 8
+  GetByIndex 9 29 12
+  Call2 9 31 2 9
+  GetById 9 9 24 54687 # "TOP_BAR_CONTENT_HEIGHT"
+  Add 9 4 9
+  LoadFromEnvironment 7 25 11
+  Add 40 9 7
+  Jmp :L25
+L22:
+  TryGetById 10 11 21 16 # "Math"
+  GetByIdShort 9 10 22 156 # "max"
+  TryGetById 12 11 21 16 # "Math"
+  GetByIdShort 11 12 23 162 # "min"
+  GetByIdShort 13 8 25 3 # "y"
+  GetByIdShort 8 8 26 128 # "height"
+  Add 8 13 8
+  LoadFromEnvironment 7 25 11
+  Add 8 8 7
+  Eq 7 20 5
+  LoadConstUndefined 13
+  JmpTrue :L23 7
+  GetById 15 20 17 42273 # "layer"
+  GetByIdShort 13 15 26 128 # "height"
+L23:
+  JNotEqual :L24 13 5
+  LoadConstZero 13
+L24:
+  LoadConstUInt8 0 2
+  Div 0 13 0
+  Call3 8 11 12 8 0
+  Call3 40 9 10 4 8
+L25:
+  CreateClosure 13 28 28497 # open
+  LoadFromEnvironment 32 25 7
+  GetByIdShort 10 32 27 144 # "jsxs"
+  GetByIdShort 9 32 28 10 # "Fragment"
+  GetByIdShort 12 32 29 143 # "jsx"
+  LoadFromEnvironment 37 25 3
+  GetById 11 37 30 57692 # "TouchableOpacity"
+  NewObjectWithBufferLong 8 5824 274003
+  PutOwnBySlotIdx 8 14 0
+  LoadFromEnvironment 23 25 15
+  GetById 14 23 19 43230 # "button"
+  PutOwnBySlotIdx 8 14 1
+  PutOwnBySlotIdx 8 13 2
+  LoadConstString 13 44984 # "chat.header.menu"
+  Call2 13 30 2 13
+  PutOwnBySlotIdx 8 13 4
+  GetByIdShort 15 32 29 143 # "jsx"
+  GetByIndex 13 29 13
+  Call2 13 31 2 13
+  GetById 14 13 31 57079 # "IconEllipsisOutline16"
+  JmpTrue :L26 19
+  GetByIdShort 16 33 32 227 # "text"
+  Jmp :L27
+L26:
+  GetByIdShort 16 33 33 40 # "accent"
+L27:
+  NewObjectWithBufferLong 13 3096 262550
+  PutOwnBySlotIdx 13 16 1
+  Call3 13 15 2 14 13
+  PutOwnBySlotIdx 8 13 6
+  Call3 8 12 2 11 8
+  NewArray 11 2
+  DefineOwnInDenseArray 11 8 0
+  GetById 8 24 34 51618 # "mounted"
+  LoadConstNull 12
+  JmpFalseLong :L37 8
+  GetByIdShort 14 32 29 143 # "jsx"
+  GetById 13 37 35 41434 # "Modal"
+  NewObjectWithBufferLong 8 5825 222569
+  PutOwnBySlotIdx 8 19 1
+  PutOwnBySlotIdx 8 22 3
+  GetByIdShort 17 32 27 144 # "jsxs"
+  GetByIdShort 16 37 36 33 # "View"
+  NewObjectWithBufferLong 15 5826 70169
+  PutOwnBySlotIdx 15 21 0
+  GetById 21 23 17 42273 # "layer"
+  PutOwnBySlotIdx 15 21 1
+  PutOwnBySlotIdx 15 18 2
+  LoadConstString 18 42366 # "none"
+  JmpFalse :L28 19
+  LoadConstString 18 42167 # "auto"
+L28:
+  PutOwnBySlotIdx 15 18 3
+  GetByIdShort 21 32 29 143 # "jsx"
+  GetById 19 37 30 57692 # "TouchableOpacity"
+  NewObjectWithBufferLong 18 4188 277485
+  GetByIdShort 37 37 37 30 # "StyleSheet"
+  GetById 37 37 38 48558 # "absoluteFill"
+  PutOwnBySlotIdx 18 37 1
+  PutOwnBySlotIdx 18 22 2
+  Call3 19 21 2 19 18
+  NewArray 18 2
+  DefineOwnInDenseArray 18 19 0
+  LoadConstNull 19
+  JmpFalseLong :L36 20
+  GetByIdShort 22 32 27 144 # "jsxs"
+  LoadFromEnvironment 20 25 4
+  GetByIdShort 20 20 39 91 # "default"
+  GetByIdShort 21 20 36 33 # "View"
+  NewObjectWithBuffer 20 4189 28498
+  GetById 37 23 40 45203 # "panel"
+  NewArray 23 3
+  DefineOwnInDenseArray 23 37 0
+  NewObjectWithBufferLong 37 5827 71679
+  PutOwnBySlotIdx 37 42 0
+  PutOwnBySlotIdx 37 41 1
+  PutOwnBySlotIdx 37 40 2
+  PutOwnBySlotIdx 37 3 3
+  PutOwnBySlotIdx 37 38 4
+  GetById 38 33 41 45249 # "menuBg"
+  PutOwnBySlotIdx 37 38 5
+  GetById 38 33 42 48405 # "menuBorder"
+  PutOwnBySlotIdx 37 38 6
+  DefineOwnInDenseArray 23 37 1
+  GetById 24 24 43 61376 # "contentStyle"
+  DefineOwnInDenseArray 23 24 2
+  PutOwnBySlotIdx 20 23 0
+  LoadConstNull 24
+  JmpFalse :L29 39
+  GetByIdShort 38 32 29 143 # "jsx"
+  LoadFromEnvironment 37 25 13
+  NewObjectWithBufferLong 23 5828 69559
+  GetByIdShort 40 39 44 131 # "icon"
+  PutOwnBySlotIdx 23 40 0
+  GetByIdShort 39 39 45 150 # "label"
+  PutOwnBySlotIdx 23 39 1
+  CreateClosure 39 28 28500 # onPress
+  PutOwnBySlotIdx 23 39 2
+  Call3 24 38 2 37 23
+L29:
+  NewArray 23 2
+  DefineOwnInDenseArray 23 24 0
+  LoadConstNull 24
+  JmpFalse :L35 26
+  GetByIdShort 27 32 29 143 # "jsx"
+  LoadFromEnvironment 26 25 13
+  NewObjectWithBufferLong 25 5828 69559
+  GetByIdShort 32 32 29 143 # "jsx"
+  GetByIndex 29 29 13
+  Call2 29 31 2 29
+  GetById 31 29 51 56405 # "IconArrowLeftOutline18"
+  NewObjectWithBufferLong 29 3096 244172
+  GetByIdShort 33 33 32 227 # "text"
+  PutOwnBySlotIdx 29 33 1
+  Call3 29 32 2 31 29
+  PutOwnBySlotIdx 25 29 0
+  LoadConstString 29 59115 # "chat.header.backHome"
+  Call2 29 30 2 29
+  PutOwnBySlotIdx 25 29 1
+  CreateClosure 28 28 28503 # onPress
+  PutOwnBySlotIdx 25 28 2
+  Call3 24 27 2 26 25
+L35:
+  DefineOwnInDenseArray 23 24 1
+  PutOwnBySlotIdx 20 23 2
+  Call3 19 22 2 21 20
+L36:
+  DefineOwnInDenseArray 18 19 1
+  PutOwnBySlotIdx 15 18 4
+  Call3 15 17 2 16 15
+  PutOwnBySlotIdx 8 15 5
+  Call3 12 14 2 13 8
+L37:
+  NewObjectWithBuffer 8 2925 28500
+  DefineOwnInDenseArray 11 12 1
+  PutOwnBySlotIdx 8 11 0
+  Call3 8 10 2 9 8
+  Ret 8

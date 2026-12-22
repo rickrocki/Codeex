@@ -1,0 +1,119 @@
+function 13011 VoiceInputSettingsPage
+  LoadConstNull 0
+  Ret 0
+
+function 13012 useVoiceInputEnabled
+  LoadConstFalse 0
+  Ret 0
+
+function 13033 canUseVoiceInput
+  LoadConstFalse 0
+  Ret 0
+
+function 13068 getVoiceInputEnabled
+  LoadConstFalse 0
+  Ret 0
+
+function 13242 ExtensionsScreen
+  LoadConstNull 0
+  Ret 0
+
+function 13577 ExtensionMarketScreen
+  LoadConstNull 0
+  Ret 0
+
+function 13578 AppExtensionListScreen
+  LoadConstNull 0
+  Ret 0
+
+function 13585 DeviceExtensionListScreen
+  LoadConstNull 0
+  Ret 0
+
+function 14495 LocalAgentSettingsPage
+  LoadConstNull 0
+  Ret 0
+
+function 14684 LocalAgentChatSettingsScreen
+  LoadConstNull 0
+  Ret 0
+
+function 15131 openLocalAgentChat
+  LoadConstNull 0
+  Ret 0
+
+function 15135 focusLocalAgentHome
+  LoadConstNull 0
+  Ret 0
+
+function 18043 ExtensionScreen
+  LoadConstNull 0
+  Ret 0
+
+function 18329 DrawerAgentPanel
+  LoadConstNull 0
+  Ret 0
+
+function 18490 VoiceButton
+  LoadConstNull 0
+  Ret 0
+
+function 18494 VoiceInputButton
+  LoadConstNull 0
+  Ret 0
+
+function 18497 useVoiceInputMode
+  LoadConstFalse 0
+  Ret 0
+
+function 18502 useVoiceActive
+  LoadConstFalse 0
+  Ret 0
+
+function 18505 VoiceInputPanel
+  LoadConstNull 0
+  Ret 0
+
+function 18625 LocalAgentChatEmptyState
+  LoadConstNull 0
+  Ret 0
+
+function 18629 LocalAgentModelPicker
+  LoadConstNull 0
+  Ret 0
+
+function 19001 HomeModeTabs
+  LoadConstNull 0
+  Ret 0
+
+function 19003 LocalAgentChatEmptyHome
+  LoadConstNull 0
+  Ret 0
+
+function 19038 LocalAgentChatRoute
+  LoadConstNull 0
+  Ret 0
+
+function 19170 LocalAgentHome
+  LoadConstNull 0
+  Ret 0
+
+function 19220 ExtensionStandaloneRoot
+  LoadConstNull 0
+  Ret 0
+
+function 19957 openInbox
+  LoadConstNull 0
+  Ret 0
+
+function 22168 onPress
+  LoadConstNull 0
+  Ret 0
+
+function 22175 onPress
+  LoadConstNull 0
+  Ret 0
+
+function 22177 onPress
+  LoadConstNull 0
+  Ret 0

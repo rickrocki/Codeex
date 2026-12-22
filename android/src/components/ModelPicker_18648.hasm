@@ -1,0 +1,1508 @@
+function 18648 ModelPicker
+  GetParentEnvironment 25 0
+  CreateFunctionEnvironment 44 37
+  LoadParam 10 1
+  GetByIdShort 24 10 0 253 # "visible"
+  StoreToEnvironment 44 0 24
+  GetById 35 10 1 45202 # "pane"
+  StoreToEnvironment 44 1 35
+  GetById 41 10 2 44653 # "loading"
+  GetById 15 10 3 50072 # "groups"
+  GetById 77 10 4 50968 # "vendors"
+  StoreToEnvironment 44 2 77
+  GetById 11 10 5 49456 # "nameTag"
+  StoreToEnvironment 44 3 11
+  GetByIdShort 74 10 6 150 # "label"
+  GetById 75 10 7 48863 # "labelBadge"
+  GetById 80 10 8 61679 # "currentProviderId"
+  StoreToEnvironment 44 4 80
+  GetById 59 10 9 61657 # "currentModelId"
+  StoreToEnvironment 44 5 59
+  GetById 79 10 10 61696 # "currentVendor"
+  GetById 49 10 11 52666 # "currentReasoning"
+  GetById 72 10 12 55532 # "effectiveEffort"
+  StoreToEnvironment 44 6 72
+  GetById 22 10 13 58453 # "effortLabel"
+  GetById 73 10 14 50113 # "effortChoices"
+  GetById 46 10 15 64094 # "optionRows"
+  GetById 36 10 16 45909 # "allGroups"
+  GetById 12 10 17 63811 # "modelVisibility"
+  StoreToEnvironment 44 7 12
+  GetById 16 10 18 50765 # "onToggleModelHidden"
+  StoreToEnvironment 44 8 16
+  GetById 17 10 19 54197 # "onClose"
+  StoreToEnvironment 44 9 17
+  GetById 11 10 20 61638 # "onPaneChange"
+  StoreToEnvironment 44 10 11
+  GetById 13 10 21 50854 # "onPickModel"
+  StoreToEnvironment 44 11 13
+  GetById 40 10 22 48735 # "onPickEffort"
+  StoreToEnvironment 44 12 40
+  GetById 13 10 23 49986 # "onPickOption"
+  StoreToEnvironment 44 13 13
+  GetById 23 10 24 56481 # "bottomInset"
+  LoadConstUndefined 3
+  JStrictNotEqual :L0 23 3
+  LoadFromEnvironment 14 25 0
+  LoadFromEnvironment 13 25 1
+  GetByIndex 13 13 15
+  Call2 13 14 3 13
+  GetById 23 13 25 54656 # "MODEL_PICKER_BOTTOM_INSET"
+L0:
+  GetById 19 10 26 58969 # "anchor"
+  Mov 50 10
+  StoreNPToEnvironment 44 16 3
+  StoreNPToEnvironment 44 17 3
+  StoreNPToEnvironment 44 18 3
+  StoreNPToEnvironment 44 19 3
+  StoreNPToEnvironment 44 20 3
+  StoreNPToEnvironment 44 21 3
+  StoreNPToEnvironment 44 22 3
+  StoreNPToEnvironment 44 23 3
+  StoreNPToEnvironment 44 24 3
+  StoreNPToEnvironment 44 25 3
+  StoreNPToEnvironment 44 26 3
+  StoreNPToEnvironment 44 27 3
+  StoreNPToEnvironment 44 28 3
+  StoreNPToEnvironment 44 29 3
+  StoreNPToEnvironment 44 30 3
+  StoreNPToEnvironment 44 31 3
+  StoreNPToEnvironment 44 32 3
+  StoreNPToEnvironment 44 33 3
+  StoreNPToEnvironment 44 34 3
+  StoreNPToEnvironment 44 35 3
+  StoreNPToEnvironment 44 36 3
+  LoadFromEnvironment 63 25 0
+  LoadFromEnvironment 62 25 1
+  GetByIndex 10 62 16
+  Call2 10 63 3 10
+  GetByIdShort 10 10 31 249 # "useTheme"
+  Call1 10 10 3
+  GetByIdShort 32 10 32 82 # "colors"
+  StoreToEnvironment 44 16 32
+  GetByIndex 10 62 17
+  Call2 10 63 3 10
+  GetByIdShort 10 10 33 248 # "useT"
+  Call1 29 10 3
+# Props, React and the locale function are available above all conditional renders.
+  LoadFromEnvironment 52 25 3
+  CreateClosure 54 44 @codeexModelControls
+  Call4 54 54 3 50 52 29
+  GetByIndex 47 54 0
+  GetByIndex 61 54 1
+  StoreToEnvironment 44 14 61
+  GetByIndex 60 54 2
+  GetByIndex 53 54 3
+  StoreToEnvironment 44 15 53
+  GetByIndex 29 54 4
+  GetByIndex 73 54 5
+  GetByIndex 49 54 6
+  GetByIdShort 13 35 34 215 # "startsWith"
+  LoadConstStringLongIndex 10 68598 # "option:"
+  Call2 10 13 35 10
+  LoadConstUndefined 51
+  JmpFalse :L4 10
+  GetByIdShort 13 46 35 109 # "find"
+  CreateClosure 10 44 29450
+  Call2 51 13 46 10
+L4:
+  StoreToEnvironment 44 17 51
+  GetByIndex 10 62 18
+  Call2 10 63 3 10
+  GetById 10 10 36 65448 # "useWindowSize"
+  Call1 10 10 3
+  GetByIdShort 21 10 37 254 # "width"
+  GetByIdShort 28 10 38 128 # "height"
+  GetByIndex 10 62 15
+  Call2 10 63 3 10
+  GetById 10 10 39 60326 # "modelPickerWidth"
+  Call2 27 10 3 21
+  LoadFromEnvironment 10 25 3
+  GetByIdShort 13 10 40 247 # "useState"
+  LoadConstZero 2
+  Call2 14 13 3 2
+  Mov 18 14
+  IteratorBegin 13 18
+  Mov 14 18
+  IteratorNext 14 13 14
+  Mov 20 13
+  StrictEq 7 20 3
+  LoadConstUndefined 31
+  JmpTrue :L5 7
+  Mov 31 14
+L5:
+  LoadConstUndefined 14
+  JmpTrue :L6 7
+  IteratorNext 18 13 18
+  Mov 20 13
+  StrictEq 6 20 3
+  LoadConstUndefined 14
+  Mov 7 6
+  JmpTrue :L6 6
+  Mov 14 18
+  Mov 7 6
+L6:
+  StoreToEnvironment 44 18 14
+  JmpTrue :L7 7
+  IteratorClose 13 0
+L7:
+  GetByIdShort 18 10 41 243 # "useEffect"
+  NewArray 14 0
+  CreateClosure 13 44 29451
+  Call3 13 18 3 13 14
+  GetByIdShort 18 10 41 243 # "useEffect"
+  NewArray 14 1
+  DefineOwnInDenseArray 14 24 0
+  CreateClosure 13 44 29452
+  Call3 13 18 3 13 14
+  GetByIndex 13 62 20
+  Call2 13 63 3 13
+  GetById 14 13 42 49983 # "useAnchoredMenuPlacement"
+  LoadConstNull 7
+  LoadConstNull 13
+  JmpFalse :L8 24
+  Mov 13 19
+L8:
+  Call2 18 14 3 13
+  GetById 14 18 43 60041 # "layerRef"
+  GetById 13 18 44 47736 # "onLayerLayout"
+  GetById 18 18 45 52420 # "rects"
+  GetByIdShort 20 10 46 245 # "useRef"
+  Call2 20 20 3 7
+  GetByIdShort 26 10 46 245 # "useRef"
+  Call2 26 26 3 24
+  JmpFalse :L9 24
+  GetByIdShort 30 26 47 87 # "current"
+  JmpTrue :L9 30
+  PutByIdLoose 20 7 0 87 # "current"
+L9:
+  JmpFalse :L10 18
+  PutByIdLoose 20 18 0 87 # "current"
+L10:
+  PutByIdLoose 26 24 0 87 # "current"
+  JNotEqual :L11 18 7
+  GetByIdShort 18 20 47 87 # "current"
+L11:
+  GetByIndex 20 62 15
+  Call2 20 63 3 20
+  GetById 26 20 48 63798 # "modelPickerOverlayFrame"
+  JmpTrue :L12 18
+  GetGlobalObject 20
+  TryGetById 30 20 49 16 # "Math"
+  GetByIdShort 20 30 50 156 # "max"
+  Call3 20 20 30 2 31
+  Add 89 23 20
+  LoadConstUndefined 93
+  Mov 92 21
+  Mov 91 28
+  Mov 90 27
+  Call 34 26 5
+  Jmp :L13
+L12:
+  GetById 20 18 51 42273 # "layer"
+  GetByIdShort 92 20 37 254 # "width"
+  GetById 20 18 51 42273 # "layer"
+  GetByIdShort 91 20 38 128 # "height"
+  GetById 20 18 51 42273 # "layer"
+  GetByIdShort 30 20 38 128 # "height"
+  GetById 20 18 26 58969 # "anchor"
+  GetByIdShort 20 20 52 3 # "y"
+  Sub 89 30 20
+  LoadConstUndefined 93
+  Mov 90 27
+  Call 34 26 5
+L13:
+  Not 9 19
+  JmpFalse :L14 19
+  StrictNeq 9 18 7
+L14:
+  GetByIndex 18 62 15
+  Call2 18 63 3 18
+  GetById 19 18 53 42185 # "modelPickerScrollMaxHeight"
+  GetById 18 34 54 63539 # "maxHeight"
+  LoadConstFalse 4
+  Call3 42 19 3 18 4
+  GetByIndex 18 62 15
+  Call2 18 63 3 18
+  GetById 19 18 53 42185 # "modelPickerScrollMaxHeight"
+  GetById 18 34 54 63539 # "maxHeight"
+  LoadConstTrue 6
+  Call3 43 19 3 18 6
+  GetByIdShort 18 10 40 247 # "useState"
+  LoadConstString 81 41239 # ""
+  Call2 20 18 3 81
+  Mov 19 20
+  IteratorBegin 18 19
+  Mov 20 19
+  IteratorNext 20 18 20
+  Mov 21 18
+  StrictEq 6 21 3
+  LoadConstUndefined 57
+  JmpTrue :L15 6
+  Mov 57 20
+L15:
+  StoreToEnvironment 44 19 57
+  LoadConstUndefined 84
+  JmpTrue :L16 6
+  IteratorNext 19 18 19
+  Mov 20 18
+  StrictEq 8 20 3
+  LoadConstUndefined 84
+  Mov 6 8
+  JmpTrue :L16 8
+  Mov 84 19
+  Mov 6 8
+L16:
+  StoreToEnvironment 44 20 84
+  JmpTrue :L17 6
+  IteratorClose 18 0
+L17:
+  GetByIdShort 18 10 40 247 # "useState"
+  Call2 19 18 3 4
+  Mov 20 19
+  IteratorBegin 18 20
+  Mov 19 20
+  IteratorNext 19 18 19
+  Mov 21 18
+  StrictEq 6 21 3
+  LoadConstUndefined 52
+  JmpTrue :L18 6
+  Mov 52 19
+L18:
+  StoreToEnvironment 44 21 52
+  LoadConstUndefined 19
+  JmpTrue :L19 6
+  IteratorNext 20 18 20
+  Mov 21 18
+  StrictEq 8 21 3
+  LoadConstUndefined 19
+  Mov 6 8
+  JmpTrue :L19 8
+  Mov 19 20
+  Mov 6 8
+L19:
+  StoreToEnvironment 44 22 19
+  JmpTrue :L20 6
+  IteratorClose 18 0
+L20:
+  StrictNeq 8 16 3
+  JmpFalse :L21 8
+  StrictNeq 8 36 3
+L21:
+  StoreNPToEnvironment 44 23 8
+  JNotEqual :L22 36 7
+  Mov 36 15
+L22:
+  StoreToEnvironment 44 24 36
+  GetByIdShort 18 10 55 244 # "useMemo"
+  NewArray 16 2
+  DefineOwnInDenseArray 16 8 0
+  DefineOwnInDenseArray 16 12 1
+  CreateClosure 15 44 29453
+  Call3 15 18 3 15 16
+  StoreToEnvironment 44 25 15
+  GetByIdShort 16 10 55 244 # "useMemo"
+  NewArray 15 2
+  DefineOwnInDenseArray 15 8 0
+  DefineOwnInDenseArray 15 12 1
+  CreateClosure 12 44 29454
+  Call3 12 16 3 12 15
+  StoreToEnvironment 44 26 12
+  GetByIndex 12 62 21
+  Call2 12 63 3 12
+  GetById 12 12 56 65378 # "useReduceMotionPreference"
+  Call1 12 12 3
+  Mov 6 8
+  JmpFalse :L23 6
+  StrictEq 6 12 4
+L23:
+  StoreNPToEnvironment 44 27 6
+  GetByIdShort 16 10 55 244 # "useMemo"
+  NewArray 15 1
+  DefineOwnInDenseArray 15 36 0
+  CreateClosure 12 44 29455
+  Call3 12 16 3 12 15
+  LoadConstUInt8 0 4
+  Greater 6 12 0
+  StoreNPToEnvironment 44 28 6
+  GetByIdShort 16 10 55 244 # "useMemo"
+  NewArray 15 3
+  DefineOwnInDenseArray 15 36 0
+  DefineOwnInDenseArray 15 57 1
+  DefineOwnInDenseArray 15 6 2
+  CreateClosure 12 44 29456
+  Call3 12 16 3 12 15
+  GetByIdShort 16 12 57 210 # "some"
+  CreateClosure 15 44 29457
+  Call2 45 16 12 15
+  GetByIdShort 18 10 41 243 # "useEffect"
+  NewArray 16 2
+  DefineOwnInDenseArray 16 35 0
+  DefineOwnInDenseArray 16 6 1
+  CreateClosure 15 44 29458
+  Call3 15 18 3 15 16
+  GetByIdShort 18 10 41 243 # "useEffect"
+  NewArray 16 2
+  DefineOwnInDenseArray 16 24 0
+  DefineOwnInDenseArray 16 35 1
+  CreateClosure 15 44 29459
+  Call3 15 18 3 15 16
+  GetByIdShort 15 10 40 247 # "useState"
+  Call2 16 15 3 4
+  Mov 18 16
+  IteratorBegin 15 18
+  Mov 16 18
+  IteratorNext 16 15 16
+  Mov 19 15
+  StrictEq 4 19 3
+  LoadConstUndefined 19
+  JmpTrue :L24 4
+  Mov 19 16
+L24:
+  StoreToEnvironment 44 29 19
+  LoadConstUndefined 16
+  JmpTrue :L25 4
+  IteratorNext 18 15 18
+  Mov 20 15
+  StrictEq 5 20 3
+  LoadConstUndefined 16
+  Mov 4 5
+  JmpTrue :L25 5
+  Mov 16 18
+  Mov 4 5
+L25:
+  StoreToEnvironment 44 30 16
+  JmpTrue :L26 4
+  IteratorClose 15 0
+L26:
+  GetByIdShort 15 10 40 247 # "useState"
+  Call2 16 15 3 7
+  Mov 18 16
+  IteratorBegin 15 18
+  Mov 16 18
+  IteratorNext 16 15 16
+  Mov 20 15
+  StrictEq 4 20 3
+  LoadConstUndefined 27
+  JmpTrue :L27 4
+  Mov 27 16
+L27:
+  LoadConstUndefined 16
+  JmpTrue :L28 4
+  IteratorNext 18 15 18
+  Mov 20 15
+  StrictEq 5 20 3
+  LoadConstUndefined 16
+  Mov 4 5
+  JmpTrue :L28 5
+  Mov 16 18
+  Mov 4 5
+L28:
+  StoreToEnvironment 44 31 16
+  JmpTrue :L29 4
+  IteratorClose 15 0
+L29:
+  GetByIdShort 15 10 46 245 # "useRef"
+  Call2 50 15 3 7
+  StoreToEnvironment 44 32 50
+  GetByIdShort 15 10 40 247 # "useState"
+  Call1 18 15 3
+  Mov 16 18
+  IteratorBegin 15 16
+  Mov 18 16
+  IteratorNext 20 15 18
+  Mov 18 15
+  StrictEq 4 18 3
+  LoadConstUndefined 18
+  JmpTrue :L30 4
+  Mov 18 20
+L30:
+  StoreToEnvironment 44 33 18
+  LoadConstUndefined 70
+  JmpTrue :L31 4
+  IteratorNext 16 15 16
+  Mov 20 15
+  StrictEq 5 20 3
+  LoadConstUndefined 70
+  Mov 4 5
+  JmpTrue :L31 5
+  Mov 70 16
+  Mov 4 5
+L31:
+  JmpTrue :L32 4
+  IteratorClose 15 0
+L32:
+  Eq 4 18 7
+  LoadConstUndefined 16
+  JmpTrue :L33 4
+  GetByIdShort 16 18 6 150 # "label"
+L33:
+  JNotEqual :L34 16 7
+  Mov 16 22
+L34:
+  LoadConstUndefined 76
+  JStrictEqual :L35 16 3
+  GetByIndex 15 62 23
+  Call2 15 63 3 15
+  GetById 15 15 58 48027 # "reasoningEffortLabel"
+  Call2 76 15 3 16
+L35:
+  GetById 16 73 59 62590 # "findIndex"
+  JmpTrue :L36 18
+  CreateClosure 15 44 29461
+  Call2 21 16 73 15
+  Jmp :L37
+L36:
+  CreateClosure 15 44 29460
+  Call2 21 16 73 15
+L37:
+  GetByIndex 15 62 24
+  Call2 15 63 3 15
+  GetById 20 15 60 62345 # "effortPctFromIndex"
+  GetGlobalObject 31
+  TryGetById 16 31 49 16 # "Math"
+  GetByIdShort 15 16 50 156 # "max"
+  Call3 16 15 16 2 21
+  GetByIdShort 15 73 61 145 # "length"
+  Call3 16 20 3 16 15
+  GetByIndex 15 62 24
+  Call2 15 63 3 15
+  GetById 15 15 62 63291 # "isOffEffort"
+  JNotEqual :L39 18 7
+  LoadConstUndefined 20
+  JStrictEqual :L38 72 3
+  NewObjectWithBuffer 21 6156 28504
+  PutOwnBySlotIdx 21 72 0
+  PutOwnBySlotIdx 21 22 1
+  Mov 20 21
+L38:
+  Mov 18 20
+L39:
+  Call2 64 15 3 18
+  LoadFromEnvironment 48 25 5
+  GetByIdShort 15 48 63 246 # "useSharedValue"
+  Call2 71 15 3 16
+  GetById 16 48 64 65203 # "useAnimatedStyle"
+  LoadFromEnvironment 15 25 16
+  NewArray 18 6
+  DefineOwnInDenseArray 18 15 0
+  DefineOwnInDenseArray 18 64 1
+  DefineOwnInDenseArray 18 32 2
+  GetById 15 48 65 63180 # "interpolateColor"
+  DefineOwnInDenseArray 18 15 3
+  DefineOwnInDenseArray 18 71 4
+  GetByIndex 15 62 24
+  Call2 15 63 3 15
+  GetById 15 15 66 42017 # "EFFORT_ENERGY_START"
+  DefineOwnInDenseArray 18 15 5
+  CreateTopLevelEnvironment 15 5
+  StoreNPToEnvironment 15 0 3
+  StoreNPToEnvironment 15 1 3
+  StoreNPToEnvironment 15 2 3
+  StoreNPToEnvironment 15 3 3
+  StoreNPToEnvironment 15 4 3
+  Mov 33 18
+  IteratorBegin 20 33
+  Mov 18 33
+  IteratorNext 21 20 18
+  Mov 18 20
+  StrictEq 4 18 3
+  LoadConstUndefined 18
+  JmpTrue :L40 4
+  Mov 18 21
+L40:
+  LoadConstUndefined 30
+  JmpTrue :L41 4
+  Mov 21 33
+  IteratorNext 21 20 21
+  Mov 22 20
+  StrictEq 5 22 3
+  LoadConstUndefined 30
+  Mov 4 5
+  JmpTrue :L41 5
+  Mov 30 21
+  Mov 4 5
+L41:
+  StoreToEnvironment 15 0 30
+  LoadConstUndefined 26
+  JmpTrue :L42 4
+  Mov 21 33
+  IteratorNext 21 20 21
+  Mov 22 20
+  StrictEq 5 22 3
+  LoadConstUndefined 26
+  Mov 4 5
+  JmpTrue :L42 5
+  Mov 26 21
+  Mov 4 5
+L42:
+  StoreToEnvironment 15 1 26
+  LoadConstUndefined 23
+  JmpTrue :L43 4
+  Mov 21 33
+  IteratorNext 21 20 21
+  Mov 22 20
+  StrictEq 5 22 3
+  LoadConstUndefined 23
+  Mov 4 5
+  JmpTrue :L43 5
+  Mov 23 21
+  Mov 4 5
+L43:
+  StoreToEnvironment 15 2 23
+  LoadConstUndefined 22
+  JmpTrue :L44 4
+  Mov 21 33
+  IteratorNext 21 20 21
+  Mov 37 20
+  StrictEq 5 37 3
+  LoadConstUndefined 22
+  Mov 4 5
+  JmpTrue :L44 5
+  Mov 22 21
+  Mov 4 5
+L44:
+  StoreToEnvironment 15 3 22
+  LoadConstUndefined 21
+  JmpTrue :L45 4
+  IteratorNext 33 20 33
+  Mov 37 20
+  StrictEq 5 37 3
+  LoadConstUndefined 21
+  Mov 4 5
+  JmpTrue :L45 5
+  Mov 21 33
+  Mov 4 5
+L45:
+  StoreToEnvironment 15 4 21
+  JmpTrue :L46 4
+  IteratorClose 20 0
+L46:
+  CreateClosure 15 15 35302 # ModelPickerTsx2
+  NewArray 20 5
+  DefineOwnInDenseArray 20 30 0
+  DefineOwnInDenseArray 20 26 1
+  DefineOwnInDenseArray 20 23 2
+  DefineOwnInDenseArray 20 22 3
+  DefineOwnInDenseArray 20 21 4
+  PutByIdLoose 15 20 1 34 # "__closure"
+  LoadConstDouble 1 0x00808f8122eaae42
+  PutByIdLoose 15 1 2 37 # "__workletHash"
+  PutByIdLoose 15 18 3 38 # "__initData"
+  Call2 78 16 3 15
+  GetById 16 48 64 65203 # "useAnimatedStyle"
+  LoadFromEnvironment 15 25 17
+  NewArray 18 5
+  DefineOwnInDenseArray 18 15 0
+  DefineOwnInDenseArray 18 64 1
+  GetById 15 48 67 63179 # "interpolate"
+  DefineOwnInDenseArray 18 15 2
+  DefineOwnInDenseArray 18 71 3
+  GetByIndex 15 62 24
+  Call2 15 63 3 15
+  GetById 15 15 66 42017 # "EFFORT_ENERGY_START"
+  DefineOwnInDenseArray 18 15 4
+  CreateTopLevelEnvironment 15 4
+  StoreNPToEnvironment 15 0 3
+  StoreNPToEnvironment 15 1 3
+  StoreNPToEnvironment 15 2 3
+  StoreNPToEnvironment 15 3 3
+  Mov 30 18
+  IteratorBegin 20 30
+  Mov 18 30
+  IteratorNext 21 20 18
+  Mov 18 20
+  StrictEq 4 18 3
+  LoadConstUndefined 18
+  JmpTrue :L47 4
+  Mov 18 21
+L47:
+  LoadConstUndefined 26
+  JmpTrue :L48 4
+  Mov 21 30
+  IteratorNext 21 20 21
+  Mov 22 20
+  StrictEq 5 22 3
+  LoadConstUndefined 26
+  Mov 4 5
+  JmpTrue :L48 5
+  Mov 26 21
+  Mov 4 5
+L48:
+  StoreToEnvironment 15 0 26
+  LoadConstUndefined 23
+  JmpTrue :L49 4
+  Mov 21 30
+  IteratorNext 21 20 21
+  Mov 22 20
+  StrictEq 5 22 3
+  LoadConstUndefined 23
+  Mov 4 5
+  JmpTrue :L49 5
+  Mov 23 21
+  Mov 4 5
+L49:
+  StoreToEnvironment 15 1 23
+  LoadConstUndefined 22
+  JmpTrue :L50 4
+  Mov 21 30
+  IteratorNext 21 20 21
+  Mov 33 20
+  StrictEq 5 33 3
+  LoadConstUndefined 22
+  Mov 4 5
+  JmpTrue :L50 5
+  Mov 22 21
+  Mov 4 5
+L50:
+  StoreToEnvironment 15 2 22
+  LoadConstUndefined 21
+  JmpTrue :L51 4
+  IteratorNext 30 20 30
+  Mov 33 20
+  StrictEq 5 33 3
+  LoadConstUndefined 21
+  Mov 4 5
+  JmpTrue :L51 5
+  Mov 21 30
+  Mov 4 5
+L51:
+  StoreToEnvironment 15 3 21
+  JmpTrue :L52 4
+  IteratorClose 20 0
+L52:
+  CreateClosure 15 15 35303 # ModelPickerTsx3
+  NewArray 20 4
+  DefineOwnInDenseArray 20 26 0
+  DefineOwnInDenseArray 20 23 1
+  DefineOwnInDenseArray 20 22 2
+  DefineOwnInDenseArray 20 21 3
+  PutByIdLoose 15 20 1 34 # "__closure"
+  LoadConstDouble 1 0x0056adca3ec4ae42
+  PutByIdLoose 15 1 2 37 # "__workletHash"
+  PutByIdLoose 15 18 3 38 # "__initData"
+  Call2 68 16 3 15
+  GetByIndex 15 62 25
+  Call2 15 63 3 15
+  GetById 16 15 68 57256 # "useMenuPresence"
+  Mov 15 24
+  JmpFalse :L53 15
+  Mov 15 9
+L53:
+  Call2 67 16 3 15
+  GetByIdShort 16 10 69 242 # "useCallback"
+  NewArray 15 4
+  DefineOwnInDenseArray 15 17 0
+  DefineOwnInDenseArray 15 11 1
+  DefineOwnInDenseArray 15 35 2
+  DefineOwnInDenseArray 15 19 3
+  CreateClosure 11 44 29462
+  Call3 21 16 3 11 15
+  GetByIdShort 15 10 41 243 # "useEffect"
+  NewArray 11 2
+  DefineOwnInDenseArray 11 24 0
+  DefineOwnInDenseArray 11 35 1
+  CreateClosure 10 44 29463
+  Call3 10 15 3 10 11
+  GetByIndex 10 62 26
+  Call2 10 63 3 10
+  GetById 11 10 70 65306 # "useHardwareBack"
+  LoadConstUndefined 10
+  JmpFalse :L54 24
+  Mov 10 21
+L54:
+  Call2 10 11 3 10
+  GetByIndex 10 62 27
+  Call2 10 63 3 10
+  GetById 10 10 71 50461 # "useDrawerSwipeLock"
+  Call2 10 10 3 24
+  JmpTrue :L55 24
+  GetById 10 67 72 51618 # "mounted"
+  JmpTrue :L55 10
+  Ret 7
+L55:
+  NewArray 55 0
+  StoreToEnvironment 44 34 55
+  NewArray 54 0
+  StoreToEnvironment 44 35 54
+  CreateClosure 10 44 29464 # rowShell
+  StoreToEnvironment 44 36 10
+  GetByIdShort 11 12 73 118 # "forEach"
+  CreateClosure 10 44 29465
+  Call2 10 11 12 10
+  LoadFromEnvironment 26 25 12
+  GetByIdShort 12 26 74 144 # "jsxs"
+  LoadFromEnvironment 22 25 4
+  GetByIdShort 11 22 75 33 # "View"
+  NewObjectWithBuffer 10 6157 173
+  PutOwnBySlotIdx 10 14 0
+  PutOwnBySlotIdx 10 13 2
+  LoadFromEnvironment 30 25 18
+  GetById 13 30 51 42273 # "layer"
+  PutOwnBySlotIdx 10 13 3
+  LoadConstNull 14
+  JmpFalseLong :L57 9
+  GetById 13 67 72 51618 # "mounted"
+  LoadConstNull 14
+  JmpFalse :L57 13
+  GetByIdShort 16 26 76 143 # "jsx"
+  GetByIdShort 13 48 77 91 # "default"
+  GetByIdShort 15 13 75 33 # "View"
+  NewObjectWithBufferLong 13 2802 69559
+  GetByIdShort 17 22 78 30 # "StyleSheet"
+  GetById 18 17 79 48558 # "absoluteFill"
+  NewArray 17 2
+  DefineOwnInDenseArray 17 18 0
+  GetById 18 67 80 46805 # "backdropStyle"
+  DefineOwnInDenseArray 17 18 1
+  PutOwnBySlotIdx 13 17 0
+  LoadConstString 17 42366 # "none"
+  JmpFalse :L56 24
+  LoadConstString 17 42167 # "auto"
+L56:
+  PutOwnBySlotIdx 13 17 1
+  GetByIdShort 20 26 76 143 # "jsx"
+  GetByIndex 17 62 29
+  Call2 17 63 3 17
+  GetById 18 17 81 46916 # "ModalBackdrop"
+  NewObjectWithBuffer 17 6158 28500
+  PutOwnBySlotIdx 17 21 0
+  Call3 17 20 3 18 17
+  PutOwnBySlotIdx 13 17 2
+  Call3 14 16 3 15 13
+L57:
+  NewArray 13 2
+  DefineOwnInDenseArray 13 14 0
+  GetByIdShort 16 26 74 144 # "jsxs"
+  GetByIdShort 15 22 75 33 # "View"
+  NewObjectWithBuffer 14 2802 28469
+  GetById 17 30 82 62407 # "popup"
+  PutOwnBySlotIdx 14 17 0
+  LoadConstNull 18
+  JmpFalseLong :L90 9
+  GetById 17 67 72 51618 # "mounted"
+  LoadConstNull 18
+  JmpFalseLong :L90 17
+  GetByIdShort 21 26 76 143 # "jsx"
+  GetByIdShort 17 48 77 91 # "default"
+  GetByIdShort 20 17 75 33 # "View"
+  NewObjectWithBufferLong 17 2802 69559
+  GetByIdShort 33 30 83 70 # "card"
+  NewArray 23 4
+  DefineOwnInDenseArray 23 33 0
+  NewObjectWithBufferLong 33 6159 69192
+  GetById 37 32 84 45249 # "menuBg"
+  PutOwnBySlotIdx 33 37 0
+  GetByIdShort 37 32 85 57 # "border"
+  PutOwnBySlotIdx 33 37 1
+  GetByIdShort 37 34 37 254 # "width"
+  PutOwnBySlotIdx 33 37 2
+  GetByIdShort 37 34 86 64 # "right"
+  PutOwnBySlotIdx 33 37 3
+  GetByIdShort 37 34 87 62 # "bottom"
+  PutOwnBySlotIdx 33 37 4
+  GetById 37 34 54 63539 # "maxHeight"
+  PutOwnBySlotIdx 33 37 5
+  DefineOwnInDenseArray 23 33 1
+  GetById 33 67 88 61376 # "contentStyle"
+  DefineOwnInDenseArray 23 33 2
+  GetById 33 67 89 54831 # "shadowOffStyle"
+  DefineOwnInDenseArray 23 33 3
+  PutOwnBySlotIdx 17 23 0
+  LoadConstString 23 42366 # "none"
+  JmpFalse :L58 24
+  LoadConstString 23 42167 # "auto"
+L58:
+  PutOwnBySlotIdx 17 23 1
+  GetByIdShort 33 26 76 143 # "jsx"
+  GetByIndex 23 62 25
+  Call2 23 63 3 23
+  GetById 24 23 90 57264 # "SpringMount"
+  LoadConstString 37 55048 # "root"
+  StrictEq 9 35 37
+  LoadConstUInt8 1 10
+  JmpFalse :L59 9
+  LoadConstZero 1
+L59:
+  NewObjectWithBufferLong 23 6160 222523
+  PutOwnBySlotIdx 23 1 0
+  StrictNeq 4 35 37
+  PutOwnBySlotIdx 23 4 1
+  JmpTrueLong :L81 9
+  LoadConstString 37 52667 # "effort"
+  JStrictEqualLong :L79 35 37
+  JmpTrueLong :L77 51
+  JmpFalse :L60 41
+  GetByIdShort 36 36 61 145 # "length"
+  JStrictEqualLong :L75 36 2
+L60:
+  GetByIdShort 38 26 74 144 # "jsxs"
+  GetByIdShort 37 22 75 33 # "View"
+  NewObjectWithBuffer 36 2660 28504
+  GetById 39 30 91 55322 # "modelPane"
+  PutOwnBySlotIdx 36 39 0
+  JmpTrue :L61 6
+  LoadConstNull 56
+  JmpFalseLong :L69 8
+L61:
+  GetByIdShort 65 26 74 144 # "jsxs"
+  GetByIdShort 58 22 75 33 # "View"
+  NewObjectWithBuffer 39 2660 28504
+  GetById 66 30 92 64828 # "searchRow"
+  PutOwnBySlotIdx 39 66 0
+  GetByIdShort 83 26 76 143 # "jsx"
+  JmpTrue :L62 6
+  GetByIdShort 69 22 75 33 # "View"
+  NewObjectWithBuffer 66 2737 28500
+  GetById 82 30 93 56074 # "searchInput"
+  PutOwnBySlotIdx 66 82 0
+  Call3 69 83 3 69 66
+  Jmp :L63
+L62:
+  LoadFromEnvironment 66 25 7
+  GetByIdShort 82 66 77 91 # "default"
+  NewObjectWithBufferLong 66 6129 225709
+  GetById 86 30 93 56074 # "searchInput"
+  NewArray 85 2
+  DefineOwnInDenseArray 85 86 0
+  NewObjectWithBuffer 86 116 28500
+  GetByIdShort 87 32 94 227 # "text"
+  PutOwnBySlotIdx 86 87 0
+  DefineOwnInDenseArray 85 86 1
+  PutOwnBySlotIdx 66 85 0
+  PutOwnBySlotIdx 66 57 1
+  PutOwnBySlotIdx 66 84 2
+  LoadConstString 84 63894 # "models.picker.search"
+  Call2 84 29 3 84
+  PutOwnBySlotIdx 66 84 3
+  GetByIdShort 84 32 95 181 # "placeholder"
+  PutOwnBySlotIdx 66 84 4
+  Call3 69 83 3 82 66
+L63:
+  NewArray 66 3
+  DefineOwnInDenseArray 66 69 0
+  LoadConstNull 69
+  JStrictEqual :L64 57 81
+  GetByIdShort 83 26 76 143 # "jsx"
+  LoadFromEnvironment 81 25 2
+  GetByIdShort 82 81 77 91 # "default"
+  NewObjectWithBufferLong 81 6168 264341
+  GetById 84 30 96 45162 # "searchClear"
+  PutOwnBySlotIdx 81 84 0
+  CreateClosure 84 44 29477 # onPress
+  PutOwnBySlotIdx 81 84 1
+  LoadConstString 84 62275 # "models.picker.clear"
+  Call2 84 29 3 84
+  PutOwnBySlotIdx 81 84 3
+  GetByIdShort 86 26 76 143 # "jsx"
+  GetByIndex 84 62 28
+  Call2 84 63 3 84
+  GetById 85 84 97 54196 # "IconCloseOutline16"
+  NewObjectWithBufferLong 84 3096 228341
+  GetByIdShort 87 32 98 230 # "textSecondary"
+  PutOwnBySlotIdx 84 87 1
+  Call3 84 86 3 85 84
+  PutOwnBySlotIdx 81 84 5
+  Call3 69 83 3 82 81
+L64:
+  DefineOwnInDenseArray 66 69 1
+  LoadConstNull 69
+  JmpFalseLong :L68 8
+  GetByIdShort 83 26 76 143 # "jsx"
+  LoadFromEnvironment 81 25 2
+  GetByIdShort 82 81 77 91 # "default"
+  NewObjectWithBufferLong 81 6168 264341
+  GetById 84 30 99 60799 # "searchEye"
+  PutOwnBySlotIdx 81 84 0
+  CreateClosure 84 44 29478 # onPress
+  PutOwnBySlotIdx 81 84 1
+  LoadConstString 84 63897 # "models.picker.showHidden"
+  JmpFalse :L65 52
+  LoadConstString 84 63888 # "models.picker.hideHidden"
+L65:
+  Call2 84 29 3 84
+  PutOwnBySlotIdx 81 84 3
+  GetByIdShort 87 26 76 143 # "jsx"
+  GetByIndex 84 62 28
+  Call2 85 63 3 84
+  JmpTrue :L66 52
+  GetById 86 85 100 57082 # "IconEyeOutline16"
+  NewObjectWithBufferLong 84 3096 228341
+  GetByIdShort 88 32 98 230 # "textSecondary"
+  PutOwnBySlotIdx 84 88 1
+  Call3 84 87 3 86 84
+  Jmp :L67
+L66:
+  GetById 86 85 101 57081 # "IconEyeClosedOutline16"
+  NewObjectWithBufferLong 85 3096 228341
+  GetByIdShort 88 32 98 230 # "textSecondary"
+  PutOwnBySlotIdx 85 88 1
+  Call3 84 87 3 86 85
+L67:
+  PutOwnBySlotIdx 81 84 5
+  Call3 69 83 3 82 81
+L68:
+  DefineOwnInDenseArray 66 69 2
+  PutOwnBySlotIdx 39 66 1
+  Call3 56 65 3 58 39
+L69:
+  NewArray 39 2
+  DefineOwnInDenseArray 39 56 0
+  JmpTrue :L72 52
+  JmpTrue :L72 45
+  JmpTrue :L72 41
+  GetByIdShort 52 26 76 143 # "jsx"
+  LoadFromEnvironment 41 25 6
+  GetByIdShort 45 41 77 91 # "default"
+  NewObjectWithBuffer 41 2660 28504
+  GetById 58 30 102 42171 # "empty"
+  NewArray 56 2
+  DefineOwnInDenseArray 56 58 0
+  NewObjectWithBuffer 58 116 28500
+  GetByIdShort 65 32 103 229 # "textMuted"
+  PutOwnBySlotIdx 58 65 0
+  DefineOwnInDenseArray 56 58 1
+  PutOwnBySlotIdx 41 56 0
+  GetByIdShort 56 57 104 238 # "trim"
+  Call1 56 56 57
+  JmpTrue :L70 56
+  LoadConstString 56 63886 # "models.picker.empty"
+  Call2 56 29 3 56
+  Jmp :L71
+L70:
+  LoadConstString 57 60226 # "models.picker.noMatch"
+  Call2 56 29 3 57
+L71:
+  PutOwnBySlotIdx 41 56 1
+  Call3 41 52 3 45 41
+  Jmp :L74
+L72:
+  GetByIdShort 52 26 76 143 # "jsx"
+  GetById 45 22 105 43155 # "ScrollView"
+  GetById 57 30 106 55086 # "scroll"
+  NewArray 56 2
+  DefineOwnInDenseArray 56 57 0
+  Mov 58 42
+  JmpFalse :L73 6
+  Mov 58 43
+L73:
+  NewObjectWithBufferLong 43 6169 264534
+  NewObjectWithBuffer 57 363 28500
+  PutOwnBySlotIdx 57 58 0
+  DefineOwnInDenseArray 56 57 1
+  PutOwnBySlotIdx 43 56 0
+  GetById 56 30 107 41554 # "list"
+  PutOwnBySlotIdx 43 56 1
+  PutOwnBySlotIdx 43 55 5
+  PutOwnBySlotIdx 43 54 6
+  Call3 41 52 3 45 43
+L74:
+  DefineOwnInDenseArray 39 41 1
+  PutOwnBySlotIdx 36 39 1
+  Call3 36 38 3 37 36
+  Jmp :L76
+L75:
+  GetByIdShort 39 26 76 143 # "jsx"
+  GetByIdShort 38 22 75 33 # "View"
+  NewObjectWithBuffer 37 2660 28504
+  GetById 41 30 2 44653 # "loading"
+  PutOwnBySlotIdx 37 41 0
+  GetByIdShort 45 26 76 143 # "jsx"
+  GetById 43 22 108 56369 # "ActivityIndicator"
+  NewObjectWithBufferLong 41 4199 214107
+  GetByIndex 52 62 30
+  Call2 52 63 3 52
+  GetByIdShort 52 52 32 82 # "colors"
+  GetByIdShort 52 52 109 186 # "primary"
+  PutOwnBySlotIdx 41 52 0
+  Call3 41 45 3 43 41
+  PutOwnBySlotIdx 37 41 1
+  Call3 36 39 3 38 37
+L76:
+  Jmp :L78
+L77:
+  GetByIdShort 39 26 76 143 # "jsx"
+  GetById 38 22 105 43155 # "ScrollView"
+  NewObjectWithBufferLong 37 6133 282568
+  GetById 43 30 106 55086 # "scroll"
+  NewArray 41 2
+  DefineOwnInDenseArray 41 43 0
+  NewObjectWithBuffer 43 363 28500
+  PutOwnBySlotIdx 43 42 0
+  DefineOwnInDenseArray 41 43 1
+  PutOwnBySlotIdx 37 41 0
+  GetByIdShort 45 26 76 143 # "jsx"
+  GetByIdShort 43 22 75 33 # "View"
+  NewObjectWithBuffer 41 2660 28504
+  GetById 52 30 107 41554 # "list"
+  PutOwnBySlotIdx 41 52 0
+  GetById 54 51 110 46620 # "choices"
+  GetByIdShort 52 54 111 153 # "map"
+  CreateClosure 51 44 29476
+  Call2 51 52 54 51
+  PutOwnBySlotIdx 41 51 1
+  Call3 41 45 3 43 41
+  PutOwnBySlotIdx 37 41 4
+  Call3 36 39 3 38 37
+L78:
+  JmpLong :L80
+L79:
+  GetByIdShort 39 26 76 143 # "jsx"
+  LoadFromEnvironment 37 25 10
+  GetByIdShort 38 37 77 91 # "default"
+  NewObjectWithBufferLong 37 6167 71857
+  PutOwnBySlotIdx 37 73 0
+  PutOwnBySlotIdx 37 72 1
+  PutOwnBySlotIdx 37 71 2
+  GetByIdShort 41 32 94 227 # "text"
+  PutOwnBySlotIdx 37 41 3
+  GetByIdShort 41 32 103 229 # "textMuted"
+  PutOwnBySlotIdx 37 41 4
+  GetByIdShort 41 32 85 57 # "border"
+  PutOwnBySlotIdx 37 41 5
+  GetById 41 32 112 42020 # "reasoningEffortLow"
+  PutOwnBySlotIdx 37 41 6
+  GetById 41 32 113 54215 # "reasoningEffortHigh"
+  PutOwnBySlotIdx 37 41 7
+  GetById 41 32 114 42544 # "reasoningEffortMax"
+  PutOwnBySlotIdx 37 41 8
+  GetById 41 32 115 63040 # "reasoningEffortGlow"
+  PutOwnBySlotIdx 37 41 9
+  GetById 41 32 116 50940 # "reasoningEffortStar"
+  PutOwnBySlotIdx 37 41 10
+  GetById 43 32 117 51383 # "reasoningEnergyStart"
+  NewArray 41 4
+  DefineOwnInDenseArray 41 43 0
+  GetById 43 32 118 56063 # "reasoningEnergyMid"
+  DefineOwnInDenseArray 41 43 1
+  GetById 43 32 119 51655 # "reasoningEnergyHigh"
+  DefineOwnInDenseArray 41 43 2
+  GetById 43 32 120 52213 # "reasoningEnergyEnd"
+  DefineOwnInDenseArray 41 43 3
+  PutOwnBySlotIdx 37 41 11
+  GetById 41 67 89 54831 # "shadowOffStyle"
+  PutOwnBySlotIdx 37 41 12
+  PutOwnBySlotIdx 37 40 13
+  Call3 36 39 3 38 37
+L80:
+  JmpLong :L89
+L81:
+  GetByIdShort 39 26 76 143 # "jsx"
+  GetById 38 22 105 43155 # "ScrollView"
+  NewObjectWithBufferLong 37 6161 282550
+  GetById 41 30 106 55086 # "scroll"
+  NewArray 40 2
+  DefineOwnInDenseArray 40 41 0
+  NewObjectWithBuffer 41 363 28500
+  PutOwnBySlotIdx 41 42 0
+  DefineOwnInDenseArray 40 41 1
+  PutOwnBySlotIdx 37 40 0
+  CreateClosure 40 44 29466 # onScrollBeginDrag
+  PutOwnBySlotIdx 37 40 4
+  GetByIdShort 42 26 74 144 # "jsxs"
+  GetByIdShort 41 22 75 33 # "View"
+  NewObjectWithBuffer 40 2660 28504
+  GetById 43 30 107 41554 # "list"
+  PutOwnBySlotIdx 40 43 0
+  GetByIdShort 51 26 74 144 # "jsxs"
+  LoadFromEnvironment 57 25 2
+  GetByIdShort 45 57 77 91 # "default"
+  NewObjectWithBufferLong 43 3661 69559
+  GetById 52 30 121 44718 # "cell"
+  PutOwnBySlotIdx 43 52 0
+  CreateClosure 52 44 29467 # onPress
+  PutOwnBySlotIdx 43 52 1
+  GetByIdShort 55 26 76 143 # "jsx"
+  LoadFromEnvironment 56 25 6
+  GetByIdShort 54 56 77 91 # "default"
+  NewObjectWithBuffer 52 2660 28504
+  GetById 65 30 122 45072 # "cellLabel"
+  NewArray 58 2
+  DefineOwnInDenseArray 58 65 0
+  NewObjectWithBuffer 65 116 28500
+  GetByIdShort 66 32 94 227 # "text"
+  PutOwnBySlotIdx 65 66 0
+  DefineOwnInDenseArray 58 65 1
+  PutOwnBySlotIdx 52 58 0
+  LoadConstString 58 63794 # "models.picker.model"
+  Call2 58 29 3 58
+  PutOwnBySlotIdx 52 58 1
+  Call3 54 55 3 54 52
+  NewArray 52 3
+  DefineOwnInDenseArray 52 54 0
+  GetByIdShort 58 26 74 144 # "jsxs"
+  GetByIdShort 55 22 75 33 # "View"
+  NewObjectWithBuffer 54 2660 28504
+  GetById 65 30 123 53008 # "cellValueRow"
+  PutOwnBySlotIdx 54 65 0
+  LoadConstNull 65
+  JmpFalse :L82 80
+  LoadConstNull 65
+  JmpFalse :L82 59
+  GetByIdShort 69 26 76 143 # "jsx"
+  LoadFromEnvironment 59 25 9
+  GetByIdShort 66 59 77 91 # "default"
+  NewObjectWithBufferLong 59 4787 70128
+  PutOwnBySlotIdx 59 80 0
+  PutOwnBySlotIdx 59 74 1
+  PutOwnBySlotIdx 59 79 2
+  PutOwnBySlotIdx 59 77 3
+  Call3 65 69 3 66 59
+L82:
+  NewArray 59 3
+  DefineOwnInDenseArray 59 65 0
+  GetByIdShort 69 26 76 143 # "jsx"
+  GetByIdShort 66 56 77 91 # "default"
+  NewObjectWithBufferLong 65 3093 213943
+  GetById 79 30 124 52748 # "cellValueName"
+  NewArray 77 2
+  DefineOwnInDenseArray 77 79 0
+  NewObjectWithBuffer 79 116 28500
+  GetByIdShort 80 32 103 229 # "textMuted"
+  PutOwnBySlotIdx 79 80 0
+  DefineOwnInDenseArray 77 79 1
+  PutOwnBySlotIdx 65 77 0
+  PutOwnBySlotIdx 65 74 2
+  Call3 65 69 3 66 65
+  DefineOwnInDenseArray 59 65 1
+  LoadConstNull 65
+  JmpFalse :L83 75
+  GetByIdShort 74 26 76 143 # "jsx"
+  LoadFromEnvironment 66 25 8
+  GetByIdShort 69 66 77 91 # "default"
+  NewObjectWithBuffer 66 3845 28500
+  PutOwnBySlotIdx 66 75 0
+  Call3 65 74 3 69 66
+L83:
+  DefineOwnInDenseArray 59 65 2
+  PutOwnBySlotIdx 54 59 1
+  Call3 54 58 3 55 54
+  DefineOwnInDenseArray 52 54 1
+  GetByIdShort 58 26 76 143 # "jsx"
+  GetByIndex 54 62 28
+  Call2 54 63 3 54
+  GetById 55 54 125 57069 # "IconChevronRightOutline14"
+  NewObjectWithBufferLong 54 3096 227784
+  GetByIdShort 59 32 98 230 # "textSecondary"
+  PutOwnBySlotIdx 54 59 1
+  Call3 54 58 3 55 54
+  DefineOwnInDenseArray 52 54 2
+  PutOwnBySlotIdx 43 52 2
+  Call3 45 51 3 45 43
+  NewArray 43 4
+  DefineOwnInDenseArray 43 45 0
+  LoadConstNull 45
+  JStrictEqualLong :L86 49 3
+  GetByIdShort 51 26 76 143 # "jsx"
+  GetByIdShort 49 26 126 10 # "Fragment"
+  GetByIdShort 55 26 74 144 # "jsxs"
+  GetByIdShort 54 22 75 33 # "View"
+  NewObjectWithBuffer 52 2660 28504
+  GetById 59 30 127 52668 # "effortBlock"
+  NewArray 58 2
+  DefineOwnInDenseArray 58 59 0
+  NewObjectWithBuffer 59 3900 28500
+  GetById 65 32 84 45249 # "menuBg"
+  PutOwnBySlotIdx 59 65 0
+  DefineOwnInDenseArray 58 59 1
+  PutOwnBySlotIdx 52 58 0
+  GetByIdShort 65 26 74 144 # "jsxs"
+  GetByIdShort 59 22 75 33 # "View"
+  NewObjectWithBuffer 58 2660 28504
+  GetById 66 30 121 44718 # "cell"
+  PutOwnBySlotIdx 58 66 0
+  GetByIdShort 74 26 76 143 # "jsx"
+  GetByIdShort 69 56 77 91 # "default"
+  NewObjectWithBuffer 66 2660 28504
+  GetById 77 30 122 45072 # "cellLabel"
+  NewArray 75 2
+  DefineOwnInDenseArray 75 77 0
+  NewObjectWithBuffer 77 116 28500
+  GetByIdShort 79 32 94 227 # "text"
+  PutOwnBySlotIdx 77 79 0
+  DefineOwnInDenseArray 75 77 1
+  PutOwnBySlotIdx 66 75 0
+  LoadConstString 75 50112 # "models.picker.effort"
+  Call2 75 29 3 75
+  PutOwnBySlotIdx 66 75 1
+  Call3 69 74 3 69 66
+  NewArray 66 2
+  DefineOwnInDenseArray 66 69 0
+  GetByIdShort 75 26 76 143 # "jsx"
+  LoadFromEnvironment 74 25 13
+  NewObjectWithBufferLong 69 3093 213943
+  GetById 79 30 128 52747 # "cellValue"
+  NewArray 77 2
+  DefineOwnInDenseArray 77 79 0
+  DefineOwnInDenseArray 77 78 1
+  PutOwnBySlotIdx 69 77 0
+  PutOwnBySlotIdx 69 76 2
+  Call3 69 75 3 74 69
+  DefineOwnInDenseArray 66 69 1
+  PutOwnBySlotIdx 58 66 1
+  Call3 59 65 3 59 58
+  NewArray 58 3
+  DefineOwnInDenseArray 58 59 0
+  GetByIdShort 59 73 61 145 # "length"
+  Greater 6 59 2
+  LoadConstNull 59
+  JmpFalseLong :L84 6
+  GetByIdShort 69 26 76 143 # "jsx"
+  LoadFromEnvironment 65 25 10
+  GetByIdShort 66 65 77 91 # "default"
+  NewObjectWithBufferLong 65 6162 145733
+  PutOwnBySlotIdx 65 73 0
+  PutOwnBySlotIdx 65 72 1
+  PutOwnBySlotIdx 65 71 2
+  GetByIdShort 71 32 94 227 # "text"
+  PutOwnBySlotIdx 65 71 3
+  GetByIdShort 71 32 103 229 # "textMuted"
+  PutOwnBySlotIdx 65 71 4
+  GetByIdShort 71 32 85 57 # "border"
+  PutOwnBySlotIdx 65 71 5
+  GetById 71 32 112 42020 # "reasoningEffortLow"
+  PutOwnBySlotIdx 65 71 6
+  GetById 71 32 113 54215 # "reasoningEffortHigh"
+  PutOwnBySlotIdx 65 71 7
+  GetById 71 32 114 42544 # "reasoningEffortMax"
+  PutOwnBySlotIdx 65 71 8
+  GetById 71 32 115 63040 # "reasoningEffortGlow"
+  PutOwnBySlotIdx 65 71 9
+  GetById 71 32 116 50940 # "reasoningEffortStar"
+  PutOwnBySlotIdx 65 71 10
+  GetById 72 32 117 51383 # "reasoningEnergyStart"
+  NewArray 71 4
+  DefineOwnInDenseArray 71 72 0
+  GetById 72 32 118 56063 # "reasoningEnergyMid"
+  DefineOwnInDenseArray 71 72 1
+  GetById 72 32 119 51655 # "reasoningEnergyHigh"
+  DefineOwnInDenseArray 71 72 2
+  GetById 72 32 120 52213 # "reasoningEnergyEnd"
+  DefineOwnInDenseArray 71 72 3
+  PutOwnBySlotIdx 65 71 11
+  GetById 71 67 89 54831 # "shadowOffStyle"
+  PutOwnBySlotIdx 65 71 13
+  PutOwnBySlotIdx 65 70 14
+  CreateClosure 70 44 29468 # onSelect
+  PutOwnBySlotIdx 65 70 15
+  Call3 59 69 3 66 65
+L84:
+  DefineOwnInDenseArray 58 59 1
+  LoadConstNull 59
+  JmpTrue :L85 64
+  GetByIdShort 65 26 76 143 # "jsx"
+  GetByIdShort 48 48 77 91 # "default"
+  GetByIdShort 64 48 75 33 # "View"
+  NewObjectWithBufferLong 48 3461 78678
+  GetById 69 30 129 50379 # "effortOutline"
+  NewArray 66 4
+  DefineOwnInDenseArray 66 69 0
+  NewObjectWithBuffer 69 6163 28504
+  GetById 70 32 115 63040 # "reasoningEffortGlow"
+  PutOwnBySlotIdx 69 70 0
+  GetById 70 32 115 63040 # "reasoningEffortGlow"
+  PutOwnBySlotIdx 69 70 1
+  DefineOwnInDenseArray 66 69 1
+  DefineOwnInDenseArray 66 68 2
+  GetById 67 67 89 54831 # "shadowOffStyle"
+  DefineOwnInDenseArray 66 67 3
+  PutOwnBySlotIdx 48 66 1
+  Call3 59 65 3 64 48
+L85:
+  NewObjectWithBuffer 48 2925 28500
+  DefineOwnInDenseArray 58 59 2
+  PutOwnBySlotIdx 52 58 1
+  Call3 52 55 3 54 52
+  PutOwnBySlotIdx 48 52 0
+  Call3 45 51 3 49 48
+L86:
+  DefineOwnInDenseArray 43 45 1
+  LoadConstNull 45
+  JmpFalseLong :L88 47
+  GetByIdShort 49 26 76 143 # "jsx"
+  GetByIdShort 48 22 75 33 # "View"
+  NewObjectWithBufferLong 47 5312 69559
+  PutOwnBySlotIdx 47 50 0
+  GetById 50 30 130 45336 # "teamRow"
+  PutOwnBySlotIdx 47 50 1
+  GetByIdShort 52 26 74 144 # "jsxs"
+  GetByIdShort 51 57 77 91 # "default"
+  NewObjectWithBufferLong 50 6164 77798
+  GetById 54 30 121 44718 # "cell"
+  PutOwnBySlotIdx 50 54 0
+  CreateClosure 54 44 29469 # onPress
+  PutOwnBySlotIdx 50 54 1
+  PutOwnBySlotIdx 50 60 2
+  Not 6 53
+  PutOwnBySlotIdx 50 6 3
+  NewObjectWithBuffer 53 3632 28504
+  PutOwnBySlotIdx 53 61 0
+  PutOwnBySlotIdx 53 60 1
+  PutOwnBySlotIdx 50 53 5
+  LoadConstString 64 51794 # "models.picker.team"
+  Call2 53 29 3 64
+  PutOwnBySlotIdx 50 53 6
+  GetByIdShort 55 26 74 144 # "jsxs"
+  GetByIdShort 54 22 75 33 # "View"
+  NewObjectWithBuffer 53 2660 28504
+  GetById 58 30 131 43407 # "teamLabelRow"
+  PutOwnBySlotIdx 53 58 0
+  GetByIdShort 59 26 76 143 # "jsx"
+  GetByIdShort 58 56 77 91 # "default"
+  NewObjectWithBufferLong 56 3093 213943
+  GetById 66 30 122 45072 # "cellLabel"
+  NewArray 65 2
+  DefineOwnInDenseArray 65 66 0
+  NewObjectWithBuffer 66 116 28500
+  GetByIdShort 67 32 94 227 # "text"
+  PutOwnBySlotIdx 66 67 0
+  DefineOwnInDenseArray 65 66 1
+  PutOwnBySlotIdx 56 65 0
+  Call2 64 29 3 64
+  PutOwnBySlotIdx 56 64 2
+  Call3 58 59 3 58 56
+  NewArray 56 2
+  DefineOwnInDenseArray 56 58 0
+  GetByIdShort 59 26 76 143 # "jsx"
+  GetByIdShort 58 57 77 91 # "default"
+  NewObjectWithBufferLong 57 6165 276620
+  CreateClosure 64 3 29470 # onPressIn
+  PutOwnBySlotIdx 57 64 0
+  CreateClosure 64 3 29471 # onPressOut
+  PutOwnBySlotIdx 57 64 1
+  CreateClosure 64 44 29472 # onPress
+  PutOwnBySlotIdx 57 64 2
+  LoadConstString 64 57774 # "models.picker.teamInfoLabel"
+  Call2 64 29 3 64
+  PutOwnBySlotIdx 57 64 5
+  CreateClosure 64 25 29473 # style
+  PutOwnBySlotIdx 57 64 6
+  GetByIdShort 64 26 76 143 # "jsx"
+  GetByIndex 62 62 28
+  Call2 62 63 3 62
+  GetById 63 62 132 57088 # "IconInfoOutline16"
+  NewObjectWithBufferLong 62 3096 212367
+  GetByIdShort 65 32 103 229 # "textMuted"
+  PutOwnBySlotIdx 62 65 1
+  Call3 62 64 3 63 62
+  PutOwnBySlotIdx 57 62 7
+  Call3 57 59 3 58 57
+  DefineOwnInDenseArray 56 57 1
+  PutOwnBySlotIdx 53 56 1
+  Call3 54 55 3 54 53
+  NewArray 53 2
+  DefineOwnInDenseArray 53 54 0
+  GetByIdShort 56 26 76 143 # "jsx"
+  GetByIdShort 55 22 75 33 # "View"
+  LoadConstUndefined 57
+  JmpFalse :L87 60
+  GetById 57 30 133 45808 # "teamSwitchPending"
+L87:
+  NewObjectWithBufferLong 54 3026 268042
+  PutOwnBySlotIdx 54 57 1
+  GetByIdShort 59 26 76 143 # "jsx"
+  LoadFromEnvironment 57 25 11
+  GetByIdShort 58 57 77 91 # "default"
+  NewObjectWithBufferLong 57 6166 210392
+  PutOwnBySlotIdx 57 61 1
+  CreateClosure 61 3 29474 # onValueChange
+  PutOwnBySlotIdx 57 61 2
+  PutOwnBySlotIdx 57 60 3
+  Call3 57 59 3 58 57
+  PutOwnBySlotIdx 54 57 2
+  Call3 54 56 3 55 54
+  DefineOwnInDenseArray 53 54 1
+  PutOwnBySlotIdx 50 53 7
+  Call3 50 52 3 51 50
+  PutOwnBySlotIdx 47 50 2
+  Call3 45 49 3 48 47
+L88:
+  DefineOwnInDenseArray 43 45 2
+  GetByIdShort 45 46 111 153 # "map"
+  CreateClosure 44 44 29475
+  Call2 44 45 46 44
+  DefineOwnInDenseArray 43 44 3
+  PutOwnBySlotIdx 40 43 1
+  Call3 40 42 3 41 40
+  PutOwnBySlotIdx 37 40 5
+  Call3 36 39 3 38 37
+L89:
+  PutOwnBySlotIdx 23 36 3
+  Call4 23 33 3 24 23 35
+  PutOwnBySlotIdx 17 23 2
+  Call3 18 21 3 20 17
+L90:
+  NewArray 17 2
+  DefineOwnInDenseArray 17 18 0
+  LoadConstNull 18
+  JmpFalseLong :L91 19
+  LoadConstNull 18
+  JStrictEqualLong :L91 27 18
+  GetByIdShort 21 26 76 143 # "jsx"
+  GetByIdShort 20 22 75 33 # "View"
+  NewObjectWithBufferLong 19 3026 274798
+  GetById 24 30 134 42836 # "teamInfoPopoverWrap"
+  NewArray 23 2
+  DefineOwnInDenseArray 23 24 0
+  NewObjectWithBufferLong 24 6170 69559
+  GetByIdShort 33 34 86 64 # "right"
+  Add 33 33 0
+  PutOwnBySlotIdx 24 33 0
+  TryGetById 33 31 49 16 # "Math"
+  GetByIdShort 31 33 50 156 # "max"
+  GetByIdShort 34 34 37 254 # "width"
+  LoadConstUInt8 0 8
+  Sub 0 34 0
+  Call3 31 31 33 2 0
+  PutOwnBySlotIdx 24 31 1
+  Sub 27 28 27
+  LoadConstUInt8 0 6
+  Add 0 27 0
+  PutOwnBySlotIdx 24 0 2
+  DefineOwnInDenseArray 23 24 1
+  PutOwnBySlotIdx 19 23 1
+  GetByIdShort 24 26 76 143 # "jsx"
+  GetById 23 22 135 57692 # "TouchableOpacity"
+  NewObjectWithBufferLong 22 6171 270896
+  CreateClosure 27 3 29479 # onPress
+  PutOwnBySlotIdx 22 27 1
+  LoadConstString 28 57773 # "models.picker.teamInfo"
+  Call2 27 29 3 28
+  PutOwnBySlotIdx 22 27 2
+  GetById 31 30 136 42835 # "teamInfoPopover"
+  NewArray 27 2
+  DefineOwnInDenseArray 27 31 0
+  NewObjectWithBuffer 31 3493 28504
+  GetByIdShort 33 32 137 225 # "surface"
+  PutOwnBySlotIdx 31 33 0
+  GetByIdShort 33 32 85 57 # "border"
+  PutOwnBySlotIdx 31 33 1
+  DefineOwnInDenseArray 27 31 1
+  PutOwnBySlotIdx 22 27 3
+  GetByIdShort 27 26 76 143 # "jsx"
+  LoadFromEnvironment 25 25 6
+  GetByIdShort 26 25 77 91 # "default"
+  NewObjectWithBuffer 25 2660 28504
+  GetById 31 30 138 43406 # "teamInfoText"
+  NewArray 30 2
+  DefineOwnInDenseArray 30 31 0
+  NewObjectWithBuffer 31 116 28500
+  GetByIdShort 32 32 98 230 # "textSecondary"
+  PutOwnBySlotIdx 31 32 0
+  DefineOwnInDenseArray 30 31 1
+  PutOwnBySlotIdx 25 30 0
+  Call2 28 29 3 28
+  PutOwnBySlotIdx 25 28 1
+  Call3 25 27 3 26 25
+  PutOwnBySlotIdx 22 25 4
+  Call3 22 24 3 23 22
+  PutOwnBySlotIdx 19 22 2
+  Call3 18 21 3 20 19
+L91:
+  DefineOwnInDenseArray 17 18 1
+  PutOwnBySlotIdx 14 17 2
+  Call3 14 16 3 15 14
+  DefineOwnInDenseArray 13 14 1
+  PutOwnBySlotIdx 10 13 5
+  Call3 10 12 3 11 10
+  Ret 10

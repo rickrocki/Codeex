@@ -1,0 +1,124 @@
+function 28927 module
+  LoadParam 5 1
+  IteratorBegin 4 5
+  Mov 6 5
+  IteratorNext 6 4 6
+  Mov 7 4
+  LoadConstUndefined 2
+  StrictEq 1 7 2
+  LoadConstUndefined 7
+  JmpTrue :L0 1
+  Mov 7 6
+L0:
+  LoadConstUndefined 6
+  JmpTrue :L1 1
+  IteratorNext 5 4 5
+  Mov 8 4
+  StrictEq 3 8 2
+  LoadConstUndefined 6
+  Mov 1 3
+  JmpTrue :L1 3
+  Mov 6 5
+  Mov 1 3
+L1:
+  JmpTrue :L2 1
+  IteratorClose 4 0
+L2:
+  GetParentEnvironment 4 0
+  LoadConstString 5 42879 # "workspaces"
+  LoadConstStringLongIndex 15 $codex
+  JStrictNotEqual :L3 7 5
+  LoadConstStringLongIndex 15 $deepseek
+L3:
+  Mov 7 7
+  Mov 7 7
+  Mov 7 7
+  Mov 7 7
+  Mov 7 7
+  LoadConstUndefined 2
+  LoadConstUndefined 2
+  LoadConstString 5 46003 # "archived"
+  JStrictEqual :L4 7 5
+  LoadFromEnvironment 5 4 0
+  Not 12 5
+  Jmp :L5
+L4:
+  LoadFromEnvironment 12 4 0
+L5:
+  CreateFunctionEnvironment 14 1
+  LoadParam 8 2
+  StoreToEnvironment 14 0 12
+  GetParentEnvironment 16 1
+  LoadFromEnvironment 13 16 6
+  GetByIdShort 6 13 0 144 # "jsxs"
+  LoadFromEnvironment 5 16 2
+  GetByIdShort 5 5 1 91 # "default"
+  GetByIdShort 5 5 2 10 # "Fragment"
+  LoadConstZero 0
+  Greater 1 8 0
+  LoadConstNull 9
+  JmpFalse :L6 1
+  GetByIdShort 11 13 3 143 # "jsx"
+  LoadFromEnvironment 8 16 3
+  GetByIdShort 10 8 4 33 # "View"
+  NewObjectWithBuffer 8 2737 28500
+  LoadFromEnvironment 17 16 8
+  GetById 18 17 5 46333 # "separator"
+  NewArray 17 2
+  DefineOwnInDenseArray 17 18 0
+  NewObjectWithBuffer 18 193 28500
+  LoadFromEnvironment 19 4 2
+  GetByIdShort 19 19 6 230 # "textSecondary"
+  PutOwnBySlotIdx 18 19 0
+  DefineOwnInDenseArray 17 18 1
+  PutOwnBySlotIdx 8 17 0
+  Call3 9 11 2 10 8
+L6:
+  NewArray 8 2
+  DefineOwnInDenseArray 8 9 0
+  GetByIdShort 11 13 3 143 # "jsx"
+  LoadFromEnvironment 9 16 4
+  GetByIdShort 10 9 1 91 # "default"
+  NewObjectWithBufferLong 9 7339 215132
+  PutOwnBySlotIdx 9 15 1
+  NewObjectWithBuffer 17 4252 28500
+  PutOwnBySlotIdx 17 12 0
+  PutOwnBySlotIdx 9 17 2
+  Mov 17 12
+  JmpTrue :L7 17
+  LoadFromEnvironment 18 4 1
+  Not 17 18
+L7:
+  PutOwnBySlotIdx 9 17 3
+  CreateClosure 17 4 35077 # style
+  PutOwnBySlotIdx 9 17 4
+  CreateClosure 14 14 35078 # onPress
+  PutOwnBySlotIdx 9 14 5
+  GetByIdShort 14 13 3 143 # "jsx"
+  LoadFromEnvironment 13 16 5
+  GetByIdShort 13 13 1 91 # "default"
+  LoadFromEnvironment 16 16 8
+  GetById 17 16 7 46862 # "itemText"
+  NewArray 16 2
+  DefineOwnInDenseArray 16 17 0
+  LoadFromEnvironment 4 4 2
+  JmpTrue :L8 12
+  GetByIdShort 18 4 6 230 # "textSecondary"
+  Jmp :L9
+L8:
+  GetByIdShort 18 4 8 40 # "accent"
+L9:
+  NewObjectWithBuffer 4 2925 28500
+  CreateClosure 17 2 @codeexTab
+  Call3 17 17 2 12 18
+  NewObjectWithBufferLong 12 3315 266861
+  DefineOwnInDenseArray 16 17 1
+  PutOwnBySlotIdx 12 16 1
+  PutOwnBySlotIdx 12 15 2
+  Call3 12 14 2 13 12
+  PutOwnBySlotIdx 9 12 6
+  Call3 9 11 2 10 9
+  DefineOwnInDenseArray 8 9 1
+  PutOwnBySlotIdx 4 8 0
+  Call4 4 6 2 5 4 7
+  Ret 4

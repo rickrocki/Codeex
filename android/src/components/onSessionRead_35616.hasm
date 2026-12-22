@@ -1,0 +1,39 @@
+function 35616 onSessionRead
+  GetParentEnvironment 1 0
+  LoadFromEnvironment 1 1 0
+  GetByIdShort 1 1 0 87 # "current"
+  LoadConstFalse 2
+  LoadConstFalse 2
+  LoadConstFalse 2
+  JmpTrue :L3 2
+  LoadParam 3 2
+  GetById 2 1 2 47256 # "apiFor"
+  Call2 2 2 1 3
+  JmpFalse :L0 3
+  JmpFalse :L2 2
+L0:
+  JmpTrue :L1 2
+  GetByIdShort 2 1 3 50 # "api"
+L1:
+  LoadParam 3 1
+  GetParentEnvironment 1 1
+  LoadFromEnvironment 4 1 0
+  LoadFromEnvironment 1 1 1
+  GetByIndex 5 1 1
+  LoadConstUndefined 0
+  Call2 5 4 0 5
+  GetById 6 5 4 51182 # "noteSessionOpenedFromList"
+  GetByIdShort 5 2 5 202 # "session"
+  Call3 5 6 0 5 3
+  GetByIndex 1 1 2
+  Call2 1 4 0 1
+  GetById 1 1 6 51435 # "getSessionStore"
+  Call2 2 1 0 2
+  GetById 1 2 7 47766 # "markSessionReadOptimistic"
+  Call2 1 1 2 3
+L2:
+  LoadConstUndefined 0
+  Ret 0
+L3:
+  LoadConstUndefined 0
+  Ret 0

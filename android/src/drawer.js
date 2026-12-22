@@ -6,6 +6,45 @@ function codeexOpenUpdates(rn) {
   return rn.Linking.sendIntent('app.codeex.mobile.UPDATES', []);
 }
 
+// The session drawer stays usable without subscribing to local agent identities.
+function codeexFooter(env, props) {
+  const el = env[0].createElement;
+  const ui = env[1];
+  const theme = env[2].useTheme();
+  const dark = theme.mode !== 'light';
+  const colors = theme.colors;
+  const t = env[3].useT();
+  const icons = env[4];
+  const bottom = env[5].useSafeAreaInsets().bottom;
+  const row = {};
+  const style = JSON.parse('{"flexDirection":"row","alignItems":"center","paddingHorizontal":12,"paddingTop":4,"borderTopWidth":0.5}');
+  style.backgroundColor = colors.sidebarBackground;
+  style.borderTopColor = colors.border;
+  style.paddingBottom = bottom + 4;
+  row.style = style;
+  row.onLayout = function codeexFooterLayout(event) {
+    if (props.onContentHeight) props.onContentHeight(event.nativeEvent.layout.height);
+  };
+  const title = {};
+  title.style = JSON.parse('{"flex":1,"fontSize":15,"fontWeight":"600","paddingLeft":8}');
+  title.style.color = colors.text;
+  function codeexFooterButton(label, icon, action) {
+    const button = {};
+    button.style = JSON.parse('{"width":44,"height":44,"justifyContent":"center","alignItems":"center"}');
+    button.accessibilityRole = 'button';
+    button.accessibilityLabel = label;
+    button.onPress = action;
+    const glyph = {};
+    glyph.color = colors.text;
+    glyph.size = 19;
+    return el(ui.Pressable, button, el(icon, glyph));
+  }
+  return el(ui.View, row, el(ui.Text, title, 'Codeex'),
+    codeexFooterButton(t(dark ? 'drawer.logo.themeToLight' : 'drawer.logo.themeToDark'),
+      dark ? icons.IconSunOutline16 : icons.IconMoonOutline16, theme.toggle),
+    codeexFooterButton(t('drawer.logo.settings'), icons.IconSettingsOutline16, env[6]));
+}
+
 // Android 15's Google x86_64 simulator can load the ARM64 client, but the
 // optional Go tunnel's CPU probe uses an unsupported ARM system register.
 // Never load that native module on the affected image. LAN and relay continue

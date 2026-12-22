@@ -1,0 +1,531 @@
+function 18171 useTabletSidebarActions
+  GetParentEnvironment 15 0
+  CreateFunctionEnvironment 5 56
+  LoadParam 10 1
+  StoreToEnvironment 5 0 10
+  CreateClosure 6 5 28767 # renameSessionWith
+  StoreToEnvironment 5 44 6
+  CreateClosure 6 5 28768 # _renameSessionWith
+  StoreToEnvironment 5 45 6
+  CreateClosure 6 5 28770 # _doRename
+  StoreToEnvironment 5 46 6
+  CreateClosure 6 5 28772 # _doWorkspaceRename
+  StoreToEnvironment 5 47 6
+  CreateClosure 6 5 28774 # _doDeleteWorkspace
+  StoreToEnvironment 5 48 6
+  CreateClosure 9 5 28775 # doFork
+  StoreToEnvironment 5 49 9
+  CreateClosure 6 5 28776 # _doFork
+  StoreToEnvironment 5 50 6
+  CreateClosure 8 5 28777 # doArchive
+  StoreToEnvironment 5 51 8
+  CreateClosure 7 5 28778 # doTogglePin
+  StoreToEnvironment 5 52 7
+  CreateClosure 6 5 28779 # _doTogglePin
+  StoreToEnvironment 5 53 6
+  CreateClosure 6 5 28781 # _doUnarchive
+  StoreToEnvironment 5 54 6
+  GetByIdShort 28 10 0 50 # "api"
+  StoreToEnvironment 5 1 28
+  GetById 13 10 1 61782 # "deviceApis"
+  StoreToEnvironment 5 2 13
+  GetByIdShort 37 10 2 141 # "items"
+  StoreToEnvironment 5 3 37
+  GetById 36 10 3 61799 # "deviceGroups"
+  StoreToEnvironment 5 4 36
+  GetById 14 10 4 46728 # "soleDeviceId"
+  StoreToEnvironment 5 5 14
+  GetById 18 10 5 58864 # "activeSessionId"
+  GetById 17 10 6 46956 # "activeDeviceId"
+  GetById 6 10 7 55950 # "onOpenSession"
+  StoreToEnvironment 5 6 6
+  GetById 6 10 8 54123 # "onCloseSession"
+  StoreToEnvironment 5 7 6
+  LoadConstFalse 6
+  LoadConstFalse 6
+  LoadConstFalse 6
+  StoreToEnvironment 5 8 6
+  GetById 6 10 10 62564 # "refreshDevice"
+  StoreToEnvironment 5 9 6
+  GetById 6 10 11 62529 # "refreshArchived"
+  StoreToEnvironment 5 10 6
+  GetById 6 10 12 62992 # "hideArchivedRow"
+  StoreToEnvironment 5 11 6
+  GetById 6 10 13 59447 # "restoreArchivedRow"
+  StoreToEnvironment 5 12 6
+  LoadFromEnvironment 12 15 0
+  LoadFromEnvironment 11 15 1
+  GetByIndex 6 11 3
+  LoadConstUndefined 0
+  Call2 6 12 0 6
+  GetByIdShort 6 6 14 248 # "useT"
+  Call1 6 6 0
+  StoreToEnvironment 5 13 6
+  GetByIndex 16 11 4
+  Call2 16 12 0 16
+  GetById 16 16 15 62182 # "useDialog"
+  Call1 16 16 0
+  GetById 16 16 16 42852 # "confirm"
+  StoreToEnvironment 5 14 16
+  LoadFromEnvironment 35 15 3
+  GetByIdShort 16 35 17 245 # "useRef"
+  NewObjectWithBuffer 15 5925 28504
+  PutOwnBySlotIdx 15 18 0
+  PutOwnBySlotIdx 15 17 1
+  Call2 16 16 0 15
+  StoreToEnvironment 5 15 16
+  NewObjectWithBuffer 15 5925 28504
+  PutOwnBySlotIdx 15 18 0
+  PutOwnBySlotIdx 15 17 1
+  PutByIdLoose 16 15 0 87 # "current"
+  GetByIndex 15 11 5
+  Call2 15 12 0 15
+  GetById 15 15 18 59517 # "useArchivedSessionOverrides"
+  Call4 15 15 0 37 36 14
+  GetById 34 15 19 45678 # "hidden"
+  GetById 33 15 20 61503 # "setHidden"
+  StoreToEnvironment 5 16 33
+  GetByIdShort 16 35 21 247 # "useState"
+  CreateClosure 15 0 28782
+  Call2 16 16 0 15
+  Mov 17 16
+  IteratorBegin 15 17
+  Mov 16 17
+  IteratorNext 16 15 16
+  Mov 18 15
+  StrictEq 3 18 0
+  LoadConstUndefined 27
+  JmpTrue :L0 3
+  Mov 27 16
+L0:
+  LoadConstUndefined 16
+  JmpTrue :L1 3
+  IteratorNext 17 15 17
+  Mov 18 15
+  StrictEq 2 18 0
+  LoadConstUndefined 16
+  Mov 3 2
+  JmpTrue :L1 2
+  Mov 16 17
+  Mov 3 2
+L1:
+  StoreToEnvironment 5 17 16
+  JmpTrue :L2 3
+  IteratorClose 15 0
+L2:
+  GetByIndex 15 11 5
+  Call2 15 12 0 15
+  GetById 15 15 22 49218 # "usePinnedOverrideHold"
+  Call2 15 15 0 16
+  StoreToEnvironment 5 18 15
+  GetByIdShort 16 35 21 247 # "useState"
+  CreateClosure 15 0 28783
+  Call2 16 16 0 15
+  Mov 17 16
+  IteratorBegin 15 17
+  Mov 16 17
+  IteratorNext 16 15 16
+  Mov 18 15
+  StrictEq 3 18 0
+  LoadConstUndefined 26
+  JmpTrue :L3 3
+  Mov 26 16
+L3:
+  LoadConstUndefined 16
+  JmpTrue :L4 3
+  IteratorNext 17 15 17
+  Mov 18 15
+  StrictEq 2 18 0
+  LoadConstUndefined 16
+  Mov 3 2
+  JmpTrue :L4 2
+  Mov 16 17
+  Mov 3 2
+L4:
+  StoreToEnvironment 5 19 16
+  JmpTrue :L5 3
+  IteratorClose 15 0
+L5:
+  GetByIdShort 16 35 21 247 # "useState"
+  CreateClosure 15 0 28784
+  Call2 16 16 0 15
+  Mov 17 16
+  IteratorBegin 15 17
+  Mov 16 17
+  IteratorNext 16 15 16
+  Mov 18 15
+  StrictEq 3 18 0
+  LoadConstUndefined 25
+  JmpTrue :L6 3
+  Mov 25 16
+L6:
+  LoadConstUndefined 16
+  JmpTrue :L7 3
+  IteratorNext 17 15 17
+  Mov 18 15
+  StrictEq 2 18 0
+  LoadConstUndefined 16
+  Mov 3 2
+  JmpTrue :L7 2
+  Mov 16 17
+  Mov 3 2
+L7:
+  StoreToEnvironment 5 20 16
+  JmpTrue :L8 3
+  IteratorClose 15 0
+L8:
+  GetByIdShort 16 35 21 247 # "useState"
+  CreateClosure 15 0 28785
+  Call2 17 16 0 15
+  Mov 16 17
+  IteratorBegin 15 16
+  Mov 17 16
+  IteratorNext 17 15 17
+  Mov 18 15
+  StrictEq 3 18 0
+  LoadConstUndefined 24
+  JmpTrue :L9 3
+  Mov 24 17
+L9:
+  LoadConstUndefined 32
+  JmpTrue :L10 3
+  IteratorNext 16 15 16
+  Mov 17 15
+  StrictEq 2 17 0
+  LoadConstUndefined 32
+  Mov 3 2
+  JmpTrue :L10 2
+  Mov 32 16
+  Mov 3 2
+L10:
+  StoreToEnvironment 5 21 32
+  JmpTrue :L11 3
+  IteratorClose 15 0
+L11:
+  GetByIdShort 15 35 21 247 # "useState"
+  LoadConstNull 3
+  Call2 16 15 0 3
+  Mov 17 16
+  IteratorBegin 15 17
+  Mov 16 17
+  IteratorNext 16 15 16
+  Mov 18 15
+  StrictEq 2 18 0
+  LoadConstUndefined 21
+  JmpTrue :L12 2
+  Mov 21 16
+L12:
+  StoreToEnvironment 5 22 21
+  LoadConstUndefined 16
+  JmpTrue :L13 2
+  IteratorNext 17 15 17
+  Mov 18 15
+  StrictEq 1 18 0
+  LoadConstUndefined 16
+  Mov 2 1
+  JmpTrue :L13 1
+  Mov 16 17
+  Mov 2 1
+L13:
+  StoreToEnvironment 5 23 16
+  JmpTrue :L14 2
+  IteratorClose 15 0
+L14:
+  GetByIdShort 15 35 21 247 # "useState"
+  LoadConstFalse 2
+  Call2 16 15 0 2
+  Mov 17 16
+  IteratorBegin 15 17
+  Mov 16 17
+  IteratorNext 16 15 16
+  Mov 18 15
+  StrictEq 1 18 0
+  LoadConstUndefined 22
+  JmpTrue :L15 1
+  Mov 22 16
+L15:
+  LoadConstUndefined 16
+  JmpTrue :L16 1
+  IteratorNext 17 15 17
+  Mov 18 15
+  StrictEq 4 18 0
+  LoadConstUndefined 16
+  Mov 1 4
+  JmpTrue :L16 4
+  Mov 16 17
+  Mov 1 4
+L16:
+  StoreToEnvironment 5 24 16
+  JmpTrue :L17 1
+  IteratorClose 15 0
+L17:
+  GetByIdShort 15 35 21 247 # "useState"
+  Call2 16 15 0 3
+  Mov 17 16
+  IteratorBegin 15 17
+  Mov 16 17
+  IteratorNext 16 15 16
+  Mov 18 15
+  StrictEq 1 18 0
+  LoadConstUndefined 20
+  JmpTrue :L18 1
+  Mov 20 16
+L18:
+  StoreToEnvironment 5 25 20
+  LoadConstUndefined 16
+  JmpTrue :L19 1
+  IteratorNext 17 15 17
+  Mov 18 15
+  StrictEq 4 18 0
+  LoadConstUndefined 16
+  Mov 1 4
+  JmpTrue :L19 4
+  Mov 16 17
+  Mov 1 4
+L19:
+  StoreToEnvironment 5 26 16
+  JmpTrue :L20 1
+  IteratorClose 15 0
+L20:
+  GetByIdShort 16 35 21 247 # "useState"
+  LoadConstString 15 41239 # ""
+  Call2 17 16 0 15
+  Mov 16 17
+  IteratorBegin 15 16
+  Mov 17 16
+  IteratorNext 17 15 17
+  Mov 18 15
+  StrictEq 1 18 0
+  LoadConstUndefined 19
+  JmpTrue :L21 1
+  Mov 19 17
+L21:
+  StoreToEnvironment 5 27 19
+  LoadConstUndefined 18
+  JmpTrue :L22 1
+  IteratorNext 16 15 16
+  Mov 17 15
+  StrictEq 4 17 0
+  LoadConstUndefined 18
+  Mov 1 4
+  JmpTrue :L22 4
+  Mov 18 16
+  Mov 1 4
+L22:
+  StoreToEnvironment 5 28 18
+  JmpTrue :L23 1
+  IteratorClose 15 0
+L23:
+  GetByIdShort 15 35 21 247 # "useState"
+  Call2 17 15 0 2
+  Mov 16 17
+  IteratorBegin 15 16
+  Mov 17 16
+  IteratorNext 23 15 17
+  Mov 17 15
+  StrictEq 1 17 0
+  LoadConstUndefined 17
+  JmpTrue :L24 1
+  Mov 17 23
+L24:
+  LoadConstUndefined 31
+  JmpTrue :L25 1
+  IteratorNext 16 15 16
+  Mov 23 15
+  StrictEq 4 23 0
+  LoadConstUndefined 31
+  Mov 1 4
+  JmpTrue :L25 4
+  Mov 31 16
+  Mov 1 4
+L25:
+  StoreToEnvironment 5 29 31
+  JmpTrue :L26 1
+  IteratorClose 15 0
+L26:
+  GetByIdShort 15 35 21 247 # "useState"
+  Call2 16 15 0 2
+  Mov 23 16
+  IteratorBegin 15 23
+  Mov 16 23
+  IteratorNext 29 15 16
+  Mov 16 15
+  StrictEq 2 16 0
+  LoadConstUndefined 16
+  JmpTrue :L27 2
+  Mov 16 29
+L27:
+  LoadConstUndefined 30
+  JmpTrue :L28 2
+  IteratorNext 23 15 23
+  Mov 29 15
+  StrictEq 1 29 0
+  LoadConstUndefined 30
+  Mov 2 1
+  JmpTrue :L28 1
+  Mov 30 23
+  Mov 2 1
+L28:
+  JmpTrue :L29 2
+  IteratorClose 15 0
+L29:
+  GetByIdShort 23 35 17 245 # "useRef"
+  GetGlobalObject 15
+  TryGetById 15 15 23 27 # "Set"
+  CreateThisForNew 29 15 24
+  Mov 43 29
+  Construct 15 15 1
+  SelectObject 15 29 15
+  Call2 15 23 0 15
+  StoreToEnvironment 5 30 15
+  GetByIdShort 23 35 21 247 # "useState"
+  CreateClosure 15 0 28786
+  Call2 23 23 0 15
+  Mov 38 23
+  IteratorBegin 15 38
+  Mov 23 38
+  IteratorNext 29 15 23
+  Mov 23 15
+  StrictEq 2 23 0
+  LoadConstUndefined 23
+  JmpTrue :L30 2
+  Mov 23 29
+L30:
+  LoadConstUndefined 29
+  JmpTrue :L31 2
+  IteratorNext 38 15 38
+  Mov 39 15
+  StrictEq 1 39 0
+  LoadConstUndefined 29
+  Mov 2 1
+  JmpTrue :L31 1
+  Mov 29 38
+  Mov 2 1
+L31:
+  StoreToEnvironment 5 31 29
+  JmpTrue :L32 2
+  IteratorClose 15 0
+L32:
+  GetByIdShort 38 35 25 242 # "useCallback"
+  NewArray 29 0
+  CreateClosure 15 5 28787
+  Call3 15 38 0 15 29
+  StoreToEnvironment 5 32 15
+  GetByIdShort 29 35 26 243 # "useEffect"
+  NewArray 15 3
+  DefineOwnInDenseArray 15 37 0
+  DefineOwnInDenseArray 15 36 1
+  DefineOwnInDenseArray 15 14 2
+  CreateClosure 14 5 28788
+  Call3 14 29 0 14 15
+  GetByIdShort 29 35 25 242 # "useCallback"
+  NewArray 15 0
+  CreateClosure 14 5 28789
+  Call3 14 29 0 14 15
+  StoreToEnvironment 5 33 14
+  GetByIndex 14 11 6
+  Call2 14 12 0 14
+  GetById 14 14 27 49288 # "useArchiveWriteChain"
+  Call1 14 14 0
+  GetById 15 14 28 46788 # "enqueue"
+  StoreToEnvironment 5 34 15
+  GetById 15 14 29 47914 # "wasCancelled"
+  StoreToEnvironment 5 35 15
+  GetById 15 14 30 57398 # "clearCancelled"
+  StoreToEnvironment 5 36 15
+  GetById 15 14 31 62054 # "dismissBubble"
+  StoreToEnvironment 5 37 15
+  GetById 14 14 32 45600 # "showArchiveBubble"
+  StoreToEnvironment 5 38 14
+  GetByIdShort 29 35 25 242 # "useCallback"
+  NewArray 15 0
+  CreateClosure 14 0 28790
+  Call3 14 29 0 14 15
+  StoreToEnvironment 5 39 14
+  GetByIdShort 15 35 25 242 # "useCallback"
+  NewArray 14 2
+  DefineOwnInDenseArray 14 28 0
+  DefineOwnInDenseArray 14 13 1
+  CreateClosure 13 5 28791
+  Call3 13 15 0 13 14
+  StoreToEnvironment 5 40 13
+  GetByIdShort 15 35 25 242 # "useCallback"
+  NewArray 14 2
+  DefineOwnInDenseArray 14 13 0
+  DefineOwnInDenseArray 14 6 1
+  CreateClosure 13 5 28792
+  Call3 29 15 0 13 14
+  StoreToEnvironment 5 41 29
+  GetByIndex 11 11 7
+  Call2 11 12 0 11
+  GetById 11 11 33 47756 # "sessionArchiveTexts"
+  Call2 11 11 0 6
+  StoreToEnvironment 5 42 11
+  GetByIdShort 12 35 25 242 # "useCallback"
+  NewArray 11 1
+  DefineOwnInDenseArray 11 6 0
+  CreateClosure 6 5 28793
+  Call3 6 12 0 6 11
+  GetById 28 10 34 42494 # "reportActionFailure"
+  JNotEqual :L33 28 3
+  Mov 28 6
+L33:
+  CreateClosure 12 5 28769 # doRename
+  CreateClosure 11 5 28771 # doWorkspaceRename
+  CreateClosure 10 5 28773 # doDeleteWorkspace
+  CreateClosure 6 5 28780 # doUnarchive
+  StoreToEnvironment 5 43 28
+  GetByIdShort 15 35 25 242 # "useCallback"
+  NewArray 14 0
+  CreateClosure 13 5 28794
+  Call3 15 15 0 13 14
+  GetByIdShort 36 35 25 242 # "useCallback"
+  NewArray 14 0
+  CreateClosure 13 5 28795
+  Call3 14 36 0 13 14
+  GetByIdShort 37 35 25 242 # "useCallback"
+  NewArray 36 0
+  CreateClosure 13 5 28796
+  Call3 13 37 0 13 36
+  GetByIdShort 37 35 17 245 # "useRef"
+  CreateClosure 36 0 28797
+  Call2 36 37 0 36
+  StoreToEnvironment 5 55 36
+  GetByIdShort 37 35 26 243 # "useEffect"
+  CreateClosure 36 5 28798
+  Call2 36 37 0 36
+  GetByIdShort 36 35 26 243 # "useEffect"
+  NewArray 35 0
+  CreateClosure 5 5 28799
+  Call3 5 36 0 5 35
+  NewObjectWithBufferLong 5 5926 243564
+  PutOwnBySlotIdx 5 34 0
+  PutOwnBySlotIdx 5 33 1
+  PutOwnBySlotIdx 5 32 2
+  PutOwnBySlotIdx 5 31 3
+  PutOwnBySlotIdx 5 30 4
+  PutOwnBySlotIdx 5 29 5
+  PutOwnBySlotIdx 5 28 6
+  PutOwnBySlotIdx 5 27 7
+  PutOwnBySlotIdx 5 26 8
+  PutOwnBySlotIdx 5 25 9
+  PutOwnBySlotIdx 5 24 10
+  PutOwnBySlotIdx 5 23 11
+  PutOwnBySlotIdx 5 22 12
+  PutOwnBySlotIdx 5 21 13
+  PutOwnBySlotIdx 5 20 14
+  PutOwnBySlotIdx 5 19 15
+  PutOwnBySlotIdx 5 18 16
+  PutOwnBySlotIdx 5 17 17
+  PutOwnBySlotIdx 5 16 18
+  PutOwnBySlotIdx 5 15 19
+  PutOwnBySlotIdx 5 14 20
+  PutOwnBySlotIdx 5 13 21
+  PutOwnBySlotIdx 5 12 22
+  PutOwnBySlotIdx 5 11 23
+  PutOwnBySlotIdx 5 10 24
+  PutOwnBySlotIdx 5 9 25
+  PutOwnBySlotIdx 5 8 26
+  PutOwnBySlotIdx 5 7 27
+  PutOwnBySlotIdx 5 6 28
+  Ret 5

@@ -1,0 +1,746 @@
+function 17775 TurnTailCards
+  GetParentEnvironment 14 0
+  CreateFunctionEnvironment 19 49
+  LoadParam 6 1
+  GetById 11 6 0 49708 # "cards"
+  GetByIdShort 18 6 1 50 # "api"
+  StoreToEnvironment 19 0 18
+  GetById 28 6 2 56092 # "bookmarkSource"
+  StoreToEnvironment 19 1 28
+  GetById 7 6 3 62370 # "onOpenTask"
+  StoreToEnvironment 19 2 7
+  GetById 9 6 4 56583 # "onFetchFile"
+  StoreToEnvironment 19 3 9
+  GetById 15 6 5 58640 # "onFetchAsset"
+  StoreToEnvironment 19 4 15
+  LoadConstUndefined 7
+  StoreToEnvironment 19 5 7
+  GetById 6 6 7 62057 # "onOpenPage"
+  StoreToEnvironment 19 6 6
+  LoadConstUndefined 1
+  StoreNPToEnvironment 19 7 1
+  StoreNPToEnvironment 19 8 1
+  StoreNPToEnvironment 19 9 1
+  StoreNPToEnvironment 19 10 1
+  StoreNPToEnvironment 19 11 1
+  StoreNPToEnvironment 19 12 1
+  StoreNPToEnvironment 19 13 1
+  StoreNPToEnvironment 19 14 1
+  StoreNPToEnvironment 19 15 1
+  StoreNPToEnvironment 19 16 1
+  StoreNPToEnvironment 19 17 1
+  StoreNPToEnvironment 19 18 1
+  StoreNPToEnvironment 19 19 1
+  StoreNPToEnvironment 19 20 1
+  StoreNPToEnvironment 19 21 1
+  StoreNPToEnvironment 19 22 1
+  StoreNPToEnvironment 19 23 1
+  StoreNPToEnvironment 19 24 1
+  StoreNPToEnvironment 19 25 1
+  StoreNPToEnvironment 19 26 1
+  StoreNPToEnvironment 19 27 1
+  StoreNPToEnvironment 19 28 1
+  StoreNPToEnvironment 19 29 1
+  StoreNPToEnvironment 19 30 1
+  StoreNPToEnvironment 19 31 1
+  StoreNPToEnvironment 19 32 1
+  StoreNPToEnvironment 19 33 1
+  StoreNPToEnvironment 19 34 1
+  StoreNPToEnvironment 19 35 1
+  StoreNPToEnvironment 19 36 1
+  StoreNPToEnvironment 19 37 1
+  StoreNPToEnvironment 19 38 1
+  StoreNPToEnvironment 19 39 1
+  StoreNPToEnvironment 19 40 1
+  StoreNPToEnvironment 19 41 1
+  StoreNPToEnvironment 19 42 1
+  StoreNPToEnvironment 19 43 1
+  StoreNPToEnvironment 19 44 1
+  StoreNPToEnvironment 19 45 1
+  StoreNPToEnvironment 19 46 1
+  StoreNPToEnvironment 19 47 1
+  StoreNPToEnvironment 19 48 1
+  LoadFromEnvironment 24 14 0
+  LoadFromEnvironment 21 14 1
+  GetByIndex 6 21 18
+  Call2 6 24 1 6
+  GetByIdShort 6 6 8 249 # "useTheme"
+  Call1 6 6 1
+  GetByIdShort 29 6 9 82 # "colors"
+  StoreToEnvironment 19 7 29
+  GetByIndex 6 21 17
+  Call2 6 24 1 6
+  GetByIdShort 6 6 10 248 # "useT"
+  Call1 26 6 1
+  StoreToEnvironment 19 8 26
+  LoadFromEnvironment 6 14 3
+  GetByIdShort 7 6 11 247 # "useState"
+  LoadConstNull 5
+  Call2 8 7 1 5
+  Mov 10 8
+  IteratorBegin 7 10
+  Mov 8 10
+  IteratorNext 12 7 8
+  Mov 8 7
+  StrictEq 4 8 1
+  LoadConstUndefined 8
+  JmpTrue :L0 4
+  Mov 8 12
+L0:
+  StoreToEnvironment 19 9 8
+  LoadConstUndefined 8
+  JmpTrue :L1 4
+  IteratorNext 10 7 10
+  Mov 12 7
+  StrictEq 2 12 1
+  LoadConstUndefined 8
+  Mov 4 2
+  JmpTrue :L1 2
+  Mov 8 10
+  Mov 4 2
+L1:
+  StoreToEnvironment 19 10 8
+  JmpTrue :L2 4
+  IteratorClose 7 0
+L2:
+  GetByIdShort 7 6 11 247 # "useState"
+  LoadConstFalse 4
+  Call2 8 7 1 4
+  Mov 10 8
+  IteratorBegin 7 10
+  Mov 8 10
+  IteratorNext 12 7 8
+  Mov 8 7
+  StrictEq 2 8 1
+  LoadConstUndefined 8
+  JmpTrue :L3 2
+  Mov 8 12
+L3:
+  StoreToEnvironment 19 11 8
+  LoadConstUndefined 8
+  JmpTrue :L4 2
+  IteratorNext 10 7 10
+  Mov 12 7
+  StrictEq 3 12 1
+  LoadConstUndefined 8
+  Mov 2 3
+  JmpTrue :L4 3
+  Mov 8 10
+  Mov 2 3
+L4:
+  StoreToEnvironment 19 12 8
+  JmpTrue :L5 2
+  IteratorClose 7 0
+L5:
+  GetByIndex 7 21 19
+  Call2 7 24 1 7
+  GetById 7 7 12 65403 # "useSettledMeasured"
+  LoadConstZero 0
+  Call2 7 7 1 0
+  StoreToEnvironment 19 13 7
+  GetByIdShort 8 7 13 250 # "value"
+  StoreToEnvironment 19 14 8
+  GetByIndex 8 21 20
+  Call2 8 24 1 8
+  GetById 8 8 14 65243 # "useDeliverableActionsRevision"
+  Call1 8 8 1
+  GetByIndex 8 21 21
+  Call2 8 24 1 8
+  GetById 8 8 15 44028 # "useOfflineReason"
+  Call2 8 8 1 18
+  StoreToEnvironment 19 15 8
+  GetByIdShort 10 6 16 245 # "useRef"
+  NewObject 8
+  Call2 8 10 1 8
+  StoreToEnvironment 19 16 8
+  GetByIdShort 10 6 16 245 # "useRef"
+  NewObject 8
+  Call2 8 10 1 8
+  StoreToEnvironment 19 17 8
+  GetByIdShort 10 6 16 245 # "useRef"
+  NewObject 8
+  Call2 8 10 1 8
+  StoreToEnvironment 19 18 8
+  GetByIdShort 8 6 11 247 # "useState"
+  Call2 10 8 1 5
+  Mov 12 10
+  IteratorBegin 8 12
+  Mov 10 12
+  IteratorNext 13 8 10
+  Mov 10 8
+  StrictEq 2 10 1
+  LoadConstUndefined 10
+  JmpTrue :L6 2
+  Mov 10 13
+L6:
+  StoreToEnvironment 19 19 10
+  LoadConstUndefined 10
+  JmpTrue :L7 2
+  IteratorNext 12 8 12
+  Mov 13 8
+  StrictEq 3 13 1
+  LoadConstUndefined 10
+  Mov 2 3
+  JmpTrue :L7 3
+  Mov 10 12
+  Mov 2 3
+L7:
+  StoreToEnvironment 19 20 10
+  JmpTrue :L8 2
+  IteratorClose 8 0
+L8:
+  GetByIdShort 8 6 11 247 # "useState"
+  Call2 10 8 1 4
+  Mov 12 10
+  IteratorBegin 8 12
+  Mov 10 12
+  IteratorNext 13 8 10
+  Mov 10 8
+  StrictEq 2 10 1
+  LoadConstUndefined 10
+  JmpTrue :L9 2
+  Mov 10 13
+L9:
+  StoreToEnvironment 19 21 10
+  LoadConstUndefined 10
+  JmpTrue :L10 2
+  IteratorNext 12 8 12
+  Mov 13 8
+  StrictEq 3 13 1
+  LoadConstUndefined 10
+  Mov 2 3
+  JmpTrue :L10 3
+  Mov 10 12
+  Mov 2 3
+L10:
+  StoreToEnvironment 19 22 10
+  JmpTrue :L11 2
+  IteratorClose 8 0
+L11:
+  GetByIdShort 8 6 11 247 # "useState"
+  Call2 10 8 1 5
+  Mov 12 10
+  IteratorBegin 8 12
+  Mov 10 12
+  IteratorNext 10 8 10
+  Mov 13 8
+  StrictEq 2 13 1
+  LoadConstUndefined 36
+  JmpTrue :L12 2
+  Mov 36 10
+L12:
+  StoreToEnvironment 19 23 36
+  LoadConstUndefined 10
+  JmpTrue :L13 2
+  IteratorNext 12 8 12
+  Mov 13 8
+  StrictEq 3 13 1
+  LoadConstUndefined 10
+  Mov 2 3
+  JmpTrue :L13 3
+  Mov 10 12
+  Mov 2 3
+L13:
+  StoreToEnvironment 19 24 10
+  JmpTrue :L14 2
+  IteratorClose 8 0
+L14:
+  GetByIdShort 8 6 11 247 # "useState"
+  Call2 10 8 1 5
+  Mov 12 10
+  IteratorBegin 8 12
+  Mov 10 12
+  IteratorNext 10 8 10
+  Mov 13 8
+  StrictEq 2 13 1
+  LoadConstUndefined 16
+  JmpTrue :L15 2
+  Mov 16 10
+L15:
+  LoadConstUndefined 10
+  JmpTrue :L16 2
+  IteratorNext 12 8 12
+  Mov 13 8
+  StrictEq 3 13 1
+  LoadConstUndefined 10
+  Mov 2 3
+  JmpTrue :L16 3
+  Mov 10 12
+  Mov 2 3
+L16:
+  StoreToEnvironment 19 25 10
+  JmpTrue :L17 2
+  IteratorClose 8 0
+L17:
+  GetByIdShort 8 6 11 247 # "useState"
+  Call2 10 8 1 4
+  Mov 12 10
+  IteratorBegin 8 12
+  Mov 10 12
+  IteratorNext 10 8 10
+  Mov 13 8
+  StrictEq 2 13 1
+  LoadConstUndefined 17
+  JmpTrue :L18 2
+  Mov 17 10
+L18:
+  LoadConstUndefined 10
+  JmpTrue :L19 2
+  IteratorNext 12 8 12
+  Mov 13 8
+  StrictEq 3 13 1
+  LoadConstUndefined 10
+  Mov 2 3
+  JmpTrue :L19 3
+  Mov 10 12
+  Mov 2 3
+L19:
+  StoreToEnvironment 19 26 10
+  JmpTrue :L20 2
+  IteratorClose 8 0
+L20:
+  GetByIdShort 10 6 11 247 # "useState"
+  CreateClosure 8 14 28212
+  Call2 10 10 1 8
+  Mov 12 10
+  IteratorBegin 8 12
+  Mov 10 12
+  IteratorNext 13 8 10
+  Mov 10 8
+  StrictEq 2 10 1
+  LoadConstUndefined 10
+  JmpTrue :L21 2
+  Mov 10 13
+L21:
+  StoreToEnvironment 19 27 10
+  LoadConstUndefined 10
+  JmpTrue :L22 2
+  IteratorNext 12 8 12
+  Mov 13 8
+  StrictEq 3 13 1
+  LoadConstUndefined 10
+  Mov 2 3
+  JmpTrue :L22 3
+  Mov 10 12
+  Mov 2 3
+L22:
+  StoreToEnvironment 19 28 10
+  JmpTrue :L23 2
+  IteratorClose 8 0
+L23:
+  GetByIdShort 12 6 17 243 # "useEffect"
+  NewArray 10 0
+  CreateClosure 8 19 28213
+  Call3 8 12 1 8 10
+  GetByIdShort 8 6 16 245 # "useRef"
+  Call2 8 8 1 0
+  StoreToEnvironment 19 29 8
+  GetByIdShort 10 6 16 245 # "useRef"
+  NewObject 8
+  Call2 8 10 1 8
+  StoreToEnvironment 19 30 8
+  GetByIndex 8 21 23
+  Call2 8 24 1 8
+  GetById 8 8 18 41576 # "useAttachmentScope"
+  Call1 8 8 1
+  Eq 2 8 5
+  LoadConstUndefined 33
+  JmpTrue :L24 2
+  GetByIdShort 33 8 19 203 # "sessionId"
+L24:
+  JNotEqual :L25 33 5
+  LoadConstString 33 41239 # ""
+L25:
+  StoreToEnvironment 19 31 33
+  GetByIndex 8 21 24
+  Call2 8 24 1 8
+  GetById 8 8 20 59536 # "useArtifactSelection"
+  Call1 10 8 1
+  StoreToEnvironment 19 32 10
+  GetById 8 10 21 52138 # "active"
+  JmpFalse :L26 8
+  GetByIdShort 10 10 19 203 # "sessionId"
+  StrictEq 8 10 33
+L26:
+  StoreToEnvironment 19 33 8
+  GetByIdShort 12 6 22 244 # "useMemo"
+  NewArray 10 1
+  DefineOwnInDenseArray 10 29 0
+  CreateClosure 8 19 28214
+  Call3 25 12 1 8 10
+  StoreToEnvironment 19 34 25
+  GetByIdShort 10 6 16 245 # "useRef"
+  NewObject 8
+  Call2 8 10 1 8
+  StoreToEnvironment 19 35 8
+  GetByIdShort 12 6 17 243 # "useEffect"
+  NewArray 10 0
+  CreateClosure 8 19 28215
+  Call3 8 12 1 8 10
+  GetByIndex 8 21 26
+  Call2 8 24 1 8
+  GetById 8 8 23 65205 # "useChatImagePreview"
+  Call1 13 8 1
+  StoreToEnvironment 19 36 13
+  GetByIndex 8 21 27
+  Call2 8 24 1 8
+  GetById 8 8 24 65378 # "useReduceMotionPreference"
+  Call1 8 8 1
+  StrictEq 4 8 4
+  StoreNPToEnvironment 19 37 4
+  GetByIndex 8 21 28
+  Call2 8 24 1 8
+  GetById 8 8 25 60035 # "canSaveLocalFiles"
+  Call1 8 8 1
+  StoreToEnvironment 19 38 8
+  GetByIndex 8 21 29
+  Call2 8 24 1 8
+  GetById 8 8 26 43307 # "canShareFileToOtherApp"
+  Call1 20 8 1
+  GetByIdShort 12 6 17 243 # "useEffect"
+  NewArray 10 1
+  DefineOwnInDenseArray 10 33 0
+  CreateClosure 8 19 28216
+  Call3 8 12 1 8 10
+  GetByIdShort 10 6 27 242 # "useCallback"
+  GetById 7 7 28 42493 # "report"
+  NewArray 8 1
+  DefineOwnInDenseArray 8 7 0
+  CreateClosure 7 19 28217
+  Call3 7 10 1 7 8
+  StoreToEnvironment 19 39 7
+  GetByIdShort 10 6 27 242 # "useCallback"
+  NewArray 8 1
+  DefineOwnInDenseArray 8 33 0
+  CreateClosure 7 19 28218
+  Call3 8 10 1 7 8
+  StoreToEnvironment 19 40 8
+  GetByIdShort 22 6 27 242 # "useCallback"
+  CreateEnvironment 10 19 1
+  StoreNPToEnvironment 10 0 1
+  LoadFromEnvironment 7 14 2
+  GetByIdShort 23 7 29 91 # "default"
+  CreateClosure 12 10 34686
+  Call2 12 23 1 12
+  StoreToEnvironment 10 0 12
+  NewArray 12 8
+  DefineOwnInDenseArray 12 18 0
+  DefineOwnInDenseArray 12 28 1
+  DefineOwnInDenseArray 12 9 2
+  DefineOwnInDenseArray 12 15 3
+  DefineOwnInDenseArray 12 13 4
+  DefineOwnInDenseArray 12 8 5
+  DefineOwnInDenseArray 12 33 6
+  DefineOwnInDenseArray 12 26 7
+  CreateClosure 10 10 34687
+  CreateClosure 23 19 @codeexCard
+  Call4 10 23 1 10 18 33
+  Call3 10 22 1 10 12
+  StoreToEnvironment 19 41 10
+  GetByIdShort 22 6 27 242 # "useCallback"
+  NewArray 12 2
+  DefineOwnInDenseArray 12 33 0
+  DefineOwnInDenseArray 12 26 1
+  CreateClosure 10 19 28219
+  Call3 10 22 1 10 12
+  StoreToEnvironment 19 42 10
+  GetByIdShort 12 6 27 242 # "useCallback"
+  NewArray 10 2
+  DefineOwnInDenseArray 10 9 0
+  DefineOwnInDenseArray 10 8 1
+  CreateClosure 8 19 28220
+  Call3 8 12 1 8 10
+  StoreToEnvironment 19 43 8
+  GetByIdShort 12 6 27 242 # "useCallback"
+  CreateEnvironment 8 19 1
+  StoreNPToEnvironment 8 0 1
+  GetByIdShort 22 7 29 91 # "default"
+  CreateClosure 10 8 34693
+  Call2 10 22 1 10
+  StoreToEnvironment 8 0 10
+  NewArray 10 0
+  CreateClosure 8 8 34694
+  Call3 8 12 1 8 10
+  StoreToEnvironment 19 44 8
+  GetByIdShort 12 6 27 242 # "useCallback"
+  CreateEnvironment 8 19 1
+  StoreNPToEnvironment 8 0 1
+  GetByIdShort 22 7 29 91 # "default"
+  CreateClosure 10 8 34695
+  Call2 10 22 1 10
+  StoreToEnvironment 8 0 10
+  NewArray 10 1
+  DefineOwnInDenseArray 10 33 0
+  CreateClosure 8 8 34696
+  Call3 8 12 1 8 10
+  StoreToEnvironment 19 45 8
+  GetByIdShort 12 6 27 242 # "useCallback"
+  CreateEnvironment 8 19 1
+  StoreNPToEnvironment 8 0 1
+  GetByIdShort 22 7 29 91 # "default"
+  CreateClosure 10 8 34697
+  Call2 10 22 1 10
+  StoreToEnvironment 8 0 10
+  NewArray 10 7
+  DefineOwnInDenseArray 10 18 0
+  DefineOwnInDenseArray 10 28 1
+  DefineOwnInDenseArray 10 9 2
+  DefineOwnInDenseArray 10 15 3
+  DefineOwnInDenseArray 10 13 4
+  DefineOwnInDenseArray 10 33 5
+  DefineOwnInDenseArray 10 26 6
+  CreateClosure 8 8 34698
+  Call3 8 12 1 8 10
+  StoreToEnvironment 19 46 8
+  GetByIdShort 8 6 27 242 # "useCallback"
+  CreateEnvironment 6 19 1
+  StoreNPToEnvironment 6 0 1
+  GetByIdShort 10 7 29 91 # "default"
+  CreateClosure 7 6 34699
+  Call2 7 10 1 7
+  StoreToEnvironment 6 0 7
+  NewArray 7 2
+  DefineOwnInDenseArray 7 9 0
+  DefineOwnInDenseArray 7 26 1
+  CreateClosure 6 6 34700
+  Call3 6 8 1 6 7
+  StoreToEnvironment 19 47 6
+  GetByIdShort 6 11 30 145 # "length"
+  JStrictEqualLong :L34 6 0
+  CreateClosure 6 19 28221 # leadingBlock
+  StoreToEnvironment 19 48 6
+  LoadFromEnvironment 23 14 12
+  GetByIdShort 8 23 31 144 # "jsxs"
+  LoadFromEnvironment 18 14 4
+  GetByIdShort 7 18 32 33 # "View"
+  NewObjectWithBuffer 6 2660 28504
+  LoadFromEnvironment 27 14 20
+  GetById 9 27 33 55048 # "root"
+  PutOwnBySlotIdx 6 9 0
+  GetByIdShort 10 11 34 153 # "map"
+  CreateClosure 9 19 28222
+  Call2 10 10 11 9
+  NewArray 9 2
+  DefineOwnInDenseArray 9 10 0
+  LoadConstNull 10
+  JStrictEqualLong :L33 36 10
+  GetByIdShort 13 23 31 144 # "jsxs"
+  LoadFromEnvironment 11 14 10
+  GetByIdShort 12 11 29 91 # "default"
+  NewObjectWithBufferLong 11 4711 220000
+  GetById 15 36 35 58969 # "anchor"
+  PutOwnBySlotIdx 11 15 1
+  GetById 15 36 36 42230 # "file"
+  GetByIdShort 15 15 37 167 # "name"
+  PutOwnBySlotIdx 11 15 2
+  CreateClosure 15 19 28223 # onClose
+  PutOwnBySlotIdx 11 15 3
+  GetByIdShort 30 23 38 143 # "jsx"
+  LoadFromEnvironment 22 14 11
+  GetByIdShort 15 22 29 91 # "default"
+  NewObjectWithBufferLong 14 3093 213943
+  GetByIdShort 32 25 39 140 # "item"
+  NewArray 31 3
+  DefineOwnInDenseArray 31 32 0
+  GetById 32 25 40 46862 # "itemText"
+  DefineOwnInDenseArray 31 32 1
+  NewObjectWithBuffer 32 116 28500
+  GetByIdShort 34 29 41 229 # "textMuted"
+  PutOwnBySlotIdx 32 34 0
+  DefineOwnInDenseArray 31 32 2
+  PutOwnBySlotIdx 14 31 0
+  GetByIndex 31 21 31
+  Call2 31 24 1 31
+  GetById 32 31 42 55388 # "deliverableActionOf"
+  GetById 31 36 36 42230 # "file"
+  GetByIdShort 31 31 43 180 # "path"
+  Call3 31 32 1 33 31
+  GetById 31 31 44 43876 # "progress"
+  JmpTrue :L27 31
+  LoadConstString 31 42435 # "chat.tail.readyToShare"
+  Call2 31 26 1 31
+  Jmp :L28
+L27:
+  NewObjectWithBuffer 33 2665 28500
+  GetById 32 36 36 42230 # "file"
+  GetByIdShort 32 32 37 167 # "name"
+  PutOwnBySlotIdx 33 32 0
+  LoadConstString 32 56800 # "chat.tail.downloadingFile"
+  Call3 31 26 1 32 33
+L28:
+  PutOwnBySlotIdx 14 31 2
+  Call3 15 30 1 15 14
+  NewArray 14 5
+  DefineOwnInDenseArray 14 15 0
+  LoadConstNull 15
+  JmpFalseLong :L29 28
+  GetByIdShort 31 23 38 143 # "jsx"
+  GetByIdShort 30 18 45 25 # "Pressable"
+  NewObjectWithBufferLong 28 3661 69559
+  GetByIdShort 32 25 39 140 # "item"
+  PutOwnBySlotIdx 28 32 0
+  CreateClosure 32 19 28224 # onPress
+  PutOwnBySlotIdx 28 32 1
+  GetByIdShort 34 23 31 144 # "jsxs"
+  GetByIdShort 33 18 32 33 # "View"
+  NewObjectWithBuffer 32 2660 28504
+  GetById 35 27 46 54582 # "actionMenuItem"
+  PutOwnBySlotIdx 32 35 0
+  GetByIdShort 38 23 38 143 # "jsx"
+  GetByIndex 35 21 14
+  Call2 35 24 1 35
+  GetById 37 35 47 57057 # "IconBookmarkOutline16"
+  NewObjectWithBufferLong 35 3096 244172
+  GetByIdShort 39 29 48 230 # "textSecondary"
+  PutOwnBySlotIdx 35 39 1
+  Call3 37 38 1 37 35
+  NewArray 35 2
+  DefineOwnInDenseArray 35 37 0
+  GetByIdShort 39 23 38 143 # "jsx"
+  GetByIdShort 38 22 29 91 # "default"
+  NewObjectWithBufferLong 37 3093 213943
+  GetById 41 25 40 46862 # "itemText"
+  NewArray 40 2
+  DefineOwnInDenseArray 40 41 0
+  GetById 41 27 49 54587 # "actionMenuText"
+  DefineOwnInDenseArray 40 41 1
+  PutOwnBySlotIdx 37 40 0
+  LoadConstString 40 50548 # "bookmarks.action.save"
+  Call2 40 26 1 40
+  PutOwnBySlotIdx 37 40 2
+  Call3 37 39 1 38 37
+  DefineOwnInDenseArray 35 37 1
+  PutOwnBySlotIdx 32 35 1
+  Call3 32 34 1 33 32
+  PutOwnBySlotIdx 28 32 2
+  Call3 15 31 1 30 28
+L29:
+  DefineOwnInDenseArray 14 15 1
+  GetByIndex 15 21 29
+  Call2 15 24 1 15
+  GetById 15 15 50 58633 # "canListShareTargets"
+  Call1 28 15 1
+  LoadConstNull 15
+  JmpFalse :L30 28
+  LoadConstNull 15
+  JStrictEqual :L30 16 5
+  GetByIdShort 28 16 30 145 # "length"
+  Greater 4 28 0
+  LoadConstNull 15
+  JmpFalse :L30 4
+  GetByIdShort 30 16 34 153 # "map"
+  CreateClosure 28 19 28225
+  Call2 15 30 16 28
+L30:
+  DefineOwnInDenseArray 14 15 2
+  LoadConstNull 15
+  JmpFalseLong :L32 20
+  LoadConstNull 15
+  JmpTrueLong :L32 17
+  GetByIndex 17 21 29
+  Call2 17 24 1 17
+  GetById 17 17 50 58633 # "canListShareTargets"
+  Call1 17 17 1
+  JmpFalse :L31 17
+  JStrictEqual :L31 16 5
+  GetByIdShort 16 16 30 145 # "length"
+  Greater 4 16 0
+  LoadConstNull 15
+  JmpTrueLong :L32 4
+L31:
+  GetByIdShort 20 23 38 143 # "jsx"
+  GetByIdShort 17 18 45 25 # "Pressable"
+  NewObjectWithBufferLong 16 3661 69559
+  GetByIdShort 28 25 39 140 # "item"
+  PutOwnBySlotIdx 16 28 0
+  CreateClosure 28 19 28226 # onPress
+  PutOwnBySlotIdx 16 28 1
+  GetByIdShort 31 23 31 144 # "jsxs"
+  GetByIdShort 30 18 32 33 # "View"
+  NewObjectWithBuffer 28 2660 28504
+  GetById 32 27 46 54582 # "actionMenuItem"
+  PutOwnBySlotIdx 28 32 0
+  GetByIdShort 34 23 38 143 # "jsx"
+  GetByIndex 32 21 14
+  Call2 32 24 1 32
+  GetById 33 32 51 57120 # "IconShareOutline16"
+  NewObjectWithBufferLong 32 3096 244172
+  GetByIdShort 35 29 48 230 # "textSecondary"
+  PutOwnBySlotIdx 32 35 1
+  Call3 33 34 1 33 32
+  NewArray 32 2
+  DefineOwnInDenseArray 32 33 0
+  GetByIdShort 35 23 38 143 # "jsx"
+  GetByIdShort 34 22 29 91 # "default"
+  NewObjectWithBufferLong 33 3093 213943
+  GetById 38 25 40 46862 # "itemText"
+  NewArray 37 2
+  DefineOwnInDenseArray 37 38 0
+  GetById 38 27 49 54587 # "actionMenuText"
+  DefineOwnInDenseArray 37 38 1
+  PutOwnBySlotIdx 33 37 0
+  NewObjectWithBuffer 37 2665 28500
+  GetById 36 36 36 42230 # "file"
+  GetByIdShort 36 36 37 167 # "name"
+  PutOwnBySlotIdx 37 36 0
+  LoadConstString 36 44512 # "chat.tail.shareFile"
+  Call3 36 26 1 36 37
+  PutOwnBySlotIdx 33 36 2
+  Call3 33 35 1 34 33
+  DefineOwnInDenseArray 32 33 1
+  PutOwnBySlotIdx 28 32 1
+  Call3 28 31 1 30 28
+  PutOwnBySlotIdx 16 28 2
+  Call3 15 20 1 17 16
+L32:
+  DefineOwnInDenseArray 14 15 3
+  GetByIdShort 17 23 38 143 # "jsx"
+  GetByIdShort 16 18 45 25 # "Pressable"
+  NewObjectWithBufferLong 15 3661 69559
+  GetByIdShort 20 25 39 140 # "item"
+  PutOwnBySlotIdx 15 20 0
+  CreateClosure 19 19 28227 # onPress
+  PutOwnBySlotIdx 15 19 1
+  GetByIdShort 20 23 31 144 # "jsxs"
+  GetByIdShort 19 18 32 33 # "View"
+  NewObjectWithBuffer 18 2660 28504
+  GetById 28 27 46 54582 # "actionMenuItem"
+  PutOwnBySlotIdx 18 28 0
+  GetByIdShort 28 23 38 143 # "jsx"
+  GetByIndex 21 21 14
+  Call2 21 24 1 21
+  GetById 24 21 52 57073 # "IconCopyOutline16"
+  NewObjectWithBufferLong 21 3096 244172
+  GetByIdShort 29 29 48 230 # "textSecondary"
+  PutOwnBySlotIdx 21 29 1
+  Call3 24 28 1 24 21
+  NewArray 21 2
+  DefineOwnInDenseArray 21 24 0
+  GetByIdShort 24 23 38 143 # "jsx"
+  GetByIdShort 23 22 29 91 # "default"
+  NewObjectWithBufferLong 22 3093 213943
+  GetById 28 25 40 46862 # "itemText"
+  NewArray 25 2
+  DefineOwnInDenseArray 25 28 0
+  GetById 27 27 49 54587 # "actionMenuText"
+  DefineOwnInDenseArray 25 27 1
+  PutOwnBySlotIdx 22 25 0
+  LoadConstString 25 55973 # "artifacts.action.copyPath"
+  Call2 25 26 1 25
+  PutOwnBySlotIdx 22 25 2
+  Call3 22 24 1 23 22
+  DefineOwnInDenseArray 21 22 1
+  PutOwnBySlotIdx 18 21 1
+  Call3 18 20 1 19 18
+  PutOwnBySlotIdx 15 18 2
+  Call3 15 17 1 16 15
+  DefineOwnInDenseArray 14 15 4
+  PutOwnBySlotIdx 11 14 4
+  Call3 10 13 1 12 11
+L33:
+  DefineOwnInDenseArray 9 10 1
+  PutOwnBySlotIdx 6 9 1
+  Call3 6 8 1 7 6
+  Ret 6
+L34:
+  Ret 5

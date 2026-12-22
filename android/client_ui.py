@@ -1,0 +1,120 @@
+"""Compile Codeex JS and complete, editable Hermes v99 component definitions.
+
+Unmodified dependencies come from the pinned runtime. The linker resolves
+symbols by name, never by editing instructions at a fixed position.
+"""
+import json
+from pathlib import Path
+import re
+import struct
+import sys
+import zipfile
+
+from codeex_hbc import Linker, Table, check, compile_helpers
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "packaging"))
+import variant as base
+
+RELEASE_BUILD = 614
+SOURCE = ROOT / "src" / "components"
+DISPLAY_NAME = re.compile(r"(?<![a-zA-Z0-9_])ai[ _\u00a0\u2010-\u2015-]?hub(?![a-zA-Z0-9_])", re.I)
+TECHNICAL_NAMES = {
+    "ai-hub-logo", "ai-hub-logo-dark", "aihub.lifetime", "aihub.monthly", "aihub.quarter",
+    "aihub-local-codex", "aihub-local-codex-", "ai-hub-de-1.wnluo.com", "ai-hub-jd-1.wnluo.com",
+}
+
+
+def verify_brand(table):
+    check(table.text(800) == "Codeex", "Unexpected application name")
+    for i in range(table.count):
+        value = table.text(i)
+        if value not in TECHNICAL_NAMES:
+            check(not DISPLAY_NAME.search(re.sub(r"[a-zA-Z]+://[^\s]+", "", value)),
+                  f"Legacy display text in string {i}")
+
+
+def compile_component(linker, lines, opcodes, constants):
+    """Assemble one complete function. Branch displacements are relative to the instruction."""
+    _, fid, name = lines[0].split()
+    fid = int(fid)
+    check(0 <= fid < linker.functions and fid not in linker.changed, f"Duplicate or invalid function {fid}")
+    header = list(linker.full(fid)[1])
+    original_length = header[3]
+    labels, branches, code = {}, [], bytearray()
+    for line in lines[1:]:
+        if line.endswith(":"):
+            label = line[:-1]
+            check(label not in labels, f"Duplicate label {label}")
+            labels[label] = len(code)
+            continue
+        op, *args = line.split()
+        if op in ("frame", "writeCache"):
+            header[{"frame": 7, "writeCache": 9}[op]] = int(args[0])
+            continue
+        number, fmt = opcodes[op]
+        check(len(fmt) == len(args), f"Wrong operand count for {op}")
+        operands = []
+        for i, (arg, kind) in enumerate(zip(args, fmt)):
+            if arg.startswith(":"):
+                check(i == 0 and op.startswith("J") and kind in "bi", f"Invalid label operand in {op}")
+                branches.append((len(code), kind, arg[1:]))
+                operand = 0
+            elif arg.startswith("@"):
+                check(op == "CreateClosure" and i == 2, "Invalid function reference")
+                operand = linker.helpers[arg[1:]]
+            elif arg.startswith("$"):
+                check(op == "LoadConstStringLongIndex" and i == 1, "Invalid constant reference")
+                operand = linker.constant(constants[arg[1:]])
+            else:
+                operand = bytes.fromhex(arg[2:]) if kind == "d" else int(arg)
+            operands.append(operand)
+        code.extend(struct.pack("<B" + fmt.replace("d", "8s"), number, *operands))
+    for pc, kind, label in branches:
+        check(label in labels and labels[label] < len(code), f"Unresolved label {label} in {name}")
+        struct.pack_into("<" + kind, code, pc + 1, labels[label] - pc)
+    check(code and (not header[-1] & 0x18 or original_length == len(code)),
+          f"Unexpected metadata or empty function {name}")
+    linker.headers[fid] = header
+    linker.changed[fid] = bytes(code)
+
+
+def compile_sources(linker, build):
+    opcodes = json.loads((SOURCE / "opcodes.json").read_text("utf-8"))
+    resources = json.loads((SOURCE / "messages.json").read_text("utf-8"))
+    constants = dict(resources["constants"], version=base.version_name(build), build=str(build), package=base.PACKAGE)
+    linker.rewritten.update({int(k): v for k, v in resources["strings"].items()})
+    for path in sorted(SOURCE.glob("*.hasm")):
+        lines = []
+        try:
+            for raw in path.read_text("utf-8").splitlines() + ["function"]:
+                line = raw.partition("#")[0].strip()
+                if not line:
+                    continue
+                if line.split()[0] == "function" and lines:
+                    compile_component(linker, lines, opcodes, constants)
+                    lines = []
+                lines.append(line)
+        except Exception as exc:
+            raise ValueError(f"{path.name} {lines[0] if lines else ''}: {exc}") from exc
+
+
+def build_bundle(apk, hermesc, build=RELEASE_BUILD):
+    check(base.file_digest(apk) == base.BASE_DIGEST, "Unexpected runtime APK")
+    with zipfile.ZipFile(apk) as z:
+        blob = z.read(base.BUNDLE)
+    check(base.digest(blob) == base.BUNDLE_DIGEST, "Unexpected Metro dependencies")
+    linker = Linker(blob)
+    check(linker.functions == 39339 and linker.count == 91948, "Unexpected function or string table")
+    for filename in ("drawer.js", "files.js", "activity.js", "models.js"):
+        compile_helpers(linker, hermesc, ROOT / "src" / filename)
+    compile_sources(linker, build)
+    components = sorted(i for i in linker.changed if i < linker.functions)
+    check({609, 9763, 17191, 17656, 17989, 18648, 22176}.issubset(components), "Missing client components")
+    output = linker.link()
+    table = Table(output)
+    verify_brand(table)
+    check(table.body(8858) == bytes([150, 0, 118, 0]), "Update policy mismatch")
+    report = {"product": base.NAME, "package": base.PACKAGE, "version": base.version_name(build),
+              "sha256": base.digest(output), "baseBundle": base.digest(blob), "functions": table.functions,
+              "components": components, "helpers": linker.helpers}
+    return output, report

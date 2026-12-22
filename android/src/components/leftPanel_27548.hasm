@@ -1,0 +1,105 @@
+function 27548 leftPanel
+  GetParentEnvironment 7 0
+  GetParentEnvironment 1 1
+  LoadFromEnvironment 4 1 15
+  GetByIdShort 3 4 0 143 # "jsx"
+  LoadFromEnvironment 10 1 0
+  LoadFromEnvironment 9 1 1
+  GetByIndex 1 9 71
+  LoadConstUndefined 0
+  Call2 1 10 0 1
+  GetById 2 1 1 55027 # "ZoneFontScale"
+  NewObjectWithBufferLong 1 4359 222237
+  GetByIdShort 6 4 0 143 # "jsx"
+  GetByIndex 4 9 72
+  Call2 4 10 0 4
+  GetById 5 4 2 56138 # "SideDrawer"
+  NewObjectWithBuffer 4 7171 28519
+  LoadFromEnvironment 8 7 89
+  PutOwnBySlotIdx 4 8 1
+  LoadFromEnvironment 8 7 90
+  PutOwnBySlotIdx 4 8 3
+  LoadFromEnvironment 8 7 94
+  PutOwnBySlotIdx 4 8 4
+  LoadParam 8 1
+  PutOwnBySlotIdx 4 8 5
+  LoadFromEnvironment 8 7 61
+  PutOwnBySlotIdx 4 8 6
+  LoadFromEnvironment 8 7 62
+  PutOwnBySlotIdx 4 8 7
+  LoadFromEnvironment 8 7 21
+  PutOwnBySlotIdx 4 8 8
+  LoadFromEnvironment 8 7 15
+  PutOwnBySlotIdx 4 8 9
+  LoadFromEnvironment 8 7 26
+  PutOwnBySlotIdx 4 8 10
+  LoadFromEnvironment 8 7 42
+  PutOwnBySlotIdx 4 8 11
+  LoadFromEnvironment 8 7 43
+  PutOwnBySlotIdx 4 8 12
+  LoadFromEnvironment 8 7 101
+  GetById 11 8 3 46284 # "onSessionRead"
+  PutOwnBySlotIdx 4 11 13
+  GetById 11 8 4 55950 # "onOpenSession"
+  PutOwnBySlotIdx 4 11 14
+  LoadFromEnvironment 11 7 63
+  PutOwnBySlotIdx 4 11 15
+  GetById 11 8 5 51740 # "onNewInWorkspace"
+  PutOwnBySlotIdx 4 11 16
+  GetById 11 8 6 55761 # "onGoHome"
+  PutOwnBySlotIdx 4 11 17
+  GetById 11 8 7 63087 # "onRenameSession"
+  PutOwnBySlotIdx 4 11 18
+  GetById 11 8 8 46016 # "onForkSession"
+  PutOwnBySlotIdx 4 11 19
+  LoadConstUndefined 11
+  LoadConstUndefined 11
+  LoadConstUndefined 11
+  PutOwnBySlotIdx 4 11 20
+  GetById 11 8 10 54092 # "onTogglePinSession"
+  PutOwnBySlotIdx 4 11 21
+  LoadConstUndefined 11
+  LoadConstUndefined 11
+  LoadConstUndefined 11
+  PutOwnBySlotIdx 4 11 22
+  LoadFromEnvironment 11 7 31
+  PutOwnBySlotIdx 4 11 23
+  LoadFromEnvironment 11 7 40
+  PutOwnBySlotIdx 4 11 24
+  LoadFromEnvironment 11 7 33
+  PutOwnBySlotIdx 4 11 25
+  LoadFromEnvironment 11 7 35
+  PutOwnBySlotIdx 4 11 26
+  LoadFromEnvironment 11 7 34
+  PutOwnBySlotIdx 4 11 27
+  LoadFromEnvironment 11 7 36
+  PutOwnBySlotIdx 4 11 28
+  GetById 11 8 12 61228 # "onLoadMoreArchived"
+  PutOwnBySlotIdx 4 11 29
+  GetByIndex 9 9 33
+  Call2 9 10 0 9
+  GetById 9 9 13 45964 # "toggleArchivedView"
+  PutOwnBySlotIdx 4 9 30
+  LoadConstUndefined 9
+  LoadConstUndefined 9
+  LoadConstUndefined 9
+  PutOwnBySlotIdx 4 9 31
+  LoadFromEnvironment 9 7 44
+  GetById 9 9 15 43374 # "clearingArchived"
+  PutOwnBySlotIdx 4 9 32
+  LoadFromEnvironment 9 7 98
+  PutOwnBySlotIdx 4 9 33
+  LoadFromEnvironment 9 7 16
+  PutOwnBySlotIdx 4 9 34
+  LoadFromEnvironment 9 7 97
+  PutOwnBySlotIdx 4 9 35
+  GetById 9 8 16 46598 # "onRenameWorkspace"
+  PutOwnBySlotIdx 4 9 36
+  GetById 8 8 17 57386 # "onDeleteWorkspace"
+  PutOwnBySlotIdx 4 8 37
+  LoadFromEnvironment 7 7 6
+  PutOwnBySlotIdx 4 7 38
+  Call3 4 6 0 5 4
+  PutOwnBySlotIdx 1 4 1
+  Call3 1 3 0 2 1
+  Ret 1
