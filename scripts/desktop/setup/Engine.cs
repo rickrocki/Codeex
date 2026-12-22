@@ -1,0 +1,288 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Reflection;
+using System.Security.AccessControl;
+using System.Security.Cryptography;
+using System.Security.Principal;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Web.Script.Serialization;
+
+namespace Codeex {
+  internal class SetupError : Exception {
+    internal SetupError(string message) : base(message) {}
+  }
+  internal class InstallRecord {
+    public string service {get;set;}
+    public string sha256 {get;set;}
+    public string package {get;set;}
+    public bool steering {get;set;}
+    public bool auto {get;set;}
+  }
+  internal class Engine {
+    const string CliKey="CODEX_CLI_PATH";
+    const string Tool=@"scripts\desktop\setup\integrate.cjs ";
+    const string Format="Codeex-Windows-v1.0";
+    readonly string home, startup, menu, receipt, original;
+    readonly Action<string> progress;
+    readonly Func<string> getCli;
+    readonly Action<string> setCli;
+    readonly bool test;
+    readonly JavaScriptSerializer json=new JavaScriptSerializer();
+    readonly Dictionary<string,string> files;
+    internal Engine(Action<string> report, string sandbox=null) {
+      progress=report;
+      test=sandbox!=null;
+      var local=test?sandbox:Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+      home=Path.Combine(local,"Codeex");
+      startup=Path.Combine(test?Path.Combine(sandbox,"Startup"):Environment.GetFolderPath(Environment.SpecialFolder.Startup),"Codeex.lnk");
+      menu=Path.Combine(test?Path.Combine(sandbox,"Menu"):Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Codeex.lnk");
+      receipt=Path.Combine(home,"installed.json");
+      if (test) {
+        getCli=()=>Environment.GetEnvironmentVariable(CliKey,EnvironmentVariableTarget.Process);
+        setCli=value=>Environment.SetEnvironmentVariable(CliKey,value,EnvironmentVariableTarget.Process);
+      } else {
+        getCli=()=>Environment.GetEnvironmentVariable(CliKey,EnvironmentVariableTarget.User);
+        setCli=value=>Environment.SetEnvironmentVariable(CliKey,value,EnvironmentVariableTarget.User);
+      }
+      original=DesktopCli();
+      using(var stream=Resource("payload.json")) using(var reader=new StreamReader(stream))
+        files=json.Deserialize<Dictionary<string,string>>(reader.ReadToEnd());
+    }
+    static Stream Resource(string name) {
+      return Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
+    }
+    static string DesktopCli() {
+      var dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"OpenAI\Codex\bin");
+      if(Directory.Exists(dir)) {
+        var found=Directory.GetDirectories(dir).Where(d=>Regex.IsMatch(Path.GetFileName(d),@"\A[0-9a-fA-F]{12,64}\z"))
+          .Select(d=>Path.Combine(d,"codex.exe")).Where(File.Exists)
+          .OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
+        if(found!=null) return found;
+      }
+      var vendor=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        @"npm\node_modules\@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc");
+      return new[]{"bin","codex"}.Select(folder=>Path.Combine(vendor,folder,"codex.exe")).FirstOrDefault(File.Exists);
+    }
+    static void Check(bool condition,string message) { if (!condition) throw new SetupError(message); }
+    static string Digest(string file) {
+      using(var h=SHA256.Create()) using(var f=File.OpenRead(file))
+        return BitConverter.ToString(h.ComputeHash(f)).Replace("-","").ToLowerInvariant();
+    }
+    static void Plain(string file) {
+      if (Directory.Exists(file)||File.Exists(file))
+        Check((File.GetAttributes(file)&FileAttributes.ReparsePoint)==0,"安装路径含重定向。为保护原有文件，已停止操作。");
+    }
+    static void PrivateFolder(string dir) {
+      Plain(dir);
+      if (!Directory.Exists(dir)) {
+        var acl=new DirectorySecurity();
+        acl.SetAccessRuleProtection(true,false);
+        foreach (var user in new[]{WindowsIdentity.GetCurrent().User,new SecurityIdentifier(WellKnownSidType.LocalSystemSid,null)})
+          acl.AddAccessRule(new FileSystemAccessRule(user,FileSystemRights.FullControl,
+            InheritanceFlags.ContainerInherit|InheritanceFlags.ObjectInherit,PropagationFlags.None,AccessControlType.Allow));
+        Directory.CreateDirectory(dir,acl);
+      }
+      Check(Directory.GetAccessControl(dir).AreAccessRulesProtected,"数据目录的权限需要先由本机用户确认，已保留原有文件。");
+    }
+    static string SafePath(string dir,string rel) {
+      Check(!Path.IsPathRooted(rel) && !rel.Contains(":") && !rel.Contains("\\") &&
+        !rel.Split('/').Any(s=>s==""||s=="."||s==".."),"安装包目录不正确。");
+      var file=Path.GetFullPath(Path.Combine(dir,rel));
+      Check(file.StartsWith(Path.GetFullPath(dir)+@"\",StringComparison.OrdinalIgnoreCase),"安装包路径不正确。");
+      for(string p=file;p!=dir;p=Path.GetDirectoryName(p)) Plain(p);
+      return file;
+    }
+    internal void Extract(string dir) {
+      Check(!Directory.Exists(dir) && !File.Exists(dir),"目标目录已经存在，请重试。");
+      PrivateFolder(dir);
+      using(var source=Resource("payload.zip"))
+      using(var zip=new ZipArchive(source,ZipArchiveMode.Read)) {
+        Check(zip.Entries.Count==files.Count,"配套文件数量不完整，请重新下载。");
+        foreach (var entry in zip.Entries) {
+          var path=SafePath(dir,entry.FullName);
+          Directory.CreateDirectory(Path.GetDirectoryName(path));
+          using(var input=entry.Open()) using(var output=new FileStream(path,FileMode.CreateNew))
+            input.CopyTo(output);
+          Check(files[entry.FullName]==Digest(path),"安装包校验未通过，请重新下载。");
+        }
+      }
+    }
+    void RemoveFiles(string dir) {
+      if(!Directory.Exists(dir)) return;
+      Plain(dir);
+      var parents=new HashSet<string>();
+      foreach(var pair in files) {
+        var file=SafePath(dir,pair.Key);
+        if(File.Exists(file) && Digest(file)==pair.Value) File.Delete(file);
+        for(var p=Path.GetDirectoryName(file);p!=dir;p=Path.GetDirectoryName(p)) parents.Add(p);
+      }
+      foreach(var p in parents.OrderByDescending(f=>f.Length).Concat(new[]{dir}))
+        if(Directory.Exists(p) && !Directory.EnumerateFileSystemEntries(p).Any()) Directory.Delete(p);
+    }
+    static string Run(string exe,string args,string dir,string root) {
+      var cmd=new ProcessStartInfo(exe,args) {
+        WorkingDirectory=dir,UseShellExecute=false,CreateNoWindow=true,
+        RedirectStandardError=true,RedirectStandardOutput=true,StandardOutputEncoding=Encoding.UTF8
+      };
+      cmd.EnvironmentVariables.Remove("NODE_PATH");
+      cmd.EnvironmentVariables.Remove("NODE_OPTIONS");
+      cmd.EnvironmentVariables["CODEEX_HOME"]=root;
+      using(var p=Process.Start(cmd)) {
+        p.BeginErrorReadLine();
+        var output=p.StandardOutput.ReadToEndAsync();
+        // Never terminate a package operation mid-write.
+        p.WaitForExit();
+        var result=output.Result.Trim();
+        switch(p.ExitCode) {
+          case 0: return result;
+          case 20: throw new SetupError("先安装并打开一次 Windows 版 Codex，登录后重试。");
+          case 21: throw new SetupError("Codex 未确认插件安装状态。请更新 Codex 并确认允许本地插件。");
+          case 22: throw new SetupError("检测到另一个 Codeex 插件市场，已保留原设置。");
+          case 31: throw new SetupError("需要已启用手机插件 0.5.209 的 DeepSeek Harness 桌面版。其他版本保持原样。");
+          case 32: throw new SetupError("DeepSeek 插件或配置与预期不一致。请先核对版本和本机修改。");
+          case 33: throw new SetupError("已存在本地版 DeepSeek 插件，无需重复安装。");
+          case 34: throw new SetupError("DeepSeek 恢复未完成。请保留 .dsh 下 backups 里的 codeex-mobile 备份。");
+          case 35: throw new SetupError("未找到本安装程序生成的 DeepSeek 备份。");
+          default: throw new SetupError("组件检查未完成。请核对安装目录和磁盘权限，再重新运行安装程序。");
+        }
+      }
+    }
+    static string Node(string dir) { return Path.Combine(dir,@"runtime\node.exe"); }
+    void Plugin(string dir,string action) {
+      Check(original!=null,"请先打开并登录 Windows 版 Codex，等它完成首次启动后再试。");
+      Check(Run(Node(dir),Tool+action+" \""+original+"\"",dir,home)=="ok","本机 Codex 插件操作未完成。");
+    }
+    void MakeLink(string link,string exe,string args) {
+      Directory.CreateDirectory(Path.GetDirectoryName(link));
+      Check(!File.Exists(link),"发现同名快捷方式，已保留原文件。");
+      dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+      dynamic shortcut=shell.CreateShortcut(link);
+      shortcut.TargetPath=Installation.PhysicalFile(exe);
+      shortcut.WorkingDirectory=Path.GetDirectoryName(exe);
+      shortcut.Arguments=args;
+      shortcut.IconLocation=exe+",0";
+      shortcut.Save();
+      Check(OwnLink(link,exe,args),"请检查当前账户能否创建快捷方式。");
+    }
+    static bool OwnLink(string link,string exe,string args) {
+      if(!File.Exists(link)) return false;
+      dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+      dynamic existing=shell.CreateShortcut(link);
+      return Installation.SameFile(existing.TargetPath,exe) && existing.Arguments==args;
+    }
+    internal bool Installed {get{return File.Exists(receipt);}}
+    internal bool CanRemove {
+      get {try{return Installed && Record().package==Format;}catch{return false;}}
+    }
+    internal bool HasOverride {
+      get {return !String.IsNullOrEmpty(getCli()) || (!test && !String.IsNullOrEmpty(Environment.GetEnvironmentVariable(CliKey,EnvironmentVariableTarget.Machine)));}
+    }
+    internal bool HasDesktop {get{return original!=null;}}
+    InstallRecord Record() {
+      Plain(home);Plain(receipt);
+      var record=json.Deserialize<InstallRecord>(File.ReadAllText(receipt));
+      Check(Regex.IsMatch(record.service??"",@"\Aservice-\d{8}-\d{6}-\d{3}\z"),"本机已有其他版本，已保留原安装。");
+      var dir=Path.Combine(home,record.service);
+      Plain(dir);
+      var exe=SafePath(dir,"Codeex.exe");
+      Check(File.Exists(exe) && String.Equals(record.sha256,Digest(exe),StringComparison.OrdinalIgnoreCase),"本机 Codeex 校验失败，已保留现有文件。");
+      return record;
+    }
+    internal void Start(bool background) {
+      var dir=Path.Combine(home,Record().service);
+      using(var process=Process.Start(new ProcessStartInfo(Path.Combine(dir,"Codeex.exe"),background?"--background":"--pair"){
+        UseShellExecute=false,WorkingDirectory=dir
+      })) {}
+    }
+    internal void Install(bool steering,bool auto) {
+      Check(HasDesktop,"请先安装并登录 Windows 版 Codex。首次使用需要正常打开一次。");
+      Check(!Installed && !File.Exists(menu) && (!auto || !File.Exists(startup)),"已有 Codeex 或同名快捷方式，已保留原安装。");
+      Check(!steering || !HasOverride,"当前账户已有 CODEX_CLI_PATH。取消勾选实时追加后可以继续。");
+      Plain(home);
+      Directory.CreateDirectory(home);
+      var record=new InstallRecord{service="service-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"),package=Format,steering=steering,auto=auto};
+      var dir=Path.Combine(home,record.service);
+      var exe=Path.Combine(dir,"Codeex.exe");
+      var bridge=Path.Combine(dir,"Codeex.Bridge.exe");
+      var undo=new Stack<Action>();
+      Check(!Directory.Exists(dir),"请稍后重试。");
+      try {
+        progress("正在展开并校验 Windows 组件…");
+        undo.Push(()=>RemoveFiles(dir));
+        Extract(dir);
+        var node=Node(dir);
+        record.sha256=Digest(exe);
+        var originalVersion=Run(original,"--version",dir,home);
+        Check(Regex.IsMatch(originalVersion,@"\Acodex-cli [\w.-]+\z"),"无法验证本机 Codex，请先更新并打开一次。");
+        foreach(var pair in new Dictionary<string,string>{{"node.path",node},{"original-cli.txt",original}}) {
+          string p=Path.Combine(dir,pair.Key);
+          File.WriteAllText(p,pair.Value,new UTF8Encoding(false));
+          undo.Push(()=>File.Delete(p));
+        }
+        if(steering) Check(Run(bridge,"--version",dir,home)==originalVersion,"无法连接原版 Codex。请取消实时追加后重试。");
+        progress("正在设置本机连接，保留已有配对…");
+        PrivateFolder(Path.Combine(home,"data"));
+        var init=Run(node,"desktop/host.mjs init",dir,home);
+        Check(init=="initialized"||init=="preserved","未能初始化独立配对。请保留原数据。");
+        progress("正在向 Codex 注册本地插件并确认已启用…");
+        Plugin(dir,"add");
+        undo.Push(()=>Plugin(dir,"remove"));
+        MakeLink(menu,exe,"");
+        undo.Push(()=>File.Delete(menu));
+        if(auto) {MakeLink(startup,exe,"--background");undo.Push(()=>File.Delete(startup));}
+        if(steering) {
+          Check(!HasOverride,"安装期间 Codex 设置发生变化，请重试。");
+          setCli(bridge);
+          undo.Push(()=>{if(getCli()==bridge)setCli(null);});
+          Check(getCli()==bridge,"实时追加设置未生效。");
+        }
+        using(var stream=new StreamWriter(new FileStream(receipt,FileMode.CreateNew),new UTF8Encoding(false)))
+          stream.Write(json.Serialize(record));
+      } catch {
+        bool error=false;
+        while(undo.Count>0) try{undo.Pop()();} catch{error=true;}
+        if(error) throw new SetupError("安装未完成，部分设置未能自动还原。请检查 Codex 本地插件和开始菜单。");
+        throw;
+      }
+    }
+    internal void Remove() {
+      var r=Record();
+      Check(r.package==Format,"仅可移除本安装程序安装的版本。");
+      var dir=Path.Combine(home,r.service);
+      var bridge=Path.Combine(dir,"Codeex.Bridge.exe");
+      var exe=Path.Combine(dir,"Codeex.exe");
+      foreach(var pair in files) {
+        var file=SafePath(dir,pair.Key);
+        Check(File.Exists(file) && Digest(file)==pair.Value,"已安装的文件有变化，请使用安装该版本的原程序操作。");
+      }
+      foreach(var name in new[]{"Codeex","Codeex.Bridge"}) foreach(var p in Process.GetProcessesByName(name)) using(p) {
+        try {
+          if (!p.HasExited && String.Equals(Path.GetDirectoryName(p.MainModule.FileName),dir,StringComparison.OrdinalIgnoreCase))
+            throw new SetupError("请先结束任务，从托盘退出 Codeex 服务，并完全退出 Codex 后重试。");
+        } catch (InvalidOperationException) {}
+      }
+      progress("正在移除本地插件并还原启动设置…");
+      Plugin(dir,"remove");
+      if(r.steering && getCli()==bridge) setCli(null);
+      if(OwnLink(menu,exe,"")) File.Delete(menu);
+      if(r.auto && OwnLink(startup,exe,"--background")) File.Delete(startup);
+      foreach(var f in new[]{"node.path","original-cli.txt"}) File.Delete(SafePath(dir,f));
+      File.Delete(receipt);
+      RemoveFiles(dir);
+    }
+    internal void DeepSeek(bool restore) {
+      var dir=Path.Combine(Path.GetTempPath(),"Codeex-DSH-"+Guid.NewGuid().ToString("N"));
+      progress(restore?"正在核对备份和现有文件…":"正在核对 DeepSeek 手机插件版本和本机修改…");
+      try {
+        Extract(dir);
+        Check(Run(Node(dir),Tool+(restore?"restore":"install"),dir,dir)=="ok","DeepSeek 插件未确认完成。");
+      } finally {RemoveFiles(dir);}
+    }
+  }
+}

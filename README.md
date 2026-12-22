@@ -12,6 +12,8 @@
 
 ## 连接手机
 
+新电脑可从 [v1.0 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/v1.0)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/v1.0/Codeex-Windows-v1.0-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v1.0/README.md)。已有开发版安装的电脑继续使用原有维护入口。
+
 安装 [Codeex v1.0](https://github.com/rickrocki/Codeex-Updates/releases/tag/v1.0)（构建号 612）。默认简体中文，支持 ARM64，包名为 `app.codeex.mobile`。使用同一签名的旧版可直接覆盖安装，保留配对。请勿卸载旧版或清空数据。首次使用请扫描相应服务的二维码。
 
 | 想连接的服务 | 从哪里获取二维码 | 运行条件 |
@@ -69,6 +71,7 @@
 | 内容 | 入口 |
 | --- | --- |
 | 电脑安装、自启、备份、升级与回滚 | [电脑端维护手册](AIHUB-LOCAL.md) |
+| Windows 配套构建与隔离验收 | [安装包维护](docs/windows-distribution.md) |
 | 独立的 Codex 服务与 Windows 配对窗口 | [desktop](desktop) |
 | 会话目录、项目、历史和追加指令 | [lib/mobile/codex](lib/mobile/codex) |
 | 安卓界面、构建与签名 | [android/README.md](android/README.md) |

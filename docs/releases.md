@@ -4,14 +4,20 @@
 
 从旧版升级时，可直接下载 [Codeex 最新正式版](https://github.com/rickrocki/Codeex-Updates/releases/latest)的 APK，覆盖安装并保留配对。v1.0 起默认使用 `rickrocki/Codeex-Updates`，无需登录 GitHub。打开「设置 → 应用更新」即可检查。清空自定义地址后点「恢复默认并检查」即可切回默认仓库。若只需要手动检查，关闭「新版本提醒」后保存。
 
-源码位于私有仓库 `rickrocki/Codeex`。公开仓库 `rickrocki/Codeex-Updates` 使用单独的空提交历史，发布时只附加签名 APK 和 `codeex-update.json`。不得将源码分支、私有仓库的标签或源代码压缩包推到公开仓库。GitHub 自动生成的源码包对应公开空提交。
+源码位于私有仓库 `rickrocki/Codeex`。公开仓库 `rickrocki/Codeex-Updates` 使用单独的空提交历史。v1.0 的 Windows 安装程序和[公开使用说明](distribution/v1.0/README.md)与原有手机附件在同一 Release。不得将源码分支、私有仓库的标签或源代码压缩包推到公开仓库。GitHub 自动生成的源码包对应公开空提交。
 
 - 仅支持 GitHub Releases 标记为 Latest 的正式版。仅推送代码或新建标签不会触发更新。
 - 开启「新版本提醒」并允许通知。前台恢复时检查，成功检查后 10 分钟内不重复请求。后台每 30 分钟安排一次联网检查，具体执行时间由 Android 决定。没有外部推送服务，离线、系统省电和强制停止会延迟通知。可点「检查更新」立即查询。
 - 点击通知查看版本、大小与说明。下载后核对 SHA-256、包名、版本号和当前应用的签名，再交给系统安装。第一次安装时，系统可能要求允许 Codeex 发起安装，返回后再点下载。已有配对和设置随同签名覆盖安装保留。
 - 关闭提醒可只用手动检查。清空仓库并保存可取消后台任务。更新源为空时不会请求 GitHub。这一功能仅更新安卓应用，电脑插件和服务继续本机维护。
 
-## 发布一个版本
+## Windows 配套和安卓发布边界
+
+Windows 配套构建及隔离验收见 [Windows 安装包维护](windows-distribution.md)。发布说明和附件应提供 Codex 与 DeepSeek 各自的安装及扫码路径。Windows 版单独维护，更新 Windows 或说明文件时无需改动手机更新清单。
+
+截至 2026 年 12 月 22 日，安卓客户端改版再分发许可尚待核实。[移动客户端服务条款](https://ai-hub.wnluo.com/terms)对客户端和开源电脑插件分别规定。保留既有 v1.0 安卓附件，不追加副本。电脑插件的 MIT 许可及学习用途声明均不替代移动客户端的分发许可。以下是安卓构建及取得相应授权后的发布流程。
+
+## 构建安卓版本
 
 在有正式签名的电脑运行。构建依赖见 [安卓手册](../android/README.md)。下例使用下一个构建号。保持同一签名和包名，每次发布递增构建号。每个版本单独建一个输出目录。
 
@@ -26,7 +32,7 @@ python -B android/release_feed.py $apk --notes '本次更新说明'
 if ($LASTEXITCODE) { throw 'Manifest failed' }
 ```
 
-在 `rickrocki/Codeex-Updates` 新建 GitHub Release 草稿，标签和名称使用实际版本号，例如 `v1.1`。从公开仓库自己的空白 main 分支打标签。上传以下两项，核对后一起发布为最新正式版。保留附件文件名。
+已具备安卓分发授权时，在 `rickrocki/Codeex-Updates` 新建 GitHub Release 草稿，标签和名称使用实际版本号，例如 `v1.1`。从公开仓库自己的空白 main 分支打标签。核对 Windows 配套、说明和以下两项手机更新文件，再一起发布。保留清单指定的附件名。
 
 | 附件 | 作用 |
 | --- | --- |

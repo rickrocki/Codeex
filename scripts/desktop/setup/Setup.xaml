@@ -1,0 +1,78 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Codeex · Windows 安装" SizeToContent="Height" Width="580" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="14"
+        Background="#F5F7FC" Foreground="#162341" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <Style TargetType="TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#EAF0FA"/><Setter Property="Foreground" Value="#29427A"/>
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="16,8"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Box" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="8">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Opacity" Value=".84"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Box" Property="Opacity" Value=".7"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value=".55"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="CornerRadius" Value="14"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="BorderBrush" Value="#E0E6F4"/><Setter Property="Background" Value="White"/><Setter Property="Padding" Value="20,16"/>
+    </Style>
+    <Style x:Key="Hint" TargetType="TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Foreground" Value="#56657F"/><Setter Property="FontSize" Value="13"/>
+      <Setter Property="LineHeight" Value="21"/>
+    </Style>
+  </Window.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel x:Name="Body" Margin="26,22,26,20">
+      <Grid Margin="0,0,0,20">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Image x:Name="Logo" Width="52" Height="52" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
+          <TextBlock Text="Codeex" FontWeight="Bold" FontFamily="Segoe UI" FontSize="26"/>
+          <TextBlock Text="在手机上继续电脑里的对话" Style="{StaticResource Hint}"/>
+        </StackPanel>
+        <TextBlock Grid.Column="2" Text="v1.0   /   Windows x64" FontFamily="Segoe UI" FontSize="13" Foreground="#637492" VerticalAlignment="Center"/>
+      </Grid>
+      <StackPanel x:Name="Actions">
+        <Border Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Text="Codex" FontSize="19" FontWeight="SemiBold"/>
+            <TextBlock x:Name="CodexHint" Margin="0,6,0,10" Style="{StaticResource Hint}" Text="安装本地插件和连接服务。手机和电脑在同一网络时可以直接扫码。"/>
+            <StackPanel x:Name="Options">
+              <CheckBox x:Name="Steer" Content="允许从手机向电脑进行中的任务追加指令" IsChecked="True" VerticalContentAlignment="Center"/>
+              <TextBlock x:Name="SteerHint" Margin="20,3,0,9" Style="{StaticResource Hint}" Text="设置当前用户的 CODEX_CLI_PATH，由转发器调用原版 Codex。"/>
+              <CheckBox x:Name="Auto" Content="登录 Windows 后自动启动连接服务" IsChecked="True" VerticalContentAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,16,0,1">
+              <Button x:Name="Primary" Background="#3551B0" Foreground="White" Content="安装 Codex 配套"/>
+              <Button x:Name="Remove" Visibility="Collapsed" Content="移除配套" Margin="10,0,0,0"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+          <StackPanel>
+            <TextBlock Text="DeepSeek Harness" FontSize="18" FontWeight="SemiBold"/>
+            <TextBlock Style="{StaticResource Hint}" Margin="0,5,0,12" Text="可选。需要桌面版手机插件 0.5.209。请先退出 DeepSeek Harness，安装时会备份原插件并关闭该插件的上游自动更新。"/>
+            <StackPanel Orientation="Horizontal">
+              <Button x:Name="Deep" Content="安装 DeepSeek 配套"/>
+              <Button x:Name="Restore" Background="Transparent" Margin="6,0,0,0" Content="还原原插件"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <ProgressBar x:Name="Busy" Visibility="Collapsed" Height="4" Margin="0,15,0,0" Foreground="#3551B0"/>
+      <TextBlock x:Name="Note" Style="{StaticResource Hint}" Margin="2,14,2,0" Text="两个服务分别扫码，按需安装。只给自己的手机配对，二维码请勿转发。"/>
+    </StackPanel>
+  </ScrollViewer>
+</Window>

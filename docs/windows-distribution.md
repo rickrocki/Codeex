@@ -1,0 +1,38 @@
+# Windows 配套发布与维护
+
+面向朋友的操作说明在 [v1.0 README](distribution/v1.0/README.md)。Windows 安装程序包含独立 Codex 服务、本地插件、可选的同账户转发器，以及对已安装的 DeepSeek Harness 手机插件 0.5.209 的适配。手机端不包含在 Windows EXE 内。
+
+## 构建
+
+从私有工程根目录在 64 位 Windows 上构建。使用 Windows PowerShell 5.1、.NET Framework 4.8 编译器、Git、Python 3.12 以上、官方签名的 Node.js 24.18.0 x64、npm、pnpm 和 Windows 自带 tar。首次在源码库执行 `pnpm install --frozen-lockfile --ignore-scripts`。锁文件中 npm 依赖的许可与版本也需要复核。
+
+```powershell
+$ErrorActionPreference = 'Stop'
+$kit = Join-Path $env:TEMP ('codeex-package-' + [guid]::NewGuid().ToString('N'))
+$tools = Join-Path $kit 'tools'
+[void][IO.Directory]::CreateDirectory($tools)
+npm install --prefix $tools --ignore-scripts --no-audit --no-fund --no-save esbuild@0.25.10
+if ($LASTEXITCODE) { throw 'Cannot prepare esbuild' }
+Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/nodejs/node/v24.18.0/LICENSE' -OutFile "$kit\Node-LICENSE.txt"
+Invoke-WebRequest -UseBasicParsing -Uri 'https://registry.npmjs.org/dsh-mobile-plugin/-/dsh-mobile-plugin-0.5.209.tgz' -OutFile "$kit\dsh-baseline.tgz"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/desktop/setup/Build-Windows.ps1 -Inputs $kit -Work "$kit\build"
+if ($LASTEXITCODE) { throw 'Build failed' }
+powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File scripts/desktop/setup/Test-Windows.ps1 -Build "$kit\build" -Sandbox "$kit\sandbox"
+if ($LASTEXITCODE) { throw 'Installation tests failed' }
+```
+
+交付文件为 `$kit\build\Codeex-Windows-v1.0-x64.exe`。构建中的 `payload`、包索引、原插件、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及 npm 基线的 SHA-512。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
+
+## 运行边界
+
+- Codex 运行时使用随附 Node 和已编译的程序模块。调用当前用户已安装的 Codex CLI 注册本地市场并复核插件状态，保留实际市场目录。转发器只在用户勾选且未检测到已有覆盖设置时设置当前账户的 `CODEX_CLI_PATH`。旧版源代码安装不会被本安装程序就地覆盖。
+- 新安装只开启局域网，程序在目标电脑生成本机身份。卸载只移除本安装程序登记的插件、快捷方式、启动设置和匹配的程序文件，保留本地数据目录。卸载前请从托盘退出服务并正常退出 Codex。保留对应版本的安装程序供移除时核对。
+- DeepSeek 适配在现有 0.5.209 桌面 profile 上核验模块摘要，重用既有依赖，安装编译后的适配模块和本地依赖引用。原文件及更新偏好备份在该用户 DSH 主目录的 `backups/codeex-mobile`。恢复前再核对本地文件和备份摘要。非匹配的版本、已有本地适配或外部改动需要另行核实。
+- Windows 应用没有发布者签名，不应要求下载者关闭安全功能。第三方模块、运行时和上游电脑插件的许可随程序保留。二进制和编译后的插件可被分析，必须从输入中排除签名材料、账号、中继、身份和会话。不要依赖代码编译来保护秘密。
+
+## 发布核验
+
+1. 使用空白 Codex 主目录和独立桌面插件副本执行安装测试。测试过程会短暂启动测试服务和扫码面板，不使用真实设备配对。检查界面、状态、二维码、即时追加、文件预览、权限及还原。
+2. 私有源代码库维护构建器。公开 v1.0 的变更范围为 Windows EXE、`README.md` 和发布正文。原安卓附件保持不动，不在其他附件中复制 APK。安卓再分发注意事项见[发布流程](releases.md)。
+3. 核对 EXE 内嵌清单及每个文件摘要，确认无用户目录、个人中继、凭据、测试资料、项目源码包或源映射。核对 README 的链接和最终二进制摘要。只把审核过的 EXE 和公开 README 上传至 Release。
+4. 核对 GitHub 附件名、文件大小和摘要，使用无登录凭据的下载链接回读。原安卓附件应保持原编号和摘要。保持私有仓库的源码、公开仓库的空树和已发布标签相互独立。
