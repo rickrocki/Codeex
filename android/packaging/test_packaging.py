@@ -18,6 +18,21 @@ import icons
 
 
 class TestPackage(unittest.TestCase):
+    def test_unsigned_forbids_signing_options(self):
+        for field in ("test_key", "init_key", "keystore"):
+            opts = Namespace(unsigned=True, test_key=False, init_key=False, keystore=None)
+            setattr(opts, field, True)
+            with self.assertRaisesRegex(ValueError, "Unsigned builds"):
+                build.build(opts)
+
+    def test_unsigned_not_publishable(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("release_feed", Path(__file__).resolve().parents[1] / "release_feed.py")
+        feed = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(feed)
+        with self.assertRaisesRegex(ValueError, "Unsigned builds"):
+            feed.metadata(None, {"signed": [], "certificateSha256": None, "testCertificate": False}, "")
+
     def test_identity(self):
         self.assertNotEqual(v.BASE_PACKAGE, v.PACKAGE)
         self.assertEqual(v.version_name(604), "0.5.183-codeex.1")

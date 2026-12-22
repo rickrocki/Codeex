@@ -150,14 +150,17 @@ def signing_key(options, work):
     return path, dpapi(context.read_bytes(), False).decode()
 
 
-def verify_apk(path, tools, hashes, build):
+def verify_apk(path, tools, hashes, build, *, unsigned=False):
     aapt, align, signer = tools
     run(align, "-c", "-P", "16", "4", path)
-    signature = run(java_tool("java"), "-jar", signer, "verify", "--verbose", "--print-certs", path)
-    v.require(all(re.search(fr"Verified using v{i} scheme .*: true", signature) for i in (2, 3)),
-              "Expected APK v2 and v3 signatures")
-    certificate = re.search(r"(?:Signer #1|V3\.0 Signer:) certificate SHA-256 digest: ([0-9a-fA-F]{64})", signature)
-    v.require(certificate and "Number of signers: 1" in signature, "Unexpected APK certificate")
+    fingerprint = None
+    if not unsigned:
+        signature = run(java_tool("java"), "-jar", signer, "verify", "--verbose", "--print-certs", path)
+        v.require(all(re.search(fr"Verified using v{i} scheme .*: true", signature) for i in (2, 3)),
+                  "Expected APK v2 and v3 signatures")
+        certificate = re.search(r"(?:Signer #1|V3\.0 Signer:) certificate SHA-256 digest: ([0-9a-fA-F]{64})", signature)
+        v.require(certificate and "Number of signers: 1" in signature, "Unexpected APK certificate")
+        fingerprint = certificate[1].lower()
     report = run(aapt, "dump", "badging", path)
     for marker in (f"package: name='{v.PACKAGE}' versionCode='{build}' versionName='{v.version_name(build)}'",
                    f"application-label:'{v.NAME}'", f"launchable-activity: name='{v.BASE_PACKAGE}.MainActivity'",
@@ -174,7 +177,7 @@ def verify_apk(path, tools, hashes, build):
         "name": v.NAME, "packageId": v.PACKAGE, "versionName": v.version_name(build), "versionCode": build,
         "minSdk": 24, "targetSdk": 37, "abi": "arm64-v8a", "launchActivity": v.BASE_PACKAGE + ".MainActivity",
         "baseSha256": v.BASE_DIGEST, "bundleSha256": hashes[v.BUNDLE], "apkSha256": v.file_digest(path),
-        "certificateSha256": certificate.group(1).lower(), "signed": ["v2", "v3"], "zipAligned": True,
+        "certificateSha256": fingerprint, "signed": [] if unsigned else ["v2", "v3"], "zipAligned": True,
         "launcherIcons": {"normalAndRoundDensities": 5, "adaptive": True, "monochrome": True},
         "brandingIcons": {"dayAndNightSplashDensities": 5, "notificationDensities": 5, "inAppLogos": 2},
         "payloadEntries": len(hashes), "caseSensitiveEntriesPreserved": collisions,
@@ -182,6 +185,9 @@ def verify_apk(path, tools, hashes, build):
 
 
 def build(opts):
+    no_sign = getattr(opts, "unsigned", False)
+    v.require(not no_sign or not (opts.keystore or opts.test_key or opts.init_key),
+              "Unsigned builds cannot take signing options")
     base = opts.base.resolve(strict=True)
     bundle = opts.bundle.resolve(strict=True)
     v.require(v.file_digest(base) == v.BASE_DIGEST, "Expected the original AI-HUB 0.5.183 build 603 APK.")
@@ -208,20 +214,23 @@ def build(opts):
             update_dex = updates.compile_dex(run, java_tool, opts.android_jar, aapt, work)
         hashes = v.make_variant(base, data, unsigned, opts.build, icon_files, update_dex)
         run(align, "-P", "16", "4", unsigned, aligned)
-        path, password = signing_key(opts, work)
-        run(java_tool("java"), "-jar", signer, "sign", "--ks", path, "--ks-key-alias", opts.alias,
-            "--ks-pass", "env:" + PASS_VAR, "--key-pass", "env:" + PASS_VAR,
-            "--v1-signing-enabled", "false", "--v2-signing-enabled", "true", "--v3-signing-enabled", "true",
-            "--v4-signing-enabled", "false", "--out", signed, aligned, password=password)
-        report = verify_apk(signed, tools, hashes, opts.build)
+        result = aligned
+        if not no_sign:
+            path, password = signing_key(opts, work)
+            run(java_tool("java"), "-jar", signer, "sign", "--ks", path, "--ks-key-alias", opts.alias,
+                "--ks-pass", "env:" + PASS_VAR, "--key-pass", "env:" + PASS_VAR,
+                "--v1-signing-enabled", "false", "--v2-signing-enabled", "true", "--v3-signing-enabled", "true",
+                "--v4-signing-enabled", "false", "--out", signed, aligned, password=password)
+            result = signed
+        report = verify_apk(result, tools, hashes, opts.build, unsigned=no_sign)
         if update_dex:
-            tree = run(aapt, "dump", "xmltree", "--file", v.MANIFEST, signed)
+            tree = run(aapt, "dump", "xmltree", "--file", v.MANIFEST, result)
             for entry in ("UpdatesActivity", "UpdateProvider", "UpdateJob"):
                 v.require(updates.NAMESPACE + entry in tree, "Missing update component")
             v.require(updates.ACTION in tree and updates.AUTHORITY in tree, "Missing settings route")
             report["updates"] = {"channel": "github-releases", "dexSha256": v.digest(update_dex)}
         report["testCertificate"] = opts.test_key
-        if not opts.keystore and not opts.test_key:
+        if not no_sign and not opts.keystore and not opts.test_key:
             pin = SIGNING_DIR / "certificate.sha256"
             if pin.exists():
                 v.require(pin.read_text(encoding="ascii").strip() == report["certificateSha256"],
@@ -229,7 +238,7 @@ def build(opts):
             else:
                 with pin.open("x", encoding="ascii") as f:
                     f.write(report["certificateSha256"] + "\n")
-        with signed.open("rb") as src, output.open("xb") as dst:
+        with result.open("rb") as src, output.open("xb") as dst:
             shutil.copyfileobj(src, dst)
         v.require(v.file_digest(output) == report["apkSha256"], "Output copy failed hash verification")
         if opts.report:
@@ -254,6 +263,7 @@ def main():
     auth.add_argument("--keystore", type=Path, help="Use an external keystore with CODEEX_SIGNING_PASSWORD")
     auth.add_argument("--init-key", action="store_true", help="Initialize the local signing folder only if absent")
     auth.add_argument("--test-key", action="store_true", help="Use a disposable signing key for a smoke build only")
+    auth.add_argument("--unsigned", action="store_true", help="Only prepare an aligned unsigned build")
     parser.add_argument("--alias", default=ALIAS)
     opts = parser.parse_args()
     v.require(opts.alias == ALIAS or opts.keystore, "--alias applies only to an external keystore")

@@ -13,6 +13,8 @@ import variant
 
 
 def metadata(apk, report, notes):
+    variant.require(report.get("signed") == ["v2", "v3"] and report.get("certificateSha256"),
+                    "Unsigned builds are not valid release assets")
     variant.require(not report.get("testCertificate", True), "Do not publish a test certificate")
     variant.require(report.get("packageId") == variant.PACKAGE, "Invalid package")
     variant.require(report.get("versionName") == variant.version_name(report["versionCode"]), "Invalid version")

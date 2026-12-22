@@ -4,7 +4,7 @@
 
 从旧版升级时，可直接下载 [Codeex 最新正式版](https://github.com/rickrocki/Codeex-Updates/releases/latest)的 APK，覆盖安装并保留配对。v1.0 起默认使用 `rickrocki/Codeex-Updates`，无需登录 GitHub。打开「设置 → 应用更新」即可检查。清空自定义地址后点「恢复默认并检查」即可切回默认仓库。若只需要手动检查，关闭「新版本提醒」后保存。
 
-[源码仓库](https://github.com/rickrocki/Codeex) 公开接受 Pull Request。独立更新仓库 `rickrocki/Codeex-Updates` 使用单独的空提交历史。v1.0 的 Windows 安装程序和[公开使用说明](distribution/v1.0/README.md)与原有手机附件在同一 Release。代码提交和 PR 统一放在源码仓库。更新仓库的自动源码包对应空提交，完整维护代码请从源码仓库的 main 分支获取。
+[源码仓库](https://github.com/rickrocki/Codeex) 公开接受 Pull Request。[更新仓库](https://github.com/rickrocki/Codeex-Updates) 独立维护发布流程。v1.0 的 Windows 安装程序和[公开使用说明](distribution/v1.0/README.md)与原有手机附件在同一 Release。客户端代码和 PR 放在源码仓库。更新仓库的自动源码包仅对应发布工具所在的提交。
 
 - 仅支持 GitHub Releases 标记为 Latest 的正式版。仅推送代码或新建标签不会触发更新。
 - 开启「新版本提醒」并允许通知。前台恢复时检查，成功检查后 10 分钟内不重复请求。后台每 30 分钟安排一次联网检查，具体执行时间由 Android 决定。没有外部推送服务，离线、系统省电和强制停止会延迟通知。可点「检查更新」立即查询。
@@ -17,7 +17,14 @@ Windows 配套构建及隔离验收见 [Windows 安装包维护](windows-distrib
 
 截至 2026 年 12 月 22 日，安卓客户端改版再分发许可尚待核实。[移动客户端服务条款](https://ai-hub.wnluo.com/terms)对客户端和开源电脑插件分别规定。保留既有 v1.0 安卓附件，不追加副本。电脑插件的 MIT 许可及学习用途声明均不替代移动客户端的分发许可。以下是安卓构建及取得相应授权后的发布流程。
 
-## 构建安卓版本
+## 维护者从 GitHub 发布
+
+1. 合并并复核源码仓库 `main` 的改动，复制完整提交 SHA。打开更新仓库的 [Android 工作流](https://github.com/rickrocki/Codeex-Updates/actions/workflows/android.yml)，选 `main` 和默认的 `check`，先检查下一版。检查不调用签名密钥、不上传安装包，也不发布。
+2. 确认分发授权和变更内容后，重新选择 `Run workflow`，改为 `release`，填入已核对的源码 SHA 和公开更新说明，勾选分发确认。系统根据当前 Latest 自动递增构建号，612 对应 v1.0，613 对应 v1.1。无需手工改版本常量。
+3. 在本次运行的摘要中核对源码提交、版本、构建号和待签包摘要。进入 `Review deployments`，勾选 `codeex-signing` 并批准。两名授权维护者中的任一人可独立操作。不要批准非预期的运行。
+4. 检查发布结果和手机「设置 → 应用更新」。发布流程拒绝覆盖旧标签。若留下草稿，先核实原因及附件，避免重复上传。详情见[发布手册](https://github.com/rickrocki/Codeex-Updates#readme)。
+
+## 本地构建安卓版本
 
 在有正式签名的电脑运行。构建依赖见 [安卓手册](../android/README.md)。下例使用下一个构建号。保持同一签名和包名，每次发布递增构建号。每个版本单独建一个输出目录。
 
@@ -32,7 +39,7 @@ python -B android/release_feed.py $apk --notes '本次更新说明'
 if ($LASTEXITCODE) { throw 'Manifest failed' }
 ```
 
-已具备安卓分发授权时，在 `rickrocki/Codeex-Updates` 新建 GitHub Release 草稿，标签和名称使用实际版本号，例如 `v1.1`。从公开仓库自己的空白 main 分支打标签。核对 Windows 配套、说明和以下两项手机更新文件，再一起发布。保留清单指定的附件名。
+本地仅检查构建时，在构建命令中加 `--unsigned`，跳过清单生成。该模式不会初始化、读取或写入签名目录中的密钥，输出不可直接安装或发布。正式更新优先使用受保护的 GitHub 工作流。授权分发时核对 Windows 配套、说明和以下两项手机更新文件。保留清单指定的附件名。
 
 | 附件 | 作用 |
 | --- | --- |

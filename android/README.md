@@ -4,6 +4,8 @@
 
 ## 构建
 
+维护者请先阅读[受保护的发布流程](../docs/releases.md)。GitHub 在独立的构建任务中传入 `--build` 与 `--unsigned`。本地只需检查编译时也可使用 `--unsigned`，它与所有签名选项互斥，未签名产物不能用于手机更新。
+
 1. 安装 Node.js、Python 3.11 以上版本、JDK、Android SDK Platform 33 至 37 之一和 Build Tools 37.0.0。更新页面调用 Android API，需要完整 `android.jar` 和 `lib/d8.jar`。依赖与签名细节见 [打包手册](packaging/README.md)。
 2. 将自己持有的 AI-HUB 0.5.183（603）原包留在仓库外。默认维护示例使用 Windows 当前用户的本地应用数据目录。输入文件的 SHA-256 应为 `cf8d4ee06335ea65262e3f28d79d339c4b4a9c5ce4bed6d4c4bab13700a0e1d1`。
 3. 在仓库根目录执行以下命令。输出路径不得与已有文件重名。首次在全新环境创建独立签名时才为正式构建增加 `--init-key`。已有用户必须使用同一签名才能覆盖更新。
@@ -17,7 +19,7 @@ $apk = Join-Path $out "Codeex-v1.1.apk"
 python -B android/build_codeex.py --base $base --build $next --output $apk --fetch-tools
 ```
 
-`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。当前构建号为 612，对应 `v1.0`。以上示例使用下一个构建号。复建本版时使用 612 和一个新输出路径。递增构建号时同步更新 `patch_ui.py` 中的 `RELEASE_BUILD` 和核验记录。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 612 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `patch_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
 
 ## 会话文件
 

@@ -91,6 +91,8 @@ def main():
     group.add_argument("--init-key", action="store_true")
     group.add_argument("--keystore", type=Path)
     group.add_argument("--test-key", action="store_true")
+    group.add_argument("--unsigned", action="store_true",
+                       help="Produce an aligned APK without opening a signing store (for isolated CI builds)")
     parser.add_argument("--alias", default="codeex")
     parser.add_argument("--verify-ui-only", action="store_true")
     opts = parser.parse_args()
@@ -116,7 +118,7 @@ def main():
         result["ui"] = details
         result["ui"]["verifiedFunctions"] = count
         opts.report.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-        print(f"Codeex {result['versionName']} · {opts.output.name}")
+        print(f"Codeex {result['versionName']} · {opts.output.name}" + (" · unsigned" if opts.unsigned else ""))
         print(f"SHA-256 {result['apkSha256']}")
 
 
