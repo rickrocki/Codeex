@@ -1,5 +1,5 @@
-// Windows CLI entry point for AIHub. The original app-server remains the sole
-// owner of Desktop turns. No network listeners, persisted prompts or CLI patches.
+// Windows CLI entry point for Codeex. The original app-server remains the
+// only writer. No TCP listeners, persisted prompts or CLI patches.
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -29,7 +29,7 @@ internal static class AIHubCodex
     static readonly ConcurrentDictionary<string,long> Writes = new ConcurrentDictionary<string,long>();
     static readonly Dictionary<string,string> Receipts = new Dictionary<string,string>();
     static readonly Queue<string> Recent = new Queue<string>();
-    static StreamWriter server;
+    static TextWriter server;
 
     static JavaScriptSerializer Json()
     {
@@ -91,6 +91,27 @@ internal static class AIHubCodex
         return true;
     }
 
+    // Never merge custom profiles, startup/auth flows, remote transports or
+    // caller-specific permission overrides into the standard Desktop session.
+    static bool CanShare(string[] args)
+    {
+        for (int i = 0; i < args.Length; i++) {
+            string arg = args[i];
+            if (arg == "app-server" || arg == "--analytics-default-enabled" || arg == "--stdio" ||
+                arg == "--listen=stdio://") continue;
+            if (arg == "--listen" && i + 1 < args.Length && args[++i] == "stdio://") continue;
+            if (arg == "-c" || arg == "--config") {
+                if (++i == args.Length) return false;
+                arg = args[i];
+            } else if (arg.StartsWith("--config=", StringComparison.Ordinal)) arg = arg.Substring(9);
+            else return false;
+            if (arg != "features.code_mode_host=true" &&
+                arg != "plugins.codex-app-tools@openai-bundled.mcp_servers.codex_app.enabled=true" &&
+                arg != "analytics.enabled=false" && arg != "feedback.enabled=false") return false;
+        }
+        return true;
+    }
+
     static void ForwardDesktopInput()
     {
         try {
@@ -112,6 +133,7 @@ internal static class AIHubCodex
             }
         } catch (IOException) { }
         catch (ObjectDisposedException) { }
+        catch (InvalidOperationException) { }
         finally { try { lock (WriteLock) server.Close(); } catch (IOException) { } }
     }
 
@@ -349,7 +371,7 @@ internal static class AIHubCodex
         viewer = null;
         string op = Field(message, "op");
         if (op == "status") {
-            lock (Progress) return new { ok = true, protocol = 1, resumeIdle = true,
+            lock (Progress) return new { ok = true, protocol = 1, resumeIdle = true, shared = server is SharedAppServer,
                 turns = new Dictionary<string,string>(Turns),
                 progress = Progress.ToDictionary(pair => pair.Key, pair => pair.Value.Last()) };
         }
@@ -501,17 +523,61 @@ internal static class AIHubCodex
         } catch { /* Keep the normal CLI working if local integration is unavailable. */ }
     }
 
-    static int Run(string[] args)
+    static ProcessStartInfo ServerInfo(string cli, string[] args, bool redirect)
     {
-        string cli = RealCli();
-        bool desktop = IsDesktopServer(args);
         var info = new ProcessStartInfo(cli, String.Join(" ", args.Select(Quote))) {
-            UseShellExecute = false, CreateNoWindow = desktop, RedirectStandardInput = desktop,
-            RedirectStandardOutput = desktop
+            UseShellExecute = false, CreateNoWindow = redirect, RedirectStandardInput = redirect,
+            RedirectStandardOutput = redirect
         };
+        info.EnvironmentVariables.Remove("CODEEX_SHARED_CLI");
+        if (redirect) {
+            info.EnvironmentVariables.Remove("CODEEX_HOME");
+            info.EnvironmentVariables.Remove("DEVICE_CREDENTIALS_FILE");
+        }
         info.EnvironmentVariables["CODEX_CLI_PATH"] = cli;
         if (info.EnvironmentVariables.ContainsKey("CODEX_APP_RUNTIME_CLI_PATH"))
             info.EnvironmentVariables["CODEX_APP_RUNTIME_CLI_PATH"] = cli;
+        return info;
+    }
+
+    static int Shared(SharedAppServer shared, bool desktop)
+    {
+        using (shared) {
+            server = shared;
+            new Thread(ForwardDesktopInput) { IsBackground = true }.Start();
+            if (desktop) new Thread(Listen) { IsBackground = true }.Start();
+            var output = new StreamWriter(Console.OpenStandardOutput(), Utf8, 65536) { AutoFlush = true, NewLine = "\n" };
+            try {
+                string line;
+                while ((line = shared.ReadLine()) != null)
+                    if (!desktop || !IsPrivateReply(line)) output.WriteLine(line);
+            } catch (IOException) { }
+            catch (ObjectDisposedException) { }
+            catch (System.Net.WebSockets.WebSocketException) { }
+            return 0;
+        }
+    }
+
+    static int Run(string[] args)
+    {
+        string cli = RealCli();
+        bool mobile = args.Length == 1 && args[0] == "--codeex-mobile";
+        bool desktop = IsDesktopServer(args);
+        if (mobile || (desktop && CanShare(args))) {
+            string home = Environment.GetEnvironmentVariable("CODEX_HOME");
+            if (String.IsNullOrEmpty(home)) home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".codex");
+            var sharedArgs = mobile ? new[] { "app-server" } : args;
+            SharedAppServer connection = null;
+            try {
+                connection = SharedAppServer.Open(home, a => ServerInfo(cli, a, true), sharedArgs);
+            } catch (Exception e) {
+                Console.Error.WriteLine("Codeex shared client unavailable: " + e.GetType().Name);
+                if (mobile) return 1;
+            }
+            // Never retry a transport after handing it any client input.
+            if (connection != null) return Shared(connection, desktop);
+        }
+        var info = ServerInfo(cli, args, desktop);
         using (var child = Process.Start(info)) {
             if (desktop) {
                 server = new StreamWriter(child.StandardInput.BaseStream, Utf8, 65536) { AutoFlush = true, NewLine = "\n" };

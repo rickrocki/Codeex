@@ -6,6 +6,10 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $env:LOCALAPPDATA 'AIHub\CodexBridge'
 $source = Join-Path $PSScriptRoot 'AIHubCodex.cs'
+$sharedSource = Join-Path $PSScriptRoot 'SharedAppServer.cs'
+$installation = Join-Path $PSScriptRoot 'Installation.cs'
+if (!(Test-Path -LiteralPath $installation)) { $installation = Join-Path $PSScriptRoot '..\..\desktop\Installation.cs' }
+if (!('Codeex.Installation' -as [type])) { Add-Type -Path $installation }
 $key = 'CODEX_CLI_PATH'
 $receipt = Join-Path $root 'installed.json'
 $current = [Environment]::GetEnvironmentVariable($key, 'User')
@@ -18,8 +22,10 @@ function Get-AIHubDigest([string]$File) {
 function Test-CodeexBridgeBuild($Build) {
   if (!$Build -or !$Build.path -or !$Build.digest) { return $false }
   $dir = Split-Path -Parent $Build.path
-  if ((Split-Path -Parent $dir) -ne $root -or (Split-Path -Leaf $dir) -notmatch '^build-[a-f0-9]{12}(-[a-f0-9]{8})?$' -or
+  if ((Split-Path -Leaf $dir) -notmatch '^build-[a-f0-9]{12}(-[a-f0-9]{8})?$' -or
       (Split-Path -Leaf $Build.path) -ne 'AIHubCodex.exe' -or !(Test-Path -LiteralPath $Build.path -PathType Leaf)) { return $false }
+  $local = Join-Path (Join-Path $root (Split-Path -Leaf $dir)) 'AIHubCodex.exe'
+  if (![Codeex.Installation]::SameFile($local, $Build.path)) { return $false }
   foreach ($item in $root,$dir,$Build.path) {
     if ((Get-Item -LiteralPath $item).Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
   }
@@ -77,7 +83,10 @@ if ($Action -in 'Update','Rollback') {
   }
 }
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-$hash = Get-AIHubDigest $source
+$parts=(Get-AIHubDigest $source)+(Get-AIHubDigest $sharedSource)
+$sha=[Security.Cryptography.SHA256]::Create()
+try { $hash=[BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($parts))).Replace('-','') }
+finally { $sha.Dispose() }
 if ($Action -eq 'Update' -and $existing.sourceHash -eq $hash) { Write-Output 'Already current.'; return }
 if ($Action -eq 'Build') {
   if (!$OutputFolder -or ![IO.Path]::IsPathRooted($OutputFolder)) { throw 'An absolute build folder is required.' }
@@ -97,19 +106,24 @@ $version = & $original --version
 if ($LASTEXITCODE -ne 0 -or $version -notmatch '^codex-cli [\w.-]+$') { throw 'Invalid original Codex version.' }
 [void][IO.Directory]::CreateDirectory($target)
 $exe = Join-Path $target 'AIHubCodex.exe'
-& $compiler /nologo /target:exe /optimize+ /platform:anycpu /reference:System.Web.Extensions.dll "/out:$exe" $source
+& $compiler /nologo /target:exe /optimize+ /platform:anycpu /reference:System.Web.Extensions.dll "/out:$exe" $source $sharedSource
 if ($LASTEXITCODE -ne 0) { throw 'Launcher build failed.' }
 [IO.File]::WriteAllText((Join-Path $target 'original-cli.txt'), $original)
 [IO.File]::Copy($source, (Join-Path $target 'AIHubCodex.cs'))
+[IO.File]::Copy($sharedSource, (Join-Path $target 'SharedAppServer.cs'))
+[IO.File]::Copy([IO.Path]::GetFullPath($installation), (Join-Path $target 'Installation.cs'))
 [IO.File]::Copy($PSCommandPath, (Join-Path $target 'Install-AIHubCodex.ps1'))
 $actual = & $exe --version
 if ($LASTEXITCODE -ne 0 -or $actual -ne $version) { throw 'CLI passthrough check failed.' }
 if ($Action -eq 'Build') { Write-Output $exe; return }
 $env:AIHUB_LAUNCHER_TEST = $exe
 try {
-  & node --test (Join-Path $sourceRoot 'test\codex-desktop.test.cjs')
+  & node --test (Join-Path $sourceRoot 'test\codex-desktop.test.cjs') (Join-Path $sourceRoot 'test\codex-shared.test.cjs')
   if ($LASTEXITCODE -ne 0) { throw 'Desktop integration check failed. No preference changed.' }
 } finally { [Environment]::SetEnvironmentVariable('AIHUB_LAUNCHER_TEST', $null, 'Process') }
+# Explorer and a packaged Desktop may resolve LocalAppData differently.
+# Pin the verified physical build so the tray can also find it at sign-in.
+$exe = [Codeex.Installation]::PhysicalFile($exe)
 $record = [ordered]@{previous=$null; path=$exe; version=$version; sourceHash=$hash; digest=(Get-AIHubDigest $exe)}
 if ($Action -eq 'Update') { Set-CodeexBridgeVersion $record; return }
 if ([Environment]::GetEnvironmentVariable($key, 'User')) { throw 'Another CLI was selected during installation.' }

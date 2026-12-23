@@ -1,0 +1,310 @@
+'use strict';
+
+// Real Windows launchers + the installed Codex, with isolated state and a
+// loopback-only fake model. No personal history, API key or phone is used.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const http = require('node:http');
+const path = require('node:path');
+const { once } = require('node:events');
+const { setTimeout: delay } = require('node:timers/promises');
+const { CodexClient } = require('../lib/mobile/codex/client.js');
+const { Desktop } = require('../lib/mobile/codex/desktop.js');
+const { installCodex } = require('../lib/mobile/codex/runtime.js');
+const { runtimeOf, WORKSPACE } = require('../lib/mobile/codex/registry.js');
+const { callSessions } = require('../lib/mobile/rpc.js');
+const { Streams } = require('../lib/mobile/codex/streams.js');
+
+const launcher = process.env.AIHUB_LAUNCHER_TEST;
+const windows = { skip: process.platform !== 'win32' || !launcher, timeout: 90000 };
+
+test('An interrupted observer does not close other live sessions', { timeout: 2500 }, async () => {
+  const streams = new Streams();
+  const controller = new AbortController();
+  const first = streams.listen('first', controller.signal);
+  const second = streams.listen('second', controller.signal);
+  try {
+    const ended = first.next(), next = second.next();
+    streams.close('first');
+    assert.equal((await ended).done, true);
+    streams.publish('second', { type: 'assistant/chunk' });
+    assert.equal((await next).value.payload.sessionId, 'second');
+  } finally {
+    controller.abort();
+    await second.return();
+  }
+});
+
+async function until(predicate, message) {
+  for (let i = 0; i < 200; i++) {
+    const result = await predicate();
+    if (result) return result;
+    await delay(60);
+  }
+  assert.fail(message);
+}
+
+async function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cx-share-'));
+  const home = path.join(root, 'home');
+  const cwd = path.join(root, '中文 项目');
+  fs.mkdirSync(home);
+  fs.mkdirSync(cwd);
+  const clients = [];
+  const requests = [];
+  const finish = [];
+  const server = http.createServer(async (req, res) => {
+    if (!req.url.endsWith('/responses') || req.method !== 'POST') return res.writeHead(404).end();
+    const data = [];
+    for await (const chunk of req) data.push(chunk);
+    requests.push(Buffer.concat(data).toString());
+    const id = 'resp_' + requests.length;
+    res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+    function event(type, payload) {
+      res.write('event: ' + type + '\ndata: ' + JSON.stringify({ type, ...payload }) + '\n\n');
+    }
+    event('response.created', { response: { id, status: 'in_progress', output: [] } });
+    const thinking = { id: 'r_' + id, type: 'reasoning', summary: [] };
+    event('response.output_item.added', { output_index: 0, item: thinking });
+    finish.push(() => {
+      if (res.destroyed || res.writableEnded) return;
+      const item = { type: 'message', id: 'm_' + id, role: 'assistant', phase: 'final_answer',
+        content: [{ type: 'output_text', text: 'finished ' + id, annotations: [] }], status: 'completed' };
+      event('response.output_item.done', { output_index: 0, item: thinking });
+      event('response.output_item.added', { output_index: 1, item: { ...item, status: 'in_progress', content: [] } });
+      event('response.output_text.delta', { output_index: 1, content_index: 0, item_id: item.id, delta: 'finished ' + id });
+      event('response.output_item.done', { output_index: 1, item });
+      event('response.completed', { response: { id, status: 'completed', output: [thinking, item],
+        usage: { input_tokens: 10, output_tokens: 4, total_tokens: 14 } } });
+      res.end();
+    });
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  fs.writeFileSync(path.join(home, 'config.toml'), [
+    'model_provider = "fixture"', 'model = "gpt-5.4"', 'sandbox_mode = "read-only"',
+    'approval_policy = "on-request"', '[model_providers.fixture]', 'name = "local fixture"',
+    'base_url = "http://127.0.0.1:' + server.address().port + '/v1"', 'wire_api = "responses"',
+    'request_max_retries = 0', 'stream_max_retries = 0', '[analytics]', 'enabled = false',
+    '[feedback]', 'enabled = false',
+  ].join('\n'));
+  const env = { ...process.env, CODEX_HOME: home, CODEEX_SHARED_CLI: launcher, GIT_ALLOW_PROTOCOL: 'file' };
+  for (const k of Object.keys(env)) if (/^(OPENAI|CODEX_(?:APP|CLI|THREAD|API|SESSION|TOOL)|CHATGPT|AZURE_OPENAI)/i.test(k)) delete env[k];
+  const open = mobile => {
+    const client = new CodexClient({ env, cwd, ...(mobile ? { shared: true, desktop } : {
+      command: launcher, args: ['-c', 'features.code_mode_host=true', 'app-server', '--analytics-default-enabled',
+        '-c', 'plugins.codex-app-tools@openai-bundled.mcp_servers.codex_app.enabled=true'],
+    }) });
+    clients.push(client);
+    return client;
+  };
+  const ctx = {}, desktop = new Desktop(home);
+  const phone = open(true);
+  const dispose = installCodex(ctx, { client: phone, desktop, independent: true, home, newCwd: cwd, settingsFile: null });
+  t.after(async () => {
+    const waiting = clients.map(c => c.child).filter(p => p && p.exitCode == null).map(p => once(p, 'exit'));
+    dispose();
+    for (const client of clients) client.dispose();
+    server.closeAllConnections();
+    server.close();
+    await Promise.all(waiting);
+    assert.equal(path.dirname(root), path.resolve(os.tmpdir()));
+    assert.match(path.basename(root), /^cx-share-[\w-]+$/);
+    await fs.promises.rm(root, { recursive: true, maxRetries: 18, retryDelay: 130 });
+  });
+  const send = async (sessionId, text, id) => {
+    const { result } = await callSessions(ctx, 'prompt', { sessionId, content: [{ type: 'text', text }] }, 'mobile:' + id);
+    assert.equal(result.ok, true, result.error?.code);
+    return result.value;
+  };
+  return { ctx, cwd, home, open, phone, desktop, runtime: runtimeOf(ctx), requests, send, finish };
+}
+
+test('Phone first: Desktop can resume a live phone turn, steer it, close and rejoin it without forking', windows, async t => {
+  const { ctx, open, phone, desktop, runtime, requests, send } = await fixture(t);
+  assert.equal((await runtime.diagnostics()).ready, true);
+  assert.equal(phone.child, null, 'a startup status check must not launch the shared writer');
+  const created = await callSessions(ctx, 'create', { workspaceId: WORKSPACE });
+  assert.equal(created.result.ok, true, created.result.error?.code);
+  const { sessionId } = created.result.value;
+  const threadId = sessionId.slice(6);
+  assert.equal(phone.reader, null);
+  await send(sessionId, 'phone first', 'first');
+  await until(() => requests.length, 'phone did not start');
+  const turnId = runtime.active.get(threadId).turnId;
+  const connect = async () => {
+    const desktopClient = open(false);
+    const info = await desktopClient.call('thread/resume', { threadId });
+    assert.equal(info.thread.id, threadId);
+    assert.equal(info.thread.status.type, 'active');
+    assert.equal(info.thread.canAcceptDirectInput, true);
+    assert.equal(info.thread.turns.at(-1).id, turnId);
+    assert.equal((await desktop.status(true)).shared, true);
+    return desktopClient;
+  };
+  const steer = async (client, text) => {
+    const result = await client.call('turn/steer', {
+      threadId, expectedTurnId: turnId, input: [{ type: 'text', text }], clientUserMessageId: 'desktop:' + text,
+    });
+    assert.equal(result.turnId, turnId);
+  };
+  const first = await connect();
+  await steer(first, '电脑追加甲');
+  const users = () => runtime.active.get(threadId).transcript.events.filter(e => e.type === 'user/message');
+  await until(() => users().length === 2, 'phone missed the live desktop message');
+  const exited = once(first.child, 'exit');
+  first.dispose();
+  await exited;
+  assert.equal(runtime.active.get(threadId).turnId, turnId);
+  const second = await connect();
+  await Promise.all([steer(second, '电脑追加乙'), send(sessionId, '手机追加', 'more')]);
+  await send(sessionId, '手机追加', 'more');
+  await until(() => users().length === 4, 'simultaneous delivery lost a message');
+  assert.deepEqual(users().map(u => u.data.content[0].text).sort(), ['phone first', '电脑追加甲', '电脑追加乙', '手机追加'].sort());
+  assert.equal(users().find(u => u.data.content[0].text === '手机追加').data.clientMessageId, 'more');
+  assert.ok(users().filter(u => u.data.content[0].text.startsWith('电脑')).every(u => !u.data.clientMessageId));
+  await assert.rejects(second.call('turn/steer', { threadId, expectedTurnId: 'stale', input: [{ type: 'text', text: 'stale' }] }));
+  await second.call('turn/interrupt', { threadId, turnId });
+  await until(() => !runtime.active.size, 'phone still thinks the interrupted turn is active');
+  assert.equal((await second.call('thread/read', { threadId, includeTurns: true })).thread.turns.length, 1);
+  runtime.cache.clear();
+  const history = (await callSessions(ctx, 'history', { sessionId })).result.value;
+  const replay = history.events.filter(e => e.type === 'user/message');
+  assert.equal(replay.length, 4);
+  assert.equal(replay.find(u => u.data.content[0].text === '手机追加').data.clientMessageId, 'more');
+  assert.ok(replay.filter(u => u.data.content[0].text.startsWith('电脑')).every(u => !u.data.clientMessageId));
+  assert.ok(phone.ready);
+});
+
+test('Phone reconnects while the late-joining desktop keeps the original turn alive', windows, async t => {
+  const { ctx, open, phone, runtime, requests, send } = await fixture(t);
+  const { sessionId } = (await callSessions(ctx, 'create', { workspaceId: WORKSPACE })).result.value;
+  const threadId = sessionId.slice(6);
+  await send(sessionId, 'phone before reconnect', 'initial');
+  await until(() => requests.length, 'phone did not start');
+  const turnId = runtime.active.get(threadId).turnId;
+  const pc = open(false);
+  await pc.call('thread/resume', { threadId });
+  const gone = once(phone.child, 'exit');
+  phone.child.stdin.end();
+  await gone;
+  assert.equal((await pc.call('thread/read', { threadId })).thread.status.type, 'active');
+  const seen = [];
+  pc.on('notification', (method, p) => {
+    if (method === 'item/completed' && p.item?.type === 'userMessage' && p.threadId === threadId)
+      seen.push([p.turnId, p.item.content[0].text]);
+  });
+  await send(sessionId, 'phone after reconnect', 'reconnected');
+  await until(() => seen.length > 0, 'missed reconnected phone input');
+  await send(sessionId, 'phone after reconnect', 'reconnected');
+  await pc.call('turn/steer', { threadId, expectedTurnId: turnId, input: [{ type: 'text', text: 'desktop after reconnect' }] });
+  await until(() => seen.some(r => r[1] === 'desktop after reconnect'), 'missed desktop input');
+  assert.deepEqual(seen, [[turnId, 'phone after reconnect'], [turnId, 'desktop after reconnect']]);
+  const history = (await callSessions(ctx, 'history', { sessionId })).result.value;
+  assert.equal(history.events.filter(e => e.type === 'user/message').length, 3);
+  assert.equal(history.events.at(-1).type, 'user/message');
+  await pc.call('turn/interrupt', { threadId, turnId });
+});
+
+test('Desktop first: a shared phone steers the live desktop turn and continues in that same thread', windows, async t => {
+  const { open, cwd, runtime, requests, send, desktop, ctx } = await fixture(t);
+  const pc = open(false);
+  const { thread } = await pc.call('thread/start', { cwd, sandbox: 'read-only', approvalPolicy: 'never',
+    historyMode: 'paginated' });
+  const threadId = thread.id, sessionId = 'codex-' + threadId;
+  const { turn } = await pc.call('turn/start', { threadId, input: [{ type: 'text', text: 'desktop first' }] });
+  await until(() => requests.length, 'desktop did not start');
+  await until(async () => { await runtime.catalog.refresh(true); return runtime.catalog.rows.has(threadId); }, 'not listed');
+  assert.equal((await desktop.status(true)).shared, true);
+  const seen = [];
+  pc.on('notification', (m, p) => {
+    if (p.threadId === threadId && m === 'item/completed' && p.item?.type === 'userMessage')
+      seen.push([p.turnId, p.item.content[0].text]);
+  });
+  await send(sessionId, 'from phone', 'one');
+  await until(() => seen.length, 'desktop missed mobile input');
+  assert.deepEqual(seen, [[turn.id, 'from phone']]);
+  await pc.call('turn/interrupt', { threadId, turnId: turn.id });
+  await until(async () => !(await desktop.status(true)).owners.has(threadId), 'desktop turn not released');
+  await send(sessionId, 'continue from phone', 'two');
+  await until(() => seen.length === 2, 'desktop missed the follow-up');
+  const second = runtime.active.get(threadId).turnId;
+  assert.notEqual(second, turn.id);
+  assert.deepEqual(seen.at(-1), [second, 'continue from phone']);
+  assert.equal((await callSessions(ctx, 'cancel', { sessionId })).result.ok, true);
+  await until(() => !runtime.active.size, 'phone interrupt timed out');
+});
+
+test('Concurrent startup: both clients receive updates and continue after normal completion', windows, async t => {
+  const { ctx, open, phone, runtime, requests, send, finish } = await fixture(t);
+  const pc = open(false);
+  await Promise.all([pc.connect(), phone.connect()]);
+  const { sessionId } = (await callSessions(ctx, 'create', { workspaceId: WORKSPACE })).result.value;
+  const threadId = sessionId.slice(6);
+  await send(sessionId, 'begin on mobile', 'one');
+  await until(() => requests.length, 'not started');
+  const turnId = runtime.active.get(threadId).turnId;
+  const resumed = await pc.call('thread/resume', { threadId, excludeTurns: true });
+  assert.equal(resumed.thread.canAcceptDirectInput, true);
+  assert.equal((await runtime.diagnostics()).desktop.shared, true);
+  const seen = [];
+  pc.on('notification', (m,p) => {
+    if (p.threadId === threadId && m === 'turn/completed') seen.push(p.turn);
+  });
+  await pc.call('turn/steer', { threadId, expectedTurnId: turnId, input: [{ type: 'text', text: 'now from desktop' }] });
+  await send(sessionId, 'also from mobile', 'two');
+  await until(() => {
+    for (const respond of finish.splice(0)) respond();
+    return seen.length && !runtime.active.size;
+  }, 'turn did not finish');
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0].id, turnId);
+  assert.equal(seen[0].status, 'completed');
+  assert.ok(requests.some(r => r.includes('now from desktop') && r.includes('also from mobile')));
+  const { turn } = await pc.call('turn/start', { threadId, input: [{ type: 'text', text: 'next desktop turn' }] });
+  assert.notEqual(turn.id, turnId);
+  await until(() => requests.some(r => r.includes('next desktop turn')), 'not continued');
+  await send(sessionId, 'second turn from mobile', 'three');
+  await until(() => {
+    for (const respond of finish.splice(0)) respond();
+    return seen.length === 2;
+  }, 'next turn did not finish');
+  assert.equal(seen[1].id, turn.id);
+  assert.equal(seen[1].status, 'completed');
+  assert.ok(requests.some(r => r.includes('second turn from mobile')));
+  const turns = await pc.call('thread/turns/list', { threadId, sortDirection: 'asc', itemsView: 'full' });
+  assert.deepEqual(turns.data.map(t => t.items.filter(i => i.type === 'userMessage').length), [3, 2]);
+});
+
+test('Large frames, separate homes and a cold restart stay isolated', windows, async t => {
+  const a = await fixture(t);
+  const b = await fixture(t);
+  const pc = a.open(false);
+  await Promise.all([pc.connect(), a.phone.connect(), b.phone.connect()]);
+  const { sessionId } = (await callSessions(a.ctx, 'create', { workspaceId: WORKSPACE })).result.value;
+  const threadId = sessionId.slice(6);
+  await a.send(sessionId, 'first home', 'one');
+  await until(() => a.requests.length, 'phone did not start');
+  const turnId = a.runtime.active.get(threadId).turnId;
+  await assert.rejects(b.phone.call('thread/read', { threadId }));
+  await pc.call('thread/resume', { threadId });
+  const text = '中文 long message '.repeat(5300);
+  await pc.call('turn/steer', { threadId, expectedTurnId: turnId, input: [{ type: 'text', text }] });
+  await until(() => a.runtime.active.get(threadId).transcript.events.some(e => e.data?.content?.[0]?.text === text),
+    'multi-frame message missing');
+  await pc.call('turn/interrupt', { threadId, turnId });
+  await until(() => !a.runtime.active.size, 'turn still active');
+  const closed = Promise.all([a.phone, pc].map(client => once(client.child, 'exit')));
+  pc.dispose();
+  a.phone.dispose();
+  await closed;
+  const restarted = a.open(false);
+  const result = await restarted.call('thread/resume', { threadId });
+  assert.equal((await a.desktop.status(true)).shared, true);
+  assert.equal(result.thread.id, threadId);
+  assert.equal(result.thread.status.type, 'idle');
+  assert.equal(result.thread.turns.length, 1);
+  assert.equal(b.requests.length, 0);
+});

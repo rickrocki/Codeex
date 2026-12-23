@@ -37,7 +37,7 @@ codex plugin list --marketplace codeex-local --json
 | `lib/impl.js` | DSH 入口 `apply` 只加载 DSH，独立入口 `applyCodeex` 加载 Codex。两者复用传输协议 |
 | `lib/mobile/codex` | 从本机 Codex app-server 读取项目、主会话和对话历史，支持继续、发起和追加指令 |
 | `lib/mobile/codex/images.js` | 仅处理对应会话中的用户图片，校验图片类型、尺寸及字节数，按页投影。拒绝任意路径和外部 URL |
-| `scripts/desktop/AIHubCodex.cs` | 当前用户的启动器调用原版 Codex。通过命名管道查询状态、向活动回合追加指令，或给同一条空闲对话发下一轮。只有手机发起且仍由本次连接跟踪的回合可从手机停止 |
+| `scripts/desktop/AIHubCodex.cs`、`SharedAppServer.cs` | 启动原版 Codex，用两个本机客户端共享同一个会话。保留旧版命名管道用于状态、进度和兼容转发 |
 | `%LOCALAPPDATA%\Codeex\data` | 独立配置、设备库、临时控制信息。仅在本机保存 |
 | `%LOCALAPPDATA%\Codeex\private` | 当前用户 DPAPI 加密的中继备份 |
 | `%LOCALAPPDATA%\Codeex\service-*` | 已安装程序与独立依赖。安装记录 `installed.json` 标识当前和前一个版本 |
@@ -76,7 +76,15 @@ pnpm run test:codeex
 .\scripts\desktop\Install-Codeex.ps1 -Action Install -InitialRelayFile (Join-Path $HOME '.dsh\relay.json')
 ```
 
-安装后添加当前用户的开始菜单和启动项。自定义启动器与现有 `CODEX_CLI_PATH` 冲突时安装会停止。首次安装或升级启动器后，请在任务结束时完全退出并重新打开 Codex。转发器启动的回合沿用桌面会话权限，桌面审批仍在电脑处理。手机停止按钮只控制由手机发起的任务。
+安装后添加当前用户的开始菜单和启动项。自定义启动器与现有 `CODEX_CLI_PATH` 冲突时安装会停止。首次安装或升级启动器后，请在任务结束时完全退出并重新打开 Codex。
+
+### 同一轮任务双向追加
+
+在同一 Windows 账户、登录会话和 Codex 主目录下，电脑与 Codeex 托盘通过私有本机套接字连接同一个原版 Codex 服务。手机先发时，电脑打开原对话就可以补充指令。电脑先发时，手机也可以直接补充。追加沿用本轮权限，手机停止按钮只控制仍由手机跟踪的手机任务。无需重新配对。
+
+源码版升级时先执行 `Install-AIHubCodex.ps1 -Action Update`，手机任务结束后再用 `Install-Codeex.ps1` 的 `Stop`、`Install` 更新托盘。重启 Codex 后运行 `Test-Codeex.ps1`，检查 `DesktopShared` 是否为 `True`。旧进程已经持有的任务需自然结束。遇到旧占用提示，重新打开原对话即可，不要重复发送已经收到回执的消息。
+
+共享模式需要原版 CLI 支持 Windows 本机套接字和多客户端会话。安装时用临时主目录、模拟模型及原版 CLI 验证两个发起方向。全程不新增 TCP 监听。自定义配置档、启动授权流程和外部监听地址仍使用独立启动方式。
 
 ## 安装和维护 DSH 端
 

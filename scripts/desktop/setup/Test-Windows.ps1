@@ -1,7 +1,7 @@
 # Run in a new Windows PowerShell process. The test loads the delivered binary
 # and uses its real installer with disposable paths and process-only overrides.
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Build,[Parameter(Mandatory)][string]$Sandbox)
+param([Parameter(Mandatory)][string]$Build,[Parameter(Mandatory)][string]$Sandbox,[string[]]$PreviousSetup=@())
 $ErrorActionPreference='Stop'
 $Sandbox=[IO.Path]::GetFullPath($Sandbox)
 $Build=[IO.Path]::GetFullPath($Build)
@@ -14,7 +14,7 @@ $env:GIT_TERMINAL_PROMPT='0'
 $env:CODEX_CLI_PATH=$null
 [void][IO.Directory]::CreateDirectory($env:CODEX_HOME)
 $before=[Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')
-$setup="$Build\Codeex-Windows-v1.3-x64.exe"
+$setup="$Build\Codeex-Windows-v1.4-x64.exe"
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Drawing
 $assembly=[Reflection.Assembly]::LoadFile($setup)
 $mode=[Reflection.BindingFlags]'Instance,NonPublic,Public'
@@ -63,6 +63,48 @@ function Read-CodeexFixtureReport([string]$Action) {
   } finally {$env:LOCALAPPDATA=$local}
 }
 $homeRoot=Join-Path $Sandbox 'Codeex'
+# Optional real upgrades from the two earlier public Windows installers. No
+# fixture may touch a user preference or run an unverified executable.
+$legacyHashes=@{
+  'Codeex-Windows-v1.0-x64.exe'='f57bc297fb7f08b02f12befffb93e839d2b9a3408e6e59ccc8d4fafb42b57dc0'
+  'Codeex-Windows-v1.3-x64.exe'='1a0973c40831515afc82ba4d07f1b415322d2b120f3353f6a4ad8ba430297779'
+}
+foreach ($previous in $PreviousSetup) {
+  $name=[IO.Path]::GetFileName($previous)
+  if (!$legacyHashes.ContainsKey($name) -or (Get-FileHash -LiteralPath $previous).Hash -ne $legacyHashes[$name]) {
+    throw 'Unverified previous installer.'
+  }
+  $old=[Reflection.Assembly]::LoadFile([IO.Path]::GetFullPath($previous))
+  $oldType=$old.GetType('Codeex.Engine',$true)
+  $oldEngine=$oldType.GetConstructors($mode)[0].Invoke(@([Action[string]]{param($message)},$Sandbox))
+  $oldType.GetMethod('Install',$mode).Invoke($oldEngine,@($true,$true))
+  $identity=(Get-FileHash -LiteralPath "$homeRoot\data\relay.json").Hash
+  $override=$env:CODEX_CLI_PATH
+  $record=Get-Content -LiteralPath "$homeRoot\installed.json" -Raw -Encoding UTF8|ConvertFrom-Json
+  $oldProgram=Join-Path $homeRoot "$($record.service)\Codeex.exe"
+  $oldHash=(Get-FileHash -LiteralPath $oldProgram).Hash
+  if (!(Invoke-CodeexTestStep get_CanUpdate)) {throw 'Upgrade not offered.'}
+  Invoke-CodeexTestStep Update
+  $after=Get-Content -LiteralPath "$homeRoot\installed.json" -Raw -Encoding UTF8|ConvertFrom-Json
+  if ($after.package -ne 'Codeex-Windows-v1.4' -or $after.service -ne $record.service -or
+      !$after.steering -or $override -ne $env:CODEX_CLI_PATH -or !(Test-Path -LiteralPath $override) -or
+      $identity -ne (Get-FileHash -LiteralPath "$homeRoot\data\relay.json").Hash -or
+      (Get-FileHash -LiteralPath $oldProgram).Hash -ne $after.sha256 -or
+      (Get-FileHash -LiteralPath $override).Hash -ne (Get-FileHash -LiteralPath "$Build\payload\Codeex.Bridge.exe").Hash -or
+      (Invoke-CodeexTestStep get_CanUpdate) -or !(Invoke-CodeexTestStep get_CanRemove)) {
+    throw 'Upgrade receipt, identity, launcher or service mismatch.'
+  }
+  $backups=@(Get-ChildItem -LiteralPath $homeRoot -Directory -Filter 'backup-*' |
+    Where-Object { (Get-FileHash -LiteralPath "$($_.FullName)\Codeex.exe").Hash -eq $oldHash })
+  if (!$backups.Count) {throw 'Could not verify the previous version backup.'}
+  Test-CodeexRegistered
+  Invoke-CodeexTestStep Remove
+  Test-CodeexRemoved
+  if ($env:CODEX_CLI_PATH -or $before -ne [Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')) {
+    throw 'Upgrade changed user preferences.'
+  }
+  Write-Output "$name upgrade, identity, backup and removal ok"
+}
 Invoke-CodeexTestStep Install @($true,$true)
 $receipt=Get-Content -LiteralPath "$homeRoot\installed.json" -Encoding utf8 -Raw|ConvertFrom-Json
 $dir=Join-Path $homeRoot $receipt.service

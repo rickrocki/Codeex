@@ -27,7 +27,7 @@ namespace Codeex {
   internal class Engine {
     const string CliKey="CODEX_CLI_PATH";
     const string Tool=@"scripts\desktop\setup\integrate.cjs ";
-    const string Format="Codeex-Windows-v1.3";
+    const string Format="Codeex-Windows-v1.4";
     readonly string home, startup, menu, receipt, original;
     readonly Action<string> progress;
     readonly Func<string> getCli;
@@ -177,8 +177,11 @@ namespace Codeex {
       return Installation.SameFile(existing.TargetPath,exe) && existing.Arguments==args;
     }
     internal bool Installed {get{return File.Exists(receipt);}}
+    static bool SupportsUpdate(string package) {
+      return package=="Codeex-Windows-v1.0" || package=="Codeex-Windows-v1.3";
+    }
     internal bool CanUpdate {
-      get {try{return Installed && Record().package=="Codeex-Windows-v1.0";}catch{return false;}}
+      get {try{return Installed && SupportsUpdate(Record().package);}catch{return false;}}
     }
     internal bool CanRemove {
       get {try{return Installed && Record().package==Format;}catch{return false;}}
@@ -266,7 +269,7 @@ namespace Codeex {
     // Replace only the verified service. Private data lives outside this folder.
     internal void Update() {
       var r=Record();
-      Check(r.package=="Codeex-Windows-v1.0" && HasDesktop,"请确认已安装 Windows 版 Codeex v1.0 和 Codex。");
+      Check(SupportsUpdate(r.package) && HasDesktop,"请确认已安装 Windows 版 Codeex v1.0 或 v1.3 和 Codex。");
       string dir=SafePath(home,r.service);
       RequireStopped(dir);
       string id=Guid.NewGuid().ToString("N");
@@ -275,9 +278,12 @@ namespace Codeex {
       progress("正在校验新版程序，保留原有设备和配对…");
       try {
         Extract(stage);
-        Check(Regex.IsMatch(Run(original,"--version",stage,home),@"\Acodex-cli [\w.-]+\z"),"未找到可用的 Codex。");
+        var cliVersion=Run(original,"--version",stage,home);
+        Check(Regex.IsMatch(cliVersion,@"\Acodex-cli [\w.-]+\z"),"未找到可用的 Codex。");
         File.WriteAllText(SafePath(stage,"node.path"),Node(dir),new UTF8Encoding(false));
         File.WriteAllText(SafePath(stage,"original-cli.txt"),original,new UTF8Encoding(false));
+        if(r.steering)
+          Check(Run(SafePath(stage,"Codeex.Bridge.exe"),"--version",stage,home)==cliVersion,"无法验证新版 Codex 转发器。");
         r.sha256=Digest(SafePath(stage,"Codeex.exe"));
         r.package=Format;
         using(var stream=new StreamWriter(new FileStream(next,FileMode.CreateNew),new UTF8Encoding(false)))

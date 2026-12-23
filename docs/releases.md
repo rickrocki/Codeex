@@ -13,6 +13,8 @@
 
 ## Windows 配套和安卓发布边界
 
+[Windows v1.4 安装包](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.4)支持双向追加。单独发布 Windows 版本时在更新仓库使用 `windows-v版本号` 标签，并保留最新安卓正式版的 Latest 标记。`v1.x` 在更新仓库由安卓工作流分配。
+
 Windows 配套构建及隔离验收见 [Windows 安装包维护](windows-distribution.md)。发布说明和附件应提供 Codex 与 DeepSeek 各自的安装及扫码路径。Windows 版单独维护，更新 Windows 或说明文件时无需改动手机更新清单。
 
 截至 2026 年 12 月 22 日，安卓客户端改版再分发许可尚待核实。[移动客户端服务条款](https://ai-hub.wnluo.com/terms)对客户端和开源电脑插件分别规定。保留既有 v1.0 安卓附件，不追加副本。电脑插件的 MIT 许可及学习用途声明均不替代移动客户端的分发许可。以下是安卓构建及取得相应授权后的发布流程。

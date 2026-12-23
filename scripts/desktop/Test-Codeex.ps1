@@ -10,6 +10,7 @@ $report=[ordered]@{
   DesktopLauncherEnabled=[bool]$launcher.Enabled
   DesktopLauncherVerified=[bool]$launcher.Verified
   DesktopConnected=$false
+  DesktopShared=$false
   WindowsStartMenu=$false
   WindowsLoginStartup=$false
   SupervisorRunning=$false
@@ -82,6 +83,7 @@ try {
   $report.CodexSessions=$status.sessions
   $report.CodexProjects=$status.projects
   $report.DesktopConnected=$status.desktop.connected
+  $report.DesktopShared=$status.desktop.shared -eq $true
   $report.DesktopResumeIdle=$status.desktop.resumeIdle -eq $true
   $report.CodexDevices=@($panel.devices).Count
   $report.CodexRelayOnline=$panel.relay -eq 'connected'

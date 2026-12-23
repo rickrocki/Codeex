@@ -23,7 +23,7 @@ using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Codeex")]
 [assembly: AssemblyProduct("Codeex")]
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
 
 namespace Codeex {
   public class Endpoint { public int port {get;set;} public int pid {get;set;} public string key {get;set;} }
@@ -85,6 +85,20 @@ namespace Codeex {
         RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true
       };
       info.EnvironmentVariables["CODEEX_HOME"] = Home;
+      // The tray may inherit an old CLI path from Explorer. Use the bridge
+      // selected for this Windows account only when it advertises sharing.
+      info.EnvironmentVariables.Remove("CODEEX_SHARED_CLI");
+      try {
+        var selected = Environment.GetEnvironmentVariable("CODEX_CLI_PATH", EnvironmentVariableTarget.User);
+        if (!String.IsNullOrWhiteSpace(selected) && Path.IsPathRooted(selected) &&
+            !selected.StartsWith(@"\\") && File.Exists(selected) &&
+            (Path.GetFileName(selected) == "AIHubCodex.exe" || Path.GetFileName(selected) == "Codeex.Bridge.exe") &&
+            FileVersionInfo.GetVersionInfo(selected).ProductName == "Codeex Local Session Bridge")
+          info.EnvironmentVariables["CODEEX_SHARED_CLI"] = Installation.PhysicalFile(selected);
+      } catch (IOException) { }
+      catch (UnauthorizedAccessException) { }
+      catch (System.ComponentModel.Win32Exception) { }
+      catch (ArgumentException) { }
       info.EnvironmentVariables.Remove("NODE_OPTIONS");
       info.EnvironmentVariables.Remove("NODE_PATH");
       var p = Process.Start(info);
