@@ -124,14 +124,15 @@ assert.equal(basePkg.version,'0.5.209');
 assert.deepEqual(basePkg.dependencies,pkg.dependencies);
 const delta = {};
 for (const file of tracked) {
-  if (!/^lib\/.*\.(?:js|cjs)$/.test(file)) continue;
+  const panel = file === 'lib/panel/index.html';
+  if (!panel && !/^lib\/.*\.(?:js|cjs)$/.test(file)) continue;
   if (file.startsWith('lib/mobile/codex/') && !/\/(?:reply-files|reply-images|registry|hub)\.js$/.test(file)) continue;
   const base = path.join(baseline,file);
   const old = fs.existsSync(base) ? read(base).replaceAll('\r\n','\n') : null;
   const code=read(file).replaceAll('\r\n','\n');
   if (old===code) continue;
   assert(!/^(?:lib\/client\.js|lib\/shell\/)/.test(file));
-  const built=esbuild.transformSync(code,{minify:true,target:'node22',legalComments:'none',charset:'utf8'}).code;
+  const built=panel ? code : esbuild.transformSync(code,{minify:true,target:'node22',legalComments:'none',charset:'utf8'}).code;
   delta[file]={before:old===null?null:sha(old),after:sha(built)};
   write('deepseek/'+file,built);
 }

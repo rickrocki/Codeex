@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "packaging"))
 import variant as base
 
-RELEASE_BUILD = 614
+RELEASE_BUILD = 615
 SOURCE = ROOT / "src" / "components"
 DISPLAY_NAME = re.compile(r"(?<![a-zA-Z0-9_])ai[ _\u00a0\u2010-\u2015-]?hub(?![a-zA-Z0-9_])", re.I)
 TECHNICAL_NAMES = {
@@ -83,7 +83,7 @@ def compile_sources(linker, build):
     resources = json.loads((SOURCE / "messages.json").read_text("utf-8"))
     constants = dict(resources["constants"], version=base.version_name(build), build=str(build), package=base.PACKAGE)
     linker.rewritten.update({int(k): v for k, v in resources["strings"].items()})
-    for path in sorted(SOURCE.glob("*.hasm")):
+    for path in sorted(SOURCE.glob("*.hasm"), key=lambda file: file.name):
         lines = []
         try:
             for raw in path.read_text("utf-8").splitlines() + ["function"]:
@@ -105,11 +105,12 @@ def build_bundle(apk, hermesc, build=RELEASE_BUILD):
     check(base.digest(blob) == base.BUNDLE_DIGEST, "Unexpected Metro dependencies")
     linker = Linker(blob)
     check(linker.functions == 39339 and linker.count == 91948, "Unexpected function or string table")
-    for filename in ("drawer.js", "files.js", "activity.js", "models.js"):
+    for filename in ("drawer.js", "files.js", "activity.js", "models.js", "permissions.js"):
         compile_helpers(linker, hermesc, ROOT / "src" / filename)
     compile_sources(linker, build)
     components = sorted(i for i in linker.changed if i < linker.functions)
-    check({609, 9763, 17191, 17656, 17989, 18648, 22176}.issubset(components), "Missing client components")
+    check({609, 5618, 9763, 15607, 15936, 17170, 17191, 17656, 17989, 18648, 18795, 22176}
+          .issubset(components), "Missing client components")
     output = linker.link()
     table = Table(output)
     verify_brand(table)

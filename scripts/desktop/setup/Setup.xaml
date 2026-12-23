@@ -42,7 +42,7 @@
           <TextBlock Text="Codeex" FontWeight="Bold" FontFamily="Segoe UI" FontSize="26"/>
           <TextBlock Text="在手机上继续电脑里的对话" Style="{StaticResource Hint}"/>
         </StackPanel>
-        <TextBlock Grid.Column="2" Text="v1.0   /   Windows x64" FontFamily="Segoe UI" FontSize="13" Foreground="#637492" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="2" Text="v1.3   /   Windows x64" FontFamily="Segoe UI" FontSize="13" Foreground="#637492" VerticalAlignment="Center"/>
       </Grid>
       <StackPanel x:Name="Actions">
         <Border Style="{StaticResource Card}">

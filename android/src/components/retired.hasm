@@ -117,3 +117,24 @@ function 22175 onPress
 function 22177 onPress
   LoadConstNull 0
   Ret 0
+
+# Removed donation views. Keep the old module slots inert for cached navigation.
+function 15607 SponsorDialog
+  LoadConstNull 0
+  Ret 0
+
+function 15936 SponsorNotice
+  LoadConstNull 0
+  Ret 0
+
+function 17170 shouldShowSponsorNotice
+  LoadConstFalse 0
+  Ret 0
+
+function 2212 RewardQrModule
+  LoadConstUndefined 0
+  Ret 0
+
+function 2213 CryptoQrModule
+  LoadConstUndefined 0
+  Ret 0

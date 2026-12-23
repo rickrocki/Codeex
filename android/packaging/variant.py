@@ -151,7 +151,7 @@ def client_resources(source):
 
 
 def make_variant(base, bundle, destination, build, icon_files, update_dex=None, primary_dex=None):
-    from icons import apply_icons, OLD_FOREGROUNDS
+    from icons import apply_icons, OLD_FOREGROUNDS, REMOVED_DRAWABLES
     require(file_digest(base) == BASE_DIGEST, "Unknown base APK. This patch supports only AI-HUB 0.5.183 build 603.")
     require(bundle[:12] == bytes.fromhex("c61fbc03c103191f63000000"), "Expected a Hermes v99 bundle")
     require(struct.unpack_from("<I", bundle, 32)[0] == len(bundle), "Incorrect Hermes file length")
@@ -183,7 +183,7 @@ def make_variant(base, bundle, destination, build, icon_files, update_dex=None, 
         with zipfile.ZipFile(destination, "x") as target:
             for entry in original.infolist():
                 name = entry.filename
-                if SIGNATURE.fullmatch(name) or name in OLD_FOREGROUNDS:
+                if SIGNATURE.fullmatch(name) or name in OLD_FOREGROUNDS or name in REMOVED_DRAWABLES:
                     continue
                 require(name not in hashes, "Duplicate entry in base APK")
                 data = changes[name] if name in changes else original.read(entry)

@@ -21,9 +21,9 @@ import billingPlans from '../assets/billing-plans.jpg'
 import referralPenguin from '../assets/referral-penguin.gif'
 import serverSpec from '../assets/server-spec.jpg'
 import serverPitch from '../assets/server-pitch.jpg'
-import shotRealName from '../../../../docs/aliyun-setup-assets/18-实名认证概览.jpg'
-import shotCdt from '../../../../docs/aliyun-setup-assets/31-CDT升级状态.png'
-import shotOss from '../../../../docs/aliyun-setup-assets/32-OSS立即开通.jpg'
+import shotRealName from '../assets/account-verification.jpg'
+import shotCdt from '../assets/cdt-status.png'
+import shotOss from '../assets/oss-activation.jpg'
 
 type State = {
   step: number

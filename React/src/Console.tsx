@@ -1,6 +1,4 @@
 // 2026-12-15：一键搭建网络入口移到外壳右下角，顶栏不再放它；顶栏「语音输入」文字按钮换成话筒图标按钮，保留原 aria-label / title。
-// 2026-12-09：顶栏中间那块空区放 ModelGo 入口（合作卡的缩略版），点开直接去注册页。
-// 2026-12-03：撤掉群码入口，顶栏这一排只剩 Star 与赞助两颗。
 // 2026-11-29：端口设置入口挪到连接卡局域网端口那行的图标按钮，顶栏文字按钮撤掉。
 // 2026-11-29：顶栏语音入口接入 Button 组件。
 // 2026-11-29：控制台顶栏加「端口设置」文字按钮，开同一个端口弹窗（含备用入口口）。
@@ -32,7 +30,6 @@
  * 设备卡按连接卡高度封顶，多出来的在卡内滚动。
  */
 // 控制台按实际状态报告就绪，FRP 随父窗保存，地址读取错误可独立重试。
-// 2026-12-09 用户要求：顶栏那枚状态点与版本徽标一并撤掉，这一条从 Star / 赞助那一组开始。
 // 2026-11-20 用户要求：顶栏不再写设备名。
 import { Alert, AlertDescription, AlertIcon, AlertTitle } from '@appica/ui-react/alert'
 import { Button } from '@appica/ui-react/button'
@@ -54,7 +51,6 @@ import { FloatingActions } from './components/FloatingActions.tsx'
 import { InboxCard } from './components/InboxCard.tsx'
 import type { Issue } from './components/IssueMark.tsx'
 import { PairingCard } from './components/PairingCard.tsx'
-import { ModelGoTopBarEntry } from './components/PartnerRail.tsx'
 import { P2PDialog } from './components/P2PDialog.tsx'
 import { PortDialog } from './components/PortDialog.tsx'
 import { PortConflictDialog, portConflictReason } from './components/PortConflictDialog.tsx'
@@ -453,9 +449,6 @@ export function Console() {
           </span>
         ) : null}
         <div className="ml-auto flex flex-wrap items-center gap-1">
-          {/* 顶栏中间那块一直空着，2026-12-09 用户要求专门拿来放 ModelGo 的入口：
-              排在右侧这组最前面，宽屏正好落在空区里；窄屏跟着这组一起换行，不会挤成一团。 */}
-          <ModelGoTopBarEntry />
           {/* 2026-11-17：原先这里有「报错调试」与「重新连接」两颗——调试页整体删掉；
               2026-11-20 用户要求：公告按钮与它的弹窗一并删掉。 */}
           {/* 2026-11-17 用户要求：语言与日夜排在顶栏最右，成整齐一排。语言是「这一页怎么显示」；

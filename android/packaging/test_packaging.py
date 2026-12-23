@@ -123,6 +123,7 @@ class TestPackage(unittest.TestCase):
             self.assertEqual(result["signed"], ["v2", "v3"])
             self.assertEqual(result["caseSensitiveEntriesPreserved"], 14)
             with zipfile.ZipFile(out) as signed, zipfile.ZipFile(base) as source:
+                self.assertNotIn("res/Pi.gif", signed.namelist())
                 for name in source.namelist():
                     if name == "classes.dex":
                         code = signed.read(name)

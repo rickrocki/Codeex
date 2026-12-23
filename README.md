@@ -16,7 +16,7 @@ Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对
 
 ## 连接手机
 
-新电脑可从 [v1.0 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/v1.0)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/v1.0/Codeex-Windows-v1.0-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v1.0/README.md)。已有开发版安装的电脑继续使用原有维护入口。
+新电脑可从 [v1.3 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/v1.3)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/v1.3/Codeex-Windows-v1.3-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v1.0/README.md)。已有开发版安装的电脑继续使用原有维护入口。
 
 安装 [Codeex 安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest)。默认简体中文，支持 ARM64，包名为 `app.codeex.mobile`。使用同一签名的旧版可直接覆盖安装，保留配对。请勿卸载旧版或清空数据。首次使用请扫描相应服务的二维码。
 
@@ -28,6 +28,12 @@ Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对
 添加第二个服务时，点手机侧栏底部的 **设置 → 设备管理 → 右上角 ＋ → 扫码添加**。同一台电脑出现两条配对记录是正常的。已配对的服务无需重复扫码。旧版 Codeex 中共用的配对记录继续用于 DSH，请单独添加 Codex。
 
 两个服务各有自己的配对码、设备权限、连接设置和历史密钥。两边可填相同或不同的中继地址。局域网可用时，手机可以直接连接电脑。设备名称下方会显示当前线路和可用的中继来源。地址只显示协议、主机和端口。发生异常时，原有警告优先显示。
+
+## 切换 Codex 权限
+
+安卓和 Windows 配套都更新到 v1.3 后，在新对话或已有会话里点输入框左下角的盾牌，选择「仅可查看」「工作区内修改」或「完全权限」。更改从下一条新任务开始生效。新对话可在发送第一条消息前选择权限，已有会话分别记住各自的选择。
+
+「完全权限」允许 Codex 在当前电脑账户的权限范围内读写工作区外的文件、联网和执行命令，无需逐次审批。请只给可信手机完整的配对权限。电脑端的设备授权和工作目录检查仍然生效。旧配套看不到盾牌时，先[更新电脑端](docs/windows-distribution.md#更新电脑端)。
 
 ## 选择 Codex 模型
 

@@ -126,7 +126,6 @@ function 5618 AppContent
   StoreNPToEnvironment 27 119 3
   StoreNPToEnvironment 27 120 3
   StoreNPToEnvironment 27 121 3
-  StoreNPToEnvironment 27 122 3
   StoreNPToEnvironment 27 123 3
   StoreNPToEnvironment 27 126 3
   StoreNPToEnvironment 27 127 3
@@ -151,7 +150,6 @@ function 5618 AppContent
   StoreNPToEnvironment 27 184 3
   StoreNPToEnvironment 27 185 3
   StoreNPToEnvironment 27 186 3
-  StoreNPToEnvironment 27 187 3
   CreateClosure 10 27 19956 # writeForwardedFiles
   StoreToEnvironment 27 57 10
   CreateClosure 10 27 19958 # showTrialNoticeOnce
@@ -1936,33 +1934,6 @@ L100:
   JmpTrue :L101 5
   IteratorClose 45 0
 L101:
-  GetByIdShort 45 11 5 247 # "useState"
-  Call2 53 45 3 7
-  Mov 76 53
-  IteratorBegin 45 76
-  Mov 53 76
-  IteratorNext 53 45 53
-  Mov 65 45
-  StrictEq 5 65 3
-  LoadConstUndefined 65
-  JmpTrue :L102 5
-  Mov 65 53
-L102:
-  LoadConstUndefined 53
-  JmpTrue :L103 5
-  IteratorNext 76 45 76
-  Mov 78 45
-  StrictEq 9 78 3
-  LoadConstUndefined 53
-  Mov 5 9
-  JmpTrue :L103 9
-  Mov 53 76
-  Mov 5 9
-L103:
-  StoreToEnvironment 27 122 53
-  JmpTrue :L104 5
-  IteratorClose 45 0
-L104:
   GetByIdShort 45 11 6 245 # "useRef"
   Call2 45 45 3 7
   StoreToEnvironment 27 123 45
@@ -2426,9 +2397,6 @@ L124:
   JmpFalse :L125 13
   Not 13 67
 L125:
-  JmpFalse :L126 13
-  Not 13 65
-L126:
   JmpFalse :L127 13
   LoadConstString 74 41554 # "list"
   StrictEq 13 45 74
@@ -2486,20 +2454,6 @@ L137:
   DefineOwnInDenseArray 14 12 3
   CreateClosure 12 27 20128
   Call3 12 21 3 12 14
-  GetByIdShort 21 11 9 243 # "useEffect"
-  NewArray 14 1
-  DefineOwnInDenseArray 14 69 0
-  CreateClosure 12 27 20129
-  Call3 12 21 3 12 14
-  GetByIdShort 12 11 6 245 # "useRef"
-  Call2 12 12 3 7
-  StoreToEnvironment 27 187 12
-  GetByIdShort 12 11 9 243 # "useEffect"
-  NewArray 11 2
-  DefineOwnInDenseArray 11 13 0
-  DefineOwnInDenseArray 11 10 1
-  CreateClosure 10 27 20130
-  Call3 10 12 3 10 11
   LoadConstStringLongIndex 44 71127 # "onboarding"
   StrictEq 8 45 44
   Mov 7 8
@@ -2715,7 +2669,7 @@ L148:
   PutOwnBySlotIdx 19 71 0
   Call3 26 41 3 33 19
 L149:
-  NewArray 19 19
+  NewArray 19 18
   DefineOwnInDenseArray 19 26 0
   GetByIdShort 41 21 99 143 # "jsx"
   LoadFromEnvironment 33 23 33
@@ -2752,19 +2706,6 @@ L149:
   PutOwnBySlotIdx 26 66 3
   Call3 26 41 3 33 26
   DefineOwnInDenseArray 19 26 4
-  GetByIdShort 41 21 99 143 # "jsx"
-  LoadFromEnvironment 26 23 14
-  GetByIdShort 33 26 20 91 # "default"
-  NewObjectWithBufferLong 26 3013 69559
-  PutOwnBySlotIdx 26 65 0
-  CreateClosure 65 27 20136 # onClose
-  PutOwnBySlotIdx 26 65 1
-  CreateClosure 65 27 20137 # onSponsor
-  PutOwnBySlotIdx 26 65 2
-  Call3 26 41 3 33 26
-  DefineOwnInDenseArray 19 26 5
-  LoadConstNull 26
-  JmpFalse :L150 29
   GetById 29 46 100 41982 # "failed"
   LoadConstNull 26
   JmpFalse :L150 29
@@ -2776,7 +2717,7 @@ L149:
   PutOwnBySlotIdx 29 46 0
   Call3 26 41 3 33 29
 L150:
-  DefineOwnInDenseArray 19 26 6
+  DefineOwnInDenseArray 19 26 5
   GetByIdShort 33 21 99 143 # "jsx"
   GetByIndex 26 24 186
   Call2 26 25 3 26
@@ -2982,7 +2923,7 @@ L163:
   Call3 34 41 3 40 34
   PutOwnBySlotIdx 26 34 3
   Call3 26 33 3 29 26
-  DefineOwnInDenseArray 19 26 7
+  DefineOwnInDenseArray 19 26 6
   LoadConstNull 26
   JmpFalse :L164 37
   GetByIdShort 34 21 99 143 # "jsx"
@@ -2998,21 +2939,21 @@ L163:
   PutOwnBySlotIdx 29 37 3
   Call3 26 34 3 33 29
 L164:
-  DefineOwnInDenseArray 19 26 8
+  DefineOwnInDenseArray 19 26 7
   GetByIdShort 33 21 99 143 # "jsx"
   GetByIndex 26 24 215
   Call2 26 25 3 26
   GetById 29 26 159 48182 # "MathRenderHost"
   NewObject 26
   Call3 26 33 3 29 26
-  DefineOwnInDenseArray 19 26 9
+  DefineOwnInDenseArray 19 26 8
   GetByIdShort 33 21 99 143 # "jsx"
   GetByIndex 26 24 216
   Call2 26 25 3 26
   GetById 29 26 160 47891 # "ChartRenderHost"
   NewObject 26
   Call3 26 33 3 29 26
-  DefineOwnInDenseArray 19 26 10
+  DefineOwnInDenseArray 19 26 9
   GetByIdShort 33 21 99 143 # "jsx"
   LoadFromEnvironment 26 23 9
   GetByIdShort 29 26 20 91 # "default"
@@ -3076,7 +3017,7 @@ L173:
   CreateClosure 34 27 20146 # onClose
   PutOwnBySlotIdx 26 34 9
   Call3 26 33 3 29 26
-  DefineOwnInDenseArray 19 26 11
+  DefineOwnInDenseArray 19 26 10
   GetByIdShort 29 21 99 143 # "jsx"
   GetByIdShort 26 20 146 33 # "View"
   GetByIdShort 20 39 75 253 # "visible"
@@ -3127,21 +3068,21 @@ L176:
   Call3 33 35 3 34 33
   PutOwnBySlotIdx 20 33 2
   Call3 20 29 3 26 20
-  DefineOwnInDenseArray 19 20 12
+  DefineOwnInDenseArray 19 20 11
   GetByIdShort 29 21 99 143 # "jsx"
   GetByIndex 20 24 217
   Call2 20 25 3 20
   GetById 26 20 171 57686 # "ToastStack"
   NewObject 20
   Call3 20 29 3 26 20
-  DefineOwnInDenseArray 19 20 13
+  DefineOwnInDenseArray 19 20 12
   GetByIdShort 29 21 99 143 # "jsx"
   GetByIndex 20 24 218
   Call2 20 25 3 20
   GetById 26 20 172 49124 # "DirectoryDragPreview"
   NewObject 20
   Call3 20 29 3 26 20
-  DefineOwnInDenseArray 19 20 14
+  DefineOwnInDenseArray 19 20 13
   GetByIdShort 29 21 99 143 # "jsx"
   GetByIndex 20 24 219
   Call2 20 25 3 20
@@ -3150,14 +3091,14 @@ L176:
   PutOwnBySlotIdx 20 32 0
   PutOwnBySlotIdx 20 31 1
   Call3 20 29 3 26 20
-  DefineOwnInDenseArray 19 20 15
+  DefineOwnInDenseArray 19 20 14
   GetByIdShort 29 21 99 143 # "jsx"
   LoadFromEnvironment 20 23 15
   GetByIdShort 26 20 20 91 # "default"
   NewObjectWithBuffer 20 3029 28500
   PutOwnBySlotIdx 20 30 0
   Call3 20 29 3 26 20
-  DefineOwnInDenseArray 19 20 16
+  DefineOwnInDenseArray 19 20 15
   LoadConstNull 20
   JStrictEqual :L177 28 6
   GetByIdShort 26 21 99 143 # "jsx"
@@ -3170,7 +3111,7 @@ L176:
   PutOwnBySlotIdx 24 27 1
   Call3 20 26 3 25 24
 L177:
-  DefineOwnInDenseArray 19 20 17
+  DefineOwnInDenseArray 19 20 16
   LoadConstNull 20
   JmpFalse :L178 22
   GetByIdShort 22 21 99 143 # "jsx"
@@ -3181,7 +3122,7 @@ L177:
   Call3 20 22 3 21 16
 L178:
   NewObjectWithBuffer 16 2925 28500
-  DefineOwnInDenseArray 19 20 18
+  DefineOwnInDenseArray 19 20 17
   PutOwnBySlotIdx 16 19 0
   Call3 16 18 3 17 16
   PutOwnBySlotIdx 13 16 1

@@ -2,6 +2,12 @@
 
 面向朋友的操作说明在 [v1.0 README](distribution/v1.0/README.md)。Windows 安装程序包含独立 Codex 服务、本地插件、可选的同账户转发器，以及对已安装的 DeepSeek Harness 手机插件 0.5.209 的适配。手机端不包含在 Windows EXE 内。
 
+## 更新电脑端
+
+1. 下载 [Windows v1.3 x64 安装程序](https://github.com/rickrocki/Codeex-Updates/releases/download/v1.3/Codeex-Windows-v1.3-x64.exe)，退出 Codex 和系统托盘里的 Codeex。
+2. 已用 v1.0 安装程序安装 Codex 配套的用户，运行新安装程序并点「更新 Codex 配套」。程序备份旧服务目录并保留配对数据。开发版继续用原来的维护入口。
+3. 重新打开 Codeex 托盘服务和 Codex。在安卓 v1.3 的 Codex 工作区打开新对话，点输入框左下角的盾牌选择权限。
+
 ## 构建
 
 从源码仓库根目录在 64 位 Windows 上构建。使用 Windows PowerShell 5.1、.NET Framework 4.8 编译器、Git、Python 3.12 以上、官方签名的 Node.js 24.18.0 x64、npm、pnpm 和 Windows 自带 tar。首次在源码库执行 `pnpm install --frozen-lockfile --ignore-scripts`。锁文件中 npm 依赖的许可与版本也需要复核。
@@ -21,7 +27,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File scripts/desktop/set
 if ($LASTEXITCODE) { throw 'Installation tests failed' }
 ```
 
-交付文件为 `$kit\build\Codeex-Windows-v1.0-x64.exe`。构建中的 `payload`、包索引、原插件、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及 npm 基线的 SHA-512。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
+交付文件为 `$kit\build\Codeex-Windows-v1.3-x64.exe`。构建中的 `payload`、包索引、原插件、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及 npm 基线的 SHA-512。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
 
 ## 运行边界
 

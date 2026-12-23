@@ -1,16 +1,13 @@
 // 2026-12-14：三端各只留一个下载入口——安卓走官网下载页（线路在页面里自动探测），
 // 苹果走 App Store 地区跳转页，鸿蒙走应用市场邀请测试；GitHub 直链不再出现在面板里。
 // 2026-12-11：移除 iOS TestFlight 测试版渠道，苹果组只剩 App Store。
-// 2026-12-09：ModelGo 注册入口收在这里，合作面板与顶栏共用一条链接。
 // 2026-12-07：安卓下载渠道设在国内平台与 GitHub 两个入口。
-// 2026-12-02：撤掉爱发电入口（赞助窗改放微信赞赏码图），删掉不再用的链接常量。
 /**
  * 面板里指向站外的固定链接。
  *
  * 每一条都在两处以上出现（引导页底部那一排、配对卡底部那一排），各写一份迟早会只改掉其中一处 ——
  * 「一处点了能下、另一处点了 404」正是这么来的。
  *
- * 2026-12-02：赞助窗的爱发电入口撤掉，原先那个只跳主页的链接常量一并删除。
  */
 
 /**
@@ -28,14 +25,6 @@ export const RELAY_REPO_URL = 'https://github.com/WNLUO/dsh-mobile-server'
  * 求 star 求的是这条 —— 仓库页一打开，右上角那颗 Star 就在原地。
  */
 export const PLUGIN_REPO_URL = 'https://github.com/WNLUO/dsh-mobile-plugin'
-
-/**
- * ModelGo 的入口，带这一处的投放标记（utm 里写明来自插件面板的合作卡）。
- *
- * 2026-12-09：合作面板首位那张卡与顶栏那颗入口用的是同一条 —— 分开写两份，换链接时必漏一处，
- * 漏掉的那处就成了不带投放标记的普通首页，前面的合作等于白谈。
- */
-export const MODELGO_SIGNUP_URL = 'https://modelgo.ai/?utm_source=dsh-mobile-plugin&utm_medium=sponsorship&utm_content=appcard&campaign_id=dsh-mobile-plugin&ad_group_id=appcard'
 
 /**
  * 鸿蒙下载入口（外部测试组的公开链接）。

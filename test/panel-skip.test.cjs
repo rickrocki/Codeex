@@ -21,7 +21,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const ROOT = path.join(__dirname, '..');
-const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8');
+const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8').replace(/\r\n/g, '\n');
 
 const page = read('React', 'src', 'Onboarding.tsx');
 const messages = read('React', 'src', 'lib', 'i18n', 'messages', 'onboarding.ts');
@@ -50,16 +50,12 @@ test('引导页是四页：下载 App → 选个方式 → 配网络 → 扫码�
   assert.equal((page.match(/\{step === [1234] \? \(/g) || []).length, 4, '四页各一段，别多出一页');
 });
 
-test('引导页整页不显示右侧赞助合作入口', () => {
-  // 2026-12-15 需求：引导页（四步全局）不挂右侧「赞助·合作」入口，进控制台后恢复。
+test('面板和引导页不加载赞助或推广组件，网络设置入口仍可用', () => {
   const shell = read('React', 'src', 'Shell.tsx');
-  assert.match(page, /usePartnerRailVisibility\(false\)/, '引导页整页要把合作入口关掉');
-  assert.match(shell, /PartnerRailVisibilityContext\.Provider/, '外壳要接页面给的显示开关');
-  assert.match(shell, /partnerRailVisible \? <PartnerRail \/> : null/, '外壳要按开关决定挂不挂合作入口');
-  // 需求变更（2026-12-15 全流程修复）：一键搭建网络不再跟合作入口共用一个开关——
-  // 没过引导的人恰恰最需要它，引导页也要能看到；只受 quietPage 限制。断言随之改，不是放宽实现。
-  assert.match(shell, /<AISetupLaunch \/>/, '外壳无条件挂一键搭建网络按钮（只受 quietPage 限制）');
-  assert.doesNotMatch(shell, /partnerRailVisible \? <AISetupLaunch/, '一键搭建网络不能与合作入口共用一个开关');
+  const html = read('lib', 'panel', 'index.html');
+  assert.doesNotMatch(shell + page, /PartnerRail|SponsorButton|partner-rail/);
+  assert.doesNotMatch(html, /panel\.links\.sponsor|panel\.partnerRail|utm_medium=sponsorship|赞助开发者|赞助·合作/);
+  assert.match(shell, /<AISetupLaunch \/>/);
 });
 
 test('第三页「下一步」真进第四页，小白顺着引导走得到扫码页', () => {

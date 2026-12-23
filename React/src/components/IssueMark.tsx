@@ -124,7 +124,7 @@ export function IssueMark({ issue }: { issue: Issue }) {
             <CopyButton
               value={issue.detail}
               label={t('panel.common.copy')}
-              copiedLabel={t('panel.links.sponsorCopied')}
+              copiedLabel={t('panel.pairing.copied')}
               size="sm"
               variant="outline"
               onCopyError={() => notify('error', t('panel.onboarding.copiedFailed'))}
