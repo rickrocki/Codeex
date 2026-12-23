@@ -27,7 +27,7 @@ namespace Codeex {
   internal class Engine {
     const string CliKey="CODEX_CLI_PATH";
     const string Tool=@"scripts\desktop\setup\integrate.cjs ";
-    const string Format="Codeex-Windows-v1.0";
+    const string Format="Codeex-Windows-v1.3";
     readonly string home, startup, menu, receipt, original;
     readonly Action<string> progress;
     readonly Func<string> getCli;
@@ -177,6 +177,9 @@ namespace Codeex {
       return Installation.SameFile(existing.TargetPath,exe) && existing.Arguments==args;
     }
     internal bool Installed {get{return File.Exists(receipt);}}
+    internal bool CanUpdate {
+      get {try{return Installed && Record().package=="Codeex-Windows-v1.0";}catch{return false;}}
+    }
     internal bool CanRemove {
       get {try{return Installed && Record().package==Format;}catch{return false;}}
     }
@@ -251,6 +254,50 @@ namespace Codeex {
         throw;
       }
     }
+    static void RequireStopped(string dir) {
+      foreach(var name in new[]{"Codeex","Codeex.Bridge","node"}) foreach(var p in Process.GetProcessesByName(name)) using(p) {
+        try {
+          if(!p.HasExited && p.MainModule.FileName.StartsWith(dir+@"\",StringComparison.OrdinalIgnoreCase))
+            throw new SetupError("请先结束任务，从托盘退出 Codeex 服务，并完全退出 Codex 后重试。");
+        } catch(InvalidOperationException) {} catch(System.ComponentModel.Win32Exception) {}
+      }
+    }
+    // Keep the registered plugin path, shortcuts and CLI override unchanged.
+    // Replace only the verified service. Private data lives outside this folder.
+    internal void Update() {
+      var r=Record();
+      Check(r.package=="Codeex-Windows-v1.0" && HasDesktop,"请确认已安装 Windows 版 Codeex v1.0 和 Codex。");
+      string dir=SafePath(home,r.service);
+      RequireStopped(dir);
+      string id=Guid.NewGuid().ToString("N");
+      string stage=SafePath(home,"stage-"+id), old=SafePath(home,"backup-"+id);
+      string next=SafePath(home,"receipt-"+id+".tmp");
+      progress("正在校验新版程序，保留原有设备和配对…");
+      try {
+        Extract(stage);
+        Check(Regex.IsMatch(Run(original,"--version",stage,home),@"\Acodex-cli [\w.-]+\z"),"未找到可用的 Codex。");
+        File.WriteAllText(SafePath(stage,"node.path"),Node(dir),new UTF8Encoding(false));
+        File.WriteAllText(SafePath(stage,"original-cli.txt"),original,new UTF8Encoding(false));
+        r.sha256=Digest(SafePath(stage,"Codeex.exe"));
+        r.package=Format;
+        using(var stream=new StreamWriter(new FileStream(next,FileMode.CreateNew),new UTF8Encoding(false)))
+          stream.Write(json.Serialize(r));
+        RequireStopped(dir);
+        Check(Record().service==r.service,"检测到安装状态变化，请重新打开安装程序。");
+        Directory.Move(dir,old);
+        try {
+          Directory.Move(stage,dir);
+          try { File.Replace(next,receipt,null); }
+          catch { Directory.Move(dir,stage); throw; }
+        } catch { Directory.Move(old,dir); throw; }
+      } finally {
+        if(File.Exists(next)) File.Delete(next);
+        if(Directory.Exists(stage)) {
+          foreach(var file in new[]{"node.path","original-cli.txt"}) File.Delete(SafePath(stage,file));
+          RemoveFiles(stage);
+        }
+      }
+    }
     internal void Remove() {
       var r=Record();
       Check(r.package==Format,"仅可移除本安装程序安装的版本。");
@@ -261,12 +308,7 @@ namespace Codeex {
         var file=SafePath(dir,pair.Key);
         Check(File.Exists(file) && Digest(file)==pair.Value,"已安装的文件有变化，请使用安装该版本的原程序操作。");
       }
-      foreach(var name in new[]{"Codeex","Codeex.Bridge"}) foreach(var p in Process.GetProcessesByName(name)) using(p) {
-        try {
-          if (!p.HasExited && String.Equals(Path.GetDirectoryName(p.MainModule.FileName),dir,StringComparison.OrdinalIgnoreCase))
-            throw new SetupError("请先结束任务，从托盘退出 Codeex 服务，并完全退出 Codex 后重试。");
-        } catch (InvalidOperationException) {}
-      }
+      RequireStopped(dir);
       progress("正在移除本地插件并还原启动设置…");
       Plugin(dir,"remove");
       if(r.steering && getCli()==bridge) setCli(null);

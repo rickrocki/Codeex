@@ -342,8 +342,8 @@ internal static class AIHubCodex
         return safe.ToArray();
     }
 
-    // Fixed vocabulary. No caller-provided method, cwd, file, permission
-    // profile, tool invocation or approval is ever forwarded to Desktop.
+    // Fixed vocabulary. Accept only built-in preset names for idle threads.
+    // Arbitrary policy objects, file roots and approvals are never forwarded.
     static object Dispatch(Dictionary<string,object> message, out Viewer viewer)
     {
         viewer = null;
@@ -358,7 +358,7 @@ internal static class AIHubCodex
         string receipt = Field(message, "clientUserMessageId");
         Guid parsed;
         if (!Guid.TryParseExact(thread, "D", out parsed)) return new { ok = false, code = "invalid" };
-        if (op == "probe") return new { ok = true, idle = HasIdleThread(thread) };
+        if (op == "probe") return new { ok = true, idle = HasIdleThread(thread), permissionPresets = true };
         if (op == "interrupt") {
             Viewer started;
             string running;
@@ -389,6 +389,21 @@ internal static class AIHubCodex
         };
         if (op == "start") {
             if (!HasIdleThread(thread) || !LatestMatches(thread, turn)) return new { ok = false, code = "changed" };
+            string permission = Field(message, "permission");
+            if (permission != null) {
+                if (permission == "read-only") {
+                    args["sandboxPolicy"] = new { type = "readOnly", networkAccess = false };
+                    args["approvalPolicy"] = "never";
+                } else if (permission == "workspace-write") {
+                    args["sandboxPolicy"] = new { type = "workspaceWrite", writableRoots = new string[0],
+                        networkAccess = false, excludeTmpdirEnvVar = false, excludeSlashTmp = false };
+                    args["approvalPolicy"] = "on-request";
+                } else if (permission == "danger-full-access") {
+                    args["sandboxPolicy"] = new { type = "dangerFullAccess" };
+                    args["approvalPolicy"] = "never";
+                } else return new { ok = false, code = "invalid" };
+                args["approvalsReviewer"] = "user";
+            }
             string model = Field(message, "model"), effort = Field(message, "effort");
             if (model != null) {
                 if (!Regex.IsMatch(model, @"\A[\w./:+-]{1,200}\z")) return new { ok = false, code = "invalid" };

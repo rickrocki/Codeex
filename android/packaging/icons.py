@@ -15,6 +15,7 @@ SPLASH_DAY = ("4n", "Bl", "Xt", "ce", "pK")
 SPLASH_NIGHT = ("Ng", "jF", "Gi", "Ud", "Mi")
 NOTIFICATION = ("9T", "MT", "Lt", "JK", "F8")
 LOGO = ("nv", "yc")
+REMOVED_DRAWABLES = {"res/Pi.gif"}
 OLD_FOREGROUNDS = {"res/" + file + ".png" for file in ("bB", "yi", "tP", "BM", "CH")}
 FG = "res/drawable/codeex_fg.xml"
 MONO = "res/drawable/codeex_mono.xml"
@@ -152,6 +153,7 @@ def apply_icons(table):
     package = table[pkg:]
     key_at, = struct.unpack_from("<I", package, 276)
     out = bytearray(package[:header])
+    removed = set()
     replaced = set()
     new_vector = added_variant = False
     key_idx = None
@@ -166,6 +168,16 @@ def apply_icons(table):
         elif kind == 0x201 and part[8] == 8:  # ResTable_type
             entries, data_at = struct.unpack_from("<II", part, 12)
             require(entries == 158 and part[9] == 0 and data_at == size + entries * 4, "Unexpected drawable type")
+            # Drop the obsolete notice artwork without shifting other drawable IDs.
+            field = file_field(part, 0x54, size)
+            if field is not None:
+                index, = struct.unpack_from("<I", part, field)
+                offset, = struct.unpack_from("<I", table, strings + 28 + 4 * index)
+                start = strings + struct.unpack_from("<I", table, strings + 20)[0] + offset
+                path = table[start+2:start+2+table[start+1]].decode()
+                require(path in REMOVED_DRAWABLES, "Unexpected notice drawable")
+                removed.add(path)
+                struct.pack_into("<I", part, size + 4 * 0x54, 0xFFFFFFFF)
             field = file_field(part, 0x7C, size)
             if field is not None:
                 # Replace each density's foreground with the supplied scalable vector.
@@ -195,6 +207,7 @@ def apply_icons(table):
             added_variant = True
         struct.pack_into("<I", part, 4, len(part))
         out.extend(part)
+    require(removed == REMOVED_DRAWABLES, "Missing notice artwork")
     require(replaced == OLD_FOREGROUNDS and new_vector and added_variant, "Incomplete icon overlay")
     struct.pack_into("<I", out, 4, len(out))
     full = bytearray(table[:12]) + pool + out

@@ -9,7 +9,7 @@ $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $csc=Join-Path $fx 'csc.exe'
 $wpf=Join-Path $fx 'WPF'
 $package=Join-Path $work 'payload'
-$setup=Join-Path $work 'Codeex-Windows-v1.0-x64.exe'
+$setup=Join-Path $work 'Codeex-Windows-v1.3-x64.exe'
 if(Test-Path -LiteralPath $work){throw 'Use an empty new working directory.'}
 $sig=Get-AuthenticodeSignature -FilePath (Get-Command node.exe).Source
 if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=OpenJS Foundation,') {throw 'Use official Node.js for Windows.'}

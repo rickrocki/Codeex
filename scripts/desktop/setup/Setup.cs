@@ -42,7 +42,10 @@ namespace Codeex {
       Ui<Button>("Primary").Click+=(s,e)=>{
         var steer=Ui<CheckBox>("Steer").IsChecked==true;
         var auto=Ui<CheckBox>("Auto").IsChecked==true;
-        if(engine.Installed) {
+        if(engine.CanUpdate) {
+          if(!Confirm("请先退出 Codeex 托盘服务和 Codex，再更新电脑端。已配对设备和中继配置将保留。继续吗？")) return;
+          Work(()=>{engine.Update();engine.Start(true);},"Windows 配套已更新。请重新打开 Codex。");
+        } else if(engine.Installed) {
           Work(()=>engine.Start(false),"请在配对窗口中点「显示二维码」，用自己的手机扫码。");
         } else {
           Work(()=>{engine.Install(steer,auto);engine.Start(false);},
@@ -68,10 +71,11 @@ namespace Codeex {
     }
     void Refresh() {
       bool installed=engine.Installed;
-      Ui<Button>("Primary").Content=installed?"打开扫码配对":"安装 Codex 配套";
+      Ui<Button>("Primary").Content=engine.CanUpdate?"更新 Codex 配套":installed?"打开扫码配对":"安装 Codex 配套";
       Ui<Button>("Remove").Visibility=engine.CanRemove?Visibility.Visible:Visibility.Collapsed;
       Ui<StackPanel>("Options").Visibility=installed?Visibility.Collapsed:Visibility.Visible;
-      Ui<TextBlock>("CodexHint").Text=installed?"检测到本机已安装 Codeex。原有设备和连接设置将保留。":
+      Ui<TextBlock>("CodexHint").Text=engine.CanUpdate?"可更新到 v1.3。请先退出 Codeex 托盘服务和 Codex。":
+        installed?"检测到本机已安装 Codeex。原有设备和连接设置将保留。":
         engine.HasDesktop?"安装本地插件和连接服务。手机和电脑在同一网络时可以直接扫码。":
         "请先安装并登录 Windows 版 Codex，再重新打开本安装程序。";
       var steer=Ui<CheckBox>("Steer");

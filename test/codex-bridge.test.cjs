@@ -110,12 +110,13 @@ async function fixture(t) {
     head: require('../lib/mobile/session-head.js').handleSessionHead,
     'local-image': require('../lib/mobile/session-local-image.js').handleSessionLocalImage,
     models: handleModels, select: handleSelectModel, stop: handleStop, rename: handleRename,
+    stats: require('../lib/mobile/sessions.js').handleStats,
     approve: handleApprovalRespond, question: handleQuestionRespond, stream: handleStream,
     update: handlePluginUpdateApply, auto: handlePluginAuto, archive: handleArchiveSession };
   const server = http.createServer((req, res) => {
     if (req.url === '/ready') return res.end();
     if (req.headers['x-test-phone']) req.__dshRecord = {deviceId: req.headers['x-test-phone']};
-    if (req.url === '/question' && !client.readonly) {
+    if ((req.url === '/question' || req.headers['x-test-full'] === 'yes') && !client.readonly) {
       req.__dshRecord = {permissions:require('../lib/mobile/permissions.js').TIERS.full};
     }
     const fn = routes[req.url.slice(1).split('?')[0]];
@@ -476,6 +477,55 @@ test('same mobile list and workspace, safe lazy history, paging, head, DSH remai
   assert.equal((await request('archive', { sessionId })).error.code, 'codex-unsupported');
   assert.equal((await request('update', {})).error.code, 'local-fork');
   assert.equal((await request('auto', { enabled: true })).error.code, 'local-fork');
+});
+
+test('existing Codex permission choices never reach the model as text, and stay scoped to the thread', async t => {
+  const { client, request, base } = await fixture(t);
+  const post = async text => (await fetch(base + 'send', { method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-test-full': 'yes' },
+    body: JSON.stringify({ sessionId, content: [txt(text)] }) })).json();
+  const get = async url => (await fetch(base + url, { headers: { 'x-test-full': 'yes' } })).json();
+  const mode = async () => (await get('stats?sessionId=' + sessionId)).projections.permissions.currentValue;
+  assert.equal((await request('stats?sessionId=' + sessionId)).projections.permissions, undefined);
+  assert.equal((await get('models?sessionId=' + sessionId)).permissions.currentValue, 'danger-full-access');
+  assert.equal((await request('models?sessionId=' + sessionId)).permissions, undefined);
+  assert.equal(await mode(), 'danger-full-access');
+  assert.equal((await post('/permission workspace-write')).handledAs, 'command');
+  assert.equal(await mode(), 'workspace-write');
+  assert.equal((await post('/permission read-only')).handledAs, 'command');
+  assert.equal(await mode(), 'read-only');
+  assert.equal((await post('/permission invalid')).ok, false);
+  assert.equal((await request('send', { sessionId, codexTrusted: true,
+    content: [txt('/permission danger-full-access')] })).error.code, 'permission-denied');
+  assert.equal(await mode(), 'read-only');
+  assert.equal((await post('/permission danger-full-access')).accepted, true);
+  assert.equal(await mode(), 'danger-full-access');
+  assert.equal(client.calls.filter(c => c.method === 'turn/start').length, 0);
+  assert.equal((await post('test message')).accepted, true);
+  const resume = client.calls.find(c => c.method === 'thread/resume').p;
+  assert.equal(resume.sandbox, 'danger-full-access');
+  const start = client.calls.find(c => c.method === 'turn/start').p;
+  assert.deepEqual(start.sandboxPolicy, { type: 'dangerFullAccess' });
+  assert.equal(start.approvalPolicy, 'never');
+  assert.equal(start.input[0].text, 'test message');
+});
+
+test('a draft permission selection governs the first turn independently of the existing conversation', async t => {
+  const { client, request, base } = await fixture(t);
+  const post = async (route, body) => (await fetch(base + route, { method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-test-full': 'yes' }, body: JSON.stringify(body) })).json();
+  const draft = await post('new', { workspaceId: WORKSPACE, requestId: 'permission-test' });
+  assert.equal(draft.sessionId, sessionOf(next));
+  assert.equal(client.calls.find(c => c.method === 'thread/start').p.sandbox, 'danger-full-access');
+  const send = text => post('send', { sessionId: draft.sessionId, content: [txt(text)] });
+  assert.equal((await send('/permission read-only')).handledAs, 'command');
+  const original = await (await fetch(base + 'stats?sessionId=' + sessionId, { headers: { 'x-test-full': 'yes' } })).json();
+  assert.equal(original.projections.permissions.currentValue, 'danger-full-access');
+  assert.equal((await send('first message')).accepted, true);
+  const starts = client.calls.filter(c => c.method === 'turn/start');
+  assert.equal(starts.length, 1);
+  assert.deepEqual(starts[0].p.sandboxPolicy, { type: 'readOnly', networkAccess: false });
+  assert.equal(starts[0].p.input[0].text, 'first message');
 });
 
 test('Codex exposes an explicit route and passes only supported Persistent effort into turn/start', async t => {

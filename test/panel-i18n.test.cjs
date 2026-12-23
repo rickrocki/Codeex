@@ -40,7 +40,7 @@ const LANGUAGES = ['zh-Hans', 'zh-Hant', 'en', 'ja', 'ko', 'de', 'es', 'fr', 'pt
 
 /** 读一个领域文件，返回 `{ 键: { 语言: 文案 } }`。 */
 function loadDomain(file) {
-  const text = fs.readFileSync(path.join(MESSAGES, file), 'utf8');
+  const text = fs.readFileSync(path.join(MESSAGES, file), 'utf8').replace(/\r\n/g, '\n');
   // 不引 TS 运行时：用正则把「语言块 → 键值对」抽出来，够这条守卫用。
   const out = {};
   const blocks = [...text.matchAll(/^  (?:'([\w-]+)'|(\w+)): \{\n([\s\S]*?)^  \},$/gm)];
@@ -444,14 +444,13 @@ test('右上角两颗按钮：同一处渲染，两个入口共用一份外壳',
   // 外壳：页面本体 + 那组按钮，并且**订阅了语言**（不订阅就换不动语言）。
   const shell = read('Shell.tsx');
   assert.match(shell, /<Root \/>/, '外壳里要渲染页面本体');
-  // Star / 赞助两颗 2026-11-17 从全局悬浮挪进 Console 顶栏左侧（用户要求），
-  // 外壳不再全局挂载。组件仍只有一份 `FloatingActions`，由 Console 的 header 渲染。
   assert.equal(/FloatingActions/.test(shell), false, '外壳不再挂那两颗，顶栏里有了');
   assert.equal(/<SponsorButton|<StarButton/.test(shell), false, '两颗不在外壳里摆坐标');
   const consoleSrc = read('Console.tsx');
   assert.match(consoleSrc, /<FloatingActions compact \/>/, 'Console 顶栏要渲染那排按钮');
   const actions = read('components', 'FloatingActions.tsx');
-  assert.match(actions, /<SponsorButton[^>]*>\s*<DownloadAppButton|SponsorButton[\s\S]{0,120}DownloadAppButton/, '下载 APP 紧跟在赞助右边');
+  assert.match(actions, /<StarButton[\s\S]{0,140}DownloadAppButton/, '保留 GitHub 与下载入口');
+  assert.doesNotMatch(actions + consoleSrc, /SponsorButton|PartnerRail|ModelGoTopBarEntry/);
   // 2026-11-24 需求变更：配置已铺在首页，顶栏那颗「网络配置」按钮多余、撤掉。
   assert.doesNotMatch(consoleSrc, /extraActions=\{[\s\S]{0,200}panel\.pairing\.openConfig/, '顶栏不再摆网络配置按钮');
   assert.doesNotMatch(consoleSrc, /panel\.pairing\.checkNetwork|SelfCheckDialog/, '检查网络按钮与弹窗入口已撤');

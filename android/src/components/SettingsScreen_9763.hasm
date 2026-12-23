@@ -23,6 +23,9 @@ function 9763 SettingsScreen
   LoadConstUndefined 12
   StoreToEnvironment 10 9 12
   GetById 15 6 10 57262 # "initialPage"
+  LoadConstUndefined 1
+  CreateClosure 12 10 @codeexSettingsTarget
+  Call2 15 12 1 15
   StoreToEnvironment 10 10 15
   GetById 11 6 11 49683 # "onInitialPageConsumed"
   StoreToEnvironment 10 11 11
@@ -954,7 +957,7 @@ L111:
   PutOwnBySlotIdx 27 30 7
   GetByIdShort 36 33 73 143 # "jsx"
   LoadFromEnvironment 38 44 29
-  NewArray 30 12
+  NewArray 30 9
   GetByIdShort 37 33 73 143 # "jsx"
   GetByIdShort 36 38 68 91 # "default"
   NewObjectWithBuffer 34 2660 28504
@@ -1737,137 +1740,6 @@ L118:
   PutOwnBySlotIdx 34 40 1
   Call3 34 37 1 36 34
   DefineOwnInDenseArray 30 34 7
-  GetByIdShort 37 33 73 143 # "jsx"
-  GetByIdShort 36 38 68 91 # "default"
-  NewObjectWithBuffer 34 2660 28504
-  GetById 41 42 88 59575 # "groupTitle"
-  NewArray 40 2
-  DefineOwnInDenseArray 40 41 0
-  NewObjectWithBuffer 41 116 28500
-  GetByIdShort 44 45 89 229 # "textMuted"
-  PutOwnBySlotIdx 41 44 0
-  DefineOwnInDenseArray 40 41 1
-  PutOwnBySlotIdx 34 40 0
-  LoadConstString 40 44961 # "settings.privacy.group"
-  Call2 40 48 1 40
-  PutOwnBySlotIdx 34 40 1
-  LoadConstNull 34
-  LoadConstNull 34
-  LoadConstNull 34
-  DefineOwnInDenseArray 30 34 8
-  GetByIdShort 37 33 70 144 # "jsxs"
-  GetByIdShort 36 39 71 33 # "View"
-  NewObjectWithBuffer 34 2660 28504
-  GetByIdShort 41 42 90 70 # "card"
-  NewArray 40 2
-  DefineOwnInDenseArray 40 41 0
-  NewObjectWithBuffer 41 193 28500
-  GetByIdShort 44 45 91 71 # "cardBg"
-  PutOwnBySlotIdx 41 44 0
-  DefineOwnInDenseArray 40 41 1
-  PutOwnBySlotIdx 34 40 0
-  GetByIdShort 44 33 73 143 # "jsx"
-  GetByIndex 40 31 77
-  Call2 40 32 1 40
-  GetById 41 40 92 57570 # "SettingRow"
-  NewObjectWithBufferLong 40 3623 70169
-  GetByIndex 47 31 73
-  Call2 47 32 1 47
-  GetById 47 47 109 57088 # "IconInfoOutline16"
-  PutOwnBySlotIdx 40 47 0
-  LoadConstString 47 48332 # "settings.privacy.title"
-  Call2 47 48 1 47
-  PutOwnBySlotIdx 40 47 1
-  LoadConstString 47 44422 # "settings.privacy.summary"
-  Call2 47 48 1 47
-  PutOwnBySlotIdx 40 47 2
-  CreateClosure 47 10 22179 # onPress
-  PutOwnBySlotIdx 40 47 3
-  PutOwnBySlotIdx 40 45 4
-  Call3 41 44 1 41 40
-  NewArray 40 4
-  DefineOwnInDenseArray 40 41 0
-  GetByIdShort 47 33 73 143 # "jsx"
-  GetByIdShort 44 39 71 33 # "View"
-  NewObjectWithBuffer 41 2737 28500
-  GetById 50 42 97 46333 # "separator"
-  NewArray 49 2
-  DefineOwnInDenseArray 49 50 0
-  NewObjectWithBuffer 50 193 28500
-  GetByIdShort 51 45 98 57 # "border"
-  PutOwnBySlotIdx 50 51 0
-  DefineOwnInDenseArray 49 50 1
-  PutOwnBySlotIdx 41 49 0
-  Call3 41 47 1 44 41
-  DefineOwnInDenseArray 40 41 1
-  LoadConstNull 41
-  JmpFalseLong :L119 43
-  GetByIdShort 47 33 70 144 # "jsxs"
-  GetByIdShort 44 33 103 10 # "Fragment"
-  NewObjectWithBuffer 43 2925 28500
-  GetByIdShort 51 33 73 143 # "jsx"
-  GetByIndex 49 31 77
-  Call2 49 32 1 49
-  GetById 50 49 92 57570 # "SettingRow"
-  NewObjectWithBufferLong 49 3623 70169
-  GetByIndex 52 31 73
-  Call2 52 32 1 52
-  GetById 52 52 110 57148 # "IconWhaleTailOutline16"
-  PutOwnBySlotIdx 49 52 0
-  LoadConstString 52 45418 # "settings.sponsor.entry"
-  Call2 52 48 1 52
-  PutOwnBySlotIdx 49 52 1
-  LoadConstString 52 50795 # "settings.sponsor.intro"
-  Call2 52 48 1 52
-  PutOwnBySlotIdx 49 52 2
-  CreateClosure 52 10 22180 # onPress
-  PutOwnBySlotIdx 49 52 3
-  PutOwnBySlotIdx 49 45 4
-  Call3 50 51 1 50 49
-  NewArray 49 2
-  DefineOwnInDenseArray 49 50 0
-  GetByIdShort 52 33 73 143 # "jsx"
-  GetByIdShort 51 39 71 33 # "View"
-  NewObjectWithBuffer 50 2737 28500
-  GetById 54 42 97 46333 # "separator"
-  NewArray 53 2
-  DefineOwnInDenseArray 53 54 0
-  NewObjectWithBuffer 54 193 28500
-  GetByIdShort 55 45 98 57 # "border"
-  PutOwnBySlotIdx 54 55 0
-  DefineOwnInDenseArray 53 54 1
-  PutOwnBySlotIdx 50 53 0
-  Call3 50 52 1 51 50
-  DefineOwnInDenseArray 49 50 1
-  PutOwnBySlotIdx 43 49 0
-  Call3 41 47 1 44 43
-L119:
-  DefineOwnInDenseArray 40 41 2
-  GetByIdShort 44 33 73 143 # "jsx"
-  GetByIndex 41 31 77
-  Call2 41 32 1 41
-  GetById 43 41 92 57570 # "SettingRow"
-  NewObjectWithBufferLong 41 3623 70169
-  GetByIndex 47 31 73
-  Call2 47 32 1 47
-  GetById 47 47 109 57088 # "IconInfoOutline16"
-  PutOwnBySlotIdx 41 47 0
-  LoadConstString 47 50626 # "about.title"
-  Call2 47 48 1 47
-  PutOwnBySlotIdx 41 47 1
-  LoadConstString 47 55924 # "about.entry.summary"
-  Call2 47 48 1 47
-  PutOwnBySlotIdx 41 47 2
-  CreateClosure 47 10 22181 # onPress
-  PutOwnBySlotIdx 41 47 3
-  PutOwnBySlotIdx 41 45 4
-  Call3 41 44 1 43 41
-  DefineOwnInDenseArray 40 41 3
-  PutOwnBySlotIdx 34 40 1
-  LoadConstNull 34
-  LoadConstNull 34
-  LoadConstNull 34
-  DefineOwnInDenseArray 30 34 9
   LoadConstNull 34
   JmpFalseLong :L120 35
   GetByIdShort 37 33 70 144 # "jsxs"
@@ -1924,16 +1796,7 @@ L119:
   PutOwnBySlotIdx 35 38 0
   Call3 34 37 1 36 35
 L120:
-  DefineOwnInDenseArray 30 34 10
-  GetByIdShort 33 33 73 143 # "jsx"
-  GetByIndex 31 31 79
-  Call2 31 32 1 31
-  GetById 32 31 111 52572 # "SettingsFooter"
-  NewObject 31
-  LoadConstNull 31
-  LoadConstNull 31
-  LoadConstNull 31
-  DefineOwnInDenseArray 30 31 11
+  DefineOwnInDenseArray 30 34 8
   PutOwnBySlotIdx 27 30 10
   Call3 27 29 1 28 27
   PutOwnBySlotIdx 24 27 2

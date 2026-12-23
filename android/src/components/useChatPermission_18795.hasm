@@ -1,0 +1,194 @@
+# Shared permission trigger and change handler for the home and conversation composers.
+function 18795 useChatPermission
+  CreateFunctionEnvironment 3 12
+  LoadParam 8 1
+  GetByIdShort 15 8 0 50 # 'api'
+  StoreToEnvironment 3 0 15
+  GetByIdShort 14 8 1 203 # 'sessionId'
+  StoreToEnvironment 3 1 14
+  GetByIdShort 7 8 2 232 # 'title'
+  StoreToEnvironment 3 2 7
+  GetById 19 8 3 45231 # 'forwardedKey'
+  StoreToEnvironment 3 3 19
+  GetById 5 8 5 59294 # 'hostedPlanMode'
+  GetById 18 8 6 55030 # 'refreshStats'
+  StoreToEnvironment 3 4 18
+  GetById 11 8 7 60858 # 'chatReady'
+  LoadConstUndefined 1
+  JStrictNotEqual :L0 11 1
+  LoadConstTrue 11
+L0:
+  GetParentEnvironment 4 0
+  GetByIdShort 17 8 8 7 # 't'
+  StoreToEnvironment 3 5 17
+  StoreNPToEnvironment 3 6 1
+  StoreNPToEnvironment 3 7 1
+  StoreNPToEnvironment 3 8 1
+  StoreNPToEnvironment 3 9 1
+  StoreNPToEnvironment 3 10 1
+  StoreNPToEnvironment 3 11 1
+  LoadFromEnvironment 13 4 3
+  CreateClosure 6 3 @codeexPermissionSource
+  Call3 6 6 1 13 8
+  GetByIdShort 9 13 9 247 # 'useState'
+  LoadConstString 8 41239 # ''
+  Call2 10 9 1 8
+  Mov 16 10
+  IteratorBegin 9 16
+  Mov 10 16
+  IteratorNext 12 9 10
+  Mov 10 9
+  StrictEq 0 10 1
+  LoadConstUndefined 10
+  JmpTrue :L1 0
+  Mov 10 12
+L1:
+  LoadConstUndefined 12
+  JmpTrue :L2 0
+  IteratorNext 16 9 16
+  Mov 20 9
+  StrictEq 2 20 1
+  LoadConstUndefined 12
+  Mov 0 2
+  JmpTrue :L2 2
+  Mov 12 16
+  Mov 0 2
+L2:
+  StoreToEnvironment 3 6 12
+  JmpTrue :L3 0
+  IteratorClose 9 0
+L3:
+  LoadFromEnvironment 12 4 0
+  LoadFromEnvironment 9 4 1
+  GetByIndex 9 9 4
+  Call2 9 12 1 9
+  GetById 9 9 10 59097 # 'useSessionAlarm'
+  Call4 12 9 1 15 14 11
+  GetByIdShort 11 13 11 242 # 'useCallback'
+  NewArray 9 2
+  DefineOwnInDenseArray 9 14 0
+  DefineOwnInDenseArray 9 7 1
+  CreateClosure 7 3 29711
+  Call3 11 11 1 7 9
+  GetByIdShort 9 13 12 91 # 'default'
+  GetByIdShort 7 9 13 245 # 'useRef'
+  Call2 7 7 9 8
+  StoreToEnvironment 3 7 7
+  GetByIdShort 7 13 9 247 # 'useState'
+  Call2 8 7 1 8
+  Mov 16 8
+  IteratorBegin 7 16
+  Mov 8 16
+  IteratorNext 8 7 8
+  Mov 9 7
+  StrictEq 0 9 1
+  LoadConstUndefined 9
+  JmpTrue :L4 0
+  Mov 9 8
+L4:
+  StoreToEnvironment 3 8 9
+  LoadConstUndefined 8
+  JmpTrue :L5 0
+  IteratorNext 16 7 16
+  Mov 20 7
+  StrictEq 2 20 1
+  LoadConstUndefined 8
+  Mov 0 2
+  JmpTrue :L5 2
+  Mov 8 16
+  Mov 0 2
+L5:
+  StoreToEnvironment 3 9 8
+  JmpTrue :L6 0
+  IteratorClose 7 0
+L6:
+  GetByIdShort 8 13 9 247 # 'useState'
+  CreateClosure 7 3 29712
+  Call2 7 8 1 7
+  Mov 20 7
+  IteratorBegin 8 20
+  Mov 7 20
+  IteratorNext 16 8 7
+  Mov 7 8
+  StrictEq 0 7 1
+  LoadConstUndefined 7
+  JmpTrue :L7 0
+  Mov 7 16
+L7:
+  LoadConstUndefined 16
+  JmpTrue :L8 0
+  IteratorNext 20 8 20
+  Mov 21 8
+  StrictEq 2 21 1
+  LoadConstUndefined 16
+  Mov 0 2
+  JmpTrue :L8 2
+  Mov 16 20
+  Mov 0 2
+L8:
+  StoreToEnvironment 3 10 16
+  JmpTrue :L9 0
+  IteratorClose 8 0
+L9:
+  GetByIdShort 20 13 14 243 # 'useEffect'
+  NewArray 16 1
+  DefineOwnInDenseArray 16 14 0
+  CreateClosure 8 3 29713
+  Call3 8 20 1 8 16
+  Mov 8 6
+  JmpFalse :L11 7
+  LoadConstNull 0
+  Mov 16 6
+  JNotEqual :L10 6 0
+  NewObject 16
+L10:
+  NewObject 6
+  Mov 24 6
+  Mov 23 16
+  CallBuiltin 16 46 3
+  DefineOwnById 6 7 0 58137 # 'currentValue'
+  Mov 8 6
+L11:
+  GetByIdShort 16 13 11 242 # 'useCallback'
+  CreateEnvironment 6 3 1
+  StoreNPToEnvironment 6 0 1
+  LoadFromEnvironment 4 4 2
+  GetByIdShort 20 4 12 91 # 'default'
+  CreateClosure 7 6 35484
+  Call2 7 20 1 7
+  StoreToEnvironment 6 0 7
+  NewArray 7 6
+  DefineOwnInDenseArray 7 15 0
+  DefineOwnInDenseArray 7 19 1
+  DefineOwnInDenseArray 7 18 2
+  DefineOwnInDenseArray 7 9 3
+  DefineOwnInDenseArray 7 14 4
+  DefineOwnInDenseArray 7 17 5
+  CreateClosure 6 6 35485
+  Call3 7 16 1 6 7
+  StoreToEnvironment 3 11 7
+  GetByIdShort 17 13 11 242 # 'useCallback'
+  NewArray 16 1
+  DefineOwnInDenseArray 16 7 0
+  CreateClosure 6 3 29714
+  Call3 6 17 1 6 16
+  GetByIdShort 13 13 11 242 # 'useCallback'
+  GetByIdShort 4 4 12 91 # 'default'
+  CreateClosure 3 3 29715
+  Call2 4 4 1 3
+  NewArray 3 2
+  DefineOwnInDenseArray 3 15 0
+  DefineOwnInDenseArray 3 14 1
+  Call3 4 13 1 4 3
+  NewObjectWithBufferLong 3 6254 70279
+  GetByIdShort 12 12 15 85 # 'count'
+  PutOwnBySlotIdx 3 12 0
+  PutOwnBySlotIdx 3 11 1
+  PutOwnBySlotIdx 3 10 2
+  PutOwnBySlotIdx 3 9 3
+  PutOwnBySlotIdx 3 8 4
+  PutOwnBySlotIdx 3 7 5
+  PutOwnBySlotIdx 3 6 6
+  PutOwnBySlotIdx 3 5 7
+  PutOwnBySlotIdx 3 4 8
+  Ret 3

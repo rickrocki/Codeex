@@ -1,6 +1,11 @@
 // These functions compile to independent Hermes functions. They have no global
 // state and cannot reach the credential store or perform network I/O.
 
+// Ignore an old deep link before SettingsScreen initializes its navigation stack.
+function codeexSettingsTarget(page) {
+  return page === 'sponsor' ? undefined : page;
+}
+
 // SettingsScreen's existing "App update" row. No URL or credentials from JS.
 function codeexOpenUpdates(rn) {
   return rn.Linking.sendIntent('app.codeex.mobile.UPDATES', []);

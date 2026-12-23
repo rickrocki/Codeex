@@ -297,3 +297,42 @@ test('only the incompatible x86_64 Google emulator omits the optional Go transpo
   assert.equal(tunnel(rn, true), undefined);
   assert.equal(tunnel(rn, false), undefined);
 });
+
+test('retired sponsor links no longer open a page, other settings routes survive', () => {
+  const { codeexSettingsTarget } = ui();
+  assert.equal(codeexSettingsTarget('sponsor'), undefined);
+  assert.equal(codeexSettingsTarget('updates'), 'updates');
+  assert.equal(codeexSettingsTarget(undefined), undefined);
+});
+
+test('the permission picker uses only the current host and preserves native DSH and chat state', async () => {
+  const mod = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/permissions.js'), 'utf8'), mod);
+  const state = [null, next => { state[0] = next; }];
+  let effect;
+  const react = { useState: () => state, useEffect: fn => { effect = fn; } };
+  const choice = { currentValue: 'danger-full-access' };
+  const native = { currentValue: 'workspace-write' };
+  const api = { session: {}, models: async id => {
+    assert.equal(id, '');
+    return { groups: [{ id: 'codex' }], permissions: choice };
+  } };
+  const render = props => mod.codeexPermissionSource(react, { api, ...props });
+  const flush = () => new Promise(resolve => setImmediate(resolve));
+  assert.equal(render({}), undefined);
+  effect();
+  await flush();
+  assert.equal(render({}), choice);
+  assert.equal(render({ sessionId: 'codex-chat', hostedPermission: native }), native);
+  assert.equal(effect(), undefined);
+  const other = { ...api, session: {} };
+  assert.equal(render({ api: other }), undefined);
+  const cancel = effect();
+  cancel();
+  await flush();
+  assert.equal(render({ api: other }), undefined);
+  other.models = async () => ({ groups: [{ id: 'deepseek' }], permissions: choice });
+  effect();
+  await flush();
+  assert.equal(render({ api: other, hostedPermission: native }), native);
+});

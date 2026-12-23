@@ -63,7 +63,7 @@ const pairing = {
   svg: '<svg xmlns="http://www.w3.org/2000/svg" width="280" height="280"><rect width="280" height="280" fill="#fff"/></svg>',
 }
 
-const [Conn, Pair, Upd, Dialog, Lan, Con, Onb, Spn, Star, Toggle, Picker, Inbox, Dl, Lang, Notice] = await Promise.all([
+const [Conn, Pair, Upd, Dialog, Lan, Con, Onb, Star, Toggle, Picker, Inbox, Dl, Lang] = await Promise.all([
   server.ssrLoadModule('/src/components/ConnectionCard.tsx'),
   server.ssrLoadModule('/src/components/PairingCard.tsx'),
   server.ssrLoadModule('/src/components/UpdateCard.tsx'),
@@ -71,7 +71,6 @@ const [Conn, Pair, Upd, Dialog, Lan, Con, Onb, Spn, Star, Toggle, Picker, Inbox,
   server.ssrLoadModule('/src/components/PortDialog.tsx'),
   server.ssrLoadModule('/src/Console.tsx'),
   server.ssrLoadModule('/src/Onboarding.tsx'),
-  server.ssrLoadModule('/src/components/SponsorButton.tsx'),
   server.ssrLoadModule('/src/components/StarButton.tsx'),
   server.ssrLoadModule('/src/components/ThemeToggle.tsx'),
   server.ssrLoadModule('/src/components/AddressPicker.tsx'),
@@ -135,7 +134,7 @@ const serverBook = {
 const pairingProps = {
   status,
   pairing,
-  addressBook,
+  addresses: addressBook,
   version: '0.5.80',
   busy: '',
   error: '',
@@ -145,10 +144,10 @@ const pairingProps = {
   onEditPort: noop,
 }
 const cases = [
-  ['ConnectionCard', h(Conn.ConnectionCard, { status, busy: '', onToggle: noop, onOpenLan: noop })],
+  ['ConnectionCard', h(Conn.ConnectionCard, { versionIssues: [], version: '0.5.80', addressBook, status, busy: '', onToggle: noop, onOpenLan: noop })],
   [
     'ConnectionCard（隧道被拒+局域网调整+旁挂异常）',
-    h(Conn.ConnectionCard, {
+    h(Conn.ConnectionCard, { versionIssues: [], version: '0.5.80', addressBook,
       status: {
         ...status,
         enabled: false,
@@ -163,20 +162,17 @@ const cases = [
       onOpenLan: noop,
     }),
   ],
-  ['ConnectionCard（白名单拒绝）', h(Conn.ConnectionCard, { status: { ...status, tunnel: { state: 'error', error: 'unknown instance: xyz', instanceNotAllowed: true, admissionHint: 'instance-allowlist' } }, busy: '', onToggle: noop, onOpenLan: noop })],
-  // 这三处默认遮着（二维码、中转地址、手机该填的地址），断言的是「遮着的时候页面里有什么」：
-  // 二维码**根本不在 DOM 里**（整块换成占位），地址只留「已隐藏」+ 一颗贴上无障碍名的
-  // 「显示」按钮。点开之后是纯前端状态，`renderToString` 不留状态，要靠真浏览器点。
-  ['PairingCard', h(Pair.PairingCard, pairingProps), 'aria-label="显示本地识别地址"'],
+  ['ConnectionCard（白名单拒绝）', h(Conn.ConnectionCard, { versionIssues: [], version: '0.5.80', addressBook, status: { ...status, tunnel: { state: 'error', error: 'unknown instance: xyz', instanceNotAllowed: true, admissionHint: 'instance-allowlist' } }, busy: '', onToggle: noop, onOpenLan: noop })],
+  // 配对码默认隐藏，只显示放大按钮和占位。运行版本与地址由连接卡显示。
+  ['PairingCard', h(Pair.PairingCard, pairingProps), 'aria-label="看大图：二维码"'],
   ['PairingCard（二维码默认遮着）', h(Pair.PairingCard, pairingProps), '二维码已隐藏'],
-  ['PairingCard（只有公网地址的机器）', h(Pair.PairingCard, { ...pairingProps, addressBook: serverBook }), 'aria-label="显示本地识别地址"'],
+  ['PairingCard（只有公网地址的机器）', h(Pair.PairingCard, { ...pairingProps, addresses: serverBook }), 'aria-label="看大图：二维码"'],
   ['PairingCard（拿不到二维码）', h(Pair.PairingCard, { ...pairingProps, pairing: null, error: '请先启用远程控制并保存配置' })],
   ['PairingCard（重启失败）', h(Pair.PairingCard, { ...pairingProps, busy: 'restart', restartError: 'spawn ENOENT' })],
   // 老宿主没有 `/api/relay/addresses`：退回配对接口给的那串 URL，只显示、不能选。
-  ['PairingCard（老宿主没有地址库）', h(Pair.PairingCard, { ...pairingProps, addressBook: null }), 'aria-label="显示本地识别地址"'],
-  // 左列只读展示（含运行中版本），控件都在右列的 PairingPolicyRows。
-  ['PairingCard（运行中版本在左列）', h(Pair.PairingCard, pairingProps), '运行中版本'],
-  ['PairingPolicyRows（权限档位在右列）', h(Pair.PairingPolicyRows, { status, busy: '', onChangePolicy: noop, onChangeTier: noop, onChangeAutoReview: noop, onChangeControlReport: noop }), '权限档位'],
+  ['PairingCard（老宿主没有地址库）', h(Pair.PairingCard, { ...pairingProps, addresses: null }), 'aria-label="看大图：二维码"'],
+  ['ConnectionCard（运行中版本）', h(Conn.ConnectionCard, { status, versionIssues: [], version: '0.5.80', addressBook, busy: '' }), '0.5.80'],
+  ['PairingPolicyRows（绑定开关）', h(Pair.PairingPolicyRows, { status, busy: '', onChangePolicy: noop, onToggleRemote: noop }), 'aria-label="允许新设备绑定"'],
   // 更新卡片先问宿主那四条 `/api/relay/update/*`，拿不到才退化成市场老路。
   // SSR 里 effect 不跑，两条分支都不进：这一遍只冒烟「标题 + 正在读状态」那一屏。
   // 完整分支要用真浏览器看 —— 这里没有全局 fetch 打桩。
@@ -199,12 +195,9 @@ const cases = [
   // 四页的完整流程要用浏览器点（见 .../api/relay/panel/setup）。
   ['Onboarding（欢迎页）', h(Onb.Onboarding, {})],
   ['Onboarding（强制引导 setup）', h(Onb.Onboarding, { replay: true })],
-  // 赞助那颗悬浮按钮：按钮文字与网络说明都得在；弹窗同样走 portal，SSR 是空串，
-  // 收款地址 / 二维码要真浏览器点开看。
-  ['SponsorButton', h(Spn.SponsorButton, {}), '赞助'],
   // 「给个 Star」：一颗直跳 GitHub 的链接（不是弹窗），所以 href 本身就值得钉 ——
   // 相对地址在桌面壳里会变成 `dsh-app://`，壳只把 http(s) 交给系统浏览器，点了没反应。
-  ['StarButton', h(Star.StarButton, {}), '给个 Star'],
+  ['StarButton', h(Star.StarButton, {}), 'GitHub'],
   ['StarButton（是绝对外链）', h(Star.StarButton, {}), 'href="https://github.com/WNLUO/dsh-mobile-plugin"'],
   // 日夜按钮只留三档版这一份实现：SSR 里读不到手动覆盖，默认跟随、下一步给的是夜间，
   // 冒烟无障碍名；语言菜单的弹层走 portal，SSR 出来是空串，清单与打勾要真浏览器点开看。
@@ -212,7 +205,7 @@ const cases = [
   ['LanguageMenu', h(Lang.LanguageMenu, {}), 'aria-label="界面语言"'],
   // 下载入口：按钮本身总是在，四条渠道在弹窗里 —— 弹窗未打开时不进 DOM（Base UI 走 portal），
   // 所以这一遍只冒烟按钮；四条链接有没有齐要看真浏览器点开（和上面几颗弹窗同一种处境）。
-  ['DownloadAppButton', h(Dl.DownloadAppButton, {}), '下载 APP'],
+  ['DownloadAppButton', h(Dl.DownloadAppButton, {}), '>APP<'],
 ]
 
 let failed = 0
@@ -223,6 +216,8 @@ for (const [label, element, must] of cases) {
     // 提示胶囊的 provider 与真实页面同款（见 `src/main.tsx`）：`useNotify` 在**渲染期**
     // 就取 `useToastManager()`，没有 provider 直接抛，卡片级用例会整片报假红。
     const html = renderToString(h(ToastProvider, {}, element))
+    if (/赞助|打赏|sponsor-usdt|sponsor-wechat|modelgo\.com/i.test(html)) throw new Error('仍在渲染赞助入口')
+    if (label.startsWith('PairingCard') && html.includes('417432')) throw new Error('配对码未遮挡')
     if (must && !html.includes(must)) {
       failed += 1
       console.log(`FAIL ${label}: 渲染出来了，但缺少「${must}」（这条分支没进去？）`)
@@ -308,9 +303,8 @@ const { SHELL } = await server.ssrLoadModule('/src/lib/i18n/messages/shell.ts')
 const SAVE_FIELDS = [
   'patch',
   '{ pairingPolicy }',
-  '{ lanPort: port }',
+  '{ lanPort: port, lanPortFixed, tunnelIngressPort: ingressPort }',
   '{ preferredLanAddress: address }',
-  '{ approvalAutoReview: enabled }',
 ]
 for (const [file, fields] of [['Console.tsx', SAVE_FIELDS], ['Onboarding.tsx', ['patch']]]) {
   const text = await readFile(new URL(`../src/${file}`, import.meta.url), 'utf8')
@@ -329,7 +323,7 @@ for (const [file, fields] of [['Console.tsx', SAVE_FIELDS], ['Onboarding.tsx', [
 
 // 统一入口本身仍必须认 applyError：失败要报原话，但状态照回填（开关点下即变）。
 const consoleSrc = await readFile(new URL('../src/Console.tsx', import.meta.url), 'utf8')
-if (!consoleSrc.includes("apiPost<StatusView & { applyError?: string }>('/api/relay/config', patch, { keepApplyError: true })")
+if (!consoleSrc.includes("apiPost<StatusView & { applyError?: string }>('/api/relay/config', patch, { keepApplyError: true, timeoutMs: 60_000 })")
   || !consoleSrc.includes("setStatus(payload)")) {
   failed += 1
   console.log('FAIL 配置保存：下发失败时没回填宿主状态，开关要刷新才会变')

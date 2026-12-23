@@ -45,6 +45,6 @@ for (const name of files) {
   }
 }
 
-await writeFile(htmlPath, assertInlined(html))
+await writeFile(htmlPath, assertInlined(html).replace(/\r\n/g, '\n'))
 await rm(assetsDir, { recursive: true, force: true })
 console.log(`inline: 已生成单文件页面 ${htmlPath}（${html.length} 字节）`)

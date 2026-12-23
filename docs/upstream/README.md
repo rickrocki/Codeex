@@ -129,52 +129,6 @@ DeepSeek Harness 跑在电脑上，但我不是一直坐在电脑前。出门、
 
 隐私政策见 [PRIVACY.md](PRIVACY.md)，常见问题见 [SUPPORT.md](SUPPORT.md)。
 
-## 赞助与合作
-
-公司或产品想支持这个项目的长期维护，见 [赞助与合作页](https://ai-hub.wnluo.com/sponsor)（也可直接发邮件到 <admin@wnluo.com> 说明合作意向）。赞助用于持续的维护与发版；它换来的是鸣谢与沟通渠道，不会解锁功能、不带来特权，也不表示与深度求索存在隶属或背书关系。个人想支持的话，仓库点个 star、App 设置页里的「赞助」入口，或者在[爱发电](https://ifdian.net/a/AI-HUB)支持（微信 / 支付宝都可以）。
-
-### 合作平台
-
-<table>
-  <tr>
-    <td width="380" align="center">
-      <a href="https://modelgo.ai/?utm_source=dsh-mobile-plugin&utm_medium=sponsorship&utm_content=readme&campaign_id=dsh-mobile-plugin&ad_group_id=readme" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/WNLUO/dsh-mobile-plugin/main/assets/modelgo-dark.svg"><img src="https://raw.githubusercontent.com/WNLUO/dsh-mobile-plugin/main/assets/modelgo.svg" width="260" alt="ModelGo"></picture></a>
-    </td>
-    <td>
-      <strong>ModelGo × DSH Mobile｜企业级 AI 模型 API，一个 Key 接主流模型</strong>
-      💡&nbsp;一个 Key：Claude、GPT、Gemini、DeepSeek 等最新主流模型统一接入，随时切换。
-      🎁&nbsp;新用户福利：注册即享 6 折 DeepSeek V4.1 Flash，首充赠最高 $25。
-      🔗&nbsp;走 <a href="https://modelgo.ai/?utm_source=dsh-mobile-plugin&utm_medium=sponsorship&utm_content=readme&campaign_id=dsh-mobile-plugin&ad_group_id=readme" target="_blank" rel="noopener noreferrer">专属链接</a> 注册，即支持本项目持续维护。
-    </td>
-  </tr>
-  <tr>
-    <td width="380" align="center">
-      <a href="https://www.infistar.cc/register?aff=KXHFFGTF&ref_source=link" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/WNLUO/dsh-mobile-plugin/main/assets/infistar.png" width="163" alt="InfiStar 无限星河 AI"></a>
-    </td>
-    <td>
-      <strong>无限星河 AI × DSH Mobile｜内置渠道 · 全模态统一 API</strong>
-      💡&nbsp;原生内置：InfiStar 无限星河 AI 已作为一条预设渠道放进 App 的「选服务商」，填上自己的 Key 就能用，不用手动配端点。
-      🎨&nbsp;多模态：文本、图像、视频等主流模型一个入口，兼容 OpenAI、Anthropic Messages 与 Gemini 三种接口格式。
-      ⚡&nbsp;按量结算：一个 Key 接多家模型，调用记录与用量可查。
-      🎁&nbsp;通过 <a href="https://www.infistar.cc/register?aff=KXHFFGTF&ref_source=link" target="_blank" rel="noopener noreferrer">专属链接</a> 注册，即支持本项目持续维护。
-    </td>
-  </tr>
-  <tr>
-    <td width="380" align="center">
-      <a href="https://mozhenzhen.com/go/dsh-mobile-plugin" target="_blank" rel="noopener noreferrer"><img src="https://raw.githubusercontent.com/WNLUO/dsh-mobile-plugin/main/assets/mozhenzhen.jpg" width="360" alt="模真真：买 AI 前先查真假比价格"></a>
-    </td>
-    <td>
-      <strong>模真真 × DSH Mobile｜买 AI 前先查真假比价格</strong>
-      💡&nbsp;比价：2000+ 模型、35 万+ 渠道同台对比，官方订阅、按量 API 与套餐换算一屏看清。
-      🔍&nbsp;验真：5000+ 中转站、10 万份报告，查模型真假与真实口碑，避开套壳和降智。
-      🎁&nbsp;买号 / 充值与羊毛：号商与商品看清价格和售后，每天更新免费额度与公益站合集。
-      🆓&nbsp;全部免费，模真真自己不卖 AI 服务，排名只看数据；走 <a href="https://mozhenzhen.com/go/dsh-mobile-plugin" target="_blank" rel="noopener noreferrer">专属链接</a> 了解详情。
-    </td>
-  </tr>
-</table>
-
-这是推广合作关系，不构成项目对 ModelGo、InfiStar 无限星河 AI、模真真的背书；功能对所有人一致，不会因合作解锁或隐藏能力。
-
 ## 仓库地图
 
 这一节写给「用 AI 读这个仓库」的人，也写给要改插件的开发者：先在这里定位，再读具体文件，别从仓库根一路翻。把这一节和对应文件一起交给 AI，比让它自己从根目录开始找快得多。
