@@ -4,7 +4,9 @@
 
 Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对话。你可以查看项目和历史消息、跟进任务进度、追加指令和下载文件。左侧栏的 **Deepseek** 与 **Codex** 各自扫码，可以只连一边，也可以同时使用。
 
-[Windows v1.5](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.5) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v1.5/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
+[Windows v1.6](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.6) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v1.6/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
+
+**文件互传** 需要 Windows v1.6 和安卓 v1.5 或更高版本。电脑点「互传」，选接收手机，直接拖入文件即可发送。手机点右侧「互传」或向左滑，选择文件发回电脑。Windows 的「更新」页支持自动下载和空闲时安装。
 
 本项目为非官方学习实践，供个人学习交流，请勿商用。各组件适用各自的许可，详见下方的来源和许可说明。
 
@@ -16,7 +18,7 @@ Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对
 
 ## 连接手机
 
-新电脑可从 [Windows v1.5 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.5)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v1.5/Codeex-Windows-v1.5-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v1.5/README.md)。已有开发版安装的电脑继续使用原有维护入口。
+新电脑可从 [Windows v1.6 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.6)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v1.6/Codeex-Windows-v1.6-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v1.6/README.md)。已有开发版安装的电脑继续使用原有维护入口。
 
 安装 [Codeex 安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest)。默认简体中文，支持 ARM64，包名为 `app.codeex.mobile`。使用同一签名的旧版可直接覆盖安装，保留配对。请勿卸载旧版或清空数据。首次使用请扫描相应服务的二维码。
 
@@ -67,7 +69,7 @@ Windows v1.5 优先读取当前安装的 Codex 桌面版模型列表。如果电
 
 **Windows v1.4 起支持双向追加指令。** 用手机发起任务后，在电脑 Codex 里打开同一个对话就能补充要求。电脑发起任务后，手机也可以接着发。无需新开对话或重新扫码。
 
-升级前请等任务结束，再完全退出 Codex 和托盘中的 Codeex。用 v1.0、v1.3 或 v1.4 安装程序装过配套的用户，运行新版安装程序并点「更新 Codex 配套」，完成后重开 Codex。新安装请勾选「允许手机和电脑向同一轮 Codex 任务追加指令」。已有安装沿用原先的转发器设置。
+升级前请等任务结束，再完全退出 Codex 和托盘中的 Codeex。用 v1.0、v1.3、v1.4 或 v1.5 安装程序装过配套的用户，运行新版安装程序并点「更新 Codex 配套」，完成后重开 Codex。新安装请勾选「允许手机和电脑向同一轮 Codex 任务追加指令」。已有安装沿用原先的转发器设置。
 
 任务执行时，手机会实时显示进度说明和灰色操作记录。任务完成后，默认收起这些内容，保留你的提问、追加指令和最终回复。点「已完成」右侧的箭头可展开或收起过程。失败或中途停止时，过程保持可见。
 

@@ -16,7 +16,7 @@ using System.Text;
 using System.Threading;
 
 [assembly: System.Reflection.AssemblyProduct("Codeex Local Session Bridge")]
-[assembly: System.Reflection.AssemblyVersion("1.5.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.6.0.0")]
 
 internal sealed class SharedAppServer : TextWriter
 {

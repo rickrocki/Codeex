@@ -23,7 +23,7 @@ using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Codeex")]
 [assembly: AssemblyProduct("Codeex")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
 
 namespace Codeex {
   public class Endpoint { public int port {get;set;} public int pid {get;set;} public string key {get;set;} }
@@ -109,7 +109,7 @@ namespace Codeex {
     }
   }
 
-  internal sealed class App {
+  internal sealed partial class App {
     readonly Application app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
     readonly Window window;
     readonly DispatcherTimer timer = new DispatcherTimer();
@@ -121,7 +121,7 @@ namespace Codeex {
     DateTime retryAt, qrUntil, noteUntil;
     Snapshot latest;
     EventWaitHandle activate, pairing, exit;
-    readonly string[] tabs = {"Home","Device","Relay"};
+    readonly string[] tabs = {"Home","Transfer","Device","Relay","Update"};
     readonly string[] tiers = {"readonly","approve","full"};
     T Ui<T>(string key) where T : class { return (T)window.FindName(key); }
     TextBlock Label(string key) { return Ui<TextBlock>(key); }
@@ -129,12 +129,16 @@ namespace Codeex {
     PasswordBox Field(string key) { return Ui<PasswordBox>(key); }
     void Note(string text) { Label("Footer").Text = text; noteUntil = DateTime.UtcNow.AddSeconds(12); }
     void Select(string choice) {
+      window.AllowDrop = choice == "Transfer";
+      HideDrop();
       if (choice != "Home") HideCode();
       foreach (var tab in tabs) {
         bool active = tab == choice;
         Ui<FrameworkElement>(tab + "Page").Visibility = active ? Visibility.Visible : Visibility.Collapsed;
         Btn(tab + "Tab").Style = (Style)window.FindResource(active ? (object)"Primary" : typeof(Button));
       }
+      Ui<ScrollViewer>("Pages").ScrollToTop();
+      if (choice == "Transfer" && window.IsVisible) RefreshTransfers();
     }
     App() {
       var asm = Assembly.GetExecutingAssembly();
@@ -145,6 +149,8 @@ namespace Codeex {
       }
       window.Icon = Ui<Image>("Logo").Source = logo;
       foreach (string tab in tabs) Btn(tab + "Tab").Click += (s,e) => Select(tab);
+      InitTransfers();
+      InitUpdates();
       Select("Home");
       Btn("ShowQR").Click += (s,e) => {
         if (Ui<Image>("QR").Source == null) ShowCode(false); else HideCode();
@@ -253,6 +259,7 @@ namespace Codeex {
       if (deviceSignature == signature) return;
       if (deviceSignature != null) { HideCode(); Note("设备列表已更新。"); }
       deviceSignature = signature;
+      TransferDevices(devices);
       var rows = Ui<StackPanel>("DeviceRows").Children;
       rows.Clear();
       Btn("DeviceTab").Content = "我的设备  " + devices.Length;
@@ -327,7 +334,7 @@ namespace Codeex {
     }
     void Open() {
       if (quitting) return;
-      if (!window.IsVisible) { Select("Home"); window.Show(); }
+      if (!window.IsVisible) { Select(transfer == null ? "Home" : "Transfer"); window.Show(); }
       if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
       window.Activate(); Refresh(true);
     }
@@ -354,14 +361,21 @@ namespace Codeex {
         catch { failures++; retryAt = DateTime.UtcNow.AddSeconds(12); }
       }
       if (child != null && !child.HasExited && (DateTime.Now - child.StartTime).TotalSeconds > 90) failures = 0;
+      UpdateTick();
       if (!window.IsVisible) return;
       if (Ui<Image>("QR").Source != null && DateTime.UtcNow >= qrUntil) HideCode();
       if (DateTime.UtcNow > noteUntil) Label("Footer").Text = "关闭窗口后，Codeex 会继续在系统托盘运行。";
       ticks++;
       if (ticks % 4 == 0) Refresh(ticks % 24 == 0 || latest == null);
+      if (ticks % 4 == 0 && Ui<FrameworkElement>("TransferPage").IsVisible) RefreshTransfers();
     }
     async void Quit() {
       if (quitting || busy) return;
+      if (transfer != null) {
+        Open(); Select("Transfer");
+        Note("请先等待文件传输完成，或取消传输后再退出。");
+        return;
+      }
       quitting = true;
       try {
         if (child != null && !child.HasExited) {
@@ -381,6 +395,8 @@ namespace Codeex {
         tray.Text = "Codeex · Codex 手机连接";
         tray.ContextMenu = new Forms.ContextMenu(new[] {
           new Forms.MenuItem("打开 Codeex", (s,e) => window.Dispatcher.BeginInvoke(new Action(Open))),
+          new Forms.MenuItem("文件互传", (s,e) => window.Dispatcher.BeginInvoke(new Action(() => { Open(); Select("Transfer"); }))),
+          new Forms.MenuItem("检查更新", (s,e) => window.Dispatcher.BeginInvoke(new Action(() => { Open(); Select("Update"); CheckUpdate(true); }))),
           new Forms.MenuItem("退出 Codeex 服务", (s,e) => window.Dispatcher.BeginInvoke(new Action(Quit)))
         });
         tray.DoubleClick += (s,e) => window.Dispatcher.BeginInvoke(new Action(Open));
@@ -411,11 +427,14 @@ namespace Codeex {
         relay="connected",relayUrls=new[]{"https://relay.example.com"},
         devices=new[]{new Device {name="Android 测试手机",id="example",tier="full"}}};
       Render(sample);
+      PreviewTransfers();
       RenderStatus(new Status {ready=true,sessions=26,projects=3,desktop=new Desktop {connected=true}});
       var root = (FrameworkElement)window.Content;
       foreach (var tab in tabs) {
         Select(tab);
         var bounds = new Size(744,572);
+        root.Width = bounds.Width - root.Margin.Left - root.Margin.Right;
+        root.Height = bounds.Height - root.Margin.Top - root.Margin.Bottom;
         root.Measure(bounds); root.Arrange(new Rect(bounds)); root.UpdateLayout();
         var visual = new DrawingVisual();
         using (var dc = visual.RenderOpen()) {

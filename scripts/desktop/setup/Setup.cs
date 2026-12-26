@@ -13,7 +13,7 @@ using System.Windows.Media.Imaging;
 
 [assembly: AssemblyTitle("Codeex 安装程序")]
 [assembly: AssemblyProduct("Codeex")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
 
 namespace Codeex {
   internal sealed class Setup {
@@ -74,7 +74,7 @@ namespace Codeex {
       Ui<Button>("Primary").Content=engine.CanUpdate?"更新 Codex 配套":installed?"打开扫码配对":"安装 Codex 配套";
       Ui<Button>("Remove").Visibility=engine.CanRemove?Visibility.Visible:Visibility.Collapsed;
       Ui<StackPanel>("Options").Visibility=installed?Visibility.Collapsed:Visibility.Visible;
-      Ui<TextBlock>("CodexHint").Text=engine.CanUpdate?"可更新到 v1.5。请先退出 Codeex 托盘服务和 Codex。":
+      Ui<TextBlock>("CodexHint").Text=engine.CanUpdate?"可更新到 v1.6。请先退出 Codeex 托盘服务和 Codex。":
         installed?"检测到本机已安装 Codeex。原有设备和连接设置将保留。":
         engine.HasDesktop?"安装本地插件和连接服务。手机和电脑在同一网络时可以直接扫码。":
         "请先安装并登录 Windows 版 Codex，再重新打开本安装程序。";
@@ -107,7 +107,12 @@ namespace Codeex {
       }
     }
     [STAThread]
-    public static int Main() {
+    public static int Main(string[] args) {
+      int pid;
+      if(args.Length==2 && args[0]=="--apply-update" && int.TryParse(args[1],out pid) && pid>0) {
+        try { return new Engine(message=>{}).ApplyFromTray(pid); }
+        catch { return 2; }
+      }
       bool first;
       using(var mutex=new Mutex(true,@"Local\Codeex.Setup."+WindowsIdentity.GetCurrent().User.Value,out first)) {
         if(!first){MessageBox.Show("安装窗口已打开。请切换到现有窗口。","Codeex");return 0;}

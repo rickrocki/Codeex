@@ -27,7 +27,7 @@ namespace Codeex {
   internal class Engine {
     const string CliKey="CODEX_CLI_PATH";
     const string Tool=@"scripts\desktop\setup\integrate.cjs ";
-    const string Format="Codeex-Windows-v1.5";
+    const string Format="Codeex-Windows-v1.6";
     readonly string home, startup, menu, receipt, original;
     readonly Action<string> progress;
     readonly Func<string> getCli;
@@ -40,6 +40,16 @@ namespace Codeex {
       test=sandbox!=null;
       var local=test?sandbox:Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
       home=Path.Combine(local,"Codeex");
+      // A packaged Codex parent can redirect LocalAppData. The tray puts its
+      // verified installer under its own private data folder, never in a repo.
+      var source=new DirectoryInfo(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location));
+      if (!test && source.Name=="windows-updates" && source.Parent!=null &&
+          source.Parent.Name=="data" && source.Parent.Parent!=null && source.Parent.Parent.Name=="Codeex" &&
+          Environment.GetCommandLineArgs().Skip(1).FirstOrDefault()=="--apply-update") {
+        Plain(source.FullName);
+        Plain(source.Parent.FullName);
+        home=source.Parent.Parent.FullName;
+      }
       startup=Path.Combine(test?Path.Combine(sandbox,"Startup"):Environment.GetFolderPath(Environment.SpecialFolder.Startup),"Codeex.lnk");
       menu=Path.Combine(test?Path.Combine(sandbox,"Menu"):Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Codeex.lnk");
       receipt=Path.Combine(home,"installed.json");
@@ -172,11 +182,23 @@ namespace Codeex {
       return Installation.SameFile(existing.TargetPath,exe) && existing.Arguments==args;
     }
     internal bool Installed {get{return File.Exists(receipt);}}
-    static bool SupportsUpdate(string package) {
-      return package=="Codeex-Windows-v1.0" || package=="Codeex-Windows-v1.3" || package=="Codeex-Windows-v1.4";
+    bool SupportsUpdate(InstallRecord record) {
+      var dir=SafePath(home,record.service);
+      var info=FileVersionInfo.GetVersionInfo(Path.Combine(dir,"Codeex.exe"));
+      Version current;
+      if(info.ProductName!="Codeex" || !Version.TryParse(info.FileVersion,out current) ||
+          current>=Assembly.GetExecutingAssembly().GetName().Version) return false;
+      if(record.package==null) {
+        // Local source installations have no packaged CLI or plugin in this
+        // directory. Leave their separately installed bridge and plugin intact.
+        return current>=new Version(1,6,0,0) && File.Exists(SafePath(dir,"desktop/host.mjs")) &&
+          File.Exists(SafePath(dir,"node.path")) && !File.Exists(SafePath(dir,"Codeex.Bridge.exe"));
+      }
+      return Regex.IsMatch(record.package,@"\ACodeex-Windows-v[0-9]+\.[0-9]+\z") &&
+        new Version(record.package.Substring("Codeex-Windows-v".Length)+".0.0") < Assembly.GetExecutingAssembly().GetName().Version;
     }
     internal bool CanUpdate {
-      get {try{return Installed && SupportsUpdate(Record().package);}catch{return false;}}
+      get {try{return Installed && SupportsUpdate(Record());}catch{return false;}}
     }
     internal bool CanRemove {
       get {try{return Installed && Record().package==Format;}catch{return false;}}
@@ -264,8 +286,9 @@ namespace Codeex {
     // Replace only the verified service. Private data lives outside this folder.
     internal void Update() {
       var r=Record();
-      Check(SupportsUpdate(r.package) && HasDesktop,"请确认已安装 Windows 版 Codex 和 Codeex v1.0、v1.3 或 v1.4。");
+      Check(SupportsUpdate(r) && HasDesktop,"请先安装 Windows 版 Codex，并确认新版本高于本机 Codeex。");
       string dir=SafePath(home,r.service);
+      if(r.package==null) r.auto=OwnLink(startup,Path.Combine(dir,"Codeex.exe"),"--background");
       RequireStopped(dir);
       string id=Guid.NewGuid().ToString("N");
       string stage=SafePath(home,"stage-"+id), old=SafePath(home,"backup-"+id);
@@ -298,6 +321,28 @@ namespace Codeex {
           RemoveFiles(stage);
         }
       }
+    }
+    internal int ApplyFromTray(int pid) {
+      string path=Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+      if(!String.Equals(path,Path.Combine(home,@"data\windows-updates"),StringComparison.OrdinalIgnoreCase)) return 2;
+      var record=Record();
+      var tray=Path.Combine(home,record.service,"Codeex.exe");
+      try {
+        using(var parent=Process.GetProcessById(pid)) {
+          if(!parent.HasExited && !Installation.SameFile(parent.MainModule.FileName,tray)) return 2;
+          if(!parent.WaitForExit(30000)) return 2;
+        }
+      } catch(ArgumentException) {} catch(InvalidOperationException) {}
+      string failed=Path.Combine(path,"failed");
+      try {
+        if(!CanUpdate) throw new SetupError("版本不匹配");
+        Update();
+        if(File.Exists(failed)) File.Delete(failed);
+        return 0;
+      } catch {
+        File.WriteAllText(failed,"");
+        return 1;
+      } finally { Start(true); }
     }
     internal void Remove() {
       var r=Record();

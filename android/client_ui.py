@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "packaging"))
 import variant as base
 
-RELEASE_BUILD = 616
+RELEASE_BUILD = 617
 SOURCE = ROOT / "src" / "components"
 DISPLAY_NAME = re.compile(r"(?<![a-zA-Z0-9_])ai[ _\u00a0\u2010-\u2015-]?hub(?![a-zA-Z0-9_])", re.I)
 TECHNICAL_NAMES = {
@@ -105,7 +105,8 @@ def build_bundle(apk, hermesc, build=RELEASE_BUILD):
     check(base.digest(blob) == base.BUNDLE_DIGEST, "Unexpected Metro dependencies")
     linker = Linker(blob)
     check(linker.functions == 39339 and linker.count == 91948, "Unexpected function or string table")
-    for filename in ("drawer.js", "files.js", "activity.js", "models.js", "permissions.js", "questions.js"):
+    for filename in ("drawer.js", "files.js", "activity.js", "models.js", "permissions.js", "questions.js",
+                     "transfer-native.js", "transfer-task.js", "transfer.js"):
         compile_helpers(linker, hermesc, ROOT / "src" / filename)
     compile_sources(linker, build)
     components = sorted(i for i in linker.changed if i < linker.functions)

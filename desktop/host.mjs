@@ -206,6 +206,10 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
       if (admin && url === '/codeex/panel' && req.method === 'GET') {
         return reply(res, await panel(route => query({ port: server.address().port, key }, route), json(settings)));
       }
+      if (admin && url === '/codeex/transfer' && req.method === 'POST') {
+        const { readJsonBody } = require('../lib/shared/http-util.js');
+        return reply(res, runtimeOf(ctx).transfers.run(await readJsonBody(req, 360 * 1024)));
+      }
       if (admin && url === '/codeex/config' && req.method === 'POST') {
         const patch = makeConfig(await input(req), json(settings));
         const state = await query({ port: server.address().port, key }, 'config', patch);
@@ -219,6 +223,9 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
       }
       if (admin && url === '/codeex/stop' && req.method === 'POST') {
         const runtime = runtimeOf(ctx);
+        const options = await input(req);
+        if (options.update && (runtime.transfers.busy() || runtime.asyncQuestions.sessions.size ||
+            (await runtime.diagnostics()).desktop.running)) return failure(res, 409);
         if (runtime.active.size || runtime.locks.size || runtime.cards.size) return failure(res, 409);
         res.once('finish', () => setImmediate(onStop || shutdown));
         reply(res, { ok: true });
@@ -259,6 +266,13 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
     const port = server.address().port;
     ctx = context(port, routes, upgrades, releases, errors, allowTest);
     applyCodeex(ctx, { ...engine, independent: true });
+    const { TransferStore } = require('../lib/mobile/transfer.js');
+    const { credentialsEntry } = require('../lib/shared/credentials-entry.js');
+    const { instanceId } = json(settings);
+    const transfers = new TransferStore(path.join(data, 'transfer-v1'),
+      () => credentialsEntry().listDevices(instanceId));
+    runtimeOf(ctx).transfers = transfers;
+    releases.push(() => transfers.close());
     for (const route of ['sessions','workspaces','status','session/messages','session/send','session/stream','pair']) {
       if (!routes.has(prefix + route)) throw error('ROUTES_INCOMPLETE');
     }

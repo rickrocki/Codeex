@@ -9,11 +9,11 @@
 - 仅支持 GitHub Releases 标记为 Latest 的正式版。仅推送代码或新建标签不会触发更新。
 - 开启「新版本提醒」并允许通知。前台恢复时检查，成功检查后 10 分钟内不重复请求。后台每 30 分钟安排一次联网检查，具体执行时间由 Android 决定。没有外部推送服务，离线、系统省电和强制停止会延迟通知。可点「检查更新」立即查询。
 - 点击通知查看版本、大小与说明。下载后核对 SHA-256、包名、版本号和当前应用的签名，再交给系统安装。第一次安装时，系统可能要求允许 Codeex 发起安装，返回后再点下载。已有配对和设置随同签名覆盖安装保留。
-- 关闭提醒可只用手动检查。清空仓库并保存可取消后台任务。更新源为空时不会请求 GitHub。这一功能仅更新安卓应用，电脑插件和服务继续本机维护。
+- 关闭提醒可只用手动检查。清空仓库并保存可取消后台任务。更新源为空时不会请求 GitHub。这一功能仅更新安卓应用。Windows v1.6 起可在电脑端单独设置自动更新。
 
 ## Windows 配套和安卓发布边界
 
-[Windows v1.5 安装包](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.5)支持双向追加、后台提问恢复和桌面版模型识别。单独发布 Windows 版本时在更新仓库使用 `windows-v版本号` 标签，并保留最新安卓正式版的 Latest 标记。`v1.x` 在更新仓库由安卓工作流分配。
+[Windows v1.6 安装包](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.6)支持双向追加、文件互传、拖放和电脑自动更新。单独发布 Windows 版本时在更新仓库使用 `windows-v版本号` 标签，并保留最新安卓正式版的 Latest 标记。`v1.x` 在更新仓库由安卓工作流分配。
 
 Windows 配套构建及隔离验收见 [Windows 安装包维护](windows-distribution.md)。发布说明和附件应提供 Codex 与 DeepSeek 各自的安装及扫码路径。Windows 版单独维护，更新 Windows 或说明文件时无需改动手机更新清单。
 

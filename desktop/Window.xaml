@@ -54,11 +54,39 @@
   </DockPanel>
   <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
    <Button x:Name="HomeTab" Content="扫码配对"/>
+   <Button x:Name="TransferTab" Content="互传" Margin="7,0,0,0"/>
    <Button x:Name="DeviceTab" Content="我的设备" Margin="7,0"/>
    <Button x:Name="RelayTab" Content="中继设置"/>
+   <Button x:Name="UpdateTab" Content="更新" Margin="7,0,0,0"/>
   </StackPanel>
-  <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+  <ScrollViewer x:Name="Pages" Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
    <Grid x:Name="Body">
+    <StackPanel x:Name="UpdatePage" Visibility="Collapsed">
+     <Border Style="{StaticResource Card}">
+      <StackPanel>
+       <DockPanel>
+        <Button x:Name="CheckUpdate" DockPanel.Dock="Right" Content="检查更新" Style="{StaticResource Primary}"/>
+        <StackPanel>
+         <TextBlock Style="{StaticResource Heading}" Text="电脑端更新"/>
+         <TextBlock x:Name="UpdateVersion" Style="{StaticResource Note}" Margin="0,5,0,0"/>
+        </StackPanel>
+       </DockPanel>
+       <Border Background="#F0F4FF" CornerRadius="10" Margin="0,17,0,0" Padding="14,12">
+        <DockPanel>
+         <Button x:Name="InstallUpdate" DockPanel.Dock="Right" Content="立即安装" Style="{StaticResource Primary}" Visibility="Collapsed"/>
+         <TextBlock x:Name="UpdateStatus" Text="准备检查新版本…" TextWrapping="Wrap" Foreground="#324FC9" VerticalAlignment="Center"/>
+        </DockPanel>
+       </Border>
+      </StackPanel>
+     </Border>
+     <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+      <StackPanel>
+       <CheckBox x:Name="AutoUpdate" Content="自动下载并安装正式版" FontWeight="SemiBold" FontSize="15"/>
+       <TextBlock Style="{StaticResource Note}" Margin="22,8,0,0" Text="启动时和每 6 小时检查一次。下载并校验后，等你退出 Codex、将 Codeex 收到托盘且没有进行中的任务或传输时再安装。"/>
+       <TextBlock Style="{StaticResource Note}" Margin="22,12,0,0" Text="更新来源   GitHub   /   rickrocki / Codeex-Updates"/>
+      </StackPanel>
+     </Border>
+    </StackPanel>
     <Grid x:Name="HomePage">
      <Grid.ColumnDefinitions><ColumnDefinition Width="314"/><ColumnDefinition/></Grid.ColumnDefinitions>
      <Border Style="{StaticResource Card}" Padding="15">
@@ -97,6 +125,80 @@
       </StackPanel>
      </Border>
     </Grid>
+    <StackPanel x:Name="TransferPage" Visibility="Collapsed">
+     <Border Style="{StaticResource Card}" Padding="20,16">
+      <StackPanel>
+       <DockPanel>
+        <TextBlock Text="文件互传" Style="{StaticResource Heading}" Margin="0,0,14,0"/>
+        <TextBlock Text="单个文件上限 128 MB，在电脑上暂存 24 小时" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+       </DockPanel>
+       <Grid Margin="0,14,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <TextBlock Text="发送到" VerticalAlignment="Center" Margin="0,0,12,0"/>
+        <ComboBox x:Name="TransferDevice" Grid.Column="1" VerticalContentAlignment="Center" Padding="9,5"
+         BorderBrush="#C7D1E6" AutomationProperties.Name="接收手机" SelectedValuePath="Id" DisplayMemberPath="Name"/>
+        <TextBlock Grid.Column="1" Text="选择已配对的手机" IsHitTestVisible="False" VerticalAlignment="Center" Margin="9,0,27,0" Foreground="{StaticResource Muted}">
+         <TextBlock.Style>
+          <Style TargetType="TextBlock">
+           <Setter Property="Visibility" Value="Collapsed"/>
+           <Style.Triggers><DataTrigger Binding="{Binding SelectedIndex,ElementName=TransferDevice}" Value="-1"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+          </Style>
+         </TextBlock.Style>
+        </TextBlock>
+        <Button x:Name="SendFile" Grid.Column="2" Style="{StaticResource Primary}" Margin="12,0,0,0" IsEnabled="False" Content="选择文件发送"/>
+       </Grid>
+       <TextBlock x:Name="TransferHint" Visibility="Collapsed" Style="{StaticResource Note}" Margin="0,8,0,0"/>
+       <Border x:Name="DropHint" CornerRadius="8" Background="#F1F5FF" Padding="9,7" Margin="0,10,0,0">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+         <Path Stroke="#405BD7" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center"
+          Data="M1,10 L1,15 L17,15 L17,10 M9,11 L9,1 M4,6 L9,1 L14,6"/>
+         <TextBlock Foreground="#344FBB" FontSize="13" Margin="9,0,0,0" Text="拖到此页即可发送，支持多个文件"/>
+        </StackPanel>
+       </Border>
+       <Grid x:Name="TransferProgress" Visibility="Collapsed" Margin="0,13,0,0">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center">
+         <DockPanel>
+          <TextBlock x:Name="TransferPercent" DockPanel.Dock="Right" Foreground="{StaticResource Blue}" Margin="10,0,0,0"/>
+          <TextBlock x:Name="TransferFilename" TextTrimming="CharacterEllipsis"/>
+         </DockPanel>
+         <ProgressBar x:Name="TransferBar" Height="5" Margin="0,6,0,0" BorderThickness="0" Foreground="{StaticResource Blue}" Background="#E5EBFE"/>
+        </StackPanel>
+        <Button x:Name="CancelTransfer" Grid.Column="1" Margin="12,0,0,0" Content="取消"/>
+       </Grid>
+      </StackPanel>
+     </Border>
+     <Border Style="{StaticResource Card}" Padding="20,12" Margin="0,12,0,0">
+      <StackPanel>
+       <DockPanel Margin="0,0,0,6">
+        <Button x:Name="RefreshTransfers" DockPanel.Dock="Right" Content="刷新" Padding="13,5" MinHeight="32"/>
+        <TextBlock Text="收发记录" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+       </DockPanel>
+       <TextBlock x:Name="TransfersEmpty" Text="正在读取文件…" Style="{StaticResource Note}" Margin="0,40" TextAlignment="Center"/>
+       <ItemsControl x:Name="TransferRows">
+        <ItemsControl.ItemTemplate>
+         <DataTemplate>
+          <Border Padding="0,11" BorderBrush="#EBEEF6" BorderThickness="0,1,0,0">
+           <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Border Background="{Binding Background}" Width="52" Height="39" CornerRadius="8" VerticalAlignment="Center">
+             <TextBlock Text="{Binding Badge}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding Color}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Border>
+            <StackPanel Grid.Column="1" Margin="12,0,10,0" VerticalAlignment="Center">
+             <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+             <TextBlock Text="{Binding Detail}" ToolTip="{Binding Detail}" FontSize="12" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+            </StackPanel>
+            <TextBlock Grid.Column="2" Text="{Binding Status}" VerticalAlignment="Center" Foreground="{StaticResource Muted}" FontSize="13" Margin="0,0,12,0"/>
+            <Button Grid.Column="3" Content="{Binding SaveLabel}" Tag="Save" Padding="12,6" MinHeight="32" VerticalAlignment="Center" Visibility="{Binding CanSave}" Foreground="#324FC9"/>
+            <Button Grid.Column="4" Content="移除" Tag="Remove" Padding="10,6" MinHeight="32" VerticalAlignment="Center" Margin="6,0,0,0" Background="Transparent"/>
+           </Grid>
+          </Border>
+         </DataTemplate>
+        </ItemsControl.ItemTemplate>
+       </ItemsControl>
+      </StackPanel>
+     </Border>
+    </StackPanel>
     <Border x:Name="DevicePage" Style="{StaticResource Card}" Visibility="Collapsed">
      <StackPanel>
       <TextBlock Text="已配对的手机" Style="{StaticResource Heading}"/>
@@ -134,6 +236,11 @@
     </Border>
    </Grid>
   </ScrollViewer>
+  <Border x:Name="DropOverlay" Grid.Row="2" Visibility="Collapsed" IsHitTestVisible="False"
+    Background="#F5EDF2FF" BorderBrush="{StaticResource Blue}" BorderThickness="2" CornerRadius="16" Padding="24">
+   <TextBlock x:Name="DropMessage" Foreground="#304BCE" Style="{StaticResource Heading}"
+    TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"/>
+  </Border>
   <TextBlock x:Name="Footer" Grid.Row="3" Style="{StaticResource Note}" Text="关闭窗口后，Codeex 会继续在系统托盘运行。" Margin="1,10,0,0"/>
  </Grid>
 </Window>

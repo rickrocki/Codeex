@@ -190,7 +190,7 @@ GetByVal GetGlobalObject Less LoadConstFalse LoadConstTrue LoadConstNull LoadCon
 LoadConstUndefined LoadConstZero LoadParam Mov NewArray NewObject Not Ret StrictEq StrictNeq
 Sub TypeOfIs Eq Neq PutByValLoose Greater CreateThisForNew Construct SelectObject
 Call GetParentEnvironment GetEnvironment CreateFunctionEnvironment CreateEnvironment CreateTopLevelEnvironment
-StoreToEnvironment StoreNPToEnvironment LoadFromEnvironment Div GreaterEq""".split())
+StoreToEnvironment StoreNPToEnvironment LoadFromEnvironment Div Mul GreaterEq""".split())
 STRING_OPS = {
     "GetByIdShort": (69, 70), "GetById": (69, 70), "TryGetById": (72, 73),
     "PutByIdLoose": (74, 76), "PutByIdStrict": (75, 77), "LoadConstString": (144, 145),

@@ -2880,7 +2880,8 @@ L160:
   Call3 47 49 3 48 47
   PutOwnBySlotIdx 42 47 15
   Call3 43 46 3 43 42
-  NewArray 42 3
+  Mov 47 42
+  NewArray 42 4
   DefineOwnInDenseArray 42 43 0
   LoadFromEnvironment 44 23 3
   GetByIndex 45 24 43
@@ -2891,6 +2892,22 @@ L160:
   CreateClosure 43 27 @codeexFileHost
   Call4 43 43 3 44 20 46
   DefineOwnInDenseArray 42 43 1
+  # Transfer drawer shares the tablet/phone device groups and paired API map.
+  NewArray 46 7
+  DefineOwnInDenseArray 46 35 0
+  DefineOwnInDenseArray 46 45 1
+  DefineOwnInDenseArray 46 47 2
+  LoadFromEnvironment 43 27 9
+  DefineOwnInDenseArray 46 43 3
+  LoadFromEnvironment 43 27 7
+  DefineOwnInDenseArray 46 43 4
+  CreateClosure 43 27 @codeexTransferFiles
+  DefineOwnInDenseArray 46 43 5
+  CreateClosure 43 27 @codeexTransferTask
+  DefineOwnInDenseArray 46 43 6
+  CreateClosure 43 27 @codeexTransferHost
+  Call4 43 43 3 44 20 46
+  DefineOwnInDenseArray 42 43 2
   GetByIndex 43 24 30
   Call2 43 25 3 43
   GetById 43 43 156 52047 # "isDevBuildPackage"
@@ -2918,7 +2935,7 @@ L162:
   PutOwnBySlotIdx 44 47 1
   Call3 43 46 3 45 44
 L163:
-  DefineOwnInDenseArray 42 43 2
+  DefineOwnInDenseArray 42 43 3
   PutOwnBySlotIdx 34 42 5
   Call3 34 41 3 40 34
   PutOwnBySlotIdx 26 34 3

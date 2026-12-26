@@ -1,4 +1,4 @@
-"""Build Codeex's Android update components and append their manifest elements."""
+"""Build Codeex's Android components and append their manifest elements."""
 import os
 from pathlib import Path
 import struct
@@ -57,6 +57,11 @@ def manifest(data):
                                   "authorities": AUTHORITY, "grantUriPermissions": True})
     nodes += element("service", {"name": NAMESPACE+"UpdateJob", "exported": True,
                                 "permission": "android.permission.BIND_JOB_SERVICE"})
+    # Explicit same-process file handoff. No intent filter, external grants or
+    # filesystem permissions are needed for the Android document picker.
+    nodes += element("activity", {"name": PACKAGE+".transfer.TransferActivity", "exported": False})
+    nodes += element("provider", {"name": PACKAGE+".transfer.TransferProvider", "exported": False,
+                                  "authorities": PACKAGE+".transfer", "grantUriPermissions": False})
     raw.extend(bytes(-len(raw) % 4))
     new_start = header + len(indices)*4
     pool = struct.pack("<HHIIIIII", kind, header, new_start+len(raw), len(indices), 0, 0, new_start, 0)
@@ -79,13 +84,14 @@ def compile_dex(run, java_tool, android_jar, aapt, work):
     require(d8, "Install Android SDK Build Tools 37.0.0 including lib/d8.jar")
     classes = work / "updates"
     classes.mkdir()
-    sources = sorted(FOLDER.glob("*.java"))
+    sources = sorted(FOLDER.glob("*.java")) + sorted((FOLDER.parent / "transfer").glob("*.java"))
     require(sources, "Missing Codeex update sources")
     run(java_tool("javac"), "-g:none", "-encoding", "UTF-8", "--release", "8", "-classpath", platform,
         "-d", classes, *sources)
     run(java_tool("java"), "-cp", d8, "com.android.tools.r8.D8", "--release", "--min-api", "24", "--lib", platform,
         "--output", work, *sorted(classes.rglob("*.class")))
     code = (work / "classes.dex").read_bytes()
-    require(code.startswith(b"dex\n") and all(c in code for c in (b"UpdatesActivity;", b"UpdateJob;", b"UpdateProvider;")),
-            "Update components missing")
+    require(code.startswith(b"dex\n") and all(c in code for c in (
+        b"UpdatesActivity;", b"UpdateJob;", b"UpdateProvider;", b"TransferActivity;", b"TransferProvider;")),
+        "Required Android components missing")
     return code

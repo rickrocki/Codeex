@@ -51,7 +51,7 @@ try {
     "/out:$target","/win32icon:$ico","/resource:$logo,icon.png","/resource:$source\desktop\Window.xaml,Window.xaml",
     '/r:System.Web.Extensions.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Xaml.dll',
     "/r:$wpf\WindowsBase.dll","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll",
-    "$source\desktop\Installation.cs","$source\desktop\Codeex.cs")
+    "$source\desktop\Installation.cs","$source\desktop\Codeex.cs","$source\desktop\Transfer.cs","$source\desktop\WindowsUpdate.cs")
   & $csc @argsList
   if ($LASTEXITCODE -or !(Test-Path -LiteralPath $target)) { throw 'Failed to compile the Codeex panel.' }
 } finally {
@@ -61,7 +61,7 @@ try {
 if ($Preview) {
   $p=Start-Process -FilePath $target -WindowStyle Hidden -Wait -PassThru -WorkingDirectory $folder -ArgumentList '--preview',('.\') -RedirectStandardError "$folder\build.err"
   if ($p.ExitCode) { Get-Content -LiteralPath "$folder\build.err" -Encoding utf8 -TotalCount 3; throw 'Preview failed.' }
-  foreach($name in 'Home','Device','Relay') {
+  foreach($name in 'Home','Transfer','Device','Relay','Update') {
     if (!(Test-Path -LiteralPath (Join-Path $folder "$name.png"))) { throw 'Missing preview.' }
   }
 }
