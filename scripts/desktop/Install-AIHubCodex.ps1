@@ -83,7 +83,7 @@ if ($Action -in 'Update','Rollback') {
   }
 }
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
-$parts=(Get-AIHubDigest $source)+(Get-AIHubDigest $sharedSource)
+$parts=(Get-AIHubDigest $source)+(Get-AIHubDigest $sharedSource)+(Get-AIHubDigest $installation)
 $sha=[Security.Cryptography.SHA256]::Create()
 try { $hash=[BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::ASCII.GetBytes($parts))).Replace('-','') }
 finally { $sha.Dispose() }
@@ -106,7 +106,7 @@ $version = & $original --version
 if ($LASTEXITCODE -ne 0 -or $version -notmatch '^codex-cli [\w.-]+$') { throw 'Invalid original Codex version.' }
 [void][IO.Directory]::CreateDirectory($target)
 $exe = Join-Path $target 'AIHubCodex.exe'
-& $compiler /nologo /target:exe /optimize+ /platform:anycpu /reference:System.Web.Extensions.dll "/out:$exe" $source $sharedSource
+& $compiler /nologo /target:exe /optimize+ /platform:anycpu /reference:System.Web.Extensions.dll "/out:$exe" $source $sharedSource $installation
 if ($LASTEXITCODE -ne 0) { throw 'Launcher build failed.' }
 [IO.File]::WriteAllText((Join-Path $target 'original-cli.txt'), $original)
 [IO.File]::Copy($source, (Join-Path $target 'AIHubCodex.cs'))

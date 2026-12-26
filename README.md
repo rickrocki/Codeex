@@ -4,7 +4,7 @@
 
 Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对话。你可以查看项目和历史消息、跟进任务进度、追加指令和下载文件。左侧栏的 **Deepseek** 与 **Codex** 各自扫码，可以只连一边，也可以同时使用。
 
-[Windows v1.4](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.4) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v1.0/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
+[Windows v1.5](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.5) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v1.5/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
 
 本项目为非官方学习实践，供个人学习交流，请勿商用。各组件适用各自的许可，详见下方的来源和许可说明。
 
@@ -16,7 +16,7 @@ Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对
 
 ## 连接手机
 
-新电脑可从 [Windows v1.4 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.4)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v1.4/Codeex-Windows-v1.4-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v1.0/README.md)。已有开发版安装的电脑继续使用原有维护入口。
+新电脑可从 [Windows v1.5 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.5)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v1.5/Codeex-Windows-v1.5-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v1.5/README.md)。已有开发版安装的电脑继续使用原有维护入口。
 
 安装 [Codeex 安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest)。默认简体中文，支持 ARM64，包名为 `app.codeex.mobile`。使用同一签名的旧版可直接覆盖安装，保留配对。请勿卸载旧版或清空数据。首次使用请扫描相应服务的二维码。
 
@@ -29,6 +29,12 @@ Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对
 
 两个服务各有自己的配对码、设备权限、连接设置和历史密钥。两边可填相同或不同的中继地址。局域网可用时，手机可以直接连接电脑。设备名称下方会显示当前线路和可用的中继来源。地址只显示协议、主机和端口。发生异常时，原有警告优先显示。
 
+## 查看最近会话和回答问题
+
+侧栏默认打开「关注会话」。点「最近会话」查看当前服务最近更新的 5 条对话。点「展开全部」可滚动查看其余对话，点「收起」恢复 5 条。工作区和会话列表也可分别展开，搜索会查找全部会话。
+
+安卓 v1.4 配合 Windows v1.5 使用时，手机切回前台后可以继续回答当前任务中尚未处理的问题。选好后点「提交」。要跳过某一题，点「跳过」再点「确认跳过」。
+
 ## 切换 Codex 权限
 
 使用安卓 v1.3 及以上和 Windows v1.3 及以上配套时，在新对话或已有会话里点输入框左下角的盾牌，选择「仅可查看」「工作区内修改」或「完全权限」。更改从下一条新任务开始生效。新对话可在发送第一条消息前选择权限，已有会话分别记住各自的选择。
@@ -36,6 +42,8 @@ Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对
 「完全权限」允许 Codex 在当前电脑账户的权限范围内读写工作区外的文件、联网和执行命令，无需逐次审批。请只给可信手机完整的配对权限。电脑端的设备授权和工作目录检查仍然生效。旧配套看不到盾牌时，先[更新电脑端](docs/windows-distribution.md#更新电脑端)。
 
 ## 选择 Codex 模型
+
+Windows v1.5 优先读取当前安装的 Codex 桌面版模型列表。如果电脑支持 Persistent，手机仍显示不可用，请先更新 Windows 配套并重启 Codex 和 Codeex。
 
 1. 进入 Codex 会话，点输入框底部的模型名，再点「模型」。列表来自当前配对电脑的 Codex。
 2. 选择模型和推理等级。模型支持持续执行时，打开 **Persistent**，下一条任务会使用 Codex 原生持续推理。关闭后恢复之前的推理等级。切换模型后，按新模型支持的等级选择。
@@ -57,9 +65,9 @@ Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对
 
 ## 使用 Codex
 
-**Windows v1.4 支持双向追加指令。** 用手机发起任务后，在电脑 Codex 里打开同一个对话就能补充要求。电脑发起任务后，手机也可以接着发。无需新开对话或重新扫码。
+**Windows v1.4 起支持双向追加指令。** 用手机发起任务后，在电脑 Codex 里打开同一个对话就能补充要求。电脑发起任务后，手机也可以接着发。无需新开对话或重新扫码。
 
-升级前请等任务结束，再完全退出 Codex 和托盘中的 Codeex。用 v1.0 或 v1.3 安装程序装过配套的用户，运行新版安装程序并点「更新 Codex 配套」，完成后重开 Codex。新安装请勾选「允许手机和电脑向同一轮 Codex 任务追加指令」。已有安装沿用原先的转发器设置。
+升级前请等任务结束，再完全退出 Codex 和托盘中的 Codeex。用 v1.0、v1.3 或 v1.4 安装程序装过配套的用户，运行新版安装程序并点「更新 Codex 配套」，完成后重开 Codex。新安装请勾选「允许手机和电脑向同一轮 Codex 任务追加指令」。已有安装沿用原先的转发器设置。
 
 任务执行时，手机会实时显示进度说明和灰色操作记录。任务完成后，默认收起这些内容，保留你的提问、追加指令和最终回复。点「已完成」右侧的箭头可展开或收起过程。失败或中途停止时，过程保持可见。
 

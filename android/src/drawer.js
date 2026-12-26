@@ -161,6 +161,143 @@ function codeexFlat(flat, devices) {
   return flat;
 }
 
+// Use the same session rows, gestures and virtualized scroll window as the
+// attention list. Do not reorder the workspace arrays or the pinned list.
+function codeexSessionTabs(react, props, selecting) {
+  const source = props.groups || [];
+  const groups = source[0];
+  const devices = source[1];
+  const state = react.useState(0);
+  const available = !source[2] && !selecting;
+  const recent = available && state[0] !== 0;
+  const expanded = state[0] === 2;
+  const rows = react.useMemo(function codeexRecentSessions() {
+    if (!recent) return null;
+    const byId = new Map();
+    function codeexAddGroups(list, device) {
+      if (!Array.isArray(list)) return;
+      for (let i = 0; i < list.length; i++) {
+        const group = list[i];
+        if (!group || !Array.isArray(group.sessions)) continue;
+        for (let j = 0; j < group.sessions.length; j++) {
+          const session = group.sessions[j];
+          if (!session || !session.sessionId || session.archived) continue;
+          const deviceId = session.deviceId || group.deviceId || (device && device.deviceId);
+          const key = JSON.stringify([deviceId, session.sessionId]);
+          const time = session.updatedAt || session.createdAt || 0;
+          const stamp = typeof time === 'number' ? time : Number(time) || Date.parse(time) || 0;
+          const previous = byId.get(key);
+          if (previous && previous.updatedAt >= stamp) continue;
+          const item = {};
+          item.session = session;
+          if (deviceId && !session.deviceId) {
+            item.session = Object.assign({}, session);
+            item.session.deviceId = deviceId;
+          }
+          item.updatedAt = stamp;
+          item.workspace = group.name || '';
+          item.workspaceKey = group.nameKey;
+          item.status = 'recent';
+          byId.set(key, item);
+        }
+      }
+    }
+    if (Array.isArray(devices) && devices.length) {
+      for (let d = 0; d < devices.length; d++) {
+        if (devices[d]) codeexAddGroups(devices[d].groups, devices[d]);
+      }
+    }
+    if (!byId.size) codeexAddGroups(groups, null);
+    return Array.from(byId.values()).sort(function codeexNewest(a, b) {
+      return b.updatedAt - a.updatedAt;
+    });
+  }, [recent, groups, devices]);
+  const visible = react.useMemo(function codeexVisibleRecent() {
+    return rows && !expanded && rows.length > 5 ? rows.slice(0, 5) : rows;
+  }, [rows, expanded]);
+
+  function codeexTabsHeader(ui, toggleAttention, title) {
+    const el = react.createElement;
+    const colors = props.colors;
+    const bar = {};
+    bar.style = JSON.parse('{"height":"100%","alignItems":"center","flexDirection":"row"}');
+    if (recent) bar.style.flex = 1;
+    function codeexSessionTab(text, active, press) {
+      const button = {};
+      button.accessibilityRole = 'tab';
+      button.accessibilityState = {};
+      button.accessibilityState.selected = active;
+      button.accessibilityLabel = text;
+      button.onPress = press;
+      button.style = JSON.parse('{"height":"100%","justifyContent":"center","marginRight":14,"borderBottomWidth":2,"paddingTop":2}');
+      button.style.borderBottomColor = active ? colors.accent : 'transparent';
+      const label = {};
+      label.style = JSON.parse('{"fontSize":14,"lineHeight":20}');
+      label.style.color = active ? colors.text : colors.textSecondary;
+      label.style.fontWeight = active ? '600' : '400';
+      label.numberOfLines = 1;
+      return el(ui.Pressable, button, el(ui.Text, label, text));
+    }
+    const focus = codeexSessionTab(title, !recent, function codeexSelectAttention() {
+      if (recent) state[1](0);
+      else toggleAttention();
+    });
+    const latest = available ? codeexSessionTab('最近会话', recent, function codeexSelectRecent() {
+      if (!recent) state[1](1);
+    }) : null;
+    let more = null;
+    if (recent && rows.length > 5) {
+      const button = {};
+      button.accessibilityRole = 'button';
+      button.accessibilityState = {};
+      button.accessibilityState.expanded = expanded;
+      button.style = JSON.parse('{"height":"100%","justifyContent":"center","alignItems":"flex-end","flex":1,"paddingRight":4}');
+      button.onPress = function codeexToggleRecent() { state[1](expanded ? 1 : 2); };
+      const label = {};
+      label.style = JSON.parse('{"fontSize":12,"lineHeight":18}');
+      label.style.color = colors.accent;
+      label.numberOfLines = 1;
+      more = el(ui.Pressable, button, el(ui.Text, label, expanded ? '收起' : '展开全部'));
+    }
+    return el(ui.View, bar, focus, latest, more);
+  }
+  return [visible, codeexTabsHeader];
+}
+
+// Grouped workspaces already use the runtime's five-row limit. Keep their
+// existing expand button, gesture and measured height, and show its label.
+function codeexGroupDisclosure(react, ui, args) {
+  const label = {};
+  label.numberOfLines = 1;
+  label.style = JSON.parse('{"fontSize":12,"lineHeight":18,"marginRight":4}');
+  label.style.color = args[2];
+  const container = {};
+  container.style = JSON.parse('{"flexDirection":"row","alignItems":"center"}');
+  return react.createElement(ui.View, container, react.createElement(ui.Text, label, args[0]), args[1]);
+}
+
+function codeexDigestRows(react, ui, args) {
+  const chrome = args[0];
+  const rows = chrome.flatItems;
+  const state = react.useState(false);
+  const canFold = !chrome.searching && chrome.groupMode === 'sessions' && rows && rows.length > 5;
+  const visible = react.useMemo(function codeexVisibleSessions() {
+    return canFold && !state[0] ? rows.slice(0, 5) : rows;
+  }, [canFold, state[0], rows]);
+  if (!canFold) return [rows, null];
+  const button = {};
+  button.accessibilityRole = 'button';
+  button.accessibilityState = {};
+  button.accessibilityState.expanded = state[0];
+  button.style = JSON.parse('{"height":34,"alignItems":"center","justifyContent":"center"}');
+  button.onPress = function codeexExpandDigest() { state[1](!state[0]); };
+  const label = {};
+  label.style = JSON.parse('{"fontSize":12,"lineHeight":18}');
+  label.style.color = args[1].textSecondary;
+  return [visible, react.createElement(ui.Pressable, button,
+    react.createElement(ui.Text, label, state[0] ? '收起' : '展开全部'))];
+}
+
 // The device list deliberately projects away all session secrets. Share just
 // the sanitized label from the authenticated heartbeat with its own device row.
 // Symbols stay inside the current JS runtime, never in preferences or a backup.

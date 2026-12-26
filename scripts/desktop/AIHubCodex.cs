@@ -38,15 +38,8 @@ internal static class AIHubCodex
 
     static string RealCli()
     {
-        string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "OpenAI", "Codex", "bin");
-        if (Directory.Exists(root)) {
-            string exe = Directory.GetDirectories(root)
-                .Where(dir => Regex.IsMatch(Path.GetFileName(dir), "^[0-9A-Fa-f]{12,64}$"))
-                .Select(dir => Path.Combine(dir, "codex.exe")).Where(File.Exists)
-                .OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
-            if (exe != null) return exe;
-        }
+        string desktop = Codeex.Installation.DesktopCli();
+        if (desktop != null) return desktop;
         // The installer records the exact verified CLI as a fallback.
         string pinned = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "original-cli.txt");
         if (File.Exists(pinned)) {

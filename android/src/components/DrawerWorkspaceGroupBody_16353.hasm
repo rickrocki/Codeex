@@ -807,6 +807,7 @@ L50:
   Call2 26 32 3 27
 L51:
   PutOwnBySlotIdx 18 26 5
+  Mov 34 26 # keep the native localized expand/collapse label
   GetByIdShort 27 30 50 143 # "jsx"
   GetByIndex 26 28 23
   Call2 26 29 3 26
@@ -827,6 +828,14 @@ L52:
   Call3 28 30 3 29 28
   PutOwnBySlotIdx 25 28 1
   Call3 25 27 3 26 25
+  NewArray 28 3
+  DefineOwnInDenseArray 28 34 0
+  DefineOwnInDenseArray 28 25 1
+  DefineOwnInDenseArray 28 31 2
+  LoadFromEnvironment 26 33 2
+  LoadFromEnvironment 27 33 3
+  CreateClosure 29 3 @codeexGroupDisclosure
+  Call4 25 29 3 26 27 28
   PutOwnBySlotIdx 18 25 6
   Call3 22 24 3 23 18
 L53:

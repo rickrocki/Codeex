@@ -1,6 +1,6 @@
 function 18298 DrawerBody
   GetParentEnvironment 80 0
-  CreateFunctionEnvironment 7 40
+  CreateFunctionEnvironment 7 41
   LoadParam 8 1
   GetById 46 8 0 54197 # "onClose"
   GetById 97 8 1 61799 # "deviceGroups"
@@ -245,7 +245,9 @@ L8:
   PutOwnBySlotIdx 13 22 4
   Call2 39 17 2 13
   GetById 35 39 74 59413 # "bodyStyle"
-  GetById 37 39 75 46382 # "barStyle"
+  # Codeex has no slide-up agent panel. Its translation would cover the
+  # service tabs when scrolling to the end of the recent sessions.
+  LoadConstUndefined 37
   GetById 42 39 76 63162 # "innerStyle"
   GetById 13 39 77 43876 # "progress"
   GetById 53 39 78 56964 # "attentionNativeGesture"
@@ -584,7 +586,25 @@ L30:
   PutOwnBySlotIdx 49 53 5
   PutOwnBySlotIdx 49 52 6
   PutOwnBySlotIdx 49 55 7
+  # Only pass the current service's already filtered groups into the upper list.
+  NewArray 85 3
+  GetById 89 23 88 50072 # "groups"
+  DefineOwnInDenseArray 85 89 0
+  DefineOwnInDenseArray 85 97 1
+  GetById 89 23 96 44390 # "searching"
+  DefineOwnInDenseArray 85 89 2
+  LoadConstString 89 50072 # "groups"
+  PutByValLoose 49 89 85
   Call3 50 51 2 50 49
+  # The flat Sessions view shares the same limit. Search stays uncut.
+  LoadFromEnvironment 85 80 2
+  GetByIdShort 85 85 64 91 # "default"
+  NewArray 89 2
+  DefineOwnInDenseArray 89 23 0
+  DefineOwnInDenseArray 89 21 1
+  CreateClosure 92 2 @codeexDigestRows
+  Call4 89 92 2 85 77 89
+  StoreToEnvironment 7 40 89
   Mov 49 50
   Mov 49 49
   LoadConstUndefined 50
@@ -903,7 +923,8 @@ L52:
   Call2 79 12 2 79
   GetById 80 79 129 47457 # "DrawerSessionDigestList"
   NewObjectWithBufferLong 79 5967 69851
-  GetById 85 23 95 49933 # "flatItems"
+  LoadFromEnvironment 85 7 40
+  GetByIndex 85 85 0
   PutOwnBySlotIdx 79 85 0
   PutOwnBySlotIdx 79 57 1
   PutOwnBySlotIdx 79 20 2
@@ -961,7 +982,12 @@ L57:
   NewObjectWithBuffer 76 2925 28500
   PutOwnBySlotIdx 79 82 12
   Call3 79 81 2 80 79
-  PutOwnBySlotIdx 76 79 0
+  LoadFromEnvironment 85 7 40
+  GetByIndex 85 85 1
+  NewArray 82 2
+  DefineOwnInDenseArray 82 79 0
+  DefineOwnInDenseArray 82 85 1
+  PutOwnBySlotIdx 76 82 0
   Call3 75 78 2 77 76
 L58:
   Mov 50 75

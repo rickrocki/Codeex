@@ -27,7 +27,7 @@ namespace Codeex {
   internal class Engine {
     const string CliKey="CODEX_CLI_PATH";
     const string Tool=@"scripts\desktop\setup\integrate.cjs ";
-    const string Format="Codeex-Windows-v1.4";
+    const string Format="Codeex-Windows-v1.5";
     readonly string home, startup, menu, receipt, original;
     readonly Action<string> progress;
     readonly Func<string> getCli;
@@ -58,13 +58,8 @@ namespace Codeex {
       return Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
     }
     static string DesktopCli() {
-      var dir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),@"OpenAI\Codex\bin");
-      if(Directory.Exists(dir)) {
-        var found=Directory.GetDirectories(dir).Where(d=>Regex.IsMatch(Path.GetFileName(d),@"\A[0-9a-fA-F]{12,64}\z"))
-          .Select(d=>Path.Combine(d,"codex.exe")).Where(File.Exists)
-          .OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
-        if(found!=null) return found;
-      }
+      var desktop=Installation.DesktopCli();
+      if(desktop!=null) return desktop;
       var vendor=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         @"npm\node_modules\@openai\codex\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc");
       return new[]{"bin","codex"}.Select(folder=>Path.Combine(vendor,folder,"codex.exe")).FirstOrDefault(File.Exists);
@@ -178,7 +173,7 @@ namespace Codeex {
     }
     internal bool Installed {get{return File.Exists(receipt);}}
     static bool SupportsUpdate(string package) {
-      return package=="Codeex-Windows-v1.0" || package=="Codeex-Windows-v1.3";
+      return package=="Codeex-Windows-v1.0" || package=="Codeex-Windows-v1.3" || package=="Codeex-Windows-v1.4";
     }
     internal bool CanUpdate {
       get {try{return Installed && SupportsUpdate(Record().package);}catch{return false;}}
@@ -269,7 +264,7 @@ namespace Codeex {
     // Replace only the verified service. Private data lives outside this folder.
     internal void Update() {
       var r=Record();
-      Check(SupportsUpdate(r.package) && HasDesktop,"请确认已安装 Windows 版 Codeex v1.0 或 v1.3 和 Codex。");
+      Check(SupportsUpdate(r.package) && HasDesktop,"请确认已安装 Windows 版 Codex 和 Codeex v1.0、v1.3 或 v1.4。");
       string dir=SafePath(home,r.service);
       RequireStopped(dir);
       string id=Guid.NewGuid().ToString("N");
