@@ -1,11 +1,11 @@
 # Windows 配套发布与维护
 
-面向朋友的操作说明在 [v1.0 README](distribution/v1.0/README.md)。Windows 安装程序包含独立 Codex 服务、本地插件、可选的同账户转发器，以及对已安装的 DeepSeek Harness 手机插件 0.5.209 的适配。手机端不包含在 Windows EXE 内。
+面向朋友的操作说明在 [Windows 使用说明](distribution/v1.5/README.md)。Windows 安装程序包含独立 Codex 服务、本地插件、可选的同账户转发器，以及对已安装的 DeepSeek Harness 手机插件 0.5.209 的适配。手机端不包含在 Windows EXE 内。
 
 ## 更新电脑端
 
-1. 下载 [Windows v1.4 x64 安装程序](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v1.4/Codeex-Windows-v1.4-x64.exe)，退出 Codex 和系统托盘里的 Codeex。
-2. 已用 v1.0 或 v1.3 安装程序安装 Codex 配套的用户，运行新安装程序并点「更新 Codex 配套」。程序备份旧服务目录并保留配对数据。开发版继续用原来的维护入口。
+1. 下载 [Windows v1.5 x64 安装程序](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v1.5/Codeex-Windows-v1.5-x64.exe)，退出 Codex 和系统托盘里的 Codeex。
+2. 已用 v1.0、v1.3 或 v1.4 安装程序安装 Codex 配套的用户，运行新安装程序并点「更新 Codex 配套」。程序备份旧服务目录并保留配对数据。开发版继续用原来的维护入口。
 3. 重新打开 Codeex 托盘服务和 Codex。在手机发起任务，电脑进入同一对话并追加指令。再换电脑发起，手机追加。两边都应保留原对话和当前任务。转发器需要在安装时启用，升级会保留原设置。
 
 ## 构建
@@ -27,9 +27,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File scripts/desktop/set
 if ($LASTEXITCODE) { throw 'Installation tests failed' }
 ```
 
-若要核验旧版升级，可在 Windows PowerShell 调用 `Test-Windows.ps1` 时用 `-PreviousSetup` 传入原版 v1.0 和 v1.3 安装包路径数组。脚本会先校验两个版本各自的公开摘要，再验证升级、配对保留和卸载。
+若要核验旧版升级，可在 Windows PowerShell 调用 `Test-Windows.ps1` 时用 `-PreviousSetup` 传入原版 v1.0、v1.3 和 v1.4 安装包路径数组。脚本会先校验旧版本各自的公开摘要，再验证升级、配对保留和卸载。
 
-交付文件为 `$kit\build\Codeex-Windows-v1.4-x64.exe`。构建中的 `payload`、包索引、原插件、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及 npm 基线的 SHA-512。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
+交付文件为 `$kit\build\Codeex-Windows-v1.5-x64.exe`。构建中的 `payload`、包索引、原插件、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及 npm 基线的 SHA-512。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
 
 ## 运行边界
 
@@ -41,6 +41,6 @@ if ($LASTEXITCODE) { throw 'Installation tests failed' }
 ## 发布核验
 
 1. 使用空白 Codex 主目录和独立桌面插件副本执行安装测试。测试过程会短暂启动测试服务和扫码面板，不使用真实设备配对。检查界面、状态、二维码、即时追加、文件预览、权限及还原。
-2. v1.4 在 Codeex 源码仓库标记 `v1.4`。更新仓库发布 `windows-v1.4` 并明确设置 `make_latest` 为 `false`，保证安卓客户端仍从 Latest 获取 APK 和更新清单。安卓发布要求见[发布流程](releases.md)。
+2. v1.5 在 Codeex 源码仓库标记 `v1.5`。更新仓库发布 `windows-v1.5` 并明确设置 `make_latest` 为 `false`，保证安卓客户端仍从 Latest 获取 APK 和更新清单。安卓发布要求见[发布流程](releases.md)。
 3. 核对 EXE 内嵌清单及每个文件摘要，确认无用户目录、个人中继、凭据、测试资料、项目源码包或源映射。核对 README 的链接和最终二进制摘要。只把审核过的 EXE 和公开 README 上传至 Release。
 4. 核对 GitHub 附件名、文件大小和摘要，使用无登录凭据的下载链接回读。原安卓附件应保持原编号和摘要。确认更新仓库 Latest 仍指向安卓正式版，并校验手机清单下载地址。

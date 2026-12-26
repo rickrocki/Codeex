@@ -189,7 +189,7 @@ SAFE = set("""Add AddN AddS Call1 Call2 Call3 Call4 DefineOwnInDenseArray GetByI
 GetByVal GetGlobalObject Less LoadConstFalse LoadConstTrue LoadConstNull LoadConstUInt8 LoadConstInt
 LoadConstUndefined LoadConstZero LoadParam Mov NewArray NewObject Not Ret StrictEq StrictNeq
 Sub TypeOfIs Eq Neq PutByValLoose Greater CreateThisForNew Construct SelectObject
-Call GetParentEnvironment GetEnvironment CreateFunctionEnvironment CreateEnvironment
+Call GetParentEnvironment GetEnvironment CreateFunctionEnvironment CreateEnvironment CreateTopLevelEnvironment
 StoreToEnvironment StoreNPToEnvironment LoadFromEnvironment Div GreaterEq""".split())
 STRING_OPS = {
     "GetByIdShort": (69, 70), "GetById": (69, 70), "TryGetById": (72, 73),

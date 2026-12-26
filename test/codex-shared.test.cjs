@@ -122,6 +122,27 @@ async function fixture(t) {
   return { ctx, cwd, home, open, phone, desktop, runtime: runtimeOf(ctx), requests, send, finish };
 }
 
+test('Persistent selected from the read-only catalog reaches the shared Codex turn', windows, async t => {
+  const { ctx, phone, runtime, requests, send } = await fixture(t);
+  const catalog = await runtime.options({});
+  const model = catalog.groups[0].models.find(row => row.reasoning?.efforts.some(e => e.id === 'persistent'));
+  if (!model) return t.skip('The installed CLI does not advertise a Persistent model');
+  assert.equal(phone.child, null);
+  const { sessionId } = (await callSessions(ctx, 'create', { workspaceId: WORKSPACE })).result.value;
+  const result = await runtime.invoke('selectModel', {
+    sessionId, provider: 'codex', model: model.id, reasoningEffort: 'persistent',
+  });
+  assert.equal(result.result.ok, true);
+  await send(sessionId, 'keep working on the fixture', 'persistent');
+  await until(() => requests.length, 'no request to the loopback model');
+  const threadId = sessionId.slice(6);
+  const { thread } = await phone.call('thread/read', { threadId, includeTurns: false });
+  assert.equal(thread.model, model.id);
+  assert.equal(thread.reasoningEffort, 'persistent');
+  assert.equal((await callSessions(ctx, 'cancel', { sessionId })).result.ok, true);
+  await until(() => !runtime.active.size, 'turn not released');
+});
+
 test('Phone first: Desktop can resume a live phone turn, steer it, close and rejoin it without forking', windows, async t => {
   const { ctx, open, phone, desktop, runtime, requests, send } = await fixture(t);
   assert.equal((await runtime.diagnostics()).ready, true);

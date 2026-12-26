@@ -28,7 +28,8 @@ const { handleStream, readBodyCatchUpPage, bodyFrameFromEvent, projectBodyFrame 
 const { handleSessionAttachment } = require('../lib/mobile/session-send.js');
 const { handlePluginUpdateApply } = require('../lib/mobile/plugin-update.js');
 const { handlePluginAuto } = require('../lib/mobile/plugin-self.js');
-const { handleQuestionRespond, pendingCardOf: question } = require('../lib/mobile/questions.js');
+const { handleQuestionRespond, pendingCardOf: question, attachSession } = require('../lib/mobile/questions.js');
+const { monitorItem } = require('../lib/mobile/monitor.js');
 const { handleApprovalRespond, pendingCardOf: approval } = require('../lib/mobile/approvals.js');
 
 const id = '11111111-1111-1111-1111-111111111111';
@@ -693,10 +694,11 @@ async function questionFixture(t) {
   };
   const card = await refresh();
   assert.equal(card.type,'question/requested');
+  assert.deepEqual(card.questions[0].intent, { kind: 'codex-async' });
   assert.deepEqual(card.questions[0].options.map(o=>o.label),['蓝色','绿色']);
   assert.doesNotMatch(JSON.stringify(card),/call_test/);
-  const answer = (selected,custom) => request('question',{rpcId:card.rpcId,sessionId,
-    answer:{answers:[{id:card.questions[0].id,selected,custom}]}});
+  const answer = (selected,custom,skipConfirmed) => request('question',{rpcId:card.rpcId,sessionId,
+    answer:{answers:[{id:card.questions[0].id,selected,custom,skipConfirmed}]}});
   return {client,runtime,owner,sent,current,refresh,answer,card};
 }
 
@@ -737,4 +739,117 @@ test('stale answer cannot become a new turn or answer a different question', asy
   assert.equal((await answer([], '自定义')).ok,false);
   assert.equal(sent.length,0);
   assert.equal(client.calls.some(call=>call.method==='turn/start'),false);
+});
+
+test('a replayed Android skip or blank answer leaves the same async card available', async t => {
+  const { answer, card, sent, refresh } = await questionFixture(t);
+  for (const args of [[[]], [[], '  '], [[], '（跳过）'], [[], ' （跳过） ', 'true'], [['蓝色'], '', true]]) {
+    assert.equal((await answer(...args)).error.code, 'invalid-answer');
+    assert.equal((await refresh()).rpcId, card.rpcId);
+    assert.equal(sent.length, 0);
+  }
+  assert.equal((await answer(['绿色'])).accepted, true);
+  assert.equal(sent.length, 1);
+  assert.equal(JSON.parse(sent[0][2][0].text.split('\n')[1])[0].answer, '绿色');
+});
+
+test('an explicitly confirmed skip is delivered once, without exposing the confirmation field', async t => {
+  const { answer, sent } = await questionFixture(t);
+  assert.equal((await answer([], '（跳过）', true)).accepted, true);
+  assert.equal((await answer([], '（跳过）', true)).accepted, true);
+  assert.equal((await answer([], '（跳过）')).accepted, undefined);
+  assert.equal(sent.length, 1);
+  const row = JSON.parse(sent[0][2][0].text.split('\n')[1])[0];
+  assert.equal(row.answer, '（跳过）');
+  assert.equal(row.skipConfirmed, undefined);
+});
+
+test('blocking Codex questions reject a partial batch after reconnect without resolving the RPC', async t => {
+  const { client, request } = await fixture(t);
+  await request('send', { sessionId, content: [txt('first')] });
+  const pending = client.ask('item/tool/requestUserInput', { questions: [
+    { id: 'color', question: '选择颜色', options: [{ label: '蓝色' }] },
+    { id: 'note', question: '备注' },
+  ] });
+  const card = question(sessionId);
+  const reply = (selected, custom) => request('question', { sessionId, rpcId: card.rpcId,
+    answer: { answers: [{ id: 'color', selected }, { id: 'note', selected: [], custom }] } });
+  for (const args of [[[], '备注'], [['蓝色'], '（跳过）'], [['蓝色'], ' '], [['不存在'], '备注']]) {
+    assert.equal((await reply(...args)).error.code, 'invalid-answer');
+    assert.equal(question(sessionId).rpcId, card.rpcId);
+  }
+  assert.equal((await reply(['蓝色'], '跳过')).accepted, true);
+  assert.deepEqual(await pending, { answers: { color: { answers: ['蓝色'] }, note: { answers: ['跳过'] } } });
+});
+
+test('a desktop question raised after SSE disconnect reaches monitor and replays with the same id', async t => {
+  const { ctx, client, request } = await fixture(t);
+  const runtime = runtimeOf(ctx);
+  const current = turn(1);
+  current.status = 'inProgress';
+  const owners = new Map([[id, { turnId: current.id }]]);
+  const sent = [];
+  runtime.desktop = { status: async () => ({ owners }), steer: async (...args) => sent.push(args) };
+  const original = client.call.bind(client);
+  client.call = (method, params) => method === 'thread/turns/list' ? { data: [current] } : original(method, params);
+  await runtime.catalog.require(sessionId);
+  const service = runtime.asyncQuestions;
+  const phone = new AbortController();
+  service.watch(sessionId, phone.signal);
+  await new Promise(resolve => setImmediate(resolve));
+  phone.abort();
+  assert.equal(service.watched.get(id).viewers, 0);
+  assert.equal(question(sessionId), undefined);
+  current.items.push({ type: 'agentMessage', id: 'call_away', text: '', questions: [
+    { title: '选择颜色', options: ['蓝色', '绿色'] },
+  ] });
+  await service.update(id, service.watched.get(id));
+  const card = monitorItem({ sessionId, running: true }).pendingCard;
+  assert.equal(card.type, 'question/requested');
+  const replay = [];
+  const detach = attachSession(sessionId, frame => replay.push(frame));
+  t.after(detach);
+  const resumed = new AbortController();
+  service.watch(sessionId, resumed.signal);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(replay, [card]);
+  assert.equal(sent.length, 0);
+  const result = await request('question', { sessionId, rpcId: card.rpcId,
+    answer: { answers: [{ id: 'q0', selected: ['蓝色'] }] } });
+  assert.equal(result.accepted, true);
+  assert.equal(sent.length, 1);
+  assert.equal(replay.at(-1).questionRpcId, card.rpcId);
+  resumed.abort();
+  owners.set(id, { turnId: 'another-task' });
+  await service.update(id, service.watched.get(id));
+  assert.equal(service.watched.has(id), false);
+  assert.equal(question(sessionId), undefined);
+});
+
+test('shared turns stop background observation on completion and cannot resurrect a stale question', async t => {
+  const { ctx, client } = await fixture(t);
+  const runtime = runtimeOf(ctx);
+  client.shared = true;
+  client.rows[0].status = { type: 'active' };
+  const current = turn(1);
+  current.status = 'inProgress';
+  const original = client.call.bind(client);
+  client.call = (method, params) => method === 'thread/turns/list' ? { data: [current] } : original(method, params);
+  runtime.desktop = { status: async () => ({ owners: new Map() }) };
+  await runtime.catalog.require(sessionId);
+  const service = runtime.asyncQuestions;
+  const phone = new AbortController();
+  service.watch(sessionId, phone.signal);
+  phone.abort(); // The first read is still in progress.
+  await new Promise(resolve => setImmediate(resolve));
+  const entry = service.watched.get(id);
+  assert.equal(entry.turnId, current.id);
+  current.items.push({ type: 'agentMessage', id: 'call_shared', text: '', questions: [{ title: '备注？' }] });
+  await service.update(id, entry);
+  assert.equal(question(sessionId).questions[0].question, '备注？');
+  current.status = 'completed';
+  await service.update(id, entry);
+  assert.equal(service.watched.has(id), false);
+  assert.equal(service.sessions.has(id), false);
+  assert.equal(monitorItem({ sessionId, running: false }).pendingCard, null);
 });

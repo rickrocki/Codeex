@@ -9,7 +9,7 @@ $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $csc=Join-Path $fx 'csc.exe'
 $wpf=Join-Path $fx 'WPF'
 $package=Join-Path $work 'payload'
-$setup=Join-Path $work 'Codeex-Windows-v1.4-x64.exe'
+$setup=Join-Path $work 'Codeex-Windows-v1.5-x64.exe'
 if(Test-Path -LiteralPath $work){throw 'Use an empty new working directory.'}
 $sig=Get-AuthenticodeSignature -FilePath (Get-Command node.exe).Source
 if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=OpenJS Foundation,') {throw 'Use official Node.js for Windows.'}
@@ -24,7 +24,7 @@ if($LASTEXITCODE){throw 'Runtime build failed.'}
 $exe=Join-Path $package 'Codeex.exe'
 & "$root\scripts\desktop\Build-Codeex.ps1" -Output $exe | Out-Null
 $common=@('/nologo','/optimize+','/platform:x64','/codepage:65001','/r:System.Web.Extensions.dll','/r:Microsoft.CSharp.dll')
-& $csc @common '/target:exe' "/out:$package\Codeex.Bridge.exe" "$root\scripts\desktop\AIHubCodex.cs" "$root\scripts\desktop\SharedAppServer.cs"
+& $csc @common '/target:exe' "/out:$package\Codeex.Bridge.exe" "$root\scripts\desktop\AIHubCodex.cs" "$root\scripts\desktop\SharedAppServer.cs" "$root\desktop\Installation.cs"
 if ($LASTEXITCODE){throw 'Bridge build failed.'}
 $helper=Join-Path $package 'codex-plugin\plugins\codeex\skills\codeex\Codeex.Plugin.exe'
 & $csc @common '/target:exe' "/out:$helper" "/r:$wpf\UIAutomationClient.dll" "/r:$wpf\UIAutomationTypes.dll" "/r:$wpf\WindowsBase.dll" "$PSScriptRoot\Plugin.cs" "$root\desktop\Installation.cs"

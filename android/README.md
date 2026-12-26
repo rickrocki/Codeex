@@ -14,12 +14,18 @@
 python -m pip install -r android/packaging/requirements.txt
 $base = Join-Path $env:LOCALAPPDATA 'Codeex\base\AI-HUB-0.5.183-603.apk'
 $out = Join-Path $HOME 'Documents\Codeex-Release'
-$next = 614
-$apk = Join-Path $out "Codeex-v1.2.apk"
+$next = 616
+$apk = Join-Path $out "Codeex-v1.4.apk"
 python -B android/build_codeex.py --base $base --build $next --output $apk --fetch-tools
 ```
 
-`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 612 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 616 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+
+## 侧栏与提问
+
+`src/drawer.js` 为侧栏的「关注会话」和「最近会话」提供切换、排序和展开操作。最近会话按设备与会话标识去重，默认展示最近更新的 5 条，搜索仍使用完整列表。
+
+`src/questions.js` 在 Codex 提问卡修改跳过状态之前要求确认。确认与当前会话、提问和题目绑定。切换后台会使尚未确认的操作失效。Windows 桥接在接收回答时验证每道题的内容与跳过标记。
 
 ## 会话文件
 

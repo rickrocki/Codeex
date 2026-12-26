@@ -14,6 +14,191 @@ function ui() {
 }
 
 const defaultId = 'aihub-local-codex';
+
+function drawerHooks() {
+  let value = 0;
+  return {
+    useMemo: fn => fn(),
+    useState: () => [value, next => { value = next; }],
+    createElement: (type, props, ...children) => ({ type, props, children }),
+  };
+}
+
+test('recent tab sorts by latest activity per device, folds to five and preserves attention state', () => {
+  const { codeexSessionTabs } = ui();
+  const react = drawerHooks();
+  const session = (sessionId, updatedAt) => Object.freeze({ sessionId, updatedAt });
+  const originals = Object.freeze([session('same', 30), session('two', 80), session('three', 50),
+    session('four', 90), session('five', 70), session('six', 60), { sessionId: 'old', updatedAt: 100, archived: true }]);
+  const devices = [
+    { deviceId: 'a', groups: [{ name: '项目一', sessions: originals },
+      { name: '项目二', sessions: [session('same', 40)] }] },
+    { deviceId: 'b', groups: [{ name: '项目三', sessions: [session('same', 85)] }] },
+  ];
+  const props = { colors: {}, groups: [[{ sessions: [session('other-service', 200)] }], devices, false] };
+  let toggled = 0;
+  function render(selecting = false) {
+    const [rows, header] = codeexSessionTabs(react, props, selecting);
+    const [attention, recent, more] = header({}, () => toggled++, '关注会话').children;
+    return { rows, attention, recent, more };
+  }
+  assert.equal(render().rows, null);
+  render().attention.props.onPress();
+  assert.equal(toggled, 1);
+  render().recent.props.onPress();
+  assert.deepEqual(Array.from(render().rows, r => r.session.sessionId), ['four', 'same', 'two', 'five', 'six']);
+  assert.equal(render().rows[1].session.deviceId, 'b');
+  assert.equal(render().more.props.accessibilityState.expanded, false);
+  render().more.props.onPress();
+  assert.equal(render().rows.length, 7);
+  assert.equal(render().rows.at(-1).workspace, '项目二');
+  assert.equal(render().rows.at(-1).session.deviceId, 'a');
+  assert.equal(originals[0].deviceId, undefined);
+  assert.equal(render(true).rows, null);
+  props.groups[2] = true;
+  assert.equal(render().rows, null);
+  props.groups[2] = false;
+  render().more.props.onPress();
+  assert.equal(render().rows.length, 5);
+  render().attention.props.onPress();
+  assert.equal(render().rows, null);
+  assert.equal(toggled, 1);
+  props.groups = [[{ sessions: originals.slice(0, 5) }], undefined, false];
+  render().recent.props.onPress();
+  assert.equal(render().rows.length, 5);
+  assert.equal(render().more, null);
+  props.groups = [[], [], false];
+  assert.equal(render().rows.length, 0);
+});
+
+test('flat session view expands without limiting search or changing the native ordering', () => {
+  const { codeexDigestRows } = ui();
+  const react = drawerHooks();
+  const chrome = { groupMode: 'sessions', flatItems: Object.freeze([7, 5, 2, 1, 3, 6, 4]) };
+  const render = () => codeexDigestRows(react, {}, [chrome, {}]);
+  assert.deepEqual(render()[0], [7, 5, 2, 1, 3]);
+  render()[1].props.onPress();
+  assert.equal(render()[0], chrome.flatItems);
+  render()[1].props.onPress();
+  assert.equal(render()[0].length, 5);
+  chrome.searching = true;
+  assert.equal(render()[0], chrome.flatItems);
+  assert.equal(render()[1], null);
+  chrome.searching = false;
+  chrome.flatItems = chrome.flatItems.slice(0, 5);
+  assert.equal(render()[1], null);
+});
+
+test('only questions with a separate answer projection omit the local reply bubble', () => {
+  const mod = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/questions.js'), 'utf8'), mod);
+  assert.equal(mod.codeexOmitLocalReply({ intent: { kind: 'codex-async' } }), true);
+  assert.equal(mod.codeexOmitLocalReply({ intent: { kind: 'plan-review' } }), true);
+  assert.equal(mod.codeexOmitLocalReply({ intent: { kind: 'approval' } }), false);
+  assert.equal(mod.codeexOmitLocalReply({}), false);
+});
+
+function questionDock() {
+  const mod = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/questions.js'), 'utf8'), mod);
+  const dialogs = [], sent = [], listeners = new Set();
+  let cleanup, memo, key, effect;
+  const changed = (a, b) => !a || b.some((value, i) => a[i] !== value);
+  const react = {
+    useMemo(fn, deps) {
+      if (changed(key, deps)) { key = deps; memo = fn(); }
+      return memo;
+    },
+    useLayoutEffect(fn, deps) {
+      if (changed(effect, deps)) { cleanup?.(); effect = deps; cleanup = fn(); }
+    },
+  };
+  const ui = {
+    AppState: { currentState: 'active', addEventListener(name, fn) {
+      assert.equal(name, 'change');
+      listeners.add(fn);
+      return { remove: () => listeners.delete(fn) };
+    } },
+    Alert: { alert(title, text, buttons, options) { dialogs.push({ text, buttons, options }); } },
+  };
+  const focus = state => { ui.AppState.currentState = state; listeners.forEach(fn => fn(state)); };
+  const submit = rows => sent.push(JSON.parse(JSON.stringify(rows)));
+  const skipped = { id: 'q0', selected: [], custom: '（跳过）' };
+  const render = (rpcId = 'one', index = 0, skip, sessionId = 'codex-live') => {
+    const card = { sessionId, rpcId, questions: [{ id: 'q0', question: '颜色？' }, { id: 'q1', question: '方向？' }] };
+    const actions = mod.codeexQuestionActions(react, ui, [card, index, submit, skip || (() => actions[0]([skipped]))]);
+    return actions;
+  };
+  return { render, skipped, focus, dialogs, sent, listeners, submit, close: () => cleanup?.() };
+}
+
+test('background delivery, replay and a stale skip dialog never answer a Codex question', async () => {
+  const { render, skipped, focus, dialogs, sent, listeners, close } = questionDock();
+  focus('background');
+  const first = render();
+  first[1]();
+  assert.equal(dialogs.length, 0);
+  focus('active');
+  const [submit, skip] = render();
+  assert.equal(listeners.size, 1);
+  await assert.rejects(submit([skipped]), /确认/);
+  await assert.rejects(submit([{ id: 'q0', selected: [], custom: '  ' }]), /请选择/);
+  skip();
+  skip();
+  assert.equal(dialogs.length, 1);
+  assert.equal(dialogs[0].text, '颜色？');
+  focus('background');
+  focus('active');
+  dialogs[0].buttons[1].onPress();
+  skip();
+  dialogs[1].buttons[0].onPress();
+  skip();
+  dialogs[2].options.onDismiss();
+  assert.equal(sent.length, 0);
+  const choice = { id: 'q0', selected: ['绿色'] };
+  submit([choice]);
+  assert.deepEqual(sent, [[choice]]);
+  close();
+  assert.equal(listeners.size, 0);
+});
+
+test('skip confirmation is scoped to the displayed question, card and session', async () => {
+  const { render, skipped, dialogs, sent, submit, listeners } = questionDock();
+  const first = render();
+  first[1]();
+  const second = render('two');
+  dialogs[0].buttons[1].onPress();
+  first[0]([{ id: 'q0', selected: ['蓝色'] }]);
+  assert.deepEqual(sent, []);
+  second[1]();
+  dialogs[1].buttons[1].onPress();
+  dialogs[1].buttons[1].onPress();
+  assert.deepEqual(sent, [[{ ...skipped, skipConfirmed: true }]]);
+  const [next] = render('two', 0, undefined, 'codex-other');
+  await assert.rejects(next([skipped]), /确认/);
+  const skip = () => {};
+  const native = render('two', 0, skip, 'dsh');
+  assert.equal(native[0], submit);
+  assert.equal(native[1], skip);
+  assert.equal(listeners.size, 0);
+});
+
+test('multi-question drafts retain only individually confirmed skips on replay', async () => {
+  const { render, skipped, focus, dialogs, sent } = questionDock();
+  let advances = 0;
+  render('batch', 0, () => advances++)[1]();
+  assert.equal(advances, 0);
+  dialogs[0].buttons[1].onPress();
+  assert.equal(advances, 1);
+  const [submit] = render('batch', 1);
+  focus('background');
+  focus('active');
+  await assert.rejects(submit([skipped, { ...skipped, id: 'q1' }]), /确认/);
+  const typed = { id: 'q1', selected: [], custom: '向右' };
+  submit([skipped, typed]);
+  assert.deepEqual(sent, [[{ ...skipped, skipConfirmed: true }, typed]]);
+});
+
 test('operation lines and heartbeat stay on the same device, conversation and message', async () => {
   const mod = { AbortController, setTimeout, clearTimeout };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/activity.js'), 'utf8'), mod);
