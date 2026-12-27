@@ -22,23 +22,42 @@ test('only a visible prediction in an empty Codex composer consumes Space and re
   const changes = [];
   const chat = [api, id, null, value => { chat[2] = value; }];
   const owner = { current: null }, revisions = [0, 0];
+  let focusDeps;
   let index = 0;
   const react = {
     createContext: () => ({}), useContext: () => chat, useRef: () => index === 0 ? guard : owner,
-    useState: () => { const i = index++; return [revisions[i], n => { revisions[i] = n; }]; },
-    useLayoutEffect: fn => fn(), useEffect: fn => fn(),
-    createElement: (type, props, child) => ({ type, props, child }),
+    useState: () => {
+      const i = index++;
+      return [revisions[i], n => { revisions[i] = typeof n === 'function' ? n(revisions[i]) : n; }];
+    },
+    useLayoutEffect: fn => fn(),
+    useEffect(fn, deps) {
+      if (focusDeps && deps.every((v, i) => v === focusDeps[i])) return;
+      focusDeps = deps;
+      fn();
+    },
+    createElement: (type, props, child, sibling) => ({ type, props, child, sibling }),
   };
+  const native = { View: 'view', Text: 'text', Pressable: 'pressable' };
   const change = text => changes.push(text);
-  function render(input = '', active = id, running = false) {
+  function render(input = '', active = id, running = false, longText = null, commandChip = null) {
     index = 0;
-    return mod.codeexComposerPrediction(react, {}, [active, input, change, null, '输入消息', {},
-      false, running, false, [], [], 7, 2]);
+    return mod.codeexComposerPrediction(react, native, [active, input, change, null, '输入消息', { placeholder: '#888' },
+      false, running, false, [], [], 7, 2, longText, commandChip]);
   }
-  assert.equal(render()[0], change);
+  const idle = render();
+  assert.equal(idle[0], change);
+  assert.equal(idle[1], null);
+  assert.equal(idle[5]('editor').child.child, '输入消息');
+  assert.equal(idle[5]('editor').child.props.accessible, true);
   chat[2] = [api, id, '继续检查'];
   assert.equal(render('已有文字')[0], change);
   assert.equal(render('', id, true)[0], change);
+  for (const protectedDraft of [render('', id, false, {}), render('', id, false, null, {})]) {
+    assert.equal(protectedDraft[0], change);
+    assert.equal(protectedDraft[2], '输入消息');
+    assert.equal(protectedDraft[5]('editor').child, null);
+  }
   assert.equal(render('', 'codex-two')[0], change);
   assert.equal(render('', 'dsh')[0], change);
   const old = render();
@@ -48,7 +67,10 @@ test('only a visible prediction in an empty Codex composer consumes Space and re
   assert.deepEqual(changes, []);
   chat[2] = [api, id, '继续检查'];
   const ready = render();
-  assert.equal(ready[2], '继续检查');
+  assert.equal(ready[2], '');
+  assert.equal(ready[5]('editor').child.child, '继续检查');
+  idle[5]('editor').sibling.sibling.props.onPress();
+  assert.equal(render()[4], ready[4]);
   ready[0](' ');
   ready[1].props.onPress();
   const filled = render('继续检查');
@@ -59,6 +81,33 @@ test('only a visible prediction in an empty Codex composer consumes Space and re
   chat[2] = [api, id, '下一步'];
   render()[0]('中文 ');
   assert.equal(changes.at(-1), '中文 ');
+  const full = '请帮我整理一份详细的周末出行计划。\n第二行包括住宿、交通和餐厅建议。' + '补充说明'.repeat(32);
+  chat[2] = [api, id, full];
+  const long = render();
+  const editor = {};
+  const layout = long[5](editor);
+  assert.equal(layout.sibling.child, editor);
+  assert.equal(layout.child.type, 'text');
+  assert.equal(layout.child.child, full);
+  assert.equal(layout.child.props.style.height, undefined);
+  assert.equal(layout.child.props.numberOfLines, 3);
+  assert.equal(layout.child.props.ellipsizeMode, 'tail');
+  assert.equal(layout.child.props.style.color, '#888');
+  assert.equal(layout.child.props.pointerEvents, 'none');
+  const previousCount = changes.length;
+  layout.sibling.sibling.props.onPress();
+  assert.equal(changes.length, previousCount);
+  assert.ok(render()[4] > long[4]);
+  long[1].props.onPress();
+  assert.equal(changes.at(-1), full);
+  const editing = render(full);
+  assert.equal(editing[2], '输入消息');
+  assert.equal(editing[5](editor).sibling.child, editor);
+  assert.equal(editing[5](editor).child, null);
+  const focusAfterAcceptance = render(full)[4];
+  layout.sibling.sibling.props.onPress();
+  assert.equal(render(full)[4], focusAfterAcceptance);
+  assert.equal(render('', 'dsh')[5](editor), editor);
 });
 
 test('a healthy Codex chat survives any background duration, and stale or failed checks recover once', () => {

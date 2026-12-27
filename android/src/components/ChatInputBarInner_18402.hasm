@@ -704,7 +704,7 @@ L61:
   # Keep the native long-text and IME handling. Accept only an empty
   # composer's first space, through its ordinary draft change callback.
   LoadFromEnvironment 94 11 2
-  NewArray 93 13
+  NewArray 93 15
   DefineOwnInDenseArray 93 29 0
   DefineOwnInDenseArray 93 32 1
   GetById 95 74 2 62429 # "onChangeInput"
@@ -721,6 +721,9 @@ L61:
   DefineOwnInDenseArray 93 95 11
   GetById 95 74 143 62626 # "focusRevision"
   DefineOwnInDenseArray 93 95 12
+  GetById 95 74 106 42556 # "longText"
+  DefineOwnInDenseArray 93 95 13
+  DefineOwnInDenseArray 93 73 14 # commandChip
   CreateClosure 92 14 @codeexComposerPrediction
   Call4 93 92 1 94 10 93
   GetByIndex 79 93 1
@@ -880,6 +883,9 @@ L72:
   PutOwnBySlotIdx 23 63 16
   PutOwnBySlotIdx 23 62 17
   Call3 23 61 1 24 23
+  # Lay out the suggestion without changing the native draft value or key.
+  GetByIndex 75 93 5
+  Call2 23 75 1 23
   DefineOwnInDenseArray 21 23 3
   GetByIdShort 24 12 126 143 # "jsx"
   GetByIdShort 23 22 127 91 # "default"

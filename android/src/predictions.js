@@ -37,23 +37,64 @@ function codeexComposerPrediction(react, ui, args) {
   const revision = accepted[0] ? args[11] + ':suggestion:' + accepted[0] : args[11];
   const focused = react.useState(0);
   const focus = focused[0] ? (args[12] || 0) + focused[0] : args[12];
+  function codeexRequestDraftFocus() {
+    focused[1](function codeexNextFocus(value) { return value + 1; });
+  }
   const owner = react.useRef(null);
   react.useEffect(function codeexRefocusDraft() {
     if (!accepted[0] || owner.current !== session) return;
     // Let Android finish blurring the previous native editor before focusing
     // the replacement. A screen change must not pull up another keyboard.
-    const timer = setTimeout(function codeexFocusDraft() { focused[1](accepted[0]); }, 140);
+    const timer = setTimeout(codeexRequestDraftFocus, 140);
     return function codeexCancelFocus() { clearTimeout(timer); };
   }, [session, accepted[0]]);
-  const enabled = entry && entry[0] === chat[0] && entry[1] === session && chat[1] === session &&
-    session && session.startsWith('codex-') && !input && !header && !args[6] && !args[7] && !args[8] &&
-    !(args[9] && args[9].length) && !(args[10] && args[10].length);
+  const codex = session && session.startsWith('codex-');
+  const empty = codex && !input && !header && !args[6] && !args[7] && !args[8] &&
+    !(args[9] && args[9].length) && !(args[10] && args[10].length) && !args[13] && !args[14];
+  const enabled = empty && entry && entry[0] === chat[0] && entry[1] === session && chat[1] === session;
+  const text = enabled ? entry[2] : empty && placeholder;
+  // The ordinary hint may also wrap at larger font sizes. It can focus the
+  // editor, but only the current prediction can replace the draft.
+  const target = enabled ? entry : text ? session : null;
   react.useLayoutEffect(function codeexGuardPrediction() {
-    guard.current = enabled ? entry : null;
+    guard.current = target;
     return function codeexDropPrediction() { guard.current = null; };
-  }, [entry, enabled, session]);
-  if (!enabled) return [change, header, placeholder, revision, focus];
-  const text = entry[2];
+  }, [target]);
+  // Android sizes a blank native editor from its empty value, even when its
+  // hint wraps. Let Text participate in layout alongside the native editor.
+  // Keep the editor in the same child slot when typing starts to retain focus.
+  function codeexDraftPreview(editor) {
+    if (!codex) return editor;
+    let row = null;
+    let field = null;
+    let extra = null;
+    let preview = null;
+    if (text) {
+      row = {};
+      row.style = JSON.parse('{"flexDirection":"row"}');
+      field = {};
+      field.style = JSON.parse('{"width":"100%","marginLeft":"-100%"}');
+      // Only the extra space below the native hit area needs a tap handler.
+      // Keep selection, long-press and the IME on the native field itself.
+      const rest = {};
+      rest.style = JSON.parse('{"flexGrow":1}');
+      rest.accessible = false;
+      rest.onPress = function codeexFocusPreview() {
+        if (guard.current === target) codeexRequestDraftFocus();
+      };
+      extra = react.createElement(ui.Pressable, rest);
+      const hint = {};
+      hint.style = JSON.parse('{"width":"100%","paddingHorizontal":16,"paddingTop":3,"paddingBottom":8,"fontSize":15,"lineHeight":22}');
+      hint.style.color = colors.placeholder;
+      hint.numberOfLines = 3;
+      hint.ellipsizeMode = 'tail';
+      hint.pointerEvents = 'none';
+      hint.accessible = !enabled;
+      preview = react.createElement(ui.Text, hint, text);
+    }
+    return react.createElement(ui.View, row, preview, react.createElement(ui.View, field, editor, extra));
+  }
+  if (!enabled) return [change, header, text ? '' : placeholder, revision, focus, codeexDraftPreview];
   function codeexFillPrediction() {
     if (guard.current !== entry) return;
     guard.current = null;
@@ -77,5 +118,5 @@ function codeexComposerPrediction(react, ui, args) {
   label.style = JSON.parse('{"fontSize":12,"fontWeight":"500"}');
   label.style.color = colors.accent;
   const action = react.createElement(ui.Pressable, tap, react.createElement(ui.Text, label, '点击或按空格填入'));
-  return [codeexPredictionInput, action, text, revision, focus];
+  return [codeexPredictionInput, action, '', revision, focus, codeexDraftPreview];
 }
