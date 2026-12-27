@@ -103,8 +103,10 @@ async function fixture(t) {
     workspace: { list: async () => ok({ items: [{ workspaceId: 'dsh', title: 'DSH', sessionIds: ['dsh-local'] }], archivedSessionIds: [] }) },
   } };
   const client = new Fixture();
-  const dispose = installCodex(ctx, { client, newCwd: temp, home: temp, settingsFile: null });
+  const dispose = installCodex(ctx, { client, newCwd: temp, home: temp, settingsFile: null,
+    workspaceRoot: path.join(temp, 'Codeex Workspaces') });
   const routes = { sessions: handleSessions, workspaces: handleWorkspaces, messages: handleMessages, send: handleSend, new: handleNew,
+    'workspace/create': require('../lib/mobile/workspaces.js').handleCreateWorkspace,
     attachment: handleSessionAttachment,
     file: require('../lib/mobile/session-file.js').handleSessionFile,
     artifacts: require('../lib/mobile/session-artifacts.js').handleSessionArtifacts,
@@ -436,6 +438,108 @@ test('heavy image pages return every earlier message with a usable cursor', asyn
   assert.equal(all.length,10);
   assert.equal(new Set(all.map(m=>m.id)).size,10);
   assert.deepEqual(all.filter(m=>m.images?.length).map(m=>m.text),['screen 1','screen 2','screen 3','screen 4','screen 5']);
+});
+
+test('named Codex workspaces are desktop projects, with scoped roots, retry and DSH isolation', async t => {
+  const { ctx, client, request } = await fixture(t);
+  const root = runtimeOf(ctx).workspaceRoot;
+  const projects = [];
+  const call = client.call.bind(client);
+  let attempts = 0;
+  client.call = async (method, p) => {
+    if (method === 'project/list') return { data: projects };
+    if (method !== 'project/create') return call(method, p);
+    attempts++;
+    if (p.name === '拒绝') throw new CodexError('codex-rpc', 'private');
+    const project = { ...p, id: next, createdAt: 1200, updatedAt: 1201 };
+    projects.push(project);
+    // The computer committed the write, but the first receipt was lost.
+    throw new CodexError('codex-timeout', 'timeout');
+  };
+  const create = name => request('workspace/create', { service: 'codex', name, path: temp });
+  for (const name of ['', '  ', '..', '../bad', 'a\\b', 'C:etc', 'NUL.txt', 'foo.', 'Default', 'a'.repeat(101)]) {
+    assert.equal((await create(name)).error.code, 'codex-project-name', name);
+  }
+  fs.mkdirSync(path.join(root, '占用'), { recursive: true });
+  assert.equal((await create('占用')).error.code, 'codex-project-conflict');
+  assert.equal(attempts, 0);
+  assert.equal((await create('拒绝')).error.code, 'codex-project-create');
+  assert.equal(fs.existsSync(path.join(root, '拒绝')), false);
+  const [first, second] = await Promise.all([create('  新工作区  '), create('新工作区')]);
+  assert.equal(attempts, 2);
+  assert.equal(first.workspace.workspaceId, WORKSPACE + '-' + next);
+  assert.deepEqual(first.workspace, second.workspace);
+  assert.equal(first.workspace.path, path.join(root, '新工作区'));
+  assert.equal((await create('新工作区')).created, false);
+  assert.ok(fs.statSync(first.workspace.path).isDirectory());
+  const list = await request('workspaces?fresh=1');
+  assert.deepEqual(list.items.map(i => i.title), ['默认工作区', '新工作区', 'DSH']);
+  const chat = await request('new', { workspaceId: first.workspace.workspaceId, requestId: 'workspace-test' });
+  assert.equal(chat.sessionId, sessionOf(next));
+  const start = client.calls.find(c => c.method === 'thread/start').p;
+  assert.equal(start.projectId, next);
+  assert.equal(start.cwd, first.workspace.path);
+  ctx.apiProxy.workspace.create = async ({ payload }) => ok({ workspace: { path: payload.path }, created: true });
+  assert.equal((await request('workspace/create', { path: temp })).workspace.path, temp);
+});
+
+test('phone-only composer samples the completed turn once and never posts the predicted text', async t => {
+  const { Predictions } = require('../lib/mobile/codex/predictions.js');
+  const { ctx, client } = await fixture(t);
+  const runtime = runtimeOf(ctx);
+  const tr = await runtime.transcript(await runtime.catalog.require(sessionId));
+  const calls = [];
+  let resolve;
+  const predictions = new Predictions({ call(method, params) {
+    calls.push({ method, params });
+    return new Promise(r => { resolve = r; });
+  } }, {});
+  t.after(() => predictions.dispose());
+  const row = { id };
+  let closed = 0;
+  const turn = tr.lastTurnId;
+  predictions.arm(id, turn, () => closed++);
+  predictions.byThread.get(id).started -= 1000;
+  const original = JSON.stringify(tr.events);
+  const read = () => predictions.read(row, tr);
+  assert.equal((await read()).pending, true);
+  assert.equal((await read()).pending, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].method, 'thread/sample');
+  assert.equal(calls[0].params.expectedTurnId, turn);
+  assert.equal(calls[0].params.disableMcp, true);
+  resolve({ sourceTurnId: turn, text: '继续检查' });
+  await new Promise(r => setImmediate(r));
+  assert.equal((await read()).text, '继续检查');
+  assert.equal(closed, 1);
+  assert.equal(JSON.stringify(tr.events), original);
+  assert.equal(client.calls.some(c => c.method === 'turn/start'), false);
+  predictions.arm(id, turn, () => closed++);
+  predictions.byThread.get(id).started -= 1000;
+  await read();
+  predictions.clear(id);
+  resolve({ sourceTurnId: turn, text: '迟到的结果' });
+  assert.equal(await read(), undefined);
+  assert.equal(closed, 1);
+});
+
+test('returning to unchanged Codex history reuses the snapshot but a newer revision rereads it', async t => {
+  const { ctx, client, request } = await fixture(t);
+  const runtime = runtimeOf(ctx);
+  const activity = () => request('head?activity=1&resume=1&sessionId=' + sessionId);
+  const first = await activity();
+  assert.equal(first.lastSeq, 7); // The eighth event ends the turn and has no message row.
+  assert.equal(first.pending, false);
+  const reads = () => client.calls.filter(c => c.method === 'thread/turns/list').length;
+  const n = reads();
+  runtime.cache.get(id).at = 1;
+  runtime.catalog.readAt = 0;
+  assert.equal((await activity()).lastSeq, first.lastSeq);
+  assert.equal(reads(), n);
+  client.rows[0].updatedAt++;
+  runtime.catalog.readAt = 0;
+  await activity();
+  assert.ok(reads() > n);
 });
 
 test('same mobile list and workspace, safe lazy history, paging, head, DSH remains separate', async t => {

@@ -46,6 +46,10 @@ function codeexActivityScope(env, child) {
       const rows = args[8] || [];
       const open = args[9];
       const setOpen = args[10];
+      const predictionKey = Symbol.for('app.codeex.prediction');
+      const channel = globalThis[predictionKey] || (globalThis[predictionKey] = react.createContext(null));
+      const chat = react.useContext(channel);
+      const predict = chat && chat[0] === api && chat[1] === session && chat[3];
       // Base 603 uses a single openProcessId for the native turn disclosures.
       // Derive visibility locally, even before the first activity poll returns.
       const folds = react.useMemo(function codeexTurnFolds() {
@@ -83,7 +87,22 @@ function codeexActivityScope(env, child) {
       }, [api, session, folds[1], folds[2], open, setOpen]);
       const first = messages[0] && messages[0].seq || 1;
       const tail = messages.length && messages[messages.length - 1].seq;
+      const lastId = messages.length && messages[messages.length - 1].id;
+      const chatKey = Symbol.for('app.codeex.currentChat');
+      const checkKey = Symbol.for('app.codeex.resumeCheck');
+      react.useLayoutEffect(function codeexRegisterChat() {
+        if (!visible || !api) return;
+        const entry = [api, session, tail, running];
+        globalThis[chatKey] = entry;
+        return function codeexUnregisterChat() {
+          if (globalThis[chatKey] === entry) globalThis[chatKey] = null;
+        };
+      }, [visible, api, session, tail, running]);
+      react.useLayoutEffect(function codeexResetPrediction() {
+        if (predict) predict(null);
+      }, [api, session, tail, lastId, running, visible, predict]);
       const data = react.useState(null);
+      const cached = react.useRef(null);
       const focus = react.useState(ui.AppState.currentState !== 'background');
       react.useEffect(function codeexActivityFocus() {
         const sub = ui.AppState.addEventListener('change', function codeexFocusChange(state) {
@@ -99,17 +118,25 @@ function codeexActivityScope(env, child) {
         let version = 0;
         let live = '';
         let attempts = 0;
-        let latest = first;
-        const entries = new Map();
+        let waiting = false;
+        let checks = 0;
+        const saved = cached.current;
+        const reuse = saved && saved[0] === api && saved[1] === session && saved[2] === first &&
+          saved[3] === tail && saved[4] === lastId && !running;
+        let latest = reuse ? tail : first;
+        const entries = reuse ? new Map(saved[5]) : new Map();
         function codeexReadActivity(before) {
           if (signal.aborted) return;
           const start = before ? first : latest;
+          const check = !before && globalThis[checkKey];
           Promise.resolve().then(function codeexRequestActivity() {
             const req = {};
             req.method = 'GET';
             req.headers = api.headers(false);
             req.signal = signal;
             const q = '/api/mobile/v1/session/head?activity=1&sessionId=' + encodeURIComponent(session) +
+              (check ? '&resume=1' : '') +
+              (predict && !running && !before ? '&prediction=1' : '') +
               '&from=' + start + '&before=' + before + '&since=' + version;
             return api.request(api.base(q), req);
           }).then(function codeexUnwrapActivity(res) {
@@ -119,6 +146,17 @@ function codeexActivityScope(env, child) {
             attempts = 0;
             const items = body.items;
             if (!before) {
+              const current = globalThis[chatKey];
+              if (check && current && current[0] === api && current[1] === session) {
+                check(!body.pending && body.lastSeq === current[2] && !!body.running === !!current[3]);
+              }
+              const suggestion = !body.running && !running && body.composer;
+              waiting = suggestion && suggestion.pending && checks < 14;
+              if (predict && !running && !waiting) {
+                const match = suggestion && suggestion.seq === tail && typeof suggestion.text === 'string' &&
+                  suggestion.text && (typeof lastId !== 'string' || !lastId.startsWith('codex-') || lastId === suggestion.id);
+                predict(match ? [api, session, suggestion.text] : null);
+              }
               if (body.running && body.live) heartbeats.set(api, [session, Date.now()]);
               if (version === body.version && body.live === live && running && body.running) {
                 timer = setTimeout(codeexNextActivity, 700);
@@ -127,7 +165,7 @@ function codeexActivityScope(env, child) {
               version = body.version;
               live = body.live;
               entries.delete(latest);
-              latest = body.seq || first;
+              latest = body.seq || tail || first;
             }
             items.forEach(function codeexSetEntry(item) {
               if (item && Number.isSafeInteger(item.seq) && typeof item.text === 'string' && typeof item.live === 'string') {
@@ -137,9 +175,15 @@ function codeexActivityScope(env, child) {
             data[1]([api, session, new Map(entries)]);
             const more = body.hasMore && items.length && items[0].seq;
             if (more && (!before || more < before)) return codeexReadActivity(more);
+            cached.current = !running && !body.running ? [api, session, first, tail, lastId, entries] : null;
             if (running || body.running) timer = setTimeout(codeexNextActivity, 700);
+            else if (waiting) {
+              checks += 1;
+              timer = setTimeout(codeexNextActivity, checks < 4 ? 950 : 2200);
+            }
           }).catch(function codeexActivityOffline() {
             if (signal.aborted) return;
+            if (check) check(false);
             attempts += 1;
             if (running || attempts < 3) timer = setTimeout(codeexNextActivity, 3000);
           });
@@ -150,7 +194,7 @@ function codeexActivityScope(env, child) {
           clearTimeout(timer);
           controller.abort();
         };
-      }, [session, api, visible, focus[0], running, first, tail]);
+      }, [session, api, visible, focus[0], running, first, tail, lastId, predict]);
       const state = data[0];
       const provider = {};
       const entries = state && state[0] === api && state[1] === session ? state[2] : null;

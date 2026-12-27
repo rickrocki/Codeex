@@ -701,6 +701,30 @@ L60:
 L61:
   PutOwnBySlotIdx 9 82 15
   Call3 13 61 1 13 9
+  # Keep the native long-text and IME handling. Accept only an empty
+  # composer's first space, through its ordinary draft change callback.
+  LoadFromEnvironment 94 11 2
+  NewArray 93 13
+  DefineOwnInDenseArray 93 29 0
+  DefineOwnInDenseArray 93 32 1
+  GetById 95 74 2 62429 # "onChangeInput"
+  DefineOwnInDenseArray 93 95 2
+  DefineOwnInDenseArray 93 79 3
+  DefineOwnInDenseArray 93 66 4
+  DefineOwnInDenseArray 93 24 5
+  DefineOwnInDenseArray 93 30 6
+  DefineOwnInDenseArray 93 57 7
+  DefineOwnInDenseArray 93 16 8
+  DefineOwnInDenseArray 93 78 9
+  DefineOwnInDenseArray 93 72 10
+  GetById 95 74 142 48869 # "nativeRevision"
+  DefineOwnInDenseArray 93 95 11
+  GetById 95 74 143 62626 # "focusRevision"
+  DefineOwnInDenseArray 93 95 12
+  CreateClosure 92 14 @codeexComposerPrediction
+  Call4 93 92 1 94 10 93
+  GetByIndex 79 93 1
+  GetByIndex 66 93 2
   NewArray 9 8
   DefineOwnInDenseArray 9 13 0
   LoadConstNull 13
@@ -828,13 +852,13 @@ L70:
   NewObjectWithBufferLong 23 6052 71982
   PutOwnBySlotIdx 23 71 0
   PutOwnBySlotIdx 23 32 1
-  GetById 75 74 2 62429 # "onChangeInput"
+  GetByIndex 75 93 0 # onChangeInput including prediction acceptance
   PutOwnBySlotIdx 23 75 2
   GetById 75 74 106 42556 # "longText"
   PutOwnBySlotIdx 23 75 3
-  GetById 75 74 142 48869 # "nativeRevision"
+  GetByIndex 75 93 3 # nativeRevision
   PutOwnBySlotIdx 23 75 4
-  GetById 74 74 143 62626 # "focusRevision"
+  GetByIndex 74 93 4 # focusRevision
   PutOwnBySlotIdx 23 74 5
   PutOwnBySlotIdx 23 73 6
   PutOwnBySlotIdx 23 72 7

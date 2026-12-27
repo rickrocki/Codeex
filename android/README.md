@@ -14,12 +14,28 @@
 python -m pip install -r android/packaging/requirements.txt
 $base = Join-Path $env:LOCALAPPDATA 'Codeex\base\AI-HUB-0.5.183-603.apk'
 $out = Join-Path $HOME 'Documents\Codeex-Release'
-$next = 616
-$apk = Join-Path $out "Codeex-v1.4.apk"
+$next = 617
+$apk = Join-Path $out "Codeex-v1.5.apk"
 python -B android/build_codeex.py --base $base --build $next --output $apk --fetch-tools
 ```
 
-`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 616 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 617 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+
+## 在手机上创建 Codex 工作区
+
+1. 用安卓 v1.5 和 Windows v1.7 或更高版本完成配对。打开侧栏，选择 **Codex**，点电脑名称右侧的添加工作区图标。
+2. 输入名称，点 **创建**。电脑会在 `文档\Codeex Workspaces` 下创建同名文件夹，并把它登记为 Codex 项目。重复提交同一名称会返回已建好的项目。
+3. 点工作区右边的 **新对话**。发送第一条消息后，电脑端会收到对话标题和项目归属。空白草稿留在手机上。
+
+DeepSeek 保留原有的目录选择器。
+
+## 使用输入预测和切回对话
+
+Codex 回复后，空输入框可以显示下一句建议。按一次空格或点 **点击或按空格填入** 放入草稿，修改后再发送。输入框已有文字时，空格正常输入。
+
+手机优先显示电脑端同一回合的预测。手机发起的回合结束后，如果电脑没有提供预测，打开的聊天页可以通过 Codex 的 `thread/sample` 额外请求一次建议。重开历史对话不会重新生成。
+
+切到后台后，Codeex 会保留可用的会话连接。返回时核对消息序号、任务状态和待处理问题。连接断开或发现缺失内容时会重新同步。系统回收进程后需要重新连接。
 
 ## 侧栏与提问
 

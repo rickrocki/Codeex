@@ -15,6 +15,101 @@ function ui() {
 
 const defaultId = 'aihub-local-codex';
 
+test('only a visible prediction in an empty Codex composer consumes Space and refreshes the native draft', () => {
+  const mod = { setTimeout: fn => fn(), clearTimeout() {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/predictions.js'), 'utf8'), mod);
+  const api = {}, id = 'codex-one', guard = { current: null };
+  const changes = [];
+  const chat = [api, id, null, value => { chat[2] = value; }];
+  const owner = { current: null }, revisions = [0, 0];
+  let index = 0;
+  const react = {
+    createContext: () => ({}), useContext: () => chat, useRef: () => index === 0 ? guard : owner,
+    useState: () => { const i = index++; return [revisions[i], n => { revisions[i] = n; }]; },
+    useLayoutEffect: fn => fn(), useEffect: fn => fn(),
+    createElement: (type, props, child) => ({ type, props, child }),
+  };
+  const change = text => changes.push(text);
+  function render(input = '', active = id, running = false) {
+    index = 0;
+    return mod.codeexComposerPrediction(react, {}, [active, input, change, null, '输入消息', {},
+      false, running, false, [], [], 7, 2]);
+  }
+  assert.equal(render()[0], change);
+  chat[2] = [api, id, '继续检查'];
+  assert.equal(render('已有文字')[0], change);
+  assert.equal(render('', id, true)[0], change);
+  assert.equal(render('', 'codex-two')[0], change);
+  assert.equal(render('', 'dsh')[0], change);
+  const old = render();
+  chat[2] = [{}, id, '另一个设备'];
+  assert.equal(render()[0], change);
+  old[1].props.onPress();
+  assert.deepEqual(changes, []);
+  chat[2] = [api, id, '继续检查'];
+  const ready = render();
+  assert.equal(ready[2], '继续检查');
+  ready[0](' ');
+  ready[1].props.onPress();
+  const filled = render('继续检查');
+  assert.notEqual(filled[3], 7);
+  assert.equal(render('继续检查')[4], 3);
+  filled[0]('继续检查 ');
+  assert.deepEqual(changes, ['继续检查', '继续检查 ']);
+  chat[2] = [api, id, '下一步'];
+  render()[0]('中文 ');
+  assert.equal(changes.at(-1), '中文 ');
+});
+
+test('a healthy Codex chat survives any background duration, and stale or failed checks recover once', () => {
+  let now = 100;
+  const timers = new Set();
+  const mod = { Date: { now: () => now }, setTimeout: fn => { timers.add(fn); return fn; },
+    clearTimeout: token => timers.delete(token) };
+  vm.createContext(mod);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../android/src/resume.js'), 'utf8'), mod);
+  const chat = Symbol.for('app.codeex.currentChat'), check = Symbol.for('app.codeex.resumeCheck');
+  mod[chat] = [{}, 'codex-chat', 4, false];
+  const edges = [];
+  const state = mod.codeexResumeListener((...event) => edges.push(event), { currentState: 'active' });
+  state('background');
+  assert.equal(timers.size, 0);
+  now += 24 * 60 * 60 * 1000;
+  state('active');
+  const stale = mod[check];
+  stale(true);
+  assert.deepEqual(edges, []);
+  assert.equal(timers.size, 0);
+  state('background');
+  const left = now;
+  now += 60000;
+  state('active');
+  stale(false);
+  assert.deepEqual(edges, []);
+  mod[check](false);
+  assert.deepEqual(edges, [['background', left], ['active']]);
+  state('background');
+  state('active');
+  [...timers][0]();
+  assert.equal(edges.length, 4);
+  mod[chat] = null;
+  state('background');
+  state('active');
+  assert.deepEqual(edges.slice(-2), [['background'], ['active']]);
+});
+
+test('the clicked device decides which add-workspace UI is shown, independent of the chat', () => {
+  const mod = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/workspaces.js'), 'utf8'), mod);
+  const react = { createElement: type => type };
+  const browser = { api: {}, visible: true };
+  const open = id => mod.codeexWorkspaceDialog(react, {}, [browser, id, {}, 'picker']);
+  const launch = mod.codeexWorkspaceAction({ deviceId: 'pc', name: 'Codex · 电脑' }, () => open('pc'));
+  assert.equal(launch().name, 'codeexNewProject');
+  assert.equal(open('other'), 'picker');
+  assert.equal(mod.codeexWorkspaceAction({ deviceId: 'dsh', name: 'DSH' }, () => open('dsh'))(), 'picker');
+});
+
 function drawerHooks() {
   let value = 0;
   return {
@@ -211,7 +306,7 @@ test('operation lines and heartbeat stay on the same device, conversation and me
   const react = {
     createContext: () => ({ Provider: 'provider' }), Fragment: 'group',
     createElement: (type, props, ...children) => ({ type, props, children }),
-    useContext: () => value, useEffect: fn => hooks.push(fn),
+    useContext: () => value, useEffect: fn => hooks.push(fn), useLayoutEffect: fn => hooks.push(fn),
     useMemo: fn => fn(), useRef: current => ({ current }),
     useState: initial => [initial === null ? state : initial, v => { state = v; }],
   };
@@ -258,7 +353,7 @@ test('native completed disclosure folds only progress, including activity attach
   const react = {
     createContext: () => ({ Provider: 'provider' }), Fragment: 'group',
     createElement: (type, props, ...children) => ({ type, props: { ...props, children: children[0] }, children }),
-    useContext: () => value, useMemo: fn => fn(), useRef: () => ref,
+    useContext: () => value, useMemo: fn => fn(), useRef: () => ref, useLayoutEffect: () => {},
     useState: initial => [initial === null ? [api, session, entries] : initial],
     useEffect: fn => { if (fn.name === 'codeexCloseFinished') reset = fn; },
   };

@@ -1,0 +1,233 @@
+function 10981 onAppResume
+frame 22
+  GetParentEnvironment 5 0
+  CreateFunctionEnvironment 3 1
+  LoadParam 7 1
+  StoreToEnvironment 3 0 7
+  LoadFromEnvironment 6 5 16
+  GetByIdShort 4 6 0 47 # "add"
+  Call2 4 4 6 7
+  LoadFromEnvironment 1 5 5
+  JmpTrue :L145 1
+  LoadConstTrue 1
+  StoreNPToEnvironment 5 5 1
+  LoadFromEnvironment 4 5 3
+  GetById 6 4 1 56164 # "AppState"
+  GetById 6 6 2 61687 # "currentState"
+  JmpTrue :L63 6
+  LoadConstString 6 52138 # "active"
+L63:
+  StoreToEnvironment 5 7 6
+  LoadFromEnvironment 7 5 0
+  LoadFromEnvironment 6 5 1
+  GetByIndex 6 6 5
+  LoadConstUndefined 2
+  Call2 6 7 2 6
+  GetById 6 6 3 46024 # "setResumeWorkActive"
+  LoadFromEnvironment 8 5 7
+  LoadConstString 7 52138 # "active"
+  StrictEq 1 8 7
+  Call2 6 6 2 1
+  LoadConstZero 0
+  StoreNPToEnvironment 5 10 0
+  GetById 8 4 1 56164 # "AppState"
+  GetById 7 8 4 41332 # "addEventListener"
+  LoadFromEnvironment 6 5 28
+  CreateClosure 9 5 @codeexResumeListener
+  Call3 6 9 2 6 8
+  LoadConstString 4 44874 # "change"
+  Call3 4 7 8 4 6
+  StoreToEnvironment 5 6 4
+L145:
+  CreateClosure 3 3 22911
+  Ret 3
+function 10982 onAppLeave
+frame 22
+  GetParentEnvironment 5 0
+  CreateFunctionEnvironment 3 1
+  LoadParam 7 1
+  StoreToEnvironment 3 0 7
+  LoadFromEnvironment 6 5 17
+  GetByIdShort 4 6 0 47 # "add"
+  Call2 4 4 6 7
+  LoadFromEnvironment 1 5 5
+  JmpTrue :L145 1
+  LoadConstTrue 1
+  StoreNPToEnvironment 5 5 1
+  LoadFromEnvironment 4 5 3
+  GetById 6 4 1 56164 # "AppState"
+  GetById 6 6 2 61687 # "currentState"
+  JmpTrue :L63 6
+  LoadConstString 6 52138 # "active"
+L63:
+  StoreToEnvironment 5 7 6
+  LoadFromEnvironment 7 5 0
+  LoadFromEnvironment 6 5 1
+  GetByIndex 6 6 5
+  LoadConstUndefined 2
+  Call2 6 7 2 6
+  GetById 6 6 3 46024 # "setResumeWorkActive"
+  LoadFromEnvironment 8 5 7
+  LoadConstString 7 52138 # "active"
+  StrictEq 1 8 7
+  Call2 6 6 2 1
+  LoadConstZero 0
+  StoreNPToEnvironment 5 10 0
+  GetById 8 4 1 56164 # "AppState"
+  GetById 7 8 4 41332 # "addEventListener"
+  LoadFromEnvironment 6 5 28
+  CreateClosure 9 5 @codeexResumeListener
+  Call3 6 9 2 6 8
+  LoadConstString 4 44874 # "change"
+  Call3 4 7 8 4 6
+  StoreToEnvironment 5 6 4
+L145:
+  CreateClosure 3 3 22912
+  Ret 3
+function 10980 handleAppStateChange
+  GetParentEnvironment 5 0
+  LoadParam 8 1
+  LoadFromEnvironment 7 5 7
+  LoadConstString 6 52138 # "active"
+  StrictEq 4 7 6
+  StrictEq 2 8 6
+  JmpFalse :L31 2
+  JmpTrueLong :L542 4
+L31:
+  StoreToEnvironment 5 7 8
+  LoadFromEnvironment 11 5 0
+  LoadFromEnvironment 7 5 1
+  GetByIndex 9 7 11
+  LoadConstUndefined 1
+  Call2 9 11 1 9
+  GetById 9 9 0 45533 # "noteForegroundChange"
+  Call2 9 9 1 2
+  JmpFalse :L90 2
+  GetByIndex 9 7 10
+  Call2 9 11 1 9
+  GetById 9 9 1 61542 # "setRouteSwitchSuspended"
+  LoadConstFalse 2
+  Call2 9 9 1 2
+L90:
+  JStrictNotEqualLong :L481 8 6
+  GetGlobalObject 10
+  TryGetById 8 10 2 6 # "Date"
+  GetByIdShort 6 8 3 170 # "now"
+  Call1 13 6 8
+  LoadFromEnvironment 6 5 14
+  LoadConstNull 2
+  JStrictEqual :L149 6 2
+  GetById 6 6 4 46236 # "stallTimer"
+  JStrictNotEqual :L149 6 2
+  LoadFromEnvironment 8 5 21
+  LoadConstStringLongIndex 6 90176 # "resumed"
+  Call2 3 8 1 6
+L149:
+  LoadFromEnvironment 6 5 10
+  LoadConstZero 0
+  Greater 3 6 0
+  LoadConstZero 12
+  JmpFalse :L189 3
+  TryGetById 9 10 5 16 # "Math"
+  GetByIdShort 8 9 6 156 # "max"
+  LoadFromEnvironment 6 5 10
+  Sub 6 13 6
+  Call3 12 8 9 0 6
+L189:
+  CreateFunctionEnvironment 6 3
+  StoreToEnvironment 6 0 12
+  GetByIndex 8 7 4
+  Call2 8 11 1 8
+  GetById 9 8 7 59108 # "resumeKindOf"
+  JGreater :L221 12 0
+  LoadFromEnvironment 14 5 10
+  Jmp :L225
+L221:
+  Sub 14 13 12
+L225:
+  NewObjectWithBuffer 8 3878 28504
+  PutOwnBySlotIdx 8 14 0
+  PutOwnBySlotIdx 8 13 1
+  Call2 9 9 1 8
+  StoreNPToEnvironment 5 10 0
+  JNotEqual :L256 9 2
+  LoadConstString 9 59570 # "brief"
+L256:
+  StoreToEnvironment 6 1 9
+  LoadConstStringLongIndex 8 65944 # "long"
+  StrictEq 2 9 8
+  JmpFalse :L292 2
+  GetByIndex 8 7 12
+  Call2 8 11 1 8
+  GetById 8 8 8 45619 # "rebuildTcpForwards"
+  Call1 8 8 1
+L292:
+  LoadFromEnvironment 3 5 13
+  LoadConstUInt8 0 1
+  Add 0 3 0
+  StoreNPToEnvironment 5 13 0
+  StoreToEnvironment 5 12 12
+  JmpFalse :L351 2
+  GetByIndex 8 7 4
+  Call2 8 11 1 8
+  GetById 13 8 9 46176 # "resumeHasTarget"
+  LoadFromEnvironment 8 5 8
+  Call2 8 13 1 8
+  JmpFalse :L351 8
+  LoadFromEnvironment 8 5 24
+  Call3 2 8 1 9 12
+L351:
+  LoadFromEnvironment 2 5 13
+  StoreNPToEnvironment 6 2 2
+  TryGetById 9 10 10 26 # "Promise"
+  GetById 8 9 11 42478 # "race"
+  GetByIndex 7 7 3
+  Call2 7 11 1 7
+  GetById 7 7 12 64610 # "recheckNetwork"
+  Call1 11 7 1
+  NewArray 7 2
+  DefineOwnInDenseArray 7 11 0
+  TryGetById 12 10 10 26 # "Promise"
+  CreateThisForNew 11 12 13
+  CreateClosure 16 5 22907
+  Mov 17 11
+  Construct 10 12 2
+  SelectObject 10 11 10
+  DefineOwnInDenseArray 7 10 1
+  Call2 9 8 9 7
+  GetByIdShort 8 9 14 231 # "then"
+  CreateClosure 7 6 22908
+  Call2 9 8 9 7
+  GetByIdShort 8 9 15 72 # "catch"
+  CreateClosure 7 1 22909
+  Call2 8 8 9 7
+  GetById 7 8 16 48494 # "finally"
+  CreateClosure 6 6 22910
+  Call2 6 7 8 6
+  Ret 1
+L481:
+  LoadFromEnvironment 6 5 10
+  LoadConstZero 0
+  JStrictNotEqual :L516 6 0
+  # A delayed leave must count the real gap even if Android froze JS timers.
+  LoadParam 6 2
+  JmpTrue :recordLeave 6
+  GetGlobalObject 6
+  TryGetById 7 6 2 6 # "Date"
+  GetByIdShort 6 7 3 170 # "now"
+  Call1 6 6 7
+recordLeave:
+  StoreToEnvironment 5 10 6
+  StoreToEnvironment 5 11 6
+L516:
+  JmpFalse :L527 4
+  LoadFromEnvironment 6 5 27
+  Call1 4 6 1
+L527:
+  LoadFromEnvironment 6 5 21
+  LoadConstString 5 47664 # "leave"
+  Call2 4 6 1 5
+  Ret 1
+L542:
+  LoadConstUndefined 1
+  Ret 1
