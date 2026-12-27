@@ -15,33 +15,22 @@ function ui() {
 
 const defaultId = 'aihub-local-codex';
 
-test('only a visible prediction in an empty Codex composer consumes Space and refreshes the native draft', () => {
+test('prediction acceptance keeps the native editor mounted and Space keeps its existing focus', () => {
   const mod = { setTimeout: fn => fn(), clearTimeout() {} };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/predictions.js'), 'utf8'), mod);
   const api = {}, id = 'codex-one', guard = { current: null };
   const changes = [];
   const chat = [api, id, null, value => { chat[2] = value; }];
-  const owner = { current: null }, revisions = [0, 0];
-  let focusDeps;
-  let index = 0;
+  let focusRequests = 0;
   const react = {
-    createContext: () => ({}), useContext: () => chat, useRef: () => index === 0 ? guard : owner,
-    useState: () => {
-      const i = index++;
-      return [revisions[i], n => { revisions[i] = typeof n === 'function' ? n(revisions[i]) : n; }];
-    },
+    createContext: () => ({}), useContext: () => chat, useRef: () => guard,
+    useState: () => [focusRequests, update => { focusRequests = update(focusRequests); }],
     useLayoutEffect: fn => fn(),
-    useEffect(fn, deps) {
-      if (focusDeps && deps.every((v, i) => v === focusDeps[i])) return;
-      focusDeps = deps;
-      fn();
-    },
     createElement: (type, props, child, sibling) => ({ type, props, child, sibling }),
   };
   const native = { View: 'view', Text: 'text', Pressable: 'pressable' };
   const change = text => changes.push(text);
   function render(input = '', active = id, running = false, longText = null, commandChip = null) {
-    index = 0;
     return mod.codeexComposerPrediction(react, native, [active, input, change, null, '输入消息', { placeholder: '#888' },
       false, running, false, [], [], 7, 2, longText, commandChip]);
   }
@@ -74,8 +63,8 @@ test('only a visible prediction in an empty Codex composer consumes Space and re
   ready[0](' ');
   ready[1].props.onPress();
   const filled = render('继续检查');
-  assert.notEqual(filled[3], 7);
-  assert.equal(render('继续检查')[4], 3);
+  assert.equal(filled[3], 7, 'Space must keep the TextInput key');
+  assert.equal(filled[4], 2, 'Space must not schedule another focus');
   filled[0]('继续检查 ');
   assert.deepEqual(changes, ['继续检查', '继续检查 ']);
   chat[2] = [api, id, '下一步'];
@@ -101,6 +90,8 @@ test('only a visible prediction in an empty Codex composer consumes Space and re
   long[1].props.onPress();
   assert.equal(changes.at(-1), full);
   const editing = render(full);
+  assert.equal(editing[3], 7, 'the button must keep the same TextInput key');
+  assert.equal(editing[4], long[4] + 2, 'one focus for preview and one for the button');
   assert.equal(editing[2], '输入消息');
   assert.equal(editing[5](editor).sibling.child, editor);
   assert.equal(editing[5](editor).child, null);
@@ -147,28 +138,38 @@ test('clearing a typed or accepted draft restores the same prediction for tap, I
   render()[0]('临时输入');
   assert.equal(render()[1], null);
   render()[0]('');
-  const revisions = new Set();
   for (const space of [' ', '\u3000', '\u00a0']) {
     const visible = render();
     assert.equal(visible[5]('editor').child.child, text);
     visible[0]('');
     visible[0].onKeyPress(space);
     visible[0](space);
-    visible[0](space); // stale IME echo from the replaced editor
+    visible[0](space); // duplicate IME commit before React renders the new draft
+    assert.equal(timers.size, 0, 'committing space cancels the key-only fallback');
     flush();
     assert.equal(draft, text);
-    revisions.add(render()[3]);
-    assert.equal(render()[0], change);
+    const filled = render();
+    assert.equal(filled[3], 5);
+    assert.equal(filled[4], 0);
+    assert.equal(filled[0], change);
+    assert.equal(timers.size, 0, 'acceptance must not schedule a delayed refocus');
     render()[0]('');
   }
-  assert.equal(revisions.size, 3);
   assert.equal(edits.filter(edit => edit === text).length, 3);
   render()[1].props.onPress();
   assert.equal(draft, text);
+  const tapped = render();
+  assert.equal(tapped[3], 5);
+  assert.equal(tapped[4], 1, 'a tap can open a closed keyboard immediately');
+  assert.equal(timers.size, 0);
   render()[0]('');
   render()[0].onKeyPress('Space');
   flush();
   assert.equal(draft, text);
+  const keyOnly = render();
+  assert.equal(keyOnly[3], tapped[3]);
+  assert.equal(keyOnly[4], tapped[4]);
+  assert.equal(timers.size, 0);
   render()[0]('');
   const composing = render()[0];
   composing.onKeyPress(' ');

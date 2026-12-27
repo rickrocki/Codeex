@@ -14,12 +14,12 @@
 python -m pip install -r android/packaging/requirements.txt
 $base = Join-Path $env:LOCALAPPDATA 'Codeex\base\AI-HUB-0.5.183-603.apk'
 $out = Join-Path $HOME 'Documents\Codeex-Release'
-$next = 621
-$apk = Join-Path $out "Codeex-v1.9.apk"
+$next = 622
+$apk = Join-Path $out "Codeex-v1.10.apk"
 python -B android/build_codeex.py --base $base --build $next --output $apk --fetch-tools
 ```
 
-`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 621 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 622 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
 
 ## 连接多台 Codex 电脑
 
@@ -43,7 +43,7 @@ DeepSeek 保留原有的目录选择器。
 
 ## 使用输入预测和切回对话
 
-Codex 回复后，空输入框可以显示下一句建议。按一次空格或点 **点击或按空格填入** 放入草稿，修改后再发送。输入框已有文字时，空格正常输入。删空草稿后，同一条建议会重新出现，可以再次填入。
+Codex 回复后，空输入框可以显示下一句建议。按一次空格或点 **点击或按空格填入** 放入草稿。键盘保持展开，可以接着编辑再发送。输入框已有文字时，空格正常输入。删空草稿后，同一条建议会重新出现，可以再次填入。
 
 手机优先显示电脑端同一回合的预测。手机发起的回合结束后，如果电脑没有提供预测，打开的聊天页可以通过 Codex 的 `thread/sample` 额外请求一次建议。重开历史对话不会重新生成。
 
