@@ -686,6 +686,8 @@ L48:
   Call2 9 37 2 9
   GetById 9 9 48 50977 # "routeSwitchLabel"
   Call3 52 9 2 20 24
+  CreateClosure 9 50 @codeexRunningSwitch
+  Call4 52 9 2 34 19 52
 L49:
   Greater 3 15 0
   GetByIndex 9 10 95

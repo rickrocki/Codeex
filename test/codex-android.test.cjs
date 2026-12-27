@@ -343,14 +343,20 @@ test('multi-question drafts retain only individually confirmed skips on replay',
   assert.deepEqual(sent, [[{ ...skipped, skipConfirmed: true }, typed]]);
 });
 
-test('operation lines and heartbeat stay on the same device, conversation and message', async () => {
-  const mod = { AbortController, setTimeout, clearTimeout };
+test('progress retries silently and keeps heartbeats on the same device and conversation', async () => {
+  const timers = new Map();
+  let now = 10000;
+  const mod = { AbortController, Date: { now: () => now },
+    setTimeout(fn, delay) { timers.set(fn, delay); return fn; },
+    clearTimeout(fn) { timers.delete(fn); },
+  };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/activity.js'), 'utf8'), mod);
   const { codeexActivityScope: scope, codeexAfterMessage: after, codeexProgressTime: clock } = mod;
   const sessionId = 'codex-one';
   const bubble = Object.freeze({ text: 'answer' });
   assert.equal(scope([null, null, null, 'dsh'], bubble), bubble);
-  let state, value, request;
+  let state, value;
+  const requests = [];
   const hooks = [];
   const react = {
     createContext: () => ({ Provider: 'provider' }), Fragment: 'group',
@@ -362,8 +368,8 @@ test('operation lines and heartbeat stay on the same device, conversation and me
   const api = {
     headers: () => ({}), base: q => q, unwrap: r => r,
     request: async (path, req) => {
-      request = req;
-      assert.match(path, /session\/head\?activity=1&sessionId=codex-one/);
+      requests.push({ path, req });
+      if (requests.length === 1) throw new Error('temporary network error');
       return { version: 12, running: true, live: '正在思考', seq: 7,
         items: [{ seq: 7, id: 'codex-turn-7', text: '运行了命令', live: '正在思考' }] };
     },
@@ -373,8 +379,29 @@ test('operation lines and heartbeat stay on the same device, conversation and me
   screen.type(screen.props);
   const stop = hooks.find(fn => fn.name === 'codeexActivityWatch')();
   await new Promise(resolve => setImmediate(resolve));
+  assert.equal(clock(api, sessionId, 5), 5);
+  const label = { attempt: 2, total: 3 };
+  assert.equal(mod.codeexRunningSwitch(api, sessionId, label), label);
+  const [[retry, delay]] = timers;
+  assert.equal(delay, 3000);
+  timers.delete(retry);
+  retry();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(requests.length, 2);
+  for (const { path, req } of requests) {
+    assert.match(path, /session\/head\?activity=1&sessionId=codex-one/);
+    assert.equal(req.method, 'GET');
+    assert.equal(req.priority, 'sync');
+  }
+  assert.deepEqual([...timers.values()], [700]);
+  assert.equal(mod.codeexRunningSwitch(api, sessionId, label), null);
+  assert.equal(mod.codeexRunningSwitch({}, sessionId, label), label);
+  assert.equal(mod.codeexRunningSwitch(api, 'codex-two', label), label);
+  now += 6000;
+  assert.equal(mod.codeexRunningSwitch(api, sessionId, label), label);
   stop();
-  assert.equal(request.signal.aborted, true);
+  assert.equal(timers.size, 0);
+  assert.ok(requests.every(({ req }) => req.signal.aborted));
   assert.ok(clock(api, sessionId, 5) > 5);
   assert.equal(clock({}, sessionId, 5), 5);
   assert.equal(clock(api, 'codex-two', 5), 5);
