@@ -18,9 +18,9 @@ function codeexActivityScope(env, child) {
       if (!value || value[0] !== props.sessionId) return child;
       const final = value[4].get(props.turn);
       if (final && props.seq <= final) {
-        // Keep user follow-ups and the original final bubble (Markdown, files,
-        // images and all). Activity can also be attached to a user message.
-        return props.role === 'assistant' && !props.kind && props.seq < final ? null : child;
+        // Generated images can arrive in their own row before the final text.
+        // Collapse the progress rows without hiding those results.
+        return props.role === 'assistant' && !props.kind && !props.images && props.seq < final ? null : child;
       }
       const entry = value[1] && value[1].get(props.seq);
       if (!entry || (typeof props.id === 'string' && props.id.startsWith('codex-') && props.id !== entry.id)) return child;
@@ -221,6 +221,8 @@ function codeexAfterMessage(child, item, original) {
   props.turn = item.turn;
   props.role = item.role;
   props.kind = item.kind;
+  props.images = (item.images && item.images.length) ||
+    (typeof item.text === 'string' && item.text.includes('](dsh-local-image:'));
   return shared[2](shared[1], props, child);
 }
 

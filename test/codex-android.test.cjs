@@ -110,6 +110,83 @@ test('only a visible prediction in an empty Codex composer consumes Space and re
   assert.equal(render('', 'dsh')[5](editor), editor);
 });
 
+test('clearing a typed or accepted draft restores the same prediction for tap, IME space and key-only space', () => {
+  const timers = new Map();
+  const mod = { setTimeout(fn, ms) { timers.set(fn, ms); return fn; }, clearTimeout(fn) { timers.delete(fn); } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/predictions.js'), 'utf8'), mod);
+  const api = {}, id = 'codex-sample', text = '请继续整理这份文件。';
+  const chat = [api, id, [api, id, text], value => { chat[2] = value; }];
+  const hooks = [], edits = [];
+  let index, draft = '';
+  function effect(fn, deps) {
+    const k = index++;
+    const prev = hooks[k];
+    if (prev && deps.every((v, i) => v === prev.deps[i])) return;
+    prev?.cleanup?.();
+    hooks[k] = { deps, cleanup: fn() };
+  }
+  const react = {
+    createContext: () => ({}), useContext: () => chat,
+    useRef: value => hooks[index++] ??= { current: value },
+    useState(value) {
+      const ref = this.useRef(value);
+      return [ref.current, next => { ref.current = typeof next === 'function' ? next(ref.current) : next; }];
+    },
+    useEffect: effect, useLayoutEffect: effect,
+    createElement: (type, props, child) => ({ type, props, child }),
+  };
+  const change = next => { edits.push(next); draft = next; };
+  function render() {
+    index = 0;
+    return mod.codeexComposerPrediction(react, {}, [id, draft, change, null, '输入', {},
+      false, false, false, [], [], 5, 0]);
+  }
+  function flush() {
+    for (const fn of [...timers.keys()]) if (timers.delete(fn)) fn();
+  }
+  render()[0]('临时输入');
+  assert.equal(render()[1], null);
+  render()[0]('');
+  const revisions = new Set();
+  for (const space of [' ', '\u3000', '\u00a0']) {
+    const visible = render();
+    assert.equal(visible[5]('editor').child.child, text);
+    visible[0]('');
+    visible[0].onKeyPress(space);
+    visible[0](space);
+    visible[0](space); // stale IME echo from the replaced editor
+    flush();
+    assert.equal(draft, text);
+    revisions.add(render()[3]);
+    assert.equal(render()[0], change);
+    render()[0]('');
+  }
+  assert.equal(revisions.size, 3);
+  assert.equal(edits.filter(edit => edit === text).length, 3);
+  render()[1].props.onPress();
+  assert.equal(draft, text);
+  render()[0]('');
+  render()[0].onKeyPress('Space');
+  flush();
+  assert.equal(draft, text);
+  render()[0]('');
+  const composing = render()[0];
+  composing.onKeyPress(' ');
+  composing('候选词');
+  flush();
+  assert.equal(draft, '候选词');
+  render()[0]('候选词 ');
+  assert.equal(draft, '候选词 ');
+  render()[0]('');
+  const previous = render();
+  previous[0].onKeyPress(' ');
+  chat[2] = null;
+  assert.equal(render()[1], null);
+  flush();
+  previous[1].props.onPress();
+  assert.equal(draft, '');
+});
+
 test('a healthy Codex chat survives any background duration, and stale or failed checks recover once', () => {
   let now = 100;
   const timers = new Set();
@@ -460,6 +537,10 @@ test('native completed disclosure folds only progress, including activity attach
   const rows = [user, header, progress, followUp, answer];
   render(rows); // No activity response required to hide progress text.
   assert.equal(show(progress), null);
+  const drawing = { ...progress, item: { ...progress.item, text: '', images: [{ attachmentId: 'generated' }] } };
+  assert.equal(show(drawing), bubble);
+  assert.equal(show({ ...progress, item: { ...progress.item,
+    text: '![预览](dsh-local-image:0000000000000000?w=42&h=20)' } }), bubble);
   assert.equal(show(answer), bubble);
   assert.equal(show(user), bubble);
   assert.equal(show(followUp), bubble);

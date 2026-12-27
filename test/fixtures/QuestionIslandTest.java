@@ -1,21 +1,13 @@
 package com.dsh.mobile;
 
-import android.animation.ValueAnimator;
 import android.app.Notification;
 import android.os.Build;
-import android.os.Handler;
 import java.util.*;
 
 class TaskKeepAliveService {
-    static TaskKeepAliveService live;
     static boolean stale;
-    final Handler handler = new Handler();
-    int refreshes;
-
-    static TaskKeepAliveService access$getLiveInstance$cp() { return live; }
+    Locale locale = Locale.CHINA;
     static boolean access$getLiveStatusStale$cp() { return stale; }
-    static Handler access$getHandler$p(TaskKeepAliveService s) { return s.handler; }
-    static void access$repostForegroundNotification(TaskKeepAliveService s) { s.refreshes++; }
     static final class SessionState {
         String pending;
         SessionState(String kind) { pending = kind; }
@@ -23,7 +15,7 @@ class TaskKeepAliveService {
     }
     TaskKeepAliveService getResources() { return this; }
     TaskKeepAliveService getConfiguration() { return this; }
-    List<Locale> getLocales() { return Collections.singletonList(Locale.CHINA); }
+    List<Locale> getLocales() { return Collections.singletonList(locale); }
 }
 
 public class QuestionIslandTest extends TaskKeepAliveService {
@@ -37,7 +29,6 @@ public class QuestionIslandTest extends TaskKeepAliveService {
 
     public static void main(String[] args) {
         QuestionIslandTest s = new QuestionIslandTest();
-        live = s;
         s.sessions.put("chat", new SessionState("question"));
         assert s.render(true).color == 0;
         Build.BRAND = "Redmi";
@@ -47,27 +38,28 @@ public class QuestionIslandTest extends TaskKeepAliveService {
         stale = false;
         for (String other : Arrays.asList("approval", "plan-review", null)) {
             s.sessions.put("chat", new SessionState(other));
-            assert s.render(true).chip.equals("old") && s.handler.queued == null;
+            assert s.render(true).chip.equals("old");
         }
         s.sessions.put("chat", new SessionState("question"));
         s.sessions.put("other", new SessionState("approval"));
-        for (int i = 0; i <= 4; i++) {
+        for (int i = 0; i < 6; i++) {
             Notification.Builder b = s.render(true);
-            assert b.color == (i % 2 == 0 ? 0xFFFF7028 : 0xFFFFC038);
-            assert b.chip.equals(i % 2 == 0 ? "🟠待回答" : "🔸待回答");
-            assert s.render(true).chip.equals(b.chip);
-            if (i < 4) s.handler.tick();
+            assert b.color == 0xFFCAC6FA;
+            assert b.chip.equals("💬待回答");
         }
-        assert s.refreshes == 4 && s.handler.calls == 4 && s.handler.queued == null;
         s.sessions.put("other", new SessionState("question"));
-        s.render(true);
-        Runnable oldFrame = s.handler.queued;
+        s.sessions.remove("chat");
+        assert s.render(true).chip.equals("💬待回答");
+        s.locale = Locale.US;
+        Build.BRAND = "POCO";
+        assert s.render(true).chip.equals("💬Reply");
         s.sessions.clear();
-        assert s.render(true).color == 0 && s.handler.queued == null;
-        oldFrame.run();
-        assert s.refreshes == 4;
-        ValueAnimator.enabled = false;
-        s.sessions.put("another", new SessionState("question"));
-        assert s.render(true).chip.equals("🟠待回答") && s.handler.queued == null;
+        assert s.render(true).color == 0 && s.render(true).chip.equals("old");
+        Build.MANUFACTURER = "Xiaomi";
+        Build.BRAND = "other";
+        s.sessions.put("chat", new SessionState("question"));
+        assert s.render(true).chip.equals("💬Reply");
+        s.sessions.put("chat", new SessionState("approval"));
+        assert s.render(true).color == 0 && s.render(true).chip.equals("old");
     }
 }

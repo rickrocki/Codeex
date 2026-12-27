@@ -367,8 +367,28 @@ L28:
   PutOwnBySlotIdx 23 39 2
   Call3 24 38 2 37 23
 L29:
-  NewArray 23 2
+  NewArray 23 3
   DefineOwnInDenseArray 23 24 0
+  # Same menu row and themed icon as the other chat actions. Close first.
+  GetByIdShort 37 32 29 143 # "jsx"
+  LoadFromEnvironment 38 25 13
+  NewObjectWithBufferLong 39 5828 69559
+  GetByIndex 40 29 13
+  Call2 40 31 2 40
+  GetById 40 40 46 57086 # "IconFolderOutline18"
+  NewObjectWithBufferLong 41 3096 244172
+  GetByIdShort 42 33 32 227 # "text"
+  PutOwnBySlotIdx 41 42 1
+  Call3 40 37 2 40 41
+  PutOwnBySlotIdx 39 40 0
+  LoadConstStringLongIndex 40 $transfer
+  PutOwnBySlotIdx 39 40 1
+  LoadFromEnvironment 40 28 13 # close
+  CreateClosure 41 28 @codeexTransferMenuAction
+  Call2 40 41 2 40
+  PutOwnBySlotIdx 39 40 2
+  Call3 24 37 2 38 39
+  DefineOwnInDenseArray 23 24 1
   LoadConstNull 24
   JmpFalse :L35 26
   GetByIdShort 27 32 29 143 # "jsx"
@@ -390,7 +410,7 @@ L29:
   PutOwnBySlotIdx 25 28 2
   Call3 24 27 2 26 25
 L35:
-  DefineOwnInDenseArray 23 24 1
+  DefineOwnInDenseArray 23 24 2
   PutOwnBySlotIdx 20 23 2
   Call3 19 22 2 21 20
 L36:

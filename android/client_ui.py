@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "packaging"))
 import variant as base
 
-RELEASE_BUILD = 619
+RELEASE_BUILD = 621
 SOURCE = ROOT / "src" / "components"
 DISPLAY_NAME = re.compile(r"(?<![a-zA-Z0-9_])ai[ _\u00a0\u2010-\u2015-]?hub(?![a-zA-Z0-9_])", re.I)
 TECHNICAL_NAMES = {
@@ -111,7 +111,7 @@ def build_bundle(apk, hermesc, build=RELEASE_BUILD):
         compile_helpers(linker, hermesc, ROOT / "src" / filename)
     compile_sources(linker, build)
     components = sorted(i for i in linker.changed if i < linker.functions)
-    check({609, 5618, 9763, 10980, 10981, 10982, 15607, 15936, 17170, 17187, 17191, 17656, 17989, 18282, 18298, 18402, 18616, 18648, 18795, 22176, 28970, 38665}
+    check({609, 5618, 9763, 10980, 10981, 10982, 15607, 15936, 17170, 17187, 17191, 17656, 17989, 18282, 18298, 18402, 18616, 18648, 18795, 22176, 28970, 29265, 38665}
           .issubset(components), "Missing client components")
     output = linker.link()
     table = Table(output)
