@@ -3,6 +3,7 @@
 import io
 import json
 import os
+import struct
 import sys
 import tempfile
 import unittest
@@ -15,6 +16,21 @@ sys.dont_write_bytecode = True
 import build
 import variant as v
 import icons
+
+
+def dex_classes(data):
+    """Read only class definitions. Cross-DEX references are not definitions."""
+    strings, types = (struct.unpack_from("<I", data, at)[0] for at in (60, 68))
+    count, start = struct.unpack_from("<II", data, 96)
+    names = set()
+    for index in range(count):
+        typ, = struct.unpack_from("<I", data, start + index * 32)
+        string, = struct.unpack_from("<I", data, types + typ * 4)
+        offset, = struct.unpack_from("<I", data, strings + string * 4)
+        while data[offset] & 128:
+            offset += 1
+        names.add(data[offset + 1:data.index(b"\0", offset + 1)])
+    return names
 
 
 class TestPackage(unittest.TestCase):
@@ -116,7 +132,7 @@ class TestPackage(unittest.TestCase):
             out = folder / "smoke.apk"
             opts = Namespace(base=base, bundle=bundle, output=out, build=v.V1_BUILD + 1,
                              report=folder / "check.json", test_key=True, keystore=None, alias=build.ALIAS,
-                             android_jar=None, build_tools=None, fetch_tools=False)
+                             android_jar=None, build_tools=None, fetch_tools=False, codeex_updates=True)
             result = build.build(opts)
             self.assertEqual(result["bundleSha256"], v.BUNDLE_DIGEST)
             self.assertTrue(result["testCertificate"])
@@ -129,7 +145,14 @@ class TestPackage(unittest.TestCase):
                         code = signed.read(name)
                         self.assertNotIn(b"AI-HUB", code)
                         self.assertIn("相册/Codeex/".encode(), code)
-                        self.assertEqual(code[96:100], source.read(name)[96:100])
+                        original = dex_classes(source.read(name))
+                        primary = dex_classes(code)
+                        components = dex_classes(signed.read("classes3.dex"))
+                        monitor = b"Lcom/dsh/mobile/TaskKeepAliveService;"
+                        self.assertEqual(original - primary, {monitor})
+                        self.assertFalse(primary - original)
+                        self.assertEqual(original & components, {monitor})
+                        self.assertIn(b"Lcom/dsh/mobile/QuestionIsland;", components)
                     elif name.startswith("lib/") or name.endswith(".dex"):
                         self.assertEqual(v.digest(source.read(name)), v.digest(signed.read(name)))
                 for density, regular, round_icon in zip(icons.DENSITIES, icons.NORMAL, icons.ROUND):

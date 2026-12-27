@@ -17,10 +17,12 @@
 
 原生启动流程仍可读取本应用私有目录内的 OTA 文件。新包不会继承原版已下载的更新。禁用官方更新检查和下载由客户端更新策略负责，打包脚本只校验字节码格式和完整性。发布时应验证更新策略和双标签交互。
 
+完整客户端使用 `LinkQuestionIsland.java` 把任务通知服务移入 `classes3.dex`，在构建原有通知前调用 `QuestionIsland`。基线主 DEX 的 65,536 个方法引用已用满，因此只移动服务主类。`stubs/` 里的声明只供编译使用。
+
 ## 准备工具
 
 - 建议使用 Python 3.11 或更高版本。执行 `python -m pip install -r android/packaging/requirements.txt` 安装图标处理依赖。
-- 安装含 `java` 和 `keytool` 的 JDK，加入 PATH 或设置 `JAVA_HOME`。
+- 安装 JDK 17，加入 PATH 或设置 `JAVA_HOME`。在 Android Studio 的 SDK Manager 中安装 Android SDK Command-line Tools（latest），或执行 `sdkmanager "cmdline-tools;latest"`。完整客户端构建时使用其中的 smali-dexlib2 和 Guava，这两个库不会打入 APK。
 - 安装 Android SDK Build Tools 37.0.0 及 Android 33 至 37 的 SDK Platform，设置 `ANDROID_SDK_ROOT` 或 `ANDROID_HOME`。也可分别传入 `--build-tools` 目录和 `--android-jar` 文件。
 - Windows 下可用 `--fetch-tools` 从 Google 下载指定版 Build Tools，脚本核对归档 SHA-256 后存入当前用户的 Codeex 缓存。平台资源定义仍需另行提供，也可设置 `APKTOOL_JAR` 指向带有 `prebuilt/android-framework.jar` 的 Apktool 3.0.3。
 
