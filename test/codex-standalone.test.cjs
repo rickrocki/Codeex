@@ -131,11 +131,13 @@ test('device permission and revocation are scoped to the paired instance', async
   const devices = require('../lib/shared/credentials-entry.js').credentialsEntry();
   assert.ok(devices.lookup(foreign.credential,'separate') && !devices.lookup(foreign.credential,'separate').revokedAt);
 });
-test('shutdown is refused while a mobile turn is active', async () => {
+test('shutdown waits for mobile turns, queued sends and pending desktop project writes', async () => {
   const rt = require('../lib/mobile/codex/registry.js').runtimeOf(app.ctx);
-  rt.active.set(uuid,{});
-  try { await assert.rejects(control('/codeex/stop',{}),{code:'HTTP_409'}); }
-  finally { rt.active.delete(uuid); }
+  for (const jobs of [rt.active, rt.creating, rt.sidebarWrites, rt.pendingInputs]) {
+    jobs.set(uuid,{});
+    try { await assert.rejects(control('/codeex/stop',{}),{code:'HTTP_409'}); }
+    finally { jobs.delete(uuid); }
+  }
   assert.equal((await control('/codeex/panel')).engine,'codex');
 });
 

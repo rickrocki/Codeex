@@ -9,7 +9,7 @@ const vm = require('node:vm')
 const { createRequire } = require('node:module')
 const file = require.resolve('../lib/relay/tunnel.js')
 const requireReal = createRequire(file)
-const source = fs.readFileSync(file, 'utf8')
+const source = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
 const { T } = requireReal('./protocol.js')
 
 function boot(text) {

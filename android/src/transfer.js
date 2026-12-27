@@ -10,6 +10,17 @@ function codeexTransferHost(react, ui, context) {
   props.deviceId = layout.activeDeviceId || context[4];
   props.devices = [];
   const seen = new Set();
+  const directory = new Map();
+  const entries = context[3];
+  if (Array.isArray(entries)) {
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      if (!entry || !entry.deviceId) continue;
+      const snapshot = context[7] && context[7][entry.deviceId];
+      directory.set(entry.deviceId, [(snapshot && snapshot.name) || entry.hostName ||
+        (entry.session && entry.session.name), entry.label, entry.enabled]);
+    }
+  }
   function codeexTransferDevices(devices) {
     if (!Array.isArray(devices) || !apis || typeof apis.get !== 'function') return;
     for (let i = 0; i < devices.length; i++) {
@@ -19,7 +30,9 @@ function codeexTransferHost(react, ui, context) {
       if (!id || seen.has(id)) continue;
       const api = apis.get(id);
       if (!api) continue;
-      const name = device.name || (device.device && device.device.name) || device.deviceName ||
+      const fields = directory.get(id);
+      if (fields && fields[2] === false) continue;
+      const name = (fields && fields[0]) || device.hostName || device.name || (device.device && device.device.name) || device.deviceName ||
         (api.session && api.session.deviceName) || '';
       let match = typeof name === 'string' && name.startsWith('Codex · ');
       const groups = device.groups;
@@ -33,13 +46,23 @@ function codeexTransferHost(react, ui, context) {
       const target = {};
       target.id = id;
       target.api = api;
-      target.name = name || 'Codex';
+      const label = (fields && fields[1]) || device.remark || device.label || name;
+      target.name = label && label !== id ? label : 'Codex';
       props.devices.push(target);
       seen.add(id);
     }
   }
   codeexTransferDevices(layout.deviceGroups);
   codeexTransferDevices(context[3]);
+  const counts = new Map();
+  for (let i = 0; i < props.devices.length; i++) {
+    const title = props.devices[i].name;
+    counts.set(title, (counts.get(title) || 0) + 1);
+  }
+  for (let i = 0; i < props.devices.length; i++) {
+    const target = props.devices[i];
+    if (counts.get(target.name) > 1) target.name = target.name + ' · 电脑 ' + (i + 1);
+  }
   if (!globalThis[slot]) {
     const safe = context[1];
     const native = context[5];
@@ -102,6 +125,7 @@ function codeexTransferHost(react, ui, context) {
       if (code === 'too-large' || code === 'transfer-size') return '文件过大，单个文件不能超过 128 MB。';
       if (code === 'transfer-full') return '电脑互传空间已满，请先移除不再需要的文件。';
       if (code === 'transfer-missing') return '文件已过期或已移除，请刷新列表。';
+      if (code === 'transfer-unconfirmed') return '文件可能已送达。请刷新「已发到电脑」列表，确认后再决定是否重发。';
       if (code === 'transfer-permission' || status === 403) return '需要电脑端的完整读写权限。';
       if (code === 'transfer-checksum' || code === 'checksum' || code === 'transfer-offset') return '文件校验失败，请重新传输。';
       if (code === 'transfer-storage') return '无法写入电脑，请检查磁盘空间。';
@@ -109,7 +133,7 @@ function codeexTransferHost(react, ui, context) {
       if (code === 'busy') return '另一个文件操作正在进行中，请稍后重试。';
       if (code === 'io' || code === 'invalid') return '手机无法读写该文件，请重新选择文件或保存位置。';
       if (code === 'transfer-invalid') return '文件信息无效，请刷新后重试。';
-      return '连接失败，请检查电脑端是否在线且已更新至 v1.6。';
+      return '连接中断，请检查电脑是否在线，然后重试。';
     }
     function codeexTransferSize(bytes) {
       if (bytes < 1024) return bytes + ' B';
@@ -222,8 +246,10 @@ function codeexTransferHost(react, ui, context) {
             incoming ? codeexTransferButton(item.savedAt ? '再次保存' : '保存到手机',
               function codeexSaveTransfer() { codeexTransferAction('save', item); }, accent, current) : null));
       }
+      let sendTitle = '选择文件发到电脑';
       const devices = props.devices.map(function codeexTransferChip(device) {
         const selected = device.id === props.deviceId;
+        if (selected && props.devices.length > 1) sendTitle = '发送到 ' + device.name;
         const tint = {};
         tint.borderColor = selected ? accent : colors.border;
         return codeexTransferButton(device.name, function codeexSelectTransferTarget() {
@@ -274,7 +300,7 @@ function codeexTransferHost(react, ui, context) {
             codeexTransferLabel('文件互传', styles.title, colors.text),
             codeexTransferButton('关闭', codeexCloseTransfer, accent, current)),
           el(ui.ScrollView, null, devices,
-            api ? codeexTransferButton('选择文件发到电脑', function codeexSendTransfer() {
+            api ? codeexTransferButton(sendTitle, function codeexSendTransfer() {
               codeexTransferAction('send');
             }, null, current || !list[0] || failure[0], styles.button) : null,
             api ? codeexTransferLabel('支持 APK、PDF、Word 等文件，单个不超过 128 MB。互传文件保留 24 小时。', styles.caption, muted) : null,

@@ -190,7 +190,7 @@ GetByVal GetGlobalObject Less LoadConstFalse LoadConstTrue LoadConstNull LoadCon
 LoadConstUndefined LoadConstZero LoadParam Mov NewArray NewObject Not Ret StrictEq StrictNeq
 Sub TypeOfIs Eq Neq PutByValLoose Greater CreateThisForNew Construct SelectObject
 Call GetParentEnvironment GetEnvironment CreateFunctionEnvironment CreateEnvironment CreateTopLevelEnvironment
-StoreToEnvironment StoreNPToEnvironment LoadFromEnvironment Div Mul GreaterEq""".split())
+StoreToEnvironment StoreNPToEnvironment LoadFromEnvironment Div DivN Mul GreaterEq""".split())
 STRING_OPS = {
     "GetByIdShort": (69, 70), "GetById": (69, 70), "TryGetById": (72, 73),
     "PutByIdLoose": (74, 76), "PutByIdStrict": (75, 77), "LoadConstString": (144, 145),
@@ -230,7 +230,7 @@ def relocate(block, text, compiled, editor, first):
             # v99 has an adjacent long form for each short branch emitted here.
             if match[2] == "8":
                 check(name in {"Jmp", "JmpTrue", "JmpFalse", "JLess", "JStrictEqual", "JStrictNotEqual",
-                               "JEqual", "JNotEqual", "JGreater", "JGreaterEqual", "JLessEqual",
+                               "JEqual", "JNotEqual", "JGreater", "JGreaterEqual", "JLessEqual", "JLessEqualN",
                                "JNotGreater", "JNotGreaterEqual", "JNotLess", "JNotLessN", "JNotLessEqual"},
                       f"Unknown branch {name}")
                 raw = bytes([raw[0] + 1]) + bytes(4) + raw[2:]

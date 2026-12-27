@@ -226,7 +226,8 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
         const options = await input(req);
         if (options.update && (runtime.transfers.busy() || runtime.asyncQuestions.sessions.size ||
             (await runtime.diagnostics()).desktop.running)) return failure(res, 409);
-        if (runtime.active.size || runtime.locks.size || runtime.cards.size) return failure(res, 409);
+        if (runtime.active.size || runtime.locks.size || runtime.cards.size || runtime.creating.size ||
+            runtime.sidebarWrites.size || runtime.pendingInputs.size) return failure(res, 409);
         res.once('finish', () => setImmediate(onStop || shutdown));
         reply(res, { ok: true });
         return;

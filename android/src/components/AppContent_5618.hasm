@@ -2893,7 +2893,7 @@ L160:
   Call4 43 43 3 44 20 46
   DefineOwnInDenseArray 42 43 1
   # Transfer drawer shares the tablet/phone device groups and paired API map.
-  NewArray 46 7
+  NewArray 46 8
   DefineOwnInDenseArray 46 35 0
   DefineOwnInDenseArray 46 45 1
   DefineOwnInDenseArray 46 47 2
@@ -2905,6 +2905,8 @@ L160:
   DefineOwnInDenseArray 46 43 5
   CreateClosure 43 27 @codeexTransferTask
   DefineOwnInDenseArray 46 43 6
+  LoadFromEnvironment 43 27 101
+  DefineOwnInDenseArray 46 43 7
   CreateClosure 43 27 @codeexTransferHost
   Call4 43 43 3 44 20 46
   DefineOwnInDenseArray 42 43 2

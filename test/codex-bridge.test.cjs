@@ -7,10 +7,13 @@ const path = require('node:path');
 const os = require('node:os');
 const { EventEmitter, once } = require('node:events');
 const http = require('node:http');
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aihub-test-bridge-'));
+// A Windows runner can expose TEMP via a short name or a directory junction.
+// Declare the physical path, just like a normal non-redirected deliverable.
+const tempRoot = fs.realpathSync.native(os.tmpdir());
+const temp = fs.mkdtempSync(path.join(tempRoot, 'aihub-test-bridge-'));
 process.env.DSH_HOME = temp;
 after(() => {
-  assert.equal(path.dirname(temp), path.resolve(os.tmpdir()));
+  assert.equal(path.dirname(temp), tempRoot);
   assert.match(path.basename(temp), /^aihub-test-bridge-[\w-]+$/);
   return fs.promises.rm(temp, { recursive: true, maxRetries: 3 });
 });
@@ -523,6 +526,75 @@ test('phone-only composer samples the completed turn once and never posts the pr
   assert.equal(closed, 1);
 });
 
+test('long shared histories coalesce readers, preserve cursors and only refresh a verified live tail', async t => {
+  const { ctx, client } = await fixture(t);
+  const rt = runtimeOf(ctx);
+  const items = Array.from({ length: 800 }, (_, i) => turn(i + 1));
+  const last = items.at(-1);
+  last.status = 'inProgress';
+  const row = { id, active: true, updatedAt: 123 };
+  client.shared = true;
+  let pages = 0;
+  let owner;
+  rt.desktop.status = async () => ({ owners: new Map(owner ? [[id, { turnId: owner }]] : []) });
+  client.call = async (method, p) => {
+    assert.equal(method, 'thread/turns/list');
+    pages++;
+    const start = Number(p.cursor || 0);
+    const data = p.sortDirection === 'desc' ? items.toReversed() : items;
+    return { data: data.slice(start, start + p.limit),
+      nextCursor: start + p.limit < data.length ? String(start + p.limit) : null };
+  };
+  const [a, b, c] = await Promise.all([rt.transcript(row), rt.transcript(row), rt.transcript(row)]);
+  assert.equal(a === b && b === c, true);
+  assert.ok(pages < 20, 'small text pages should grow');
+  assert.equal(a.events.length, 3199);
+  owner = last.id;
+  const full = await rt.transcript(row, true);
+  const before = full.events.at(-1).seq;
+  last.items.push({ type: 'agentMessage', id: 'call_latest', text: 'question', questions: [{ title: 'choose?' }] });
+  pages = 0;
+  const live = await rt.transcript(row, true);
+  assert.equal(pages, 1);
+  assert.equal(live.events.at(-1).seq, before + 1);
+  assert.equal(live.pending().length, 1);
+  assert.deepEqual(live.events.slice(0, before), full.events);
+  assert.deepEqual(live.activity.page(1, 10, true).items, full.activity.page(1, 10, true).items);
+  items.splice(-2, 1);
+  pages = 0;
+  const changed = await rt.transcript(row, true);
+  assert.ok(pages > 1, 'a changed boundary requires a full reread');
+  assert.equal(changed.events.length, live.events.length - 4);
+  assert.equal(changed.events.some(e => e.data.message?.id?.includes('-turn-799-')), false);
+});
+
+test('a large history page shrinks and a single oversized turn falls back to item paging', async t => {
+  const { ctx, client } = await fixture(t);
+  const turns = Array.from({ length: 22 }, (_, i) => turn(i + 1));
+  let split = 0, shrunk = 0;
+  client.call = async (method, p) => {
+    if (method === 'thread/items/list') {
+      split++;
+      assert.equal(p.turnId, 'turn-9');
+      return { data: turns[8].items.map(item => ({ turnId: p.turnId, item })) };
+    }
+    const start = Number(p.cursor || 0);
+    if (p.itemsView === 'full' && (p.limit > 8 || start === 8)) {
+      shrunk++;
+      throw new CodexError('codex-rpc', 'fixture too large');
+    }
+    const data = turns.slice(start, start + p.limit).map(item =>
+      p.itemsView === 'notLoaded' ? { ...item, itemsView: 'notLoaded', items: [] } : item);
+    return { data, nextCursor: start + p.limit < turns.length ? String(start + p.limit) : undefined };
+  };
+  const tr = await runtimeOf(ctx).transcript({ id, updatedAt: 123 });
+  assert.equal(split, 1);
+  assert.ok(shrunk > 1);
+  assert.equal(tr.events.length, 88);
+  assert.deepEqual(tr.events.filter(e => e.type === 'user/message').map(e => e.data.clientMessageId),
+    turns.map((_, i) => 'local-' + (i + 1)));
+});
+
 test('returning to unchanged Codex history reuses the snapshot but a newer revision rereads it', async t => {
   const { ctx, client, request } = await fixture(t);
   const runtime = runtimeOf(ctx);
@@ -650,6 +722,55 @@ test('Codex exposes an explicit route and passes only supported Persistent effor
   assert.equal(starts[0].p.model, 'model-b');
   assert.equal(starts[0].p.input[0].text, 'check');
   assert.equal(client.calls.some(c => c.method.startsWith('thread/goal/')), false);
+});
+
+test('replaying an accepted prompt cannot revert a later Codex model choice', async t => {
+  const { ctx, client, request } = await fixture(t);
+  const first = { sessionId, clientMessageId: 'retry-model', content: [txt('first')],
+    modelSelection: { provider: 'codex', model: 'model-a', reasoningEffort: 'low' } };
+  assert.equal((await request('send', first)).accepted, true);
+  const next = { provider: 'codex', model: 'model-b', reasoningEffort: 'persistent' };
+  assert.equal((await request('select', { sessionId, ...next })).ok, true);
+  assert.equal((await request('send', first)).accepted, true);
+  assert.deepEqual(runtimeOf(ctx).settings.selections.get(id), next);
+  assert.deepEqual(client.calls.filter(c => c.method.startsWith('turn/')).map(c => c.method), ['turn/start']);
+});
+
+test('overlapping sends bind the first model to the new turn and steer only once', async t => {
+  const { client, request } = await fixture(t);
+  const original = client.call.bind(client);
+  const entered = Promise.withResolvers(), unblock = Promise.withResolvers();
+  client.call = async (method, params) => {
+    if (method === 'thread/turns/list' && !params.cursor) {
+      entered.resolve();
+      await unblock.promise;
+    }
+    return original(method, params);
+  };
+  const send = (key, model, reasoningEffort) => request('send', {
+    sessionId, clientMessageId: key, content: [txt(key)], modelSelection: { provider: 'codex', model, reasoningEffort },
+  });
+  const first = send('first', 'model-a', 'low');
+  await entered.promise;
+  const second = send('second', 'model-b', 'persistent');
+  await new Promise(resolve => setTimeout(resolve, 60));
+  unblock.resolve();
+  for (const reply of await Promise.all([first, second])) assert.equal(reply.accepted, true);
+  const calls = client.calls.filter(c => c.method.startsWith('turn/'));
+  assert.deepEqual(calls.map(c => [c.method, c.p.input[0].text, c.p.model, c.p.effort]), [
+    ['turn/start', 'first', 'model-a', 'low'], ['turn/steer', 'second', undefined, undefined],
+  ]);
+});
+
+test('failed model persistence leaves the last valid selection in memory', async t => {
+  const { ctx, request } = await fixture(t);
+  const settings = runtimeOf(ctx).settings;
+  const prev = { provider: 'codex', model: 'model-a', reasoningEffort: 'low' };
+  settings.selections.set(id, prev);
+  settings.save = () => { throw new CodexError('codex-save', 'fixture'); };
+  const reply = await request('select', { sessionId, provider: 'codex', model: 'model-b' });
+  assert.equal(reply.ok, false);
+  assert.deepEqual(settings.selections.get(id), prev);
 });
 
 test('model choice, existing id, prefixes, prompt receipts, approval and question cards, stop', async t => {
