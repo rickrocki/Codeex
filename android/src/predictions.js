@@ -56,9 +56,21 @@ function codeexComposerPrediction(react, ui, args) {
   // The ordinary hint may also wrap at larger font sizes. It can focus the
   // editor, but only the current prediction can replace the draft.
   const target = enabled ? entry : text ? session : null;
+  function codeexCancelSpace(active) {
+    if (active && active.timer != null) {
+      clearTimeout(active.timer);
+      active.timer = null;
+    }
+  }
   react.useLayoutEffect(function codeexGuardPrediction() {
-    guard.current = target;
-    return function codeexDropPrediction() { guard.current = null; };
+    const active = {};
+    active.target = target;
+    active.text = '';
+    guard.current = active;
+    return function codeexDropPrediction() {
+      codeexCancelSpace(active);
+      guard.current = null;
+    };
   }, [target]);
   // Android sizes a blank native editor from its empty value, even when its
   // hint wraps. Let Text participate in layout alongside the native editor.
@@ -80,7 +92,7 @@ function codeexComposerPrediction(react, ui, args) {
       rest.style = JSON.parse('{"flexGrow":1}');
       rest.accessible = false;
       rest.onPress = function codeexFocusPreview() {
-        if (guard.current === target) codeexRequestDraftFocus();
+        if (guard.current && guard.current.target === target) codeexRequestDraftFocus();
       };
       extra = react.createElement(ui.Pressable, rest);
       const hint = {};
@@ -96,19 +108,39 @@ function codeexComposerPrediction(react, ui, args) {
   }
   if (!enabled) return [change, header, text ? '' : placeholder, revision, focus, codeexDraftPreview];
   function codeexFillPrediction() {
-    if (guard.current !== entry) return;
+    const active = guard.current;
+    if (!active || active.target !== entry || active.text) return;
+    codeexCancelSpace(active);
     guard.current = null;
     owner.current = session;
     change(text);
-    accepted[1](accepted[0] + 1);
-    chat[3](null);
+    accepted[1](function codeexNextRevision(value) { return value + 1; });
+    // The suggestion belongs to the reply. The draft only controls its
+    // visibility, so erasing an accepted suggestion can offer it again.
+  }
+  function codeexIsSpace(value) {
+    return value === ' ' || value === '\u3000' || value === '\u00a0';
   }
   function codeexPredictionInput(next) {
-    // Use committed text, not key-down: IMEs also use Space to choose words.
-    if (next === ' ' && guard.current === entry) return codeexFillPrediction();
-    guard.current = null;
+    const active = guard.current;
+    if (!active || active.target !== entry) return;
+    if (!active.text && codeexIsSpace(next)) return codeexFillPrediction();
+    // An empty IME echo on focus must not disarm the next press. Keep
+    // ordinary text, including a space inside it, untouched.
+    if (next) codeexCancelSpace(active);
+    active.text = next;
     change(next);
   }
+  // Some keyboards report a Space key without committing a literal space.
+  // Give onChangeText priority so an IME committing a word wins the race.
+  codeexPredictionInput.onKeyPress = function codeexPredictionKey(key) {
+    const active = guard.current;
+    if (!active || active.target !== entry || active.text || active.timer != null) return;
+    if (!codeexIsSpace(key) && key !== 'Space' && key !== 'Spacebar') return;
+    active.timer = setTimeout(function codeexPendingSpace() {
+      if (guard.current === active) codeexFillPrediction();
+    }, 120);
+  };
   const tap = {};
   tap.onPress = codeexFillPrediction;
   tap.accessibilityRole = 'button';

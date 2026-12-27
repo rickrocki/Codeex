@@ -1,5 +1,6 @@
 {
   "constants": {
+    "transfer": "文件互传",
     "update": "Codeex 更新与新版本提醒",
     "switcher": "Deepseek / Codex",
     "empty": "暂无会话。可在「设置 → 设备管理 → ＋」添加服务。",

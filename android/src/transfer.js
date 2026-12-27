@@ -1,3 +1,12 @@
+// Keep the menu independent of pairing and the drawer's transfer lifecycle.
+function codeexTransferMenuAction(close) {
+  return function codeexOpenTransfer() {
+    close();
+    const show = globalThis[Symbol.for('app.codeex.transfer.show')];
+    if (show) show();
+  };
+}
+
 // Keep credentials in the paired API. The drawer receives only display names,
 // device IDs and the corresponding API objects. It never falls back to the
 // current conversation's API, which may belong to a different computer.
@@ -64,14 +73,12 @@ function codeexTransferHost(react, ui, context) {
     if (counts.get(target.name) > 1) target.name = target.name + ' · 电脑 ' + (i + 1);
   }
   if (!globalThis[slot]) {
+    const present = Symbol.for('app.codeex.transfer.show');
     const safe = context[1];
     const native = context[5];
     const run = context[6];
     const el = react.createElement;
     const styles = JSON.parse(`{
-      "edge":{"position":"absolute","right":0,"top":"38%","alignItems":"flex-end","justifyContent":"center","width":42,"height":88},
-      "handle":{"width":31,"minHeight":68,"justifyContent":"center","alignItems":"center","borderTopLeftRadius":15,"borderBottomLeftRadius":15,"borderWidth":0.5,"borderRightWidth":0},
-      "handleText":{"fontSize":13,"lineHeight":19,"fontWeight":"600","textAlign":"center"},
       "backdrop":{"flex":1,"flexDirection":"row","justifyContent":"flex-end","backgroundColor":"rgba(0,0,0,0.35)"},
       "spacer":{"flex":1},
       "panel":{"width":"89%","maxWidth":408,"borderTopLeftRadius":24,"borderBottomLeftRadius":24,"paddingHorizontal":18},
@@ -317,7 +324,6 @@ function codeexTransferHost(react, ui, context) {
 
     globalThis[slot] = function codeexTransferEntry(props) {
       const state = react.useState(null);
-      const start = react.useRef(null);
       const devices = props.devices;
       const opened = state[0] !== null;
       const id = opened ? state[0] : props.deviceId;
@@ -326,6 +332,15 @@ function codeexTransferHost(react, ui, context) {
         if (devices[i].id === id) selected = devices[i];
       }
       if (!opened && !selected) selected = devices[0];
+      const targetId = selected ? selected.id : '';
+      react.useLayoutEffect(function codeexBindTransferMenu() {
+        if (opened) return;
+        function codeexShowTransfer() { state[1](targetId); }
+        globalThis[present] = codeexShowTransfer;
+        return function codeexUnbindTransferMenu() {
+          if (globalThis[present] === codeexShowTransfer) globalThis[present] = null;
+        };
+      }, [opened, targetId]);
       if (opened) {
         const sheet = {};
         sheet.key = selected ? state[0] : '';
@@ -337,29 +352,7 @@ function codeexTransferHost(react, ui, context) {
         sheet.select = state[1];
         return el(codeexTransferPanel, sheet);
       }
-      function codeexOpenTransfer() {
-        state[1](selected ? selected.id : '');
-      }
-      const button = codeexTransferView(styles.edge);
-      button.accessibilityRole = 'button';
-      button.accessibilityLabel = '文件互传';
-      button.onPress = codeexOpenTransfer;
-      button.onTouchStart = function codeexTransferTouch(event) {
-        start.current = [event.nativeEvent.pageX, event.nativeEvent.pageY];
-      };
-      button.onTouchMove = function codeexTransferSwipe(event) {
-        if (!start.current) return;
-        const dx = start.current[0] - event.nativeEvent.pageX;
-        if (dx > 22 && dx > Math.abs(start.current[1] - event.nativeEvent.pageY)) {
-          start.current = null;
-          codeexOpenTransfer();
-        }
-      };
-      const tint = {};
-      tint.backgroundColor = props.colors.sidebarBackground;
-      tint.borderColor = props.colors.border;
-      return el(ui.Pressable, button, el(ui.View, codeexTransferView([styles.handle, tint]),
-        codeexTransferLabel('互\n传', styles.handleText, props.colors.accent || '#326BEE')));
+      return null;
     };
   }
   return react.createElement(globalThis[slot], props);

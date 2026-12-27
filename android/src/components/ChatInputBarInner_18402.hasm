@@ -701,8 +701,8 @@ L60:
 L61:
   PutOwnBySlotIdx 9 82 15
   Call3 13 61 1 13 9
-  # Keep the native long-text and IME handling. Accept only an empty
-  # composer's first space, through its ordinary draft change callback.
+  # Keep native long-text and IME handling. DraftInput's key callback also
+  # forwards a soft keyboard Space if the change handler supports it.
   LoadFromEnvironment 94 11 2
   NewArray 93 15
   DefineOwnInDenseArray 93 29 0

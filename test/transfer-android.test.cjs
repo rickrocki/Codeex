@@ -232,6 +232,11 @@ function drawer() {
       const ref = this.useRef(initial);
       return [ref.current, value => { ref.current = value; }];
     },
+    useLayoutEffect(fn) {
+      const ref = this.useRef(null);
+      ref.current?.();
+      ref.current = fn();
+    },
     useEffect(fn) {
       if (!this.useRef(false).current) {
         hooks[index - 1].current = true;
@@ -248,13 +253,13 @@ function drawer() {
     hooks = entry;
     const host = runtime.codeexTransferHost(react, ui, [{}, safe, layout, [], 'deepseek', () => files, runtime.codeexTransferTask]);
     const sheet = host.type(host.props);
-    if (sheet.props.key !== key) {
+    if (sheet?.props.key !== key) {
       cleanup?.();
       cleanup = undefined;
       panel.length = 0;
-      key = sheet.props.key;
+      key = sheet?.props.key;
     }
-    if (typeof sheet.type !== 'function') return sheet;
+    if (!sheet) return null;
     index = 0;
     hooks = panel;
     return sheet.type(sheet.props);
@@ -264,11 +269,17 @@ function drawer() {
     return [tree, ...tree.children.flatMap(flatten)];
   }
   function button(title) { return flatten(render()).find(el => el.props?.accessibilityLabel === title)?.props; }
-  return { render, layout, files, timers, button };
+  function open() {
+    assert.equal(render(), null, 'closed drawer has no floating button or touch target');
+    let closed = false;
+    runtime.codeexTransferMenuAction(() => { closed = true; })();
+    assert.equal(closed, true, 'dismiss the chat menu when opening the drawer');
+  }
+  return { render, layout, files, timers, button, open };
 }
 
-test('edge swipe opens only the paired Codex targets, locks the active transfer and cancels refresh on close', async () => {
-  const { button, render, layout, timers, files } = drawer();
+test('chat menu opens only paired Codex targets, locks the active transfer and cancels refresh on close', async () => {
+  const { button, render, layout, timers, files, open } = drawer();
   const skip = paired(() => assert.fail('never route to Deepseek'));
   const first = paired(() => ({ ok: true, items: [] }));
   const second = paired(() => ({ ok: true, items: [] }));
@@ -278,12 +289,9 @@ test('edge swipe opens only the paired Codex targets, locks the active transfer 
     { name: 'Codex · Home', deviceId: 'one' },
     { name: 'Work', deviceId: 'two', groups: [{ workspaceId: 'aihub-local-codex-other' }] },
   ];
-  const handle = button('文件互传');
-  handle.onTouchStart({ nativeEvent: { pageX: 330, pageY: 200 } });
-  handle.onTouchMove({ nativeEvent: { pageX: 327, pageY: 240 } });
-  assert.equal(render().type, 'button');
+  assert.equal(render(), null);
   assert.equal(timers.size, 0);
-  handle.onTouchMove({ nativeEvent: { pageX: 289, pageY: 205 } });
+  open();
   assert.equal(render().type, 'modal');
   await tick();
   assert.equal(button('Deepseek'), undefined);
@@ -312,21 +320,21 @@ test('edge swipe opens only the paired Codex targets, locks the active transfer 
   await tick();
   assert.equal(button('关闭').disabled, false);
   button('关闭').onPress();
-  assert.equal(render().type, 'button');
+  assert.equal(render(), null);
   assert.equal(timers.size, 0);
   assert.equal(skip.calls.length, 0);
   assert.deepEqual(second.calls.map(c => c.op), ['list', 'list']);
 });
 
 test('drawer requires a paired Codex API and never exposes remote error details', async () => {
-  const { button, render, layout } = drawer();
+  const { button, render, layout, open } = drawer();
   const remote = paired(() => ({ ok: false, error: { code: 'transfer-permission', message: 'private' } }));
   layout.deviceGroups = [{ name: 'Codex · Work', deviceId: 'work' }];
-  button('文件互传').onPress();
+  open();
   assert.match(JSON.stringify(render()), /配对码/);
   button('关闭').onPress();
   layout.deviceApis.set('work', remote);
-  button('文件互传').onPress();
+  open();
   render();
   await tick();
   assert.match(JSON.stringify(render()), /完整读写权限/);
@@ -335,12 +343,12 @@ test('drawer requires a paired Codex API and never exposes remote error details'
 });
 
 test('transfer shows nicknames, disambiguates identical computers and keeps its target when reordered', async () => {
-  const { button, render, layout } = drawer();
+  const { button, render, layout, open } = drawer();
   const a = { deviceId: 'a', name: 'Codex · PC', remark: '家里' };
   const b = { deviceId: 'b', name: 'Codex · PC', remark: '办公室' };
   layout.deviceGroups = [a, b];
   layout.deviceApis = new Map([['a', paired(() => ({ ok:true }))], ['b', paired(() => ({ ok:true }))]]);
-  button('文件互传').onPress();
+  open();
   render(); await tick();
   button('办公室').onPress();
   layout.deviceGroups = [b, a];
