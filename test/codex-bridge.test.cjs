@@ -7,10 +7,13 @@ const path = require('node:path');
 const os = require('node:os');
 const { EventEmitter, once } = require('node:events');
 const http = require('node:http');
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'aihub-test-bridge-'));
+// A Windows runner can expose TEMP via a short name or a directory junction.
+// Declare the physical path, just like a normal non-redirected deliverable.
+const tempRoot = fs.realpathSync.native(os.tmpdir());
+const temp = fs.mkdtempSync(path.join(tempRoot, 'aihub-test-bridge-'));
 process.env.DSH_HOME = temp;
 after(() => {
-  assert.equal(path.dirname(temp), path.resolve(os.tmpdir()));
+  assert.equal(path.dirname(temp), tempRoot);
   assert.match(path.basename(temp), /^aihub-test-bridge-[\w-]+$/);
   return fs.promises.rm(temp, { recursive: true, maxRetries: 3 });
 });
