@@ -118,6 +118,13 @@ L9:
   Call3 12 14 2 13 12
   PutOwnBySlotIdx 9 12 6
   Call3 9 11 2 10 9
+  LoadConstString 16 46003 # "archived" is the Codex tab in this controller
+  JStrictNotEqual :Lnative 7 16
+  GetParentEnvironment 16 0
+  LoadFromEnvironment 16 16 2
+  CreateClosure 17 2 @codeexComputerTab
+  Call3 9 17 2 9 16
+Lnative:
   DefineOwnInDenseArray 8 9 1
   PutOwnBySlotIdx 4 8 0
   Call4 4 6 2 5 4 7

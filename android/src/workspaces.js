@@ -2,7 +2,7 @@
 // service identity when its native add button goes through the drawer.
 function codeexWorkspaceAction(device, open) {
   if (!open) return open;
-  const label = device.name || (device.device && device.device.name);
+  const label = device.hostName || device.name || (device.device && device.device.name);
   let codex = typeof label === 'string' && label.startsWith('Codex · ');
   const groups = device.groups || [];
   for (let i = 0; i < groups.length; i++) {

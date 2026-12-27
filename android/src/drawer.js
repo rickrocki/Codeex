@@ -91,7 +91,7 @@ function codeexSelected(current, devices, flat) {
       const device = all[i] || {};
       const groups = device.groups;
       if (!Array.isArray(groups) || !groups.length) {
-        const label = device.name || (device.device && device.device.name);
+        const label = device.hostName || device.name || (device.device && device.device.name);
         if (typeof label === 'string' && label.startsWith('Codex · ')) hasCodex = true;
         continue;
       }
@@ -122,7 +122,7 @@ function codeexDrawer(rows, codex, multi) {
     const device = devices[i];
     if (!device) continue;
     const groups = multi ? device.groups : device;
-    const label = multi ? (device.name || (device.device && device.device.name)) : '';
+    const label = multi ? (device.hostName || device.name || (device.device && device.device.name)) : '';
     const standalone = typeof label === 'string' && label.startsWith('Codex · ');
     if (!Array.isArray(groups)) {
       if (!multi || standalone === !!codex) result.push(device);
@@ -156,7 +156,10 @@ function codeexDrawer(rows, codex, multi) {
 function codeexFlat(flat, devices) {
   if (Array.isArray(devices) && devices.length === 1) {
     const device = devices[0];
-    if (device && Array.isArray(device.groups) && device.groups.length) return device.groups;
+    // An offline or newly paired computer can have no rows. Falling through
+    // here would expose the open chat's host under the selected computer.
+    if (device && Array.isArray(device.groups)) return device.groups;
+    return [];
   }
   return flat;
 }

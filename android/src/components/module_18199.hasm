@@ -19,7 +19,7 @@ L1:
   JStrictNotEqual :L2 14 3
   CreateClosure 14 3 28828 # onSessionRead
 L2:
-  CreateFunctionEnvironment 34 72
+  CreateFunctionEnvironment 34 73
   StoreToEnvironment 34 0 14
   GetById 32 9 9 55950 # "onOpenSession"
   StoreToEnvironment 34 1 32
@@ -46,6 +46,11 @@ L3:
   JStrictNotEqual :L4 84 3
   LoadConstFalse 84
 L4:
+  GetParentEnvironment 38 0
+  LoadFromEnvironment 39 38 3
+  LoadFromEnvironment 40 38 4
+  CreateClosure 37 3 @codeexIdentifyComputers
+  Call3 35 37 3 39 35
   CreateClosure 37 3 @codeexSelected
   Call4 84 37 3 84 35 31
   StoreToEnvironment 34 6 84
@@ -54,6 +59,15 @@ L4:
   Call4 31 37 3 31 84 38
   LoadConstTrue 38
   Call4 35 37 3 35 84 38
+  # Filter only the drawer projection. Keep the full pairing list in its provider.
+  NewArray 38 2
+  DefineOwnInDenseArray 38 35 0
+  DefineOwnInDenseArray 38 84 1
+  CreateClosure 37 3 @codeexComputers
+  Call4 37 37 3 39 40 38
+  GetByIndex 35 37 0
+  GetByIndex 37 37 1
+  StoreToEnvironment 34 72 37
   CreateClosure 37 3 @codeexFlat
   Call3 31 37 3 31 35
   LoadConstFalse 84
@@ -1114,6 +1128,7 @@ L82:
   Mov 62 19
 L83:
   CreateClosure 36 34 28851 # renderViewSwitch
+  LoadFromEnvironment 2 34 72
   CreateClosure 34 34 28857 # renderDeviceBlock
   PutOwnBySlotIdx 31 62 34
   PutOwnBySlotIdx 31 22 35
@@ -1146,6 +1161,7 @@ L83:
   PutOwnBySlotIdx 31 35 62
   PutOwnBySlotIdx 31 34 63
   Call3 31 33 3 32 31
+  Call2 31 2 3 31
   PutOwnBySlotIdx 11 31 1
   Call3 11 30 3 29 11
   JmpTrue :L87 15
