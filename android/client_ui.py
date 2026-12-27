@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "packaging"))
 import variant as base
 
-RELEASE_BUILD = 621
+RELEASE_BUILD = 622
 SOURCE = ROOT / "src" / "components"
 DISPLAY_NAME = re.compile(r"(?<![a-zA-Z0-9_])ai[ _\u00a0\u2010-\u2015-]?hub(?![a-zA-Z0-9_])", re.I)
 TECHNICAL_NAMES = {

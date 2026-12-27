@@ -31,23 +31,14 @@ function codeexComposerPrediction(react, ui, args) {
   const chat = react.useContext(scope);
   const entry = chat && chat[2];
   const guard = react.useRef(null);
-  // DraftInput is an uncontrolled native editor. Its revision and focus
-  // counters are how the built-in long-text editor applies an external edit.
-  const accepted = react.useState(0);
-  const revision = accepted[0] ? args[11] + ':suggestion:' + accepted[0] : args[11];
+  // DraftInput uses the native revision as its TextInput key. Replacing it
+  // while typing disconnects the IME, even if focus is immediately restored.
+  const revision = args[11];
   const focused = react.useState(0);
   const focus = focused[0] ? (args[12] || 0) + focused[0] : args[12];
   function codeexRequestDraftFocus() {
     focused[1](function codeexNextFocus(value) { return value + 1; });
   }
-  const owner = react.useRef(null);
-  react.useEffect(function codeexRefocusDraft() {
-    if (!accepted[0] || owner.current !== session) return;
-    // Let Android finish blurring the previous native editor before focusing
-    // the replacement. A screen change must not pull up another keyboard.
-    const timer = setTimeout(codeexRequestDraftFocus, 140);
-    return function codeexCancelFocus() { clearTimeout(timer); };
-  }, [session, accepted[0]]);
   const codex = session && session.startsWith('codex-');
   const empty = codex && !input && !header && !args[6] && !args[7] && !args[8] &&
     !(args[9] && args[9].length) && !(args[10] && args[10].length) && !args[13] && !args[14];
@@ -107,16 +98,17 @@ function codeexComposerPrediction(react, ui, args) {
     return react.createElement(ui.View, row, preview, react.createElement(ui.View, field, editor, extra));
   }
   if (!enabled) return [change, header, text ? '' : placeholder, revision, focus, codeexDraftPreview];
-  function codeexFillPrediction() {
+  function codeexFillPrediction(focusDraft) {
     const active = guard.current;
     if (!active || active.target !== entry || active.text) return;
     codeexCancelSpace(active);
     guard.current = null;
-    owner.current = session;
-    change(text);
-    accepted[1](function codeexNextRevision(value) { return value + 1; });
     // The suggestion belongs to the reply. The draft only controls its
     // visibility, so erasing an accepted suggestion can offer it again.
+    change(text);
+    // Space comes from the focused editor. A tap can also start editing
+    // while the keyboard is closed, so focus that same editor in this render.
+    if (focusDraft) codeexRequestDraftFocus();
   }
   function codeexIsSpace(value) {
     return value === ' ' || value === '\u3000' || value === '\u00a0';
@@ -124,7 +116,7 @@ function codeexComposerPrediction(react, ui, args) {
   function codeexPredictionInput(next) {
     const active = guard.current;
     if (!active || active.target !== entry) return;
-    if (!active.text && codeexIsSpace(next)) return codeexFillPrediction();
+    if (!active.text && codeexIsSpace(next)) return codeexFillPrediction(false);
     // An empty IME echo on focus must not disarm the next press. Keep
     // ordinary text, including a space inside it, untouched.
     if (next) codeexCancelSpace(active);
@@ -138,11 +130,11 @@ function codeexComposerPrediction(react, ui, args) {
     if (!active || active.target !== entry || active.text || active.timer != null) return;
     if (!codeexIsSpace(key) && key !== 'Space' && key !== 'Spacebar') return;
     active.timer = setTimeout(function codeexPendingSpace() {
-      if (guard.current === active) codeexFillPrediction();
+      if (guard.current === active) codeexFillPrediction(false);
     }, 120);
   };
   const tap = {};
-  tap.onPress = codeexFillPrediction;
+  tap.onPress = function codeexTapPrediction() { codeexFillPrediction(true); };
   tap.accessibilityRole = 'button';
   tap.accessibilityLabel = '填入预测 · ' + text;
   tap.style = JSON.parse('{"minHeight":32,"paddingHorizontal":12,"alignSelf":"flex-end","justifyContent":"center"}');
