@@ -3,6 +3,7 @@
 import io
 import os
 from pathlib import Path
+import shutil
 import struct
 import zipfile
 from variant import require, chunks
@@ -104,7 +105,11 @@ def compile_icons(run, aapt, option, work):
     ids.write_text(IDS, encoding="utf-8")
     compiled = work / "icons.zip"
     linked = work / "resources.apk"
-    run(aapt, "compile", "--dir", ROOT, "--no-crunch", "-o", compiled)
+    # Windows aapt2 cannot open some non-ASCII checkout paths.
+    resources = ROOT
+    if os.name == "nt" and not str(ROOT).isascii():
+        resources = shutil.copytree(ROOT, work / "icon-res")
+    run(aapt, "compile", "--dir", resources, "--no-crunch", "-o", compiled)
     run(aapt, "link", "-I", framework, "--manifest", manifest, "--no-auto-version",
         "--no-version-vectors", "--stable-ids", ids, "-o", linked, compiled)
     with zipfile.ZipFile(linked) as apk:

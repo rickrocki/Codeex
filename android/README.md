@@ -14,12 +14,18 @@
 python -m pip install -r android/packaging/requirements.txt
 $base = Join-Path $env:LOCALAPPDATA 'Codeex\base\AI-HUB-0.5.183-603.apk'
 $out = Join-Path $HOME 'Documents\Codeex-Release'
-$next = 617
-$apk = Join-Path $out "Codeex-v1.5.apk"
+$next = 618
+$apk = Join-Path $out "Codeex-v1.6.apk"
 python -B android/build_codeex.py --base $base --build $next --output $apk --fetch-tools
 ```
 
-`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 617 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 618 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+
+## 连接多台 Codex 电脑
+
+安卓 v1.6 可在「设置 → 设备管理 → ＋」逐台扫码。点电脑名旁的铅笔可以设置本机显示名称。配对多台 Codex 后，点选中的「Codex ▾」切换侧栏里的电脑。
+
+`src/computers.js` 按配对设备 ID 筛选列表，保留所有设备连接。原始主机名用于识别离线设备，手机备注只用于显示。未手动选择时优先跟随当前设备。
 
 ## 在手机上创建 Codex 工作区
 
@@ -62,7 +68,7 @@ Codex 回复后，空输入框可以显示下一句建议。按一次空格或�
 - `packaging/` 维护 Android 变体资源、用户提供的图标和签名校验。签名私钥、DPAPI 文件、原包、完整客户端字节码与正式安装包禁止进入版本库。
 
 ```powershell
-node --test test/codex-android.test.cjs
+node --test test/codex-android.test.cjs test/codex-computers.test.cjs
 $env:CODEEX_TEST_APK = $base
 python -B android/packaging/test_packaging.py -v
 ```
