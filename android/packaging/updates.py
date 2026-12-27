@@ -71,7 +71,31 @@ def manifest(data):
     return bytes(out)
 
 
-def compile_dex(run, java_tool, android_jar, aapt, work):
+def monitor_classpath(roots, work):
+    """Use the host SDK's dexlib2, without adding libraries to the app."""
+    for sdk in dict.fromkeys(roots):
+        for folder in sorted((sdk / "cmdline-tools").glob("*/lib/external/com"), reverse=True):
+            dex = sorted((folder / "android/tools/smali/smali-dexlib2").glob("*/*.jar"))
+            guava = sorted((folder / "google/guava/guava").glob("*/*.jar"))
+            if dex and guava:
+                return os.pathsep.join(map(str, [work, *dex, *guava]))
+    raise ValueError("Install Android SDK cmdline-tools;latest (smali-dexlib2 and guava)")
+
+
+def link_monitor(run, java_tool, roots, work, primary):
+    cp = monitor_classpath(roots, work)
+    source = Path(__file__).with_name("LinkQuestionIsland.java")
+    run(java_tool("javac"), "-encoding", "UTF-8", "-cp", cp, "-d", work, source)
+    src = work / "original.dex"
+    src.write_bytes(primary)
+    run(java_tool("java"), "-cp", cp, "LinkQuestionIsland", src, work / "primary.dex", work / "monitor.dex")
+    result = (work / "primary.dex").read_bytes()
+    require(int.from_bytes(result[96:100], "little") + 1 == int.from_bytes(primary[96:100], "little"),
+            "Exactly one monitor class must move into the component DEX")
+    return result
+
+
+def compile_dex(run, java_tool, android_jar, aapt, work, primary):
     roots = [Path(os.environ[key]) for key in ("ANDROID_SDK_ROOT","ANDROID_HOME") if os.environ.get(key)]
     if aapt.parent.parent.name == "build-tools":
         roots.append(aapt.parent.parent.parent)
@@ -84,14 +108,24 @@ def compile_dex(run, java_tool, android_jar, aapt, work):
     require(d8, "Install Android SDK Build Tools 37.0.0 including lib/d8.jar")
     classes = work / "updates"
     classes.mkdir()
-    sources = sorted(FOLDER.glob("*.java")) + sorted((FOLDER.parent / "transfer").glob("*.java"))
+    primary = link_monitor(run, java_tool, [*roots, platform.resolve().parents[2]], work, primary)
+    # Compile the monitor ABI separately. Only its real implementation from
+    # the application DEX goes into D8, never the compile-time stub.
+    stubs = work / "stubs"
+    stubs.mkdir()
+    run(java_tool("javac"), "--release", "8", "-classpath", platform, "-d", stubs,
+        Path(__file__).with_name("stubs") / "TaskKeepAliveService.java")
+    sources = sorted(file for name in ("updates", "transfer", "live")
+                     for file in (FOLDER.parent / name).glob("*.java"))
     require(sources, "Missing Codeex update sources")
-    run(java_tool("javac"), "-g:none", "-encoding", "UTF-8", "--release", "8", "-classpath", platform,
+    run(java_tool("javac"), "-g:none", "-encoding", "UTF-8", "--release", "8",
+        "-classpath", os.pathsep.join(map(str, [platform, stubs])),
         "-d", classes, *sources)
     run(java_tool("java"), "-cp", d8, "com.android.tools.r8.D8", "--release", "--min-api", "24", "--lib", platform,
-        "--output", work, *sorted(classes.rglob("*.class")))
+        "--output", work, work / "monitor.dex", *sorted(classes.rglob("*.class")))
     code = (work / "classes.dex").read_bytes()
     require(code.startswith(b"dex\n") and all(c in code for c in (
-        b"UpdatesActivity;", b"UpdateJob;", b"UpdateProvider;", b"TransferActivity;", b"TransferProvider;")),
+        b"UpdatesActivity;", b"UpdateJob;", b"UpdateProvider;", b"TransferActivity;", b"TransferProvider;",
+        b"QuestionIsland;", b"buildForegroundNotification", b"setShortCriticalText")),
         "Required Android components missing")
-    return code
+    return primary, code

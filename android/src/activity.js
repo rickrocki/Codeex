@@ -132,6 +132,9 @@ function codeexActivityScope(env, child) {
           Promise.resolve().then(function codeexRequestActivity() {
             const req = {};
             req.method = 'GET';
+            // /session/head normally counts as a user action. These automatic
+            // reads should retry without publishing a device-wide route banner.
+            req.priority = 'sync';
             req.headers = api.headers(false);
             req.signal = signal;
             const q = '/api/mobile/v1/session/head?activity=1&sessionId=' + encodeURIComponent(session) +
@@ -228,4 +231,16 @@ function codeexProgressTime(api, session, last) {
   const shared = globalThis[Symbol.for('app.codeex.activity')];
   const seen = shared && shared[3].get(api);
   return seen && seen[0] === session ? Math.max(last || 0, seen[1]) : last;
+}
+
+// A device stream may be trying another address while the current Codex turn
+// is still reporting progress. Allow one 3.2 s long poll plus its 0.7 s delay
+// and a little network jitter. Leave the original stall and error UI alone.
+function codeexRunningSwitch(api, session, label) {
+  if (!label) return label;
+  const shared = globalThis[Symbol.for('app.codeex.activity')];
+  const seen = shared && shared[3].get(api);
+  if (!seen || seen[0] !== session) return label;
+  const age = Date.now() - seen[1];
+  return age >= 0 && age < 6000 ? null : label;
 }

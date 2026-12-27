@@ -22,23 +22,42 @@ test('only a visible prediction in an empty Codex composer consumes Space and re
   const changes = [];
   const chat = [api, id, null, value => { chat[2] = value; }];
   const owner = { current: null }, revisions = [0, 0];
+  let focusDeps;
   let index = 0;
   const react = {
     createContext: () => ({}), useContext: () => chat, useRef: () => index === 0 ? guard : owner,
-    useState: () => { const i = index++; return [revisions[i], n => { revisions[i] = n; }]; },
-    useLayoutEffect: fn => fn(), useEffect: fn => fn(),
-    createElement: (type, props, child) => ({ type, props, child }),
+    useState: () => {
+      const i = index++;
+      return [revisions[i], n => { revisions[i] = typeof n === 'function' ? n(revisions[i]) : n; }];
+    },
+    useLayoutEffect: fn => fn(),
+    useEffect(fn, deps) {
+      if (focusDeps && deps.every((v, i) => v === focusDeps[i])) return;
+      focusDeps = deps;
+      fn();
+    },
+    createElement: (type, props, child, sibling) => ({ type, props, child, sibling }),
   };
+  const native = { View: 'view', Text: 'text', Pressable: 'pressable' };
   const change = text => changes.push(text);
-  function render(input = '', active = id, running = false) {
+  function render(input = '', active = id, running = false, longText = null, commandChip = null) {
     index = 0;
-    return mod.codeexComposerPrediction(react, {}, [active, input, change, null, '输入消息', {},
-      false, running, false, [], [], 7, 2]);
+    return mod.codeexComposerPrediction(react, native, [active, input, change, null, '输入消息', { placeholder: '#888' },
+      false, running, false, [], [], 7, 2, longText, commandChip]);
   }
-  assert.equal(render()[0], change);
+  const idle = render();
+  assert.equal(idle[0], change);
+  assert.equal(idle[1], null);
+  assert.equal(idle[5]('editor').child.child, '输入消息');
+  assert.equal(idle[5]('editor').child.props.accessible, true);
   chat[2] = [api, id, '继续检查'];
   assert.equal(render('已有文字')[0], change);
   assert.equal(render('', id, true)[0], change);
+  for (const protectedDraft of [render('', id, false, {}), render('', id, false, null, {})]) {
+    assert.equal(protectedDraft[0], change);
+    assert.equal(protectedDraft[2], '输入消息');
+    assert.equal(protectedDraft[5]('editor').child, null);
+  }
   assert.equal(render('', 'codex-two')[0], change);
   assert.equal(render('', 'dsh')[0], change);
   const old = render();
@@ -48,7 +67,10 @@ test('only a visible prediction in an empty Codex composer consumes Space and re
   assert.deepEqual(changes, []);
   chat[2] = [api, id, '继续检查'];
   const ready = render();
-  assert.equal(ready[2], '继续检查');
+  assert.equal(ready[2], '');
+  assert.equal(ready[5]('editor').child.child, '继续检查');
+  idle[5]('editor').sibling.sibling.props.onPress();
+  assert.equal(render()[4], ready[4]);
   ready[0](' ');
   ready[1].props.onPress();
   const filled = render('继续检查');
@@ -59,6 +81,33 @@ test('only a visible prediction in an empty Codex composer consumes Space and re
   chat[2] = [api, id, '下一步'];
   render()[0]('中文 ');
   assert.equal(changes.at(-1), '中文 ');
+  const full = '请帮我整理一份详细的周末出行计划。\n第二行包括住宿、交通和餐厅建议。' + '补充说明'.repeat(32);
+  chat[2] = [api, id, full];
+  const long = render();
+  const editor = {};
+  const layout = long[5](editor);
+  assert.equal(layout.sibling.child, editor);
+  assert.equal(layout.child.type, 'text');
+  assert.equal(layout.child.child, full);
+  assert.equal(layout.child.props.style.height, undefined);
+  assert.equal(layout.child.props.numberOfLines, 3);
+  assert.equal(layout.child.props.ellipsizeMode, 'tail');
+  assert.equal(layout.child.props.style.color, '#888');
+  assert.equal(layout.child.props.pointerEvents, 'none');
+  const previousCount = changes.length;
+  layout.sibling.sibling.props.onPress();
+  assert.equal(changes.length, previousCount);
+  assert.ok(render()[4] > long[4]);
+  long[1].props.onPress();
+  assert.equal(changes.at(-1), full);
+  const editing = render(full);
+  assert.equal(editing[2], '输入消息');
+  assert.equal(editing[5](editor).sibling.child, editor);
+  assert.equal(editing[5](editor).child, null);
+  const focusAfterAcceptance = render(full)[4];
+  layout.sibling.sibling.props.onPress();
+  assert.equal(render(full)[4], focusAfterAcceptance);
+  assert.equal(render('', 'dsh')[5](editor), editor);
 });
 
 test('a healthy Codex chat survives any background duration, and stale or failed checks recover once', () => {
@@ -294,14 +343,20 @@ test('multi-question drafts retain only individually confirmed skips on replay',
   assert.deepEqual(sent, [[{ ...skipped, skipConfirmed: true }, typed]]);
 });
 
-test('operation lines and heartbeat stay on the same device, conversation and message', async () => {
-  const mod = { AbortController, setTimeout, clearTimeout };
+test('progress retries silently and keeps heartbeats on the same device and conversation', async () => {
+  const timers = new Map();
+  let now = 10000;
+  const mod = { AbortController, Date: { now: () => now },
+    setTimeout(fn, delay) { timers.set(fn, delay); return fn; },
+    clearTimeout(fn) { timers.delete(fn); },
+  };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/activity.js'), 'utf8'), mod);
   const { codeexActivityScope: scope, codeexAfterMessage: after, codeexProgressTime: clock } = mod;
   const sessionId = 'codex-one';
   const bubble = Object.freeze({ text: 'answer' });
   assert.equal(scope([null, null, null, 'dsh'], bubble), bubble);
-  let state, value, request;
+  let state, value;
+  const requests = [];
   const hooks = [];
   const react = {
     createContext: () => ({ Provider: 'provider' }), Fragment: 'group',
@@ -313,8 +368,8 @@ test('operation lines and heartbeat stay on the same device, conversation and me
   const api = {
     headers: () => ({}), base: q => q, unwrap: r => r,
     request: async (path, req) => {
-      request = req;
-      assert.match(path, /session\/head\?activity=1&sessionId=codex-one/);
+      requests.push({ path, req });
+      if (requests.length === 1) throw new Error('temporary network error');
       return { version: 12, running: true, live: '正在思考', seq: 7,
         items: [{ seq: 7, id: 'codex-turn-7', text: '运行了命令', live: '正在思考' }] };
     },
@@ -324,8 +379,29 @@ test('operation lines and heartbeat stay on the same device, conversation and me
   screen.type(screen.props);
   const stop = hooks.find(fn => fn.name === 'codeexActivityWatch')();
   await new Promise(resolve => setImmediate(resolve));
+  assert.equal(clock(api, sessionId, 5), 5);
+  const label = { attempt: 2, total: 3 };
+  assert.equal(mod.codeexRunningSwitch(api, sessionId, label), label);
+  const [[retry, delay]] = timers;
+  assert.equal(delay, 3000);
+  timers.delete(retry);
+  retry();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(requests.length, 2);
+  for (const { path, req } of requests) {
+    assert.match(path, /session\/head\?activity=1&sessionId=codex-one/);
+    assert.equal(req.method, 'GET');
+    assert.equal(req.priority, 'sync');
+  }
+  assert.deepEqual([...timers.values()], [700]);
+  assert.equal(mod.codeexRunningSwitch(api, sessionId, label), null);
+  assert.equal(mod.codeexRunningSwitch({}, sessionId, label), label);
+  assert.equal(mod.codeexRunningSwitch(api, 'codex-two', label), label);
+  now += 6000;
+  assert.equal(mod.codeexRunningSwitch(api, sessionId, label), label);
   stop();
-  assert.equal(request.signal.aborted, true);
+  assert.equal(timers.size, 0);
+  assert.ok(requests.every(({ req }) => req.signal.aborted));
   assert.ok(clock(api, sessionId, 5) > 5);
   assert.equal(clock({}, sessionId, 5), 5);
   assert.equal(clock(api, 'codex-two', 5), 5);

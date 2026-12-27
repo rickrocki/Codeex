@@ -243,11 +243,11 @@ def build(opts):
         aligned = work / "aligned.apk"
         signed = work / "Codeex.apk"
         icon_files = icons.compile_icons(run, aapt, opts.android_jar, work)
+        primary = album_dex(base, aapt, work) if opts.build > v.V1_BUILD else None
         update_dex = None
         if getattr(opts, "codeex_updates", False):
             import updates
-            update_dex = updates.compile_dex(run, java_tool, opts.android_jar, aapt, work)
-        primary = album_dex(base, aapt, work) if opts.build > v.V1_BUILD else None
+            primary, update_dex = updates.compile_dex(run, java_tool, opts.android_jar, aapt, work, primary)
         hashes = v.make_variant(base, data, unsigned, opts.build, icon_files, update_dex, primary)
         run(align, "-P", "16", "4", unsigned, aligned)
         result = aligned
