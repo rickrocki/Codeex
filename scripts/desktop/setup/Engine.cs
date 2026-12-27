@@ -27,7 +27,7 @@ namespace Codeex {
   internal class Engine {
     const string CliKey="CODEX_CLI_PATH";
     const string Tool=@"scripts\desktop\setup\integrate.cjs ";
-    const string Format="Codeex-Windows-v1.8";
+    const string Format="Codeex-Windows-v1.10";
     readonly string home, startup, menu, receipt, original;
     readonly Action<string> progress;
     readonly Func<string> getCli;

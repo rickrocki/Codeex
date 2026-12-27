@@ -3,6 +3,7 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Build,[Parameter(Mandatory)][string]$Sandbox,[string[]]$PreviousSetup=@())
 $ErrorActionPreference='Stop'
+if (![Environment]::Is64BitProcess) { throw 'Run this test with 64-bit Windows PowerShell.' }
 $Sandbox=[IO.Path]::GetFullPath($Sandbox)
 $Build=[IO.Path]::GetFullPath($Build)
 if(!(($Sandbox+'\').StartsWith([IO.Path]::GetTempPath(),[StringComparison]::OrdinalIgnoreCase)) -or (Test-Path -LiteralPath $Sandbox)){throw 'Use a fresh sandbox under TEMP.'}
@@ -14,7 +15,7 @@ $env:GIT_TERMINAL_PROMPT='0'
 $env:CODEX_CLI_PATH=$null
 [void][IO.Directory]::CreateDirectory($env:CODEX_HOME)
 $before=[Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')
-$setup="$Build\Codeex-Windows-v1.8-x64.exe"
+$setup="$Build\Codeex-Windows-v1.10-x64.exe"
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Drawing
 $assembly=[Reflection.Assembly]::LoadFile($setup)
 $mode=[Reflection.BindingFlags]'Instance,NonPublic,Public'
@@ -40,6 +41,75 @@ $stream=[IO.File]::Open("$Sandbox\installer.png",'CreateNew')
 try{$png.Save($stream)}finally{$stream.Close()}
 $window.Close()
 'WPF setup rendered'
+# Verify the delivered updater without consuming any GitHub quota.
+Add-Type -TypeDefinition @"
+using System;
+using System.IO;
+using System.Net;
+using System.Reflection;
+public static class CheckCodeexRoutes {
+    sealed class ProgressRecorder : IProgress<int> {
+        public int last = -1;
+        public void Report(int n) {
+            if (n<=last || n>100) throw new Exception("Invalid progress");
+            last = n;
+        }
+    }
+    public static void Verify(string path) {
+        Type updater = Assembly.LoadFile(path).GetType("Codeex.WindowsUpdate", true);
+        BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Static;
+        MethodInfo describe = updater.GetMethod("Describe", flags);
+        MethodInfo fetch = updater.GetMethod("FetchWithFallback", flags);
+        MethodInfo copy = updater.GetMethod("CopyDownload", flags);
+        var record = new ProgressRecorder();
+        using (var input = new MemoryStream(new byte[131072]))
+        using (var destination = new MemoryStream()) {
+            copy.Invoke(null,new object[]{input,destination,input.Length,record});
+            if (record.last!=100 || destination.Length!=input.Length) throw new Exception("Incomplete download");
+            input.Position=0;
+            try { copy.Invoke(null,new object[]{input,destination,input.Length,null}); throw new Exception("Limit ignored"); }
+            catch (TargetInvocationException ex) { if (!(ex.InnerException is InvalidDataException)) throw; }
+        }
+        var headers = new WebHeaderCollection();
+        headers["X-RateLimit-Remaining"] = "0";
+        headers["X-RateLimit-Reset"] = DateTimeOffset.UtcNow.AddMinutes(15).ToUnixTimeSeconds().ToString();
+        Func<WebExceptionStatus,int,Exception> error = (status,code) =>
+            (Exception)describe.Invoke(null,new object[]{status,code,headers});
+        var limited = error(WebExceptionStatus.ProtocolError,403);
+        var fields = BindingFlags.NonPublic | BindingFlags.Instance;
+        Func<Exception,bool> canRetry = ex => (bool)ex.GetType().GetField("MayRetryDirect",fields).GetValue(ex);
+        if (!canRetry(limited) || limited.GetType().GetField("RetryAt",fields).GetValue(limited)==null)
+            throw new Exception("Missing rate reset");
+        headers.Clear();
+        if (canRetry(error(WebExceptionStatus.ProtocolError,403)) ||
+            canRetry(error(WebExceptionStatus.TrustFailure,0)) ||
+            !canRetry(error(WebExceptionStatus.Timeout,0)) ||
+            !canRetry(error(WebExceptionStatus.ProtocolError,429))) throw new Exception("Wrong retry policy");
+        using (var target = new MemoryStream()) {
+            int calls = 0;
+            Action<bool> route = direct => {
+                calls++;
+                if (!direct) {
+                    target.WriteByte(1);
+                    throw limited;
+                }
+                if (target.Position!=0 || target.Length!=0) throw new Exception("Stale proxy bytes");
+                target.WriteByte(2);
+            };
+            fetch.Invoke(null, new object[]{target,route});
+            if (calls!=2 || target.Length!=1 || target.ToArray()[0]!=2) throw new Exception("Invalid fallback");
+            calls = 0;
+            Action<bool> fail = direct => { calls++; throw limited; };
+            try { fetch.Invoke(null,new object[]{target,fail}); throw new Exception("Expected quota failure"); }
+            catch (TargetInvocationException ex) {
+                if (calls!=2 || ex.InnerException!=limited) throw;
+            }
+        }
+    }
+}
+"@
+[CheckCodeexRoutes]::Verify((Join-Path $Build 'payload\Codeex.exe'))
+'Windows updater rate limit, direct fallback and error checks passed'
 if(!(Invoke-CodeexTestStep get_HasDesktop)){throw 'Test requires the official Windows Codex app.'}
 $cli=& node.exe -p "require('./lib/mobile/codex/client').executable()"
 if($LASTEXITCODE){throw 'Missing CLI.'}
@@ -90,7 +160,7 @@ foreach ($previous in $PreviousSetup) {
   if (!(Invoke-CodeexTestStep get_CanUpdate)) {throw 'Upgrade not offered.'}
   Invoke-CodeexTestStep Update
   $after=Get-Content -LiteralPath "$homeRoot\installed.json" -Raw -Encoding UTF8|ConvertFrom-Json
-  if ($after.package -ne 'Codeex-Windows-v1.8' -or $after.service -ne $record.service -or
+  if ($after.package -ne 'Codeex-Windows-v1.10' -or $after.service -ne $record.service -or
       !$after.steering -or $override -ne $env:CODEX_CLI_PATH -or !(Test-Path -LiteralPath $override) -or
       $identity -ne (Get-FileHash -LiteralPath "$homeRoot\data\relay.json").Hash -or
       (Get-FileHash -LiteralPath $oldProgram).Hash -ne $after.sha256 -or

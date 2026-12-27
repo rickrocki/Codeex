@@ -1,0 +1,24 @@
+name: Codeex regression tests
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  mobile:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.18.0
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm exec --yes --package=pnpm@11.0.0 -- pnpm install --frozen-lockfile --ignore-scripts
+      - name: Test desktop sync, Android transfers and relay heartbeats
+        run: node --test --test-concurrency=2 test/codex-*.test.cjs test/transfer*.test.cjs test/relay-tunnel-heartbeat.test.cjs test/send-*.test.cjs

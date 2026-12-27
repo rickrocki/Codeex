@@ -14,18 +14,24 @@
 python -m pip install -r android/packaging/requirements.txt
 $base = Join-Path $env:LOCALAPPDATA 'Codeex\base\AI-HUB-0.5.183-603.apk'
 $out = Join-Path $HOME 'Documents\Codeex-Release'
-$next = 618
-$apk = Join-Path $out "Codeex-v1.6.apk"
+$next = 619
+$apk = Join-Path $out "Codeex-v1.7.apk"
 python -B android/build_codeex.py --base $base --build $next --output $apk --fetch-tools
 ```
 
-`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 618 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 619 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
 
 ## 连接多台 Codex 电脑
 
 安卓 v1.6 可在「设置 → 设备管理 → ＋」逐台扫码。点电脑名旁的铅笔可以设置本机显示名称。配对多台 Codex 后，点选中的「Codex ▾」切换侧栏里的电脑。
 
 `src/computers.js` 按配对设备 ID 筛选列表，保留所有设备连接。原始主机名用于识别离线设备，手机备注只用于显示。未手动选择时优先跟随当前设备。
+
+## 把文件发给指定电脑
+
+1. 用安卓 v1.7 打开右侧「互传」。配对多台电脑时，选中目标，核对「发送到」后面的名称。重名设备可在「设置 → 设备管理」添加备注。
+2. 点发送按钮，选一个不超过 128 MB 的文件。传输超过一秒后可查看平均速度。短暂断网时，当前分块最多自动重试两次，点「取消传输」可停止。
+3. 在电脑「互传」里保存文件。手机如提示送达状态待确认，先刷新「已发到电脑」列表以免重复发送。
 
 ## 在手机上创建 Codex 工作区
 

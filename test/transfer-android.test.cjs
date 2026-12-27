@@ -103,6 +103,63 @@ test('Android uploads and receives a Unicode file across chunk boundaries, inclu
   assert.deepEqual(Buffer.concat(downloaded), bytes);
 });
 
+test('lost chunk and finish replies retry only the same id and offset, then verify the published file', async () => {
+  const { codeexTransferTask: run } = client({ setTimeout: setImmediate, clearTimeout: clearImmediate });
+  const data = Buffer.from('abc');
+  const item = { id: 'remote', direction: 'toDesktop', name: 'ok.txt', size: data.length, sha256: digest(data) };
+  let reads = 0, writes = 0;
+  const api = paired(body => {
+    if (body.op === 'begin') return { ok: true, id: item.id, chunkSize: 262144 };
+    if (body.op === 'write' && writes++) return { ok: true, offset: item.size };
+    if (body.op === 'list') return { ok: true, items: [item] };
+    throw new Error('Network request failed');
+  });
+  const files = { pick: async () => ({ ...item, id: 'local' }), close: async () => {},
+    read: async () => { reads++; return data.toString('base64'); } };
+  const receipt = await run(api, files, { op: 'send' }, () => {}).promise;
+  assert.equal(receipt.item.id, item.id);
+  assert.equal(reads, 1);
+  assert.deepEqual(api.calls.map(x => x.op), ['begin', 'write', 'write', 'finish', 'finish', 'finish', 'list']);
+  assert.deepEqual(api.calls[1], api.calls[2]);
+});
+
+test('downloads retry transient errors, stop on permission denial and cancel during backoff', async () => {
+  const item = { id: 'd', direction: 'toPhone', name: 'photo', sha256: digest('x'), size: 1 };
+  for (const mode of ['network', 'permission', 'cancel']) {
+    const files = { create: async () => 'local', close: async () => {}, finish: async () => {}, write: async () => {} };
+    const api = paired(body => {
+      if (mode === 'permission') return { ok: false, error: { code: 'transfer-permission' } };
+      if (api.calls.length === 1) throw { status: 503 };
+      return body.op === 'saved' ? { ok: true } : { ok: true, offset: 1, data: 'eA==' };
+    });
+    const task = client({ setTimeout, clearTimeout }).codeexTransferTask(api, files, { op: 'save', item }, () => {});
+    if (mode === 'network') {
+      await task.promise;
+      assert.deepEqual(api.calls.map(c => c.op), ['read', 'read', 'saved']);
+      assert.deepEqual(api.calls[0], api.calls[1]);
+    } else {
+      const rejected = assert.rejects(task.promise, { code: mode === 'cancel' ? 'cancelled' : 'transfer-permission' });
+      if (mode === 'cancel') { await tick(); task.cancel(); }
+      await rejected;
+      assert.equal(api.calls.length, 1);
+    }
+  }
+});
+
+test('an unverifiable finish never resends or removes an upload, even if another file has the same name', async () => {
+  const item = { name: 'report.pdf', size: 0, sha256: digest(''), direction: 'toDesktop' };
+  const api = paired(body => {
+    if (body.op === 'begin') return { ok: true, id: 'expected', chunkSize: 262144 };
+    if (body.op === 'list') return { ok: true, items: [{ ...item, id: 'different' }] };
+    throw { code: 'timeout' };
+  });
+  const files = { pick: async () => ({ ...item, id: 'local' }), close: async () => {} };
+  const task = client({ setTimeout: setImmediate, clearTimeout: clearImmediate })
+    .codeexTransferTask(api, files, { op: 'send' }, () => {});
+  await assert.rejects(task.promise, { code: 'transfer-unconfirmed' });
+  assert.deepEqual(api.calls.map(c => c.op), ['begin', 'finish', 'finish', 'finish', 'list']);
+});
+
 test('Android releases the local snapshot and removes partial uploads on interruption or invalid offset', async () => {
   for (const cancel of [false, true]) {
     const { codeexTransferTask: run } = client();
@@ -243,7 +300,7 @@ test('edge swipe opens only the paired Codex targets, locks the active transfer 
     cancelled = () => reject({ code: 'cancelled' });
   });
   files.cancel = async () => cancelled();
-  const send = button('选择文件发到电脑');
+  const send = button('发送到 Work');
   assert.equal(send.disabled, false);
   send.onPress();
   send.onPress();
@@ -275,4 +332,23 @@ test('drawer requires a paired Codex API and never exposes remote error details'
   assert.match(JSON.stringify(render()), /完整读写权限/);
   assert.doesNotMatch(JSON.stringify(render()), /private/);
   assert.equal(button('选择文件发到电脑').disabled, true);
+});
+
+test('transfer shows nicknames, disambiguates identical computers and keeps its target when reordered', async () => {
+  const { button, render, layout } = drawer();
+  const a = { deviceId: 'a', name: 'Codex · PC', remark: '家里' };
+  const b = { deviceId: 'b', name: 'Codex · PC', remark: '办公室' };
+  layout.deviceGroups = [a, b];
+  layout.deviceApis = new Map([['a', paired(() => ({ ok:true }))], ['b', paired(() => ({ ok:true }))]]);
+  button('文件互传').onPress();
+  render(); await tick();
+  button('办公室').onPress();
+  layout.deviceGroups = [b, a];
+  render(); await tick();
+  assert.equal(button('发送到 办公室').disabled, false);
+  a.remark = b.remark = '';
+  assert.ok(button('Codex · PC · 电脑 1'));
+  assert.ok(button('Codex · PC · 电脑 2'));
+  button('关闭').onPress();
+  render();
 });

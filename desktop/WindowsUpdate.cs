@@ -58,7 +58,79 @@ namespace Codeex {
       if (best == null) throw new InvalidDataException();
       return best;
     }
-    static void Fetch(string url, Stream target, long limit, bool asset) {
+    internal sealed class NetworkError : IOException {
+      internal readonly DateTime? RetryAt;
+      internal readonly bool MayRetryDirect;
+      internal NetworkError(string message, bool retry, DateTime? retryAt=null) : base(message) {
+        RetryAt=retryAt;
+        MayRetryDirect=retry;
+      }
+    }
+
+    internal static NetworkError Describe(WebExceptionStatus status, int code, WebHeaderCollection headers) {
+      bool limited=code==429 || (code==403 && (headers["X-RateLimit-Remaining"]=="0" || headers["Retry-After"]!=null));
+      if (limited) {
+        DateTime? next=null;
+        long reset;
+        int seconds;
+        if (Int32.TryParse(headers["Retry-After"],out seconds) && seconds>0 && seconds<=86400)
+          next=DateTime.UtcNow.AddSeconds(seconds);
+        else if (Int64.TryParse(headers["X-RateLimit-Reset"],out reset) && reset>0 && reset<=253402300799L)
+          next=DateTimeOffset.FromUnixTimeSeconds(reset).UtcDateTime;
+        var when=next.HasValue && next.Value>DateTime.UtcNow
+          ? "，请在 "+next.Value.ToLocalTime().ToString("HH:mm:ss")+" 后重试。" : "，请稍后重试。";
+        return new NetworkError("GitHub 当前出口的请求次数已达上限"+when,true,next);
+      }
+      if (code>0)
+        return new NetworkError("GitHub 请求失败（HTTP "+code+"）。",code==407 || code==408 || code>=500);
+      switch (status) {
+        case WebExceptionStatus.Timeout:
+          return new NetworkError("连接 GitHub 超时。",true);
+        case WebExceptionStatus.NameResolutionFailure:
+        case WebExceptionStatus.ProxyNameResolutionFailure:
+          return new NetworkError("无法解析 GitHub 或代理的地址。",true);
+        case WebExceptionStatus.TrustFailure:
+        case WebExceptionStatus.SecureChannelFailure:
+          return new NetworkError("无法验证 GitHub 的安全连接。",false);
+        default:
+          return new NetworkError("无法连接 GitHub，请检查网络或代理。",true);
+      }
+    }
+
+    // Use Windows' configured route first. A shared proxy may exhaust its
+    // anonymous API quota while this machine's own connection is still usable.
+    internal static void FetchWithFallback(Stream target, Action<bool> fetch) {
+      try { fetch(false); }
+      catch (NetworkError first) {
+        if (!first.MayRetryDirect) throw;
+        target.SetLength(0);
+        target.Position=0;
+        try { fetch(true); }
+        catch (NetworkError last) {
+          if (last.RetryAt.HasValue) throw;
+          throw new NetworkError("代理和直连均未成功。"+last.Message,false,first.RetryAt);
+        }
+      }
+    }
+
+    static void Fetch(string url, Stream target, long limit, bool asset, IProgress<int> progress=null) {
+      FetchWithFallback(target, direct => FetchOnce(url,target,limit,asset,direct,progress));
+    }
+
+    internal static void CopyDownload(Stream stream, Stream target, long limit, IProgress<int> progress) {
+      var bytes=new byte[65536];
+      int n, last=-1;
+      while ((n=stream.Read(bytes,0,bytes.Length))>0) {
+        if (target.Length+n>limit) throw new InvalidDataException();
+        target.Write(bytes,0,n);
+        if (progress==null) continue;
+        int percent=(int)(100*target.Length/limit);
+        if (percent!=last) progress.Report(percent);
+        last=percent;
+      }
+    }
+
+    static void FetchOnce(string url, Stream target, long limit, bool asset, bool direct, IProgress<int> progress) {
       var uri = new Uri(url);
       for (int hop=0;hop<4;hop++) {
         if (uri.Scheme != "https" || !uri.IsDefaultPort || uri.UserInfo.Length != 0 ||
@@ -66,6 +138,7 @@ namespace Codeex {
               asset && (uri.Host=="release-assets.githubusercontent.com" || uri.Host=="objects.githubusercontent.com")))
           throw new InvalidDataException();
         var req = (HttpWebRequest)WebRequest.Create(uri);
+        if (direct) req.Proxy=null; // Request-local only, including permitted asset redirects.
         req.AllowAutoRedirect=false;
         if (asset && hop==0) req.Accept="application/octet-stream";
         req.UserAgent="Codeex-Windows/" + Current.ToString(2);
@@ -73,20 +146,24 @@ namespace Codeex {
         req.ReadWriteTimeout=30000;
         req.UseDefaultCredentials=false;
         req.CachePolicy=new System.Net.Cache.RequestCachePolicy(System.Net.Cache.RequestCacheLevel.NoCacheNoStore);
-        using(var res=(HttpWebResponse)req.GetResponse()) {
-          if ((int)res.StatusCode>=300 && (int)res.StatusCode<400 && asset) {
-            uri=new Uri(uri,res.Headers["Location"]); continue;
-          }
-          if (res.StatusCode!=HttpStatusCode.OK || res.ContentLength>limit) throw new InvalidDataException();
-          using (var stream=res.GetResponseStream()) {
-            var bytes=new byte[65536];
-            int n;
-            while ((n=stream.Read(bytes,0,bytes.Length))>0) {
-              if (target.Length+n>limit) throw new InvalidDataException();
-              target.Write(bytes,0,n);
+        try {
+          using(var res=(HttpWebResponse)req.GetResponse()) {
+            if ((int)res.StatusCode>=300 && (int)res.StatusCode<400 && asset) {
+              uri=new Uri(uri,res.Headers["Location"]); continue;
             }
+            if (res.StatusCode!=HttpStatusCode.OK || res.ContentLength>limit) throw new InvalidDataException();
+            using (var stream=res.GetResponseStream()) CopyDownload(stream,target,limit,progress);
+            return;
           }
-          return;
+        } catch(WebException ex) {
+          NetworkError error;
+          using (var response=ex.Response as HttpWebResponse) {
+            error=Describe(ex.Status,response==null ? 0 : (int)response.StatusCode,
+              response==null ? null : response.Headers);
+          }
+          if (!direct && error.MayRetryDirect && req.Proxy!=null && !req.Proxy.IsBypassed(uri))
+            throw error;
+          throw new NetworkError(error.Message,false,error.RetryAt);
         }
       }
       throw new InvalidDataException();
@@ -112,7 +189,7 @@ namespace Codeex {
       Directory.CreateDirectory(Folder);
       if ((File.GetAttributes(Folder)&FileAttributes.ReparsePoint)!=0) throw new InvalidDataException();
     }
-    internal void Download() {
+    internal void Download(IProgress<int> progress) {
       if (Version<=Current) throw new InvalidDataException();
       Prepare();
       if (File.Exists(Filename)) {
@@ -126,10 +203,11 @@ namespace Codeex {
       try {
         using (var target=new FileStream(part,FileMode.CreateNew,FileAccess.Write,FileShare.None)) {
           try {
-            Fetch("https://api.github.com/repos/"+Repo+"/releases/assets/"+AssetId,target,Length,true);
-          } catch(WebException) {
+            Fetch("https://api.github.com/repos/"+Repo+"/releases/assets/"+AssetId,target,Length,true,progress);
+          } catch(NetworkError) {
             target.SetLength(0);
-            Fetch("https://github.com/"+Repo+"/releases/download/"+Tag+"/"+Name,target,Length,true);
+            target.Position=0;
+            Fetch("https://github.com/"+Repo+"/releases/download/"+Tag+"/"+Name,target,Length,true,progress);
           }
           target.Flush(true);
         }
@@ -148,6 +226,7 @@ namespace Codeex {
 
   internal sealed partial class App {
     WindowsUpdate pendingUpdate;
+    string announcedChecksum;
     bool checking, installing;
     DateTime nextCheck=DateTime.UtcNow.AddSeconds(20), nextApply;
     bool AutoUpdate { get { return Ui<CheckBox>("AutoUpdate").IsChecked==true; } }
@@ -194,19 +273,33 @@ namespace Codeex {
         if (quitting || (!manual && !AutoUpdate)) return;
         string version="v"+release.Version.ToString(2);
         if(release.Version<=WindowsUpdate.Current) {
-          status.Text="已是最新版本。GitHub 正式版为 "+version+"。";
+          status.Text=release.Version==WindowsUpdate.Current ? "已是最新版本。GitHub 正式版为 "+version+"。" :
+            "当前版本高于 GitHub 正式版 "+version+"，无需更新。";
           return;
         }
-        status.Text="发现 "+version+"，正在下载并校验…";
-        await Task.Run(()=>release.Download());
-        if (quitting) return;
+        string size=(release.Length/1048576.0).ToString("0.0")+" MB";
+        status.Text="发现 "+version+"（"+size+"），正在准备下载…";
+        var progress=new Progress<int>(percent=>{
+          if (!checking || quitting || (!manual && !AutoUpdate)) return;
+          status.Text=percent>=100 ? "正在校验 "+version+" 安装包…" :
+            "正在下载 "+version+" · "+percent+"%（共 "+size+"）";
+        });
+        await Task.Run(()=>release.Download(progress));
+        if (quitting || (!manual && !AutoUpdate)) return;
         pendingUpdate=release;
         nextApply=DateTime.UtcNow.AddMinutes(1);
         status.Text=version+" 已校验，请退出 Codex。"+(AutoUpdate ? "关闭这个窗口后会在空闲时自动安装。" : "");
         Btn("InstallUpdate").Visibility=Visibility.Visible;
-        if (tray!=null) tray.ShowBalloonTip(8000,"Codeex 更新已就绪",status.Text,System.Windows.Forms.ToolTipIcon.Info);
+        if (tray!=null && !window.IsVisible && announcedChecksum!=release.Checksum) {
+          tray.ShowBalloonTip(8000,"Codeex 更新已就绪",status.Text,System.Windows.Forms.ToolTipIcon.Info);
+          announcedChecksum=release.Checksum;
+        }
       } catch (InvalidDataException) { status.Text="未找到可验证的正式安装包，已保留当前版本。"; }
-        catch (WebException) { status.Text="暂时无法访问 GitHub，请稍后重试。"; nextCheck=DateTime.UtcNow.AddHours(1); }
+        catch (WindowsUpdate.NetworkError error) {
+          status.Text=error.Message;
+          nextCheck=error.RetryAt.HasValue && error.RetryAt.Value>DateTime.UtcNow
+            ? error.RetryAt.Value.AddSeconds(5) : DateTime.UtcNow.AddHours(1);
+        }
         catch { status.Text="更新未完成，请检查网络和可用空间。"; }
       finally { checking=false; Btn("CheckUpdate").IsEnabled=true; }
     }

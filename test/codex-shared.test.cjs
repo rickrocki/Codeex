@@ -58,7 +58,14 @@ async function fixture(t) {
   const server = http.createServer(async (req, res) => {
     if (!req.url.endsWith('/responses') || req.method !== 'POST') return res.writeHead(404).end();
     const data = [];
-    for await (const chunk of req) data.push(chunk);
+    try {
+      for await (const chunk of req) data.push(chunk);
+    } catch (error) {
+      // Steer/interrupt may cancel a model POST while its body is arriving.
+      // An incomplete request must neither count as input nor create a reply.
+      if (error.code === 'ECONNRESET' && req.destroyed && !req.complete) return;
+      throw error;
+    }
     requests.push(Buffer.concat(data).toString());
     const id = 'resp_' + requests.length;
     res.writeHead(200, { 'Content-Type': 'text/event-stream' });
@@ -136,7 +143,20 @@ test('Desktop with a caller-specific sandbox override stays on its own server', 
 });
 
 test('Phone project, first-message visibility and exact desktop prediction share the same thread', windows, async t => {
-  const { open, runtime, desktop, requests, send, finish } = await fixture(t);
+  const { open, runtime, desktop, home, requests, send, finish } = await fixture(t);
+  const { DatabaseSync } = require('node:sqlite');
+  const state = path.join(home, '.codex-global-state.sqlite');
+  const db = new DatabaseSync(state);
+  const owner = 'a'.repeat(64);
+  db.exec('CREATE TABLE settings(scope TEXT NOT NULL,key TEXT NOT NULL,value TEXT NOT NULL,' +
+    'PRIMARY KEY(scope,key)) WITHOUT ROWID; PRAGMA user_version=1');
+  db.prepare('INSERT INTO settings VALUES(?,?,?)').run('global', 'electron-renderer-content-owner', JSON.stringify(owner));
+  db.close();
+  function setting(key, scope = 'global') {
+    const view = new DatabaseSync(state, { readOnly: true });
+    try { return JSON.parse(view.prepare('SELECT value FROM settings WHERE scope=? AND key=?').get(scope, key)?.value ?? 'null'); }
+    finally { view.close(); }
+  }
   const pc = open(false);
   await pc.connect();
   assert.equal((await desktop.status(true)).shared, true, "standard Desktop flags should reuse the shared app-server");
@@ -150,13 +170,20 @@ test('Phone project, first-message visibility and exact desktop prediction share
   const project = projects[0];
   assert.equal(project.name, workspace.title);
   assert.equal(project.roots[0].path, workspace.path);
+  assert.equal(setting('local-projects')[project.id].name, workspace.title);
+  assert.deepEqual(setting('project-order'), [project.id]);
+  assert.deepEqual(setting('unified-sidebar-project-order-v1', 'electron-owner-atoms:' + owner),
+    ['codex:project:' + project.id]);
   const { sessionId } = await runtime.create(workspace.workspaceId);
   const threadId = sessionId.slice(6);
+  assert.equal(setting('thread-project-assignments'), null, 'Do not publish an empty draft');
   await send(sessionId, '检查工作区同步', 'phone');
   await until(() => titles.some(p => p.threadId === threadId && p.threadName === '检查工作区同步'), 'missing desktop title');
   const row = await until(async () => (await pc.call('thread/list', { useStateDbOnly: true, modelProviders: [] }))
     .data.find(r => r.id === threadId), 'mobile thread missing before first answer');
   assert.equal(row.projectId, project.id);
+  assert.deepEqual(setting('thread-project-assignments')[threadId], { projectKind: 'local', projectId: project.id });
+  assert.deepEqual(setting('sidebar-project-thread-orders')[project.id].threadIds, [threadId]);
   assert.equal(row.cwd, workspace.path);
   await until(() => finish.length, 'no phone request');
   const turn = runtime.active.get(threadId).turnId;
