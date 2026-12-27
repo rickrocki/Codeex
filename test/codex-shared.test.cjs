@@ -68,13 +68,13 @@ async function fixture(t) {
     event('response.created', { response: { id, status: 'in_progress', output: [] } });
     const thinking = { id: 'r_' + id, type: 'reasoning', summary: [] };
     event('response.output_item.added', { output_index: 0, item: thinking });
-    finish.push(() => {
+    finish.push((text = 'finished ' + id) => {
       if (res.destroyed || res.writableEnded) return;
       const item = { type: 'message', id: 'm_' + id, role: 'assistant', phase: 'final_answer',
-        content: [{ type: 'output_text', text: 'finished ' + id, annotations: [] }], status: 'completed' };
+        content: [{ type: 'output_text', text, annotations: [] }], status: 'completed' };
       event('response.output_item.done', { output_index: 0, item: thinking });
       event('response.output_item.added', { output_index: 1, item: { ...item, status: 'in_progress', content: [] } });
-      event('response.output_text.delta', { output_index: 1, content_index: 0, item_id: item.id, delta: 'finished ' + id });
+      event('response.output_text.delta', { output_index: 1, content_index: 0, item_id: item.id, delta: text });
       event('response.output_item.done', { output_index: 1, item });
       event('response.completed', { response: { id, status: 'completed', output: [thinking, item],
         usage: { input_tokens: 10, output_tokens: 4, total_tokens: 14 } } });
@@ -102,7 +102,8 @@ async function fixture(t) {
   };
   const ctx = {}, desktop = new Desktop(home);
   const phone = open(true);
-  const dispose = installCodex(ctx, { client: phone, desktop, independent: true, home, newCwd: cwd, settingsFile: null });
+  const dispose = installCodex(ctx, { client: phone, desktop, independent: true, home, newCwd: cwd,
+    workspaceRoot: path.join(root, 'workspaces'), settingsFile: null });
   t.after(async () => {
     const waiting = clients.map(c => c.child).filter(p => p && p.exitCode == null).map(p => once(p, 'exit'));
     dispose();
@@ -121,6 +122,49 @@ async function fixture(t) {
   };
   return { ctx, cwd, home, open, phone, desktop, runtime: runtimeOf(ctx), requests, send, finish };
 }
+
+test('Phone project, first-message visibility and exact desktop prediction share the same thread', windows, async t => {
+  const { open, runtime, desktop, requests, send, finish } = await fixture(t);
+  const pc = open(false);
+  await pc.connect();
+  const titles = [];
+  pc.on('notification', (method, p) => { if (method === 'thread/name/updated') titles.push(p); });
+  const { workspace, created } = await runtime.createWorkspace('手机项目 一');
+  assert.equal(created, true);
+  assert.equal((await runtime.createWorkspace('手机项目 一')).created, false);
+  const { data: projects } = await pc.call('project/list', {});
+  assert.equal(projects.length, 1);
+  const project = projects[0];
+  assert.equal(project.name, workspace.title);
+  assert.equal(project.roots[0].path, workspace.path);
+  const { sessionId } = await runtime.create(workspace.workspaceId);
+  const threadId = sessionId.slice(6);
+  await send(sessionId, '检查工作区同步', 'phone');
+  await until(() => titles.some(p => p.threadId === threadId && p.threadName === '检查工作区同步'), 'missing desktop title');
+  const row = await until(async () => (await pc.call('thread/list', { useStateDbOnly: true, modelProviders: [] }))
+    .data.find(r => r.id === threadId), 'mobile thread missing before first answer');
+  assert.equal(row.projectId, project.id);
+  assert.equal(row.cwd, workspace.path);
+  await until(() => finish.length, 'no phone request');
+  const turn = runtime.active.get(threadId).turnId;
+  finish[0]();
+  await until(() => !runtime.active.size, 'mobile turn did not finish');
+  await pc.call('thread/resume', { threadId, excludeTurns: true });
+  const sample = pc.call('thread/sample', { threadId, expectedTurnId: turn, prompt: 'fixture',
+    threadSource: 'composer_predictions', turnTrigger: 'composer_predictions', disableMcp: true });
+  await until(() => finish.length > 1, 'missing desktop sample');
+  const text = '下一步要做什么？';
+  finish[1](JSON.stringify({ suggestion: text, private: 'not on the phone' }));
+  assert.equal((await sample).sourceTurnId, turn);
+  assert.equal(await desktop.prediction(threadId, 'another-turn'), undefined);
+  await desktop.status(true);
+  const page = await runtime.activity(sessionId, new URLSearchParams('prediction=1&resume=1'), new AbortController().signal);
+  assert.equal(page.composer.text, text);
+  assert.equal(page.composer.seq, page.lastSeq);
+  assert.equal(page.pending, false);
+  assert.equal(JSON.stringify(page).includes('not on the phone'), false);
+  assert.equal(requests.length, 2);
+});
 
 test('Persistent selected from the read-only catalog reaches the shared Codex turn', windows, async t => {
   const { ctx, phone, runtime, requests, send } = await fixture(t);
@@ -254,6 +298,9 @@ test('Desktop first: a shared phone steers the live desktop turn and continues i
   const second = runtime.active.get(threadId).turnId;
   assert.notEqual(second, turn.id);
   assert.deepEqual(seen.at(-1), [second, 'continue from phone']);
+  // Wait until the loopback provider has read the request. Cancelling while
+  // it is still reading the body turns the expected interrupt into ECONNRESET.
+  await until(() => requests.some(body => body.includes('continue from phone')), 'follow-up did not reach the provider');
   assert.equal((await callSessions(ctx, 'cancel', { sessionId })).result.ok, true);
   await until(() => !runtime.active.size, 'phone interrupt timed out');
 });

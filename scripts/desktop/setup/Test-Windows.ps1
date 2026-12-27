@@ -14,7 +14,7 @@ $env:GIT_TERMINAL_PROMPT='0'
 $env:CODEX_CLI_PATH=$null
 [void][IO.Directory]::CreateDirectory($env:CODEX_HOME)
 $before=[Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')
-$setup="$Build\Codeex-Windows-v1.6-x64.exe"
+$setup="$Build\Codeex-Windows-v1.7-x64.exe"
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Drawing
 $assembly=[Reflection.Assembly]::LoadFile($setup)
 $mode=[Reflection.BindingFlags]'Instance,NonPublic,Public'
@@ -66,6 +66,7 @@ $homeRoot=Join-Path $Sandbox 'Codeex'
 # Optional real upgrades from earlier public Windows installers. No
 # fixture may touch a user preference or run an unverified executable.
 $legacyHashes=@{
+  'Codeex-Windows-v1.6-x64.exe'='69736e54b2d14444bb7b3db784ead1cbc49d91bf1f99d8f7ffde53cf470fc54b'
   'Codeex-Windows-v1.0-x64.exe'='f57bc297fb7f08b02f12befffb93e839d2b9a3408e6e59ccc8d4fafb42b57dc0'
   'Codeex-Windows-v1.3-x64.exe'='1a0973c40831515afc82ba4d07f1b415322d2b120f3353f6a4ad8ba430297779'
   'Codeex-Windows-v1.5-x64.exe'='0651b11ebacc51f838df706c3baafe5822b1886048a130d449bc886cca32b1e3'
@@ -88,7 +89,7 @@ foreach ($previous in $PreviousSetup) {
   if (!(Invoke-CodeexTestStep get_CanUpdate)) {throw 'Upgrade not offered.'}
   Invoke-CodeexTestStep Update
   $after=Get-Content -LiteralPath "$homeRoot\installed.json" -Raw -Encoding UTF8|ConvertFrom-Json
-  if ($after.package -ne 'Codeex-Windows-v1.6' -or $after.service -ne $record.service -or
+  if ($after.package -ne 'Codeex-Windows-v1.7' -or $after.service -ne $record.service -or
       !$after.steering -or $override -ne $env:CODEX_CLI_PATH -or !(Test-Path -LiteralPath $override) -or
       $identity -ne (Get-FileHash -LiteralPath "$homeRoot\data\relay.json").Hash -or
       (Get-FileHash -LiteralPath $oldProgram).Hash -ne $after.sha256 -or
@@ -149,6 +150,17 @@ try {
     if(!$signal.WaitForExit(10000) -or !$proc.WaitForExit(18000)){throw 'Fixture failed to stop.'}
   }
 }
+# The tray acknowledges shutdown before the fixture's worker and bridge
+# finish exiting. Wait only for this sandbox and still fail on a stuck process.
+$deadline=(Get-Date).AddSeconds(12)
+do {
+  $children=@(Get-Process -Name 'node','Codeex.Bridge' -ErrorAction SilentlyContinue | Where-Object {
+    $_.Path -in @("$dir\runtime\node.exe","$dir\Codeex.Bridge.exe")
+  })
+  if (!$children.Count) {break}
+  Start-Sleep -Milliseconds 150
+} while ((Get-Date) -lt $deadline)
+if ($children.Count) {throw 'Fixture worker failed to stop.'}
 Invoke-CodeexTestStep Remove
 Test-CodeexRemoved
 if($env:CODEX_CLI_PATH -or (Test-Path -LiteralPath "$homeRoot\installed.json") -or (Test-Path -LiteralPath $dir)){throw 'Failed to undo installation.'}

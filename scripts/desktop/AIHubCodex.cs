@@ -23,6 +23,10 @@ internal static class AIHubCodex
     static readonly string RequestPrefix = "aihub-" + Guid.NewGuid().ToString("N") + "-";
     static readonly ConcurrentDictionary<string,string> Turns = new ConcurrentDictionary<string,string>();
     static readonly Dictionary<string,List<Stage>> Progress = new Dictionary<string,List<Stage>>();
+    // Only the latest suggestion for a thread, held in memory. This is never
+    // part of status, progress, the transcript or the on-disk pairing state.
+    sealed class Prediction { public string Turn, Text, Request; public DateTime Started; }
+    static readonly Dictionary<string,Prediction> Predictions = new Dictionary<string,Prediction>();
     static readonly ConcurrentDictionary<string,TaskCompletionSource<Dictionary<string,object>>> Pending =
         new ConcurrentDictionary<string,TaskCompletionSource<Dictionary<string,object>>>();
     static readonly ConcurrentDictionary<string,Viewer> Viewers = new ConcurrentDictionary<string,Viewer>();
@@ -111,6 +115,7 @@ internal static class AIHubCodex
             using (var reader = new StreamReader(Console.OpenStandardInput(), Utf8, false, 65536)) {
                 string line;
                 while ((line = reader.ReadLine()) != null) {
+                    if (line.Contains("\"thread/sample\"")) TrackPrediction(line);
                     // If Desktop submits while a phone is checking an idle thread,
                     // the phone's old snapshot cannot authorize another start.
                     string thread = null;
@@ -140,6 +145,42 @@ internal static class AIHubCodex
     {
         object value;
         return obj != null && obj.TryGetValue(field, out value) ? value as Dictionary<string,object> : null;
+    }
+
+    // The desktop composer currently uses thread/sample. Only correlate its
+    // tagged requests, never arbitrary samples, prompts or other RPC results.
+    static void TrackPrediction(string line)
+    {
+        try {
+            var frame = Json().DeserializeObject(line) as Dictionary<string,object>;
+            var p = Child(frame, "params");
+            if (Field(frame, "method") != "thread/sample" || Field(p, "threadSource") != "composer_predictions"
+                || Field(p, "turnTrigger") != "composer_predictions") return;
+            string id = Convert.ToString(Value(frame, "id")), thread = Field(p, "threadId"), turn = Field(p, "expectedTurnId");
+            if (String.IsNullOrEmpty(id) || id.Length > 256 || String.IsNullOrEmpty(thread)
+                || String.IsNullOrEmpty(turn) || turn.Length > 128) return;
+            lock (Predictions) {
+                if (Predictions.Count >= 128) Predictions.Remove(Predictions.Keys.First());
+                Predictions[thread] = new Prediction { Turn = turn, Request = id, Started = DateTime.UtcNow };
+            }
+        } catch { /* A malformed frame still goes to the CLI unchanged. */ }
+    }
+
+    static void FinishPrediction(Dictionary<string,object> frame)
+    {
+        var id = Convert.ToString(Value(frame, "id"));
+        if (String.IsNullOrEmpty(id)) return;
+        var result = Child(frame, "result");
+        lock (Predictions) {
+            var entry = Predictions.Values.FirstOrDefault(x => x.Request == id);
+            if (entry == null) return;
+            entry.Request = null;
+            if (Field(result, "sourceTurnId") != entry.Turn) return;
+            var raw = Field(result, "text");
+            if (String.IsNullOrEmpty(raw) || raw.Length > 8192) return;
+            var text = Field(Json().DeserializeObject(raw) as Dictionary<string,object>, "suggestion");
+            if (!String.IsNullOrWhiteSpace(text) && text.Length <= 2048) entry.Text = text;
+        }
     }
 
     // This bounded queue only runs during a phone-initiated turn on Desktop.
@@ -227,10 +268,13 @@ internal static class AIHubCodex
         string head = line.Substring(0, Math.Min(180, line.Length));
         bool own = head.IndexOf(RequestPrefix, StringComparison.Ordinal) >= 0;
         bool lifecycle = head.Contains("\"turn/started\"") || head.Contains("\"turn/completed\"")
+            || head.Contains("\"thread/prediction/updated\"")
             || head.Contains("\"thread/closed\"") || head.Contains("\"thread/status/changed\"");
         bool visible = (!Viewers.IsEmpty && head.Contains("\"item/agentMessage/delta\"")) ||
             (!Turns.IsEmpty && (head.Contains("\"item/started\"") || head.Contains("\"item/completed\"")));
-        if (!own && !lifecycle && !visible) return false;
+        bool sample = line.Length < 65536 && !head.Contains("\"method\"") && line.Contains("\"id\"")
+            && (line.Contains("\"sourceTurnId\"") || head.Contains("\"error\""));
+        if (!own && !lifecycle && !visible && !sample) return false;
         try {
             var obj = Json().DeserializeObject(line) as Dictionary<string,object>;
             string id = Field(obj, "id");
@@ -239,6 +283,7 @@ internal static class AIHubCodex
                 if (Pending.TryRemove(id, out request)) request.TrySetResult(Child(obj, "result"));
                 return true;
             }
+            if (sample && !obj.ContainsKey("method")) { FinishPrediction(obj); return false; }
             var p = Child(obj, "params");
             string threadId = Field(p, "threadId");
             string turnId = Field(Child(p, "turn"), "id");
@@ -247,7 +292,19 @@ internal static class AIHubCodex
             string method = Field(obj, "method");
             Stage stage = null;
             switch (method) {
+                case "thread/prediction/updated":
+                    string source = Field(p, "sourceTurnId");
+                    if (String.IsNullOrEmpty(source) || source.Length > 128 || Turns.ContainsKey(threadId)) return false;
+                    var result = Child(p, "result");
+                    string text = Field(result, "type") == "completed" ? Field(result, "text") : null;
+                    lock (Predictions) {
+                        if (Predictions.Count >= 128) Predictions.Remove(Predictions.Keys.First());
+                        Predictions[threadId] = new Prediction { Turn = source,
+                            Text = text != null && text.Length <= 2048 ? text : null };
+                    }
+                    return false;
                 case "turn/started":
+                    lock (Predictions) Predictions.Remove(threadId);
                     lock (Progress) Progress.Remove(threadId);
                     Writes.AddOrUpdate(threadId, 1, (k,v) => v+1);
                     if (!String.IsNullOrEmpty(turnId)) Turns[threadId] = turnId;
@@ -257,6 +314,7 @@ internal static class AIHubCodex
                         Turns.TryRemove(threadId, out previous);
                     break;
                 case "thread/closed":
+                    lock (Predictions) Predictions.Remove(threadId);
                     Turns.TryRemove(threadId, out previous);
                     Writes.AddOrUpdate(threadId, 1, (k,v) => v+1);
                     break;
@@ -373,6 +431,15 @@ internal static class AIHubCodex
         string receipt = Field(message, "clientUserMessageId");
         Guid parsed;
         if (!Guid.TryParseExact(thread, "D", out parsed)) return new { ok = false, code = "invalid" };
+        if (op == "prediction") {
+            Prediction suggestion;
+            lock (Predictions) {
+                if (Predictions.TryGetValue(thread, out suggestion) && suggestion.Turn == turn && !Turns.ContainsKey(thread))
+                    return new { ok = true, sourceTurnId = turn, text = suggestion.Text,
+                        pending = suggestion.Request != null && DateTime.UtcNow - suggestion.Started < TimeSpan.FromSeconds(30) };
+            }
+            return new { ok = false };
+        }
         if (op == "probe") return new { ok = true, idle = HasIdleThread(thread), permissionPresets = true };
         if (op == "interrupt") {
             Viewer started;

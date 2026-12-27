@@ -2881,7 +2881,7 @@ L160:
   PutOwnBySlotIdx 42 47 15
   Call3 43 46 3 43 42
   Mov 47 42
-  NewArray 42 4
+  NewArray 42 5
   DefineOwnInDenseArray 42 43 0
   LoadFromEnvironment 44 23 3
   GetByIndex 45 24 43
@@ -2908,6 +2908,11 @@ L160:
   CreateClosure 43 27 @codeexTransferHost
   Call4 43 43 3 44 20 46
   DefineOwnInDenseArray 42 43 2
+  Mov 50 47 # paired device groups
+  LoadFromEnvironment 43 27 7
+  CreateClosure 46 27 @codeexResumeHost
+  Call4 46 46 3 44 47 43
+  DefineOwnInDenseArray 42 46 4
   GetByIndex 43 24 30
   Call2 43 25 3 43
   GetById 43 43 156 52047 # "isDevBuildPackage"
@@ -2954,7 +2959,23 @@ L163:
   PutOwnBySlotIdx 29 37 2
   CreateClosure 37 27 20144 # onAdopted
   PutOwnBySlotIdx 29 37 3
-  Call3 26 34 3 33 29
+  NewArray 34 7
+  DefineOwnInDenseArray 34 29 0
+  LoadFromEnvironment 37 27 72
+  JmpTrue :workspaceTarget 37
+  LoadFromEnvironment 37 27 7
+workspaceTarget:
+  DefineOwnInDenseArray 34 37 1
+  DefineOwnInDenseArray 34 50 2
+  DefineOwnInDenseArray 34 33 3
+  LoadFromEnvironment 37 27 77
+  DefineOwnInDenseArray 34 37 4
+  DefineOwnInDenseArray 34 35 5
+  LoadFromEnvironment 37 27 9
+  DefineOwnInDenseArray 34 37 6
+  LoadFromEnvironment 37 23 3
+  CreateClosure 26 27 @codeexWorkspaceDialog
+  Call4 26 26 3 37 20 34
 L164:
   DefineOwnInDenseArray 19 26 7
   GetByIdShort 33 21 99 143 # "jsx"
