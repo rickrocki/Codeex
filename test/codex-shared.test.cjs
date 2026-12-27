@@ -92,10 +92,11 @@ async function fixture(t) {
   ].join('\n'));
   const env = { ...process.env, CODEX_HOME: home, CODEEX_SHARED_CLI: launcher, GIT_ALLOW_PROTOCOL: 'file' };
   for (const k of Object.keys(env)) if (/^(OPENAI|CODEX_(?:APP|CLI|THREAD|API|SESSION|TOOL)|CHATGPT|AZURE_OPENAI)/i.test(k)) delete env[k];
-  const open = mobile => {
+  const open = (mobile, extra = []) => {
     const client = new CodexClient({ env, cwd, ...(mobile ? { shared: true, desktop } : {
       command: launcher, args: ['-c', 'features.code_mode_host=true', 'app-server', '--analytics-default-enabled',
-        '-c', 'plugins.codex-app-tools@openai-bundled.mcp_servers.codex_app.enabled=true'],
+        '-c', 'features.prefer_mxc=true', '-c', 'features.statsig_gates=true',
+        '-c', 'plugins.codex-app-tools@openai-bundled.mcp_servers.codex_app.enabled=true', ...extra],
     }) });
     clients.push(client);
     return client;
@@ -123,10 +124,22 @@ async function fixture(t) {
   return { ctx, cwd, home, open, phone, desktop, runtime: runtimeOf(ctx), requests, send, finish };
 }
 
+test('Desktop with a caller-specific sandbox override stays on its own server', windows, async t => {
+  const { open, desktop } = await fixture(t);
+  const pc = open(false, ['-c', 'sandbox_mode="read-only"']);
+  await pc.connect();
+  const status = await until(async () => {
+    const result = await desktop.status(true);
+    return result.connected && result;
+  }, 'desktop pipe missing');
+  assert.equal(status.shared, false);
+});
+
 test('Phone project, first-message visibility and exact desktop prediction share the same thread', windows, async t => {
   const { open, runtime, desktop, requests, send, finish } = await fixture(t);
   const pc = open(false);
   await pc.connect();
+  assert.equal((await desktop.status(true)).shared, true, "standard Desktop flags should reuse the shared app-server");
   const titles = [];
   pc.on('notification', (method, p) => { if (method === 'thread/name/updated') titles.push(p); });
   const { workspace, created } = await runtime.createWorkspace('手机项目 一');

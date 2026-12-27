@@ -13,7 +13,7 @@
 
 ## Windows 配套和安卓发布边界
 
-[Windows v1.7 安装包](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.7)配合安卓 v1.5，支持手机创建工作区、同步新对话和输入预测。单独发布 Windows 版本时在更新仓库使用 `windows-v版本号` 标签，并保留最新安卓正式版的 Latest 标记。`v1.x` 在更新仓库由安卓工作流分配。
+[Windows v1.8 安装包](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.8)配合安卓 v1.5，支持手机创建工作区、同步新对话和输入预测。单独发布 Windows 版本时在更新仓库使用 `windows-v版本号` 标签，并保留最新安卓正式版的 Latest 标记。`v1.x` 在更新仓库由安卓工作流分配。
 
 Windows 配套构建及隔离验收见 [Windows 安装包维护](windows-distribution.md)。发布说明和附件应提供 Codex 与 DeepSeek 各自的安装及扫码路径。Windows 版单独维护，更新 Windows 或说明文件时无需改动手机更新清单。
 

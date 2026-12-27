@@ -102,7 +102,10 @@ internal static class AIHubCodex
                 arg = args[i];
             } else if (arg.StartsWith("--config=", StringComparison.Ordinal)) arg = arg.Substring(9);
             else return false;
+            // Current Windows Desktop adds these exact two feature switches.
+            // Continue to reject custom profiles, policies and other overrides.
             if (arg != "features.code_mode_host=true" &&
+                arg != "features.prefer_mxc=true" && arg != "features.statsig_gates=true" &&
                 arg != "plugins.codex-app-tools@openai-bundled.mcp_servers.codex_app.enabled=true" &&
                 arg != "analytics.enabled=false" && arg != "feedback.enabled=false") return false;
         }

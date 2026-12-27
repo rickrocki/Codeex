@@ -14,7 +14,7 @@ $env:GIT_TERMINAL_PROMPT='0'
 $env:CODEX_CLI_PATH=$null
 [void][IO.Directory]::CreateDirectory($env:CODEX_HOME)
 $before=[Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')
-$setup="$Build\Codeex-Windows-v1.7-x64.exe"
+$setup="$Build\Codeex-Windows-v1.8-x64.exe"
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Drawing
 $assembly=[Reflection.Assembly]::LoadFile($setup)
 $mode=[Reflection.BindingFlags]'Instance,NonPublic,Public'
@@ -66,6 +66,7 @@ $homeRoot=Join-Path $Sandbox 'Codeex'
 # Optional real upgrades from earlier public Windows installers. No
 # fixture may touch a user preference or run an unverified executable.
 $legacyHashes=@{
+  'Codeex-Windows-v1.7-x64.exe'='29cd77d30409ffd7c8a7d2eac0e53c33dc4cfe70e4442f28dc7e8b203bee65e8'
   'Codeex-Windows-v1.6-x64.exe'='69736e54b2d14444bb7b3db784ead1cbc49d91bf1f99d8f7ffde53cf470fc54b'
   'Codeex-Windows-v1.0-x64.exe'='f57bc297fb7f08b02f12befffb93e839d2b9a3408e6e59ccc8d4fafb42b57dc0'
   'Codeex-Windows-v1.3-x64.exe'='1a0973c40831515afc82ba4d07f1b415322d2b120f3353f6a4ad8ba430297779'
@@ -89,7 +90,7 @@ foreach ($previous in $PreviousSetup) {
   if (!(Invoke-CodeexTestStep get_CanUpdate)) {throw 'Upgrade not offered.'}
   Invoke-CodeexTestStep Update
   $after=Get-Content -LiteralPath "$homeRoot\installed.json" -Raw -Encoding UTF8|ConvertFrom-Json
-  if ($after.package -ne 'Codeex-Windows-v1.7' -or $after.service -ne $record.service -or
+  if ($after.package -ne 'Codeex-Windows-v1.8' -or $after.service -ne $record.service -or
       !$after.steering -or $override -ne $env:CODEX_CLI_PATH -or !(Test-Path -LiteralPath $override) -or
       $identity -ne (Get-FileHash -LiteralPath "$homeRoot\data\relay.json").Hash -or
       (Get-FileHash -LiteralPath $oldProgram).Hash -ne $after.sha256 -or
