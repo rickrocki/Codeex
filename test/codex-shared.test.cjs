@@ -352,7 +352,12 @@ test('Phone reconnects while the late-joining desktop keeps the original turn al
   const history = (await callSessions(ctx, 'history', { sessionId })).result.value;
   assert.equal(history.events.filter(e => e.type === 'user/message').length, 3);
   assert.equal(history.events.at(-1).type, 'user/message');
-  await pc.call('turn/interrupt', { threadId, turnId });
+  const cancel = expectedTurnId => callSessions(ctx, 'cancel', { sessionId, control: true, expectedTurnId });
+  assert.equal((await cancel('old-turn')).result.error.code, 'codex-turn-changed');
+  assert.equal((await pc.call('thread/read', { threadId })).thread.status.type, 'active');
+  assert.equal((await cancel(turnId)).result.ok, true);
+  await until(async () => (await pc.call('thread/read', { threadId })).thread.status.type !== 'active',
+    'phone could not stop the reconnected turn');
 });
 
 test('Desktop first: a shared phone steers the live desktop turn and continues in that same thread', windows, async t => {
@@ -373,7 +378,9 @@ test('Desktop first: a shared phone steers the live desktop turn and continues i
   await send(sessionId, 'from phone', 'one');
   await until(() => seen.length, 'desktop missed mobile input');
   assert.deepEqual(seen, [[turn.id, 'from phone']]);
-  await pc.call('turn/interrupt', { threadId, turnId: turn.id });
+  const stop = expectedTurnId => callSessions(ctx, 'cancel', { sessionId, control: true, expectedTurnId });
+  assert.equal((await stop('not-current')).result.error.code, 'codex-turn-changed');
+  assert.equal((await stop(turn.id)).result.ok, true);
   await until(async () => !(await desktop.status(true)).owners.has(threadId), 'desktop turn not released');
   await send(sessionId, 'continue from phone', 'two');
   await until(() => seen.length === 2, 'desktop missed the follow-up');
@@ -385,6 +392,38 @@ test('Desktop first: a shared phone steers the live desktop turn and continues i
   await until(() => requests.some(body => body.includes('continue from phone')), 'follow-up did not reach the provider');
   assert.equal((await callSessions(ctx, 'cancel', { sessionId })).result.ok, true);
   await until(() => !runtime.active.size, 'phone interrupt timed out');
+});
+
+test('a queued phone message waits for completion and starts a separate turn exactly once', windows, async t => {
+  const { ctx, runtime, requests, send, finish } = await fixture(t);
+  const { sessionId } = (await callSessions(ctx, 'create', { workspaceId: WORKSPACE })).result.value;
+  const threadId = sessionId.slice(6);
+  await send(sessionId, 'begin now', 'first');
+  await until(() => finish.length, 'missing initial request');
+  const expectedTurnId = runtime.active.get(threadId).turnId;
+  const queue = (id, text) => callSessions(ctx, 'prompt', {
+    sessionId, control: true, mode: 'queue', expectedTurnId,
+    content: [{ type: 'text', text }],
+  }, 'mobile:' + id);
+  assert.equal((await queue('second', 'later')).result.value.delivery, 'queued');
+  assert.equal((await queue('second', 'later')).result.value.delivery, 'queued');
+  await queue('remove', 'not this');
+  const [first, second] = runtime.control.queueItems(threadId);
+  const edit = (itemId, action) => callSessions(ctx, 'updateQueue', { sessionId, itemId, action });
+  assert.equal((await edit(second.id, { kind: 'remove' })).result.ok, true);
+  assert.equal((await edit(first.id, { kind: 'edit', content: [{ type: 'text', text: 'edited next' }] })).result.ok, true);
+  assert.equal(runtime.control.queueItems(threadId).length, 1);
+  assert.equal(requests.length, 1);
+  finish.shift()();
+  await until(() => requests.some(s => s.includes('edited next')), 'queued message not delivered');
+  await until(() => !runtime.control.queueItems(threadId).length, 'queue not cleared');
+  assert.notEqual(runtime.active.get(threadId).turnId, expectedTurnId);
+  assert.equal(requests.filter(s => s.includes('edited next')).length, 1);
+  assert.equal(requests.some(s => s.includes('not this')), false);
+  const stale = await callSessions(ctx, 'cancel', { sessionId, control: true, expectedTurnId });
+  assert.equal(stale.result.error.code, 'codex-turn-changed');
+  finish.shift()();
+  await until(() => !runtime.active.size, 'second turn did not finish normally');
 });
 
 test('Concurrent startup: both clients receive updates and continue after normal completion', windows, async t => {

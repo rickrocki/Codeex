@@ -22,6 +22,9 @@ internal static class AIHubCodex
     static readonly object WriteLock = new object();
     static readonly string RequestPrefix = "aihub-" + Guid.NewGuid().ToString("N") + "-";
     static readonly ConcurrentDictionary<string,string> Turns = new ConcurrentDictionary<string,string>();
+    // Only the turn ID is visible to a status probe. Provider diagnostics may
+    // contain URLs and request payloads and must stay in the desktop process.
+    static readonly ConcurrentDictionary<string,string> Reconnecting = new ConcurrentDictionary<string,string>();
     static readonly Dictionary<string,List<Stage>> Progress = new Dictionary<string,List<Stage>>();
     // Only the latest suggestion for a thread, held in memory. This is never
     // part of status, progress, the transcript or the on-disk pairing state.
@@ -244,9 +247,13 @@ internal static class AIHubCodex
     {
         var item = Child(p, "item");
         string type = Field(item, "type"), id = Field(item, "id"), turn;
-        if (!Operations.Contains(type) || String.IsNullOrEmpty(id) || id.Length > 256 ||
+        // Expose only the final-answer boundary, never unfinished message
+        // bodies. Both the passive progress probe and the live viewer use it.
+        bool answer = type == "agentMessage" && (Field(item, "phase") == "final_answer" ||
+            Field(item, "channel") == "final");
+        if ((!answer && !Operations.Contains(type)) || String.IsNullOrEmpty(id) || id.Length > 256 ||
             !Turns.TryGetValue(thread, out turn) || turn != Field(p, "turnId")) return null;
-        var stage = new Stage { turnId = turn, type = type, id = id };
+        var stage = new Stage { turnId = turn, type = answer ? "finalAnswer" : type, id = id };
         string status = Field(item, "status");
         if (method == "item/started") stage.status = "inProgress";
         else if (status == "declined" || status == "interrupted" || status == "cancelled") stage.status = status;
@@ -268,7 +275,8 @@ internal static class AIHubCodex
             if (list.Count > 0) Progress[thread] = list;
             else Progress.Remove(thread);
         }
-        return stage;
+        // A completed agentMessage is already sent below, exactly once.
+        return answer && method == "item/completed" ? null : stage;
     }
 
     // Desktop receives every normal reply and notification unchanged. Private
@@ -280,8 +288,9 @@ internal static class AIHubCodex
         bool lifecycle = head.Contains("\"turn/started\"") || head.Contains("\"turn/completed\"")
             || head.Contains("\"thread/prediction/updated\"")
             || head.Contains("\"thread/closed\"") || head.Contains("\"thread/status/changed\"");
-        bool visible = (!Viewers.IsEmpty && head.Contains("\"item/agentMessage/delta\"")) ||
-            (!Turns.IsEmpty && (head.Contains("\"item/started\"") || head.Contains("\"item/completed\"")));
+        bool visible = ((!Viewers.IsEmpty || !Reconnecting.IsEmpty) && head.Contains("\"item/agentMessage/delta\"")) ||
+            (!Turns.IsEmpty && (head.Contains("\"item/started\"") || head.Contains("\"item/completed\"") ||
+             head.Contains("\"error\"") || (!Reconnecting.IsEmpty && head.Contains("\"item/reasoning/"))));
         bool sample = line.Length < 65536 && !head.Contains("\"method\"") && line.Contains("\"id\"")
             && (line.Contains("\"sourceTurnId\"") || head.Contains("\"error\""));
         if (!own && !lifecycle && !visible && !sample) return false;
@@ -301,6 +310,22 @@ internal static class AIHubCodex
             string previous;
             string method = Field(obj, "method");
             Stage stage = null;
+            string current;
+            bool sameTurn = Turns.TryGetValue(threadId, out current) && current == Field(p, "turnId");
+            bool retry = false;
+            if (sameTurn && method == "error" && Object.Equals(Value(p, "willRetry"), true)) {
+                var error = Child(p, "error");
+                var info = Value(error, "codexErrorInfo") as Dictionary<string,object>;
+                string reason = Field(error, "message") ?? "";
+                retry = (info != null && (info.ContainsKey("responseStreamDisconnected") ||
+                    info.ContainsKey("responseStreamConnectionFailed") || info.ContainsKey("httpConnectionFailed"))) ||
+                    Regex.IsMatch(reason, @"reconnecting|waiting for (?:the )?network|重新连接|等待网络恢复", RegexOptions.IgnoreCase);
+                if (retry) Reconnecting[threadId] = current;
+            }
+            bool recovered = !retry && sameTurn && (method == "item/started" || method == "item/completed" ||
+                method == "item/agentMessage/delta" || method == "error" ||
+                (method != null && method.StartsWith("item/reasoning/", StringComparison.Ordinal))) &&
+                Reconnecting.TryRemove(threadId, out previous);
             switch (method) {
                 case "thread/prediction/updated":
                     string source = Field(p, "sourceTurnId");
@@ -337,8 +362,11 @@ internal static class AIHubCodex
                     break;
             }
             if (!Turns.ContainsKey(threadId)) lock (Progress) Progress.Remove(threadId);
+            if (method == "turn/started" || !Turns.ContainsKey(threadId)) Reconnecting.TryRemove(threadId, out previous);
             Viewer viewer;
             if (Viewers.TryGetValue(threadId, out viewer)) {
+                if (retry || recovered) viewer.Push(Json().Serialize(new { method = "pilot/connection",
+                    @params = new { threadId = threadId, turnId = current, reconnecting = retry } }));
                 if (stage != null) viewer.Push(Json().Serialize(new { method = method, @params = new {
                     threadId = threadId, turnId = stage.turnId, item = stage } }));
                 string type = Field(Child(p, "item"), "type");
@@ -434,6 +462,7 @@ internal static class AIHubCodex
         if (op == "status") {
             lock (Progress) return new { ok = true, protocol = 1, resumeIdle = true, shared = server is SharedAppServer,
                 turns = new Dictionary<string,string>(Turns),
+                reconnecting = new Dictionary<string,string>(Reconnecting),
                 progress = Progress.ToDictionary(pair => pair.Key, pair => pair.Value.Last()) };
         }
         string thread = Field(message, "threadId");
@@ -452,10 +481,11 @@ internal static class AIHubCodex
         }
         if (op == "probe") return new { ok = true, idle = HasIdleThread(thread), permissionPresets = true };
         if (op == "interrupt") {
-            Viewer started;
             string running;
-            if (String.IsNullOrEmpty(turn) || !Viewers.TryGetValue(thread, out started) || started.Turn != turn ||
-                !Turns.TryGetValue(thread, out running) || running != turn) return new { ok = false, code = "changed" };
+            // A phone can reconnect to a turn it didn't start. The writer's
+            // current turn ID is authoritative, not a transient viewer pipe.
+            if (String.IsNullOrEmpty(turn) || !Turns.TryGetValue(thread, out running) || running != turn)
+                return new { ok = false, code = "changed" };
             var stopped = Call("turn/interrupt", new { threadId = thread, turnId = turn }, 5000, null, 0);
             return new { ok = stopped != null };
         }

@@ -436,12 +436,15 @@ test('only questions with a separate answer projection omit the local reply bubb
 });
 
 function questionDock() {
-  const mod = {};
+  let armed = null, expire;
+  const mod = { setTimeout(fn, delay) { assert.equal(delay, 4000); expire = fn; return fn; },
+    clearTimeout(token) { if (expire === token) expire = null; } };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/questions.js'), 'utf8'), mod);
   const dialogs = [], sent = [], listeners = new Set();
   let cleanup, memo, key, effect;
   const changed = (a, b) => !a || b.some((value, i) => a[i] !== value);
   const react = {
+    useState: () => [armed, next => { armed = next; }],
     useMemo(fn, deps) {
       if (changed(key, deps)) { key = deps; memo = fn(); }
       return memo;
@@ -466,51 +469,56 @@ function questionDock() {
     const actions = mod.codeexQuestionActions(react, ui, [card, index, submit, skip || (() => actions[0]([skipped]))]);
     return actions;
   };
-  return { render, skipped, focus, dialogs, sent, listeners, submit, close: () => cleanup?.() };
+  return { render, skipped, focus, dialogs, sent, listeners, submit, expire: () => expire?.(), close: () => cleanup?.() };
 }
 
-test('background delivery, replay and a stale skip dialog never answer a Codex question', async () => {
-  const { render, skipped, focus, dialogs, sent, listeners, close } = questionDock();
+test('opening or replaying a question never shows a popup or auto-skips it', async () => {
+  const { render, skipped, focus, dialogs, sent, listeners, close, expire } = questionDock();
   focus('background');
-  const first = render();
-  first[1]();
-  assert.equal(dialogs.length, 0);
+  render()[1]();
   focus('active');
-  const [submit, skip] = render();
+  const [submit, skip, label] = render();
+  assert.equal(label, null);
   assert.equal(listeners.size, 1);
   await assert.rejects(submit([skipped]), /确认/);
   await assert.rejects(submit([{ id: 'q0', selected: [], custom: '  ' }]), /请选择/);
   skip();
-  skip();
-  assert.equal(dialogs.length, 1);
-  assert.equal(dialogs[0].text, '颜色？');
+  skip(); // Repeated delivery before the confirming label renders isn't a second gesture.
+  assert.equal(render()[2], '确认跳过');
+  assert.equal(dialogs.length, 0);
+  expire();
+  assert.equal(render()[2], null);
+  render()[1]();
+  const stale = render()[1];
   focus('background');
   focus('active');
-  dialogs[0].buttons[1].onPress();
-  skip();
-  dialogs[1].buttons[0].onPress();
-  skip();
-  dialogs[2].options.onDismiss();
+  stale();
   assert.equal(sent.length, 0);
+  assert.equal(render()[2], null);
   const choice = { id: 'q0', selected: ['绿色'] };
-  submit([choice]);
+  render()[1]();
+  render()[0]([choice]);
   assert.deepEqual(sent, [[choice]]);
   close();
   assert.equal(listeners.size, 0);
 });
 
-test('skip confirmation is scoped to the displayed question, card and session', async () => {
+test('inline skip is scoped to the displayed question, card and session', async () => {
   const { render, skipped, dialogs, sent, submit, listeners } = questionDock();
   const first = render();
   first[1]();
+  const stale = render()[1];
   const second = render('two');
-  dialogs[0].buttons[1].onPress();
+  stale();
   first[0]([{ id: 'q0', selected: ['蓝色'] }]);
   assert.deepEqual(sent, []);
   second[1]();
-  dialogs[1].buttons[1].onPress();
-  dialogs[1].buttons[1].onPress();
+  const confirm = render('two');
+  assert.equal(confirm[2], '确认跳过');
+  confirm[1]();
+  confirm[1]();
   assert.deepEqual(sent, [[{ ...skipped, skipConfirmed: true }]]);
+  assert.deepEqual(dialogs, []);
   const [next] = render('two', 0, undefined, 'codex-other');
   await assert.rejects(next([skipped]), /确认/);
   const skip = () => {};
@@ -521,11 +529,12 @@ test('skip confirmation is scoped to the displayed question, card and session', 
 });
 
 test('multi-question drafts retain only individually confirmed skips on replay', async () => {
-  const { render, skipped, focus, dialogs, sent } = questionDock();
+  const { render, skipped, focus, sent } = questionDock();
   let advances = 0;
-  render('batch', 0, () => advances++)[1]();
+  const advance = () => advances++;
+  render('batch', 0, advance)[1]();
   assert.equal(advances, 0);
-  dialogs[0].buttons[1].onPress();
+  render('batch', 0, advance)[1]();
   assert.equal(advances, 1);
   const [submit] = render('batch', 1);
   focus('background');
@@ -747,6 +756,64 @@ test('native completed disclosure folds only progress, including activity attach
   assert.equal(show(user), bubble); // A single answer can also have command summaries.
 });
 
+test('first marked final token folds the running turn, but progress, images and unanswered questions remain accessible', () => {
+  const mod = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/activity.js'), 'utf8'), mod);
+  const api = {}, session = 'codex-one', ui = { AppState: { currentState: 'active' } };
+  const header = { kind: 'turn-process', id: 'p1', running: true, turn: 1 };
+  const first = { kind: 'message', item: { id: 'a', seq: 3, turn: 1, role: 'assistant', text: 'progress' } };
+  const input = { kind: 'message', item: { id: 'b', seq: 4, turn: 1, role: 'user', text: 'one more' } };
+  const final = { kind: 'message', item: { id: 'c', seq: 5, turn: 1, role: 'assistant', text: 'ok', codeexFinal: true } };
+  let current, open = 'p1', answer = false, previousDeps;
+  const react = {
+    createContext: () => ({ Provider: 'context' }), useContext: () => current,
+    createElement: (type, props, ...children) => ({ type, props: { ...props, children: children[0] } }),
+    useMemo: fn => fn(), useRef: current => ({ current }), useEffect: () => {},
+    useState: initial => initial === false ? [answer, v => { answer = v; }] : [initial],
+    useLayoutEffect(fn, deps) {
+      if (fn.name === 'codeexCloseOnAnswer') {
+        if (previousDeps && deps.every((x, i) => x === previousDeps[i])) return;
+        previousDeps = deps;
+      }
+      fn();
+    },
+  };
+  function render(question = null) {
+    const view = mod.codeexActivityScope([react, ui, api, session, [first.item, input.item],
+      true, true, {}, [header, first, input], open, id => { open = id; }, question], 'bubble');
+    current = view.type(view.props).props.value;
+  }
+  function shown(item) {
+    const node = mod.codeexAfterMessage('bubble', item, { sessionId: session });
+    return node.type(node.props);
+  }
+  const token = { type: 'assistant/chunk', data: { turn: 1, codeexFinal: 5 } };
+  render();
+  mod.codeexAnswerFrame({}, session, token);
+  mod.codeexAnswerFrame(api, 'codex-other', token);
+  mod.codeexAnswerFrame(api, session, { type: 'assistant/chunk', data: { turn: 1 } });
+  render();
+  assert.equal(open, 'p1');
+  mod.codeexAnswerFrame(api, session, token);
+  render();
+  assert.equal(open, null);
+  render();
+  assert.equal(shown(first.item), null);
+  assert.equal(shown({ ...first.item, images: [{}] }), 'bubble');
+  assert.equal(shown(input.item), 'bubble');
+  assert.equal(shown(final.item), 'bubble');
+  open = 'p1';
+  mod.codeexAnswerFrame(api, session, token);
+  render();
+  assert.equal(shown(first.item), 'bubble');
+  assert.equal(open, 'p1');
+  open = null;
+  render({ questions: [] });
+  assert.equal(shown(first.item), 'bubble');
+  const rows = mod.codeexCompletedRows(session, [header, first, input, final]);
+  assert.deepEqual(rows, [input, header, first, final]);
+});
+
 test('app updates open the Codeex update settings without any credentials or external URL', () => {
   const args = ui().codeexOpenUpdates({Linking:{sendIntent:(...params)=>params}});
   assert.equal(args[0],'app.codeex.mobile.UPDATES');
@@ -838,12 +905,37 @@ test('a Codex-only phone starts on Codex and can still switch tabs after adding 
   assert.equal(ui().codeexSelected(false, null, [rows[0]]), false);
 });
 
-test('native composer sends directly for Codex and respects the DSH setting', () => {
+test('native composer offers queue and steer for Codex and respects the DSH setting', () => {
   const { codeexImmediate: send } = ui();
-  assert.equal(send('codex-123', false), true);
+  assert.equal(send('codex-123', false), false);
+  assert.equal(send('codex-123', true), false);
   assert.equal(send('other', false), false);
   assert.equal(send('other', true), true);
   assert.equal(send(undefined, false), false);
+});
+
+test('Codex controls bind queue, steer and stop to the displayed turn and leave other services alone', async () => {
+  const mod = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/activity.js'), 'utf8'), mod);
+  const calls = [];
+  const api = { request: (path, request) => calls.push(JSON.parse(request.body)) };
+  const sessionId = 'codex-a';
+  const view = [api, sessionId, 7, true, null, { version: 1, turnId: 'first' }];
+  mod[Symbol.for('app.codeex.currentChat')] = view;
+  const send = (path, body) => mod.codeexControlRequest.call(api, '/mobile/session/' + path, { body: JSON.stringify(body) });
+  send('send', { sessionId, mode: 'queue' });
+  send('send', { sessionId, mode: 'steer' });
+  assert.deepEqual(calls.map(c => [c.control, c.expectedTurnId, c.mode]), [[1, 'first', 'queue'], [1, 'first', 'steer']]);
+  const stop = mod.codeexPinStop(sessionId, () => {});
+  stop();
+  view[5] = { version: 1, turnId: 'second' };
+  await assert.rejects(send('stop', { sessionId }), /任务已切换/);
+  assert.equal(calls.length, 2);
+  stop();
+  send('stop', { sessionId });
+  assert.equal(calls.at(-1).expectedTurnId, 'second');
+  send('stop', { sessionId: 'other' });
+  assert.deepEqual(calls.at(-1), { sessionId: 'other' });
 });
 
 test('native device note distinguishes active LAN from configured relay, never displays credentials or paths', () => {

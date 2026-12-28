@@ -83,6 +83,7 @@ def compile_sources(linker, build):
     resources = json.loads((SOURCE / "messages.json").read_text("utf-8"))
     constants = dict(resources["constants"], version=base.version_name(build), build=str(build), package=base.PACKAGE)
     linker.rewritten.update({int(k): v for k, v in resources["strings"].items()})
+    link_session_requests(linker, opcodes)
     for path in sorted(SOURCE.glob("*.hasm"), key=lambda file: file.name):
         lines = []
         try:
@@ -96,6 +97,38 @@ def compile_sources(linker, build):
                 lines.append(line)
         except Exception as exc:
             raise ValueError(f"{path.name} {lines[0] if lines else ''}: {exc}") from exc
+
+
+def link_session_requests(linker, opcodes):
+    """Route the native send/stop builders through a turn-aware transport.
+
+    Bind just the request call in each pinned generator. The replacement
+    preserves the API receiver, original async handlers and exception table.
+    """
+    formats = {num: (name, "<" + fmt) for name, (num, fmt) in opcodes.items()}
+    for fid, route in [(32295, "send"), (32299, "send"), (38333, "stop")]:
+        body = bytearray(linker.body(fid))
+        reads, matches, calls = [], [], []
+        pc = 0
+        while pc < len(body):
+            name, fmt = formats[body[pc]]
+            args = struct.unpack_from(fmt, body, pc + 1)
+            if name in ("GetByIdShort", "GetById"):
+                field = linker.text(args[-1])
+                reads.append(field)
+                if field == "request" and name == "GetByIdShort" and args[:2] == (9, 10):
+                    matches.append(pc)
+            if name == "Call3" and args[1:3] == (9, 10):
+                calls.append(pc)
+            pc += 1 + struct.calcsize(fmt)
+        check("PATH" in reads and route in reads and len(matches) == len(calls) == 1
+              and matches[0] < calls[0] and body[0] == opcodes["GetParentEnvironment"][0] and body[1] == 1,
+              f"Unexpected request generator {fid}")
+        op, fmt = opcodes["CreateClosure"]
+        check(struct.calcsize("<" + fmt) == 4, "Unrecognized closure instruction")
+        struct.pack_into("<B" + fmt, body, matches[0], op, 9, 1, linker.helpers["codeexControlRequest"])
+        linker.changed[fid] = bytes(body)
+        linker.headers[fid] = list(linker.full(fid)[1])
 
 
 def build_bundle(apk, hermesc, build=RELEASE_BUILD):

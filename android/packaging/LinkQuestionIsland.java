@@ -23,6 +23,59 @@ public final class LinkQuestionIsland {
     private static final String BUILDER = "Landroid/app/Notification$Builder;";
     private static final String MAP = "Ljava/util/Map;";
 
+    // Foreground JS may be viewing one of several computers. Keep the native
+    // status watermark for *all* of them fresh before its 180 s stale cutoff.
+    private static Method contactInterval(Method method) {
+        MutableMethodImplementation body = new MutableMethodImplementation(method.getImplementation());
+        boolean retry = method.getName().equals("liveRetryDelay");
+        int replaced = 0;
+        for (int i = 0; i < body.getInstructions().size(); i++) {
+            Instruction insn = body.getInstructions().get(i);
+            if (insn.getOpcode() != Opcode.CONST_WIDE_32 ||
+                ((WideLiteralInstruction) insn).getWideLiteral() != (retry ? 60000L : 300000L)) continue;
+            int dest = ((OneRegisterInstruction) insn).getRegisterA();
+            if (retry) {
+                body.replaceInstruction(i, new BuilderInstruction31i(Opcode.CONST_WIDE_32, dest, 20000));
+            } else {
+                body.replaceInstruction(i, new BuilderInstruction35c(Opcode.INVOKE_STATIC, 0, 0, 0, 0, 0, 0,
+                    new ImmutableMethodReference("Lcom/dsh/mobile/QuestionIsland;", "foregroundInterval",
+                            java.util.Collections.emptyList(), "J")));
+                body.addInstruction(++i, new BuilderInstruction11x(Opcode.MOVE_RESULT_WIDE, dest));
+            }
+            replaced++;
+        }
+        if (replaced != 1) throw new IllegalStateException("Unexpected monitor interval");
+        return new ImmutableMethod(SERVICE, method.getName(), method.getParameters(), method.getReturnType(),
+                method.getAccessFlags(), method.getAnnotations(), method.getHiddenApiRestrictions(), body);
+    }
+
+    // The existing monitor decides when the last turn is finished and owns
+    // the release callback. Keep its visibility test and timeout in sync.
+    private static Method finishWindow(Method method) {
+        MutableMethodImplementation body = new MutableMethodImplementation(method.getImplementation());
+        boolean schedule = method.getName().equals("scheduleFinishedRelease");
+        int self = body.getRegisterCount() - (schedule ? 3 : 1);
+        int linked = 0;
+        for (int i = 0; i < body.getInstructions().size(); i++) {
+            Instruction insn = body.getInstructions().get(i);
+            if (insn.getOpcode() != Opcode.CONST_WIDE_32 ||
+                    ((WideLiteralInstruction) insn).getWideLiteral() != 300000L) continue;
+            int dest = ((OneRegisterInstruction) insn).getRegisterA();
+            if (self != (schedule ? 3 : 4) || dest != (schedule ? 3 : 2))
+                throw new IllegalStateException("Unexpected live timer registers");
+            body.replaceInstruction(i, new BuilderInstruction22c(Opcode.IGET_BOOLEAN, dest, self,
+                    new ImmutableFieldReference(SERVICE, "liveFinishedFailed", "Z")));
+            body.addInstruction(++i, new BuilderInstruction35c(Opcode.INVOKE_STATIC, 1, dest, 0, 0, 0, 0,
+                    new ImmutableMethodReference("Lcom/dsh/mobile/QuestionIsland;", "finishedWindow",
+                            Arrays.asList("Z"), "J")));
+            body.addInstruction(++i, new BuilderInstruction11x(Opcode.MOVE_RESULT_WIDE, dest));
+            linked++;
+        }
+        if (linked != 1) throw new IllegalStateException("Unexpected live timer layout");
+        return new ImmutableMethod(SERVICE, method.getName(), method.getParameters(), method.getReturnType(),
+                method.getAccessFlags(), method.getAnnotations(), method.getHiddenApiRestrictions(), body);
+    }
+
     private static Method decorate(Method method) {
         MutableMethodImplementation body = new MutableMethodImplementation(method.getImplementation());
         List<? extends Instruction> insns = body.getInstructions();
@@ -74,7 +127,7 @@ public final class LinkQuestionIsland {
         // Rehome only the monitor in the existing Codeex component DEX.
         DexPool primary = new DexPool(input.getOpcodes());
         DexPool monitor = new DexPool(input.getOpcodes());
-        int linked = 0;
+        int linked = 0, windows = 0, intervals = 0;
         for (ClassDef cls : input.getClasses()) {
             if (!SERVICE.equals(cls.getType())) {
                 primary.internClass(cls);
@@ -85,13 +138,20 @@ public final class LinkQuestionIsland {
                 if ("buildForegroundNotification".equals(method.getName())) {
                     method = decorate(method);
                     linked++;
+                } else if ("inFinishedWindow".equals(method.getName()) ||
+                        "scheduleFinishedRelease".equals(method.getName())) {
+                    method = finishWindow(method);
+                    windows++;
+                } else if ("intervalFor".equals(method.getName()) || "liveRetryDelay".equals(method.getName())) {
+                    method = contactInterval(method);
+                    intervals++;
                 }
                 methods.add(method);
             }
             monitor.internClass(new ImmutableClassDef(SERVICE, cls.getAccessFlags(), cls.getSuperclass(),
                     cls.getInterfaces(), cls.getSourceFile(), cls.getAnnotations(), cls.getFields(), methods));
         }
-        if (linked != 1) throw new IllegalStateException("Missing task monitor");
+        if (linked != 1 || windows != 2 || intervals != 2) throw new IllegalStateException("Missing task monitor or timer");
         write(primary, args[1]);
         write(monitor, args[2]);
     }
