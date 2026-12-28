@@ -164,19 +164,25 @@ function codeexFlat(flat, devices) {
   return flat;
 }
 
-// Use the same session rows, gestures and virtualized scroll window as the
-// attention list. Do not reorder the workspace arrays or the pinned list.
-function codeexSessionTabs(react, props, selecting) {
+// Project the selected service's sessions without changing workspace order,
+// manual pins or the full search results.
+function codeexRecentSection(react, props, selecting) {
   const source = props.groups || [];
   const groups = source[0];
   const devices = source[1];
-  const state = react.useState(0);
+  const state = react.useState(false);
+  const clock = react.useState(0);
   const available = !source[2] && !selecting;
-  const recent = available && state[0] !== 0;
-  const expanded = state[0] === 2;
-  const rows = react.useMemo(function codeexRecentSessions() {
-    if (!recent) return null;
+  const recent = react.useMemo(function codeexRecentSessions() {
+    if (!available) return [[], 5];
     const byId = new Map();
+    function codeexActivityTime(time) {
+      if (!time) return 0;
+      const stamp = typeof time === 'number' ? time : Number(time) || Date.parse(time);
+      if (!Number.isFinite(stamp) || stamp < 1) return 0;
+      // Codex sends epoch milliseconds. Some older snapshots use seconds.
+      return stamp / 1000 < 100000000 ? stamp * 1000 : stamp;
+    }
     function codeexAddGroups(list, device) {
       if (!Array.isArray(list)) return;
       for (let i = 0; i < list.length; i++) {
@@ -187,10 +193,11 @@ function codeexSessionTabs(react, props, selecting) {
           if (!session || !session.sessionId || session.archived) continue;
           const deviceId = session.deviceId || group.deviceId || (device && device.deviceId);
           const key = JSON.stringify([deviceId, session.sessionId]);
-          const time = session.updatedAt || session.createdAt || 0;
-          const stamp = typeof time === 'number' ? time : Number(time) || Date.parse(time) || 0;
+          const stamp = codeexActivityTime(session.updatedAt) || codeexActivityTime(session.createdAt);
           const previous = byId.get(key);
-          if (previous && previous.updatedAt >= stamp) continue;
+          // A status-only update can have the same timestamp in two groups.
+          if (previous && (previous.updatedAt > stamp || (previous.updatedAt === stamp &&
+              (previous.session.running || !session.running)))) continue;
           const item = {};
           item.session = session;
           if (deviceId && !session.deviceId) {
@@ -200,7 +207,7 @@ function codeexSessionTabs(react, props, selecting) {
           item.updatedAt = stamp;
           item.workspace = group.name || '';
           item.workspaceKey = group.nameKey;
-          item.status = 'recent';
+          item.status = session.running ? 'running' : 'recent';
           byId.set(key, item);
         }
       }
@@ -209,62 +216,79 @@ function codeexSessionTabs(react, props, selecting) {
       for (let d = 0; d < devices.length; d++) {
         if (devices[d]) codeexAddGroups(devices[d].groups, devices[d]);
       }
-    }
-    if (!byId.size) codeexAddGroups(groups, null);
-    return Array.from(byId.values()).sort(function codeexNewest(a, b) {
+    } else codeexAddGroups(groups, null);
+    const ordered = Array.from(byId.values()).sort(function codeexNewest(a, b) {
+      if (!!a.session.running !== !!b.session.running) return a.session.running ? -1 : 1;
       return b.updatedAt - a.updatedAt;
     });
-  }, [recent, groups, devices]);
+    // Fill the first five slots, then include every remaining live turn.
+    let limit = 5;
+    while (limit < ordered.length && ordered[limit].session.running) limit += 1;
+    return [ordered, limit];
+  }, [available, groups, devices]);
+  const rows = recent[0];
+  const limit = recent[1];
+  // Only the additional idle rows age out. The first five and all live
+  // sessions are already covered by the collapsed section.
+  const span = 48 * 60 * 60 * 1000;
+  const cutoff = Date.now() - span;
+  let end = limit;
+  while (end < rows.length && rows[end].updatedAt >= cutoff) end += 1;
+  const canExpand = end > limit;
+  const expanded = canExpand && state[0];
+  const count = expanded ? end : limit;
+  // Recheck at the next boundary even if the drawer receives no new data.
+  const expires = canExpand ? rows[expanded ? end - 1 : limit].updatedAt + span : 0;
+  react.useEffect(function codeexRecentExpiry() {
+    if (!expires) return;
+    const timer = setTimeout(function codeexRefreshRecent() {
+      clock[1](Date.now());
+    }, Math.max(1, Math.min(span, expires - Date.now() + 1)));
+    return function codeexClearRecentExpiry() { clearTimeout(timer); };
+  }, [expires, clock[0]]);
   const visible = react.useMemo(function codeexVisibleRecent() {
-    return rows && !expanded && rows.length > 5 ? rows.slice(0, 5) : rows;
-  }, [rows, expanded]);
+    return rows.length > count ? rows.slice(0, count) : rows;
+  }, [rows, count]);
 
-  function codeexTabsHeader(ui, toggleAttention, title) {
+  function codeexRecentHeader(ui) {
+    if (!visible.length) return null;
     const el = react.createElement;
     const colors = props.colors;
     const bar = {};
-    bar.style = JSON.parse('{"height":"100%","alignItems":"center","flexDirection":"row"}');
-    if (recent) bar.style.flex = 1;
-    function codeexSessionTab(text, active, press) {
-      const button = {};
-      button.accessibilityRole = 'tab';
-      button.accessibilityState = {};
-      button.accessibilityState.selected = active;
-      button.accessibilityLabel = text;
-      button.onPress = press;
-      button.style = JSON.parse('{"height":"100%","justifyContent":"center","marginRight":14,"borderBottomWidth":2,"paddingTop":2}');
-      button.style.borderBottomColor = active ? colors.accent : 'transparent';
-      const label = {};
-      label.style = JSON.parse('{"fontSize":13.5,"lineHeight":20}');
-      label.style.color = active ? colors.text : colors.textSecondary;
-      label.style.fontWeight = active ? '600' : '400';
-      label.numberOfLines = 1;
-      return el(ui.Pressable, button, el(ui.Text, label, text));
-    }
-    const focus = codeexSessionTab(title, !recent, function codeexSelectAttention() {
-      if (recent) state[1](0);
-      else toggleAttention();
-    });
-    const latest = available ? codeexSessionTab('最近会话', recent, function codeexSelectRecent() {
-      if (!recent) state[1](1);
-    }) : null;
+    bar.style = JSON.parse('{"height":"100%","alignItems":"center","flexDirection":"row","flex":1}');
+    const title = {};
+    title.style = JSON.parse('{"fontSize":13.5,"lineHeight":20,"fontWeight":"600"}');
+    title.style.color = colors.text;
+    title.accessibilityRole = 'header';
+    title.numberOfLines = 1;
     let more = null;
-    if (recent && rows.length > 5) {
+    if (canExpand) {
       const button = {};
       button.accessibilityRole = 'button';
+      button.accessibilityLabel = expanded ? '收起最近会话' : '展开最近48小时的会话';
       button.accessibilityState = {};
       button.accessibilityState.expanded = expanded;
       button.style = JSON.parse('{"height":"100%","justifyContent":"center","alignItems":"flex-end","flex":1,"paddingRight":4}');
-      button.onPress = function codeexToggleRecent() { state[1](expanded ? 1 : 2); };
+      button.onPress = function codeexToggleRecent() { state[1](!expanded); };
       const label = {};
       label.style = JSON.parse('{"fontSize":12,"lineHeight":18}');
       label.style.color = colors.accent;
       label.numberOfLines = 1;
       more = el(ui.Pressable, button, el(ui.Text, label, expanded ? '收起' : '展开全部'));
     }
-    return el(ui.View, bar, focus, latest, more);
+    return el(ui.View, bar, el(ui.Text, title, '最近会话'), more);
   }
-  return [visible, codeexTabsHeader];
+  function codeexRecentLayout(metrics, scale) {
+    // Fit both native clips to the displayed rows. The whole drawer scrolls
+    // together, so expanding the section immediately reveals the extra rows.
+    const height = metrics.attentionRowHeight(scale);
+    const rowCount = visible.length;
+    const extra = Math.max(0, rowCount - metrics.attentionMaxRows(2)) * height;
+    const area = metrics.attentionAreaHeight(rowCount, scale, 2) + extra;
+    const list = metrics.attentionRowsHeight(rowCount, scale, 2) + extra;
+    return [area, list, height, metrics.attentionListMaxHeight(scale, 2) + extra, rowCount];
+  }
+  return [visible, codeexRecentHeader, codeexRecentLayout];
 }
 
 // Grouped workspaces already use the runtime's five-row limit. Keep their
