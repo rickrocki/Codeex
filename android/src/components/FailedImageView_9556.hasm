@@ -1,0 +1,67 @@
+function 9556 failedImageView
+  LoadParam 10 2
+  LoadConstUndefined 4
+  JStrictNotEqual :L26 10 4
+  GetGlobalObject 6
+  TryGetById 7 6 0 6 # "Date"
+  GetByIdShort 6 7 1 170 # "now"
+  Call1 10 6 7
+L26:
+  LoadParam 8 3
+  JStrictNotEqual :L35 8 4
+  LoadConstTrue 8
+L35:
+  LoadParam 19 1
+  NewObjectWithBufferLong 6 3560 233494
+  PutOwnBySlotIdx 6 19 1
+  JmpFalse :L74 8
+  # A network failure used to bypass the attempt limit indefinitely.
+  # Retry once with the normal backoff, then expose the manual retry button.
+  LoadConstUInt8 0 2
+  JLess :L81 19 0
+L74:
+  NewObject 7
+  JmpLong :L246
+L81:
+  GetParentEnvironment 13 0
+  NewObjectWithBuffer 8 3552 28500
+  GetGlobalObject 9
+  TryGetById 12 9 2 16 # "Math"
+  GetById 11 12 3 51614 # "random"
+  Call1 14 11 12
+  TryGetById 12 9 2 16 # "Math"
+  GetByIdShort 11 12 4 162 # "min"
+  LoadFromEnvironment 4 13 1
+  TryGetById 17 9 2 16 # "Math"
+  GetByIdShort 16 17 4 162 # "min"
+  TryGetById 18 9 2 16 # "Math"
+  GetByIdShort 15 18 5 156 # "max"
+  LoadConstUInt8 2 1
+  Sub 1 19 2
+  LoadConstZero 0
+  Call3 15 15 18 1 0
+  LoadConstUInt8 0 5
+  Call3 20 16 17 15 0
+  LoadConstUInt8 0 2
+  Mov 21 0
+  CallBuiltin 1 53 3
+  LoadConstInt 3 30000
+  Mul 1 4 1
+  Call3 12 11 12 3 1
+  TryGetById 11 9 2 16 # "Math"
+  GetByIdShort 9 11 6 53 # "round"
+  Mul 0 14 0
+  LoadFromEnvironment 4 13 2
+  SubN 0 0 2
+  Mul 0 0 4
+  AddN 0 2 0
+  Mul 0 12 0
+  Call2 9 9 11 0
+  Add 9 10 9
+  PutOwnBySlotIdx 8 9 0
+  Mov 7 8
+L246:
+  Mov 21 6
+  Mov 20 7
+  CallBuiltin 7 46 3
+  Ret 6

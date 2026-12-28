@@ -433,8 +433,19 @@ L26:
   DefineOwnInDenseArray 12 33 6
   DefineOwnInDenseArray 12 26 7
   CreateClosure 10 10 34687
+  # Images opened from cards share the link cache and the chat viewer.
+  GetByIndex 23 21 30
+  Call2 23 24 1 23
+  NewArray 40 3
+  DefineOwnInDenseArray 40 23 0
+  DefineOwnInDenseArray 40 26 1
+  DefineOwnInDenseArray 40 13 2
+  Mov 41 33
+  Mov 42 18
+  Mov 43 10
+  LoadConstUndefined 44
   CreateClosure 23 19 @codeexCard
-  Call4 10 23 1 10 18 33
+  Call 10 23 5
   Call3 10 22 1 10 12
   StoreToEnvironment 19 41 10
   GetByIdShort 22 6 27 242 # "useCallback"

@@ -2886,9 +2886,11 @@ L160:
   LoadFromEnvironment 44 23 3
   GetByIndex 45 24 43
   Call2 45 25 3 45
-  NewArray 46 2
+  NewArray 46 3
   DefineOwnInDenseArray 46 35 0
   DefineOwnInDenseArray 46 45 1
+  CreateClosure 43 27 @codeexImages
+  DefineOwnInDenseArray 46 43 2
   CreateClosure 43 27 @codeexFileHost
   Call4 43 43 3 44 20 46
   DefineOwnInDenseArray 42 43 1

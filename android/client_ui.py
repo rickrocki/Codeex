@@ -105,13 +105,14 @@ def build_bundle(apk, hermesc, build=RELEASE_BUILD):
     check(base.digest(blob) == base.BUNDLE_DIGEST, "Unexpected Metro dependencies")
     linker = Linker(blob)
     check(linker.functions == 39339 and linker.count == 91948, "Unexpected function or string table")
-    for filename in ("drawer.js", "computers.js", "files.js", "activity.js", "models.js", "permissions.js", "questions.js",
+    for filename in ("drawer.js", "computers.js", "files.js", "images.js", "activity.js", "models.js", "permissions.js", "questions.js",
                      "transfer-native.js", "transfer-task.js", "transfer.js", "workspaces.js", "predictions.js",
                      "resume.js"):
         compile_helpers(linker, hermesc, ROOT / "src" / filename)
     compile_sources(linker, build)
     components = sorted(i for i in linker.changed if i < linker.functions)
-    check({609, 5618, 9763, 10980, 10981, 10982, 15607, 15936, 17170, 17187, 17191, 17656, 17989, 18282, 18298, 18402, 18616, 18648, 18795, 22176, 28970, 29265, 38665}
+    check({609, 1239, 1259, 5618, 9556, 9763, 10980, 10981, 10982, 13746, 15607, 15936, 17170, 17187, 17191,
+           17631, 17656, 17989, 18282, 18298, 18402, 18616, 18648, 18795, 22176, 28099, 28970, 29265, 38665}
           .issubset(components), "Missing client components")
     output = linker.link()
     table = Table(output)

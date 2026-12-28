@@ -1,7 +1,5 @@
-// The existing viewer, file cache, cancellation and Android document picker
-// remain responsible for all file transfers. Neither opening this sheet nor
-// dismissing it authorizes a transfer. Each action keeps its original API and
-// session, even when the active device changes behind the sheet.
+// Images open directly in the chat viewer. Other files still require an
+// explicit choice before transfer. Always keep the original API and session.
 function codeexLink(open, service, kinds) {
   return function codeexTapLink(api, sessionId, path, translate, options) {
     const show = globalThis[Symbol.for('app.codeex.file.show')];
@@ -10,6 +8,8 @@ function codeexLink(open, service, kinds) {
     file.name = service.fileNameOfPath(path);
     file.path = path;
     file.kind = kinds.deliverableKindOf(file.name);
+    const images = globalThis[Symbol.for('app.codeex.images')];
+    if (file.kind === 'image' && images) return images.open(api, sessionId, file, service, translate, options);
     return show(api, sessionId, file).then(function codeexLinkChoice(result) {
       const choice = result[0], meta = result[1];
       file.presentation = 'link' + result[2];
@@ -35,9 +35,15 @@ function codeexLink(open, service, kinds) {
   };
 }
 
-function codeexCard(action, api, sessionId) {
+function codeexCard(action, api, sessionId, viewer) {
   return function codeexTapCard(file, kind, source, version, app) {
     if (kind !== 'open' && kind !== 'save') return action(file, kind, source, version, app);
+    const images = globalThis[Symbol.for('app.codeex.images')];
+    if (kind === 'open' && file.kind === 'image' && images && viewer) {
+      return images.open(api, sessionId, file, viewer[0], viewer[1]).then(function codeexViewCard(result) {
+        if (result.uri) viewer[2](result.uri, file.name);
+      });
+    }
     const show = globalThis[Symbol.for('app.codeex.file.show')];
     if (!show) return Promise.resolve();
     return show(api, sessionId, file).then(function codeexCardChoice(result) {
@@ -60,6 +66,7 @@ function codeexFileHost(react, ui, context) {
   props.colors = context[0];
   if (!globalThis[slot]) {
     const present = Symbol.for('app.codeex.file.show');
+    const imageSlot = Symbol.for('app.codeex.images');
     const el = react.createElement;
     const styles = JSON.parse(`{
       "backdrop":{"flex":1,"justifyContent":"flex-end","backgroundColor":"rgba(0,0,0,0.38)"},
@@ -69,6 +76,8 @@ function codeexFileHost(react, ui, context) {
       "small":{"width":88,"height":88},
       "header":{"flexDirection":"row","alignItems":"center","justifyContent":"space-between","paddingTop":10},
       "center":{"alignItems":"center","paddingVertical":16},
+      "loading":{"flex":1,"alignItems":"center","justifyContent":"center","backgroundColor":"#101114"},
+      "dismiss":{"minHeight":48,"justifyContent":"center","paddingHorizontal":28,"marginTop":10},
       "icon":{"minWidth":76,"height":76,"borderRadius":19,"alignItems":"center","justifyContent":"center","paddingHorizontal":10},
       "action":{"borderRadius":14,"minHeight":50,"alignItems":"center","justifyContent":"center","marginTop":10,"padding":12},
       "cancel":{"minWidth":52,"minHeight":46,"alignItems":"flex-end","justifyContent":"center"},
@@ -91,6 +100,8 @@ function codeexFileHost(react, ui, context) {
       const update = state[1];
       react.useEffect(function codeexSubscribe() {
         let active = null;
+        const images = context[2] && context[2](update, ui);
+        globalThis[imageSlot] = images;
         globalThis[present] = function codeexShow(api, sessionId, file) {
           if (active) return Promise.resolve([]);
           return new Promise(function codeexWait(done) {
@@ -141,10 +152,33 @@ function codeexFileHost(react, ui, context) {
         };
         return function codeexUnsubscribe() {
           if (active) active.close(null);
+          if (images) images.close();
+          globalThis[imageSlot] = undefined;
           globalThis[present] = undefined;
         };
       }, []);
       if (!current) return null;
+      if (current.image) {
+        const screenProps = {};
+        screenProps.onRequestClose = current.close;
+        const background = {};
+        background.style = styles.loading;
+        const spinner = {};
+        spinner.color = '#FFFFFF';
+        spinner.size = 'large';
+        function codeexLoadingAction(label, onPress) {
+          const button = {};
+          button.accessibilityRole = 'button';
+          button.onPress = onPress;
+          button.style = styles.dismiss;
+          return el(ui.Pressable, button, codeexLabel(label, styles.actionText, '#A9C6FF'));
+        }
+        return el(ui.Modal, screenProps, el(ui.View, background,
+          current.error ? null : el(ui.ActivityIndicator, spinner),
+          codeexLabel(current.error || '正在加载图片…', styles.name, '#FFFFFF'),
+          current.error ? codeexLoadingAction('重试', current.retry) : null,
+          codeexLoadingAction('关闭', current.close)));
+      }
       const short = screen.height < 460;
       const row = short && screen.width >= 360;
       const palette = props.colors;

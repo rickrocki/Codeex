@@ -1,0 +1,506 @@
+function 13746 MarkdownImageMemo
+  writeCache 2
+  GetParentEnvironment 8 0
+  CreateFunctionEnvironment 11 15
+  LoadParam 4 1
+  GetById 13 4 0 41444 # "alt"
+  StoreToEnvironment 11 0 13
+  GetByIdShort 10 4 1 241 # "url"
+  StoreToEnvironment 11 1 10
+  GetById 20 4 2 49918 # "selectionColor"
+  LoadConstUndefined 0
+  StoreNPToEnvironment 11 2 0
+  StoreNPToEnvironment 11 3 0
+  StoreNPToEnvironment 11 4 0
+  StoreNPToEnvironment 11 5 0
+  StoreNPToEnvironment 11 6 0
+  StoreNPToEnvironment 11 7 0
+  StoreNPToEnvironment 11 8 0
+  StoreNPToEnvironment 11 9 0
+  StoreNPToEnvironment 11 10 0
+  StoreNPToEnvironment 11 11 0
+  StoreNPToEnvironment 11 12 0
+  StoreNPToEnvironment 11 13 0
+  StoreNPToEnvironment 11 14 0
+  LoadFromEnvironment 17 8 0
+  LoadFromEnvironment 9 8 1
+  GetByIndex 4 9 7
+  Call2 4 17 0 4
+  GetByIdShort 4 4 3 249 # "useTheme"
+  Call1 4 4 0
+  GetByIdShort 18 4 4 82 # "colors"
+  GetByIndex 4 9 8
+  Call2 4 17 0 4
+  GetById 4 4 5 65205 # "useChatImagePreview"
+  Call1 4 4 0
+  StoreToEnvironment 11 2 4
+  GetByIndex 4 9 9
+  Call2 4 17 0 4
+  GetByIdShort 4 4 6 248 # "useT"
+  Call1 24 4 0
+  LoadFromEnvironment 19 8 2
+  GetByIdShort 4 19 7 245 # "useRef"
+  LoadConstNull 2
+  Call2 16 4 0 2
+  StoreToEnvironment 11 3 16
+  GetByIndex 4 9 10
+  Call2 4 17 0 4
+  GetById 4 4 8 54688 # "parseLocalImageUrl"
+  Call2 12 4 0 10
+  StoreToEnvironment 11 4 12
+  GetByIndex 4 9 11
+  Call2 4 17 0 4
+  GetById 4 4 9 43258 # "useRetryFeedback"
+  Call2 4 4 0 10
+  GetByIdShort 25 4 10 100 # "pending"
+  GetById 4 4 11 41939 # "run"
+  StoreToEnvironment 11 5 4
+  GetByIndex 4 9 12
+  Call2 4 17 0 4
+  GetById 7 4 12 56503 # "useChatLocalImage"
+  Eq 1 12 2
+  LoadConstUndefined 6
+  JmpTrue :L268 1
+  GetByIdShort 6 12 13 133 # "id"
+L268:
+  Eq 1 12 2
+  LoadConstUndefined 5
+  JmpTrue :L282 1
+  GetByIdShort 5 12 14 254 # "width"
+L282:
+  Eq 1 12 2
+  LoadConstUndefined 4
+  JmpTrue :L296 1
+  GetByIdShort 4 12 15 128 # "height"
+L296:
+  Call4 14 7 0 6 5 4
+  StoreToEnvironment 11 6 14
+  GetByIdShort 6 19 16 244 # "useMemo"
+  NewArray 5 1
+  DefineOwnInDenseArray 5 10 0
+  CreateClosure 4 11 24594
+  Call3 6 6 0 4 5
+  StoreToEnvironment 11 7 6
+  GetByIdShort 5 19 17 247 # "useState"
+  CreateClosure 4 11 24595
+  Call2 5 5 0 4
+  Mov 15 5
+  IteratorBegin 4 15
+  Mov 5 15
+  IteratorNext 5 4 5
+  Mov 7 4
+  StrictEq 1 7 0
+  LoadConstUndefined 7
+  JmpTrue :L378 1
+  Mov 7 5
+L378:
+  StoreToEnvironment 11 8 7
+  LoadConstUndefined 5
+  JmpTrue :L412 1
+  IteratorNext 15 4 15
+  Mov 21 4
+  StrictEq 3 21 0
+  LoadConstUndefined 5
+  Mov 1 3
+  JmpTrue :L412 3
+  Mov 5 15
+  Mov 1 3
+L412:
+  StoreToEnvironment 11 9 5
+  JmpTrue :L422 1
+  IteratorClose 4 0
+L422:
+  GetByIdShort 5 19 17 247 # "useState"
+  CreateClosure 4 11 24596
+  Call2 5 5 0 4
+  Mov 21 5
+  IteratorBegin 4 21
+  Mov 5 21
+  IteratorNext 15 4 5
+  Mov 5 4
+  StrictEq 1 5 0
+  LoadConstUndefined 5
+  JmpTrue :L465 1
+  Mov 5 15
+L465:
+  LoadConstUndefined 15
+  JmpTrue :L495 1
+  IteratorNext 21 4 21
+  Mov 22 4
+  StrictEq 3 22 0
+  LoadConstUndefined 15
+  Mov 1 3
+  JmpTrue :L495 3
+  Mov 15 21
+  Mov 1 3
+L495:
+  StoreToEnvironment 11 10 15
+  JmpTrue :L505 1
+  IteratorClose 4 0
+L505:
+  GetByIdShort 21 19 18 243 # "useEffect"
+  NewArray 15 2
+  DefineOwnInDenseArray 15 10 0
+  DefineOwnInDenseArray 15 6 1
+  CreateClosure 4 11 24597
+  Call3 4 21 0 4 15
+  GetByIdShort 21 19 16 244 # "useMemo"
+  Eq 1 12 2
+  LoadConstUndefined 4
+  JmpTrue :L552 1
+  GetByIdShort 4 12 14 254 # "width"
+L552:
+  NewArray 15 2
+  DefineOwnInDenseArray 15 4 0
+  Eq 1 12 2
+  LoadConstUndefined 22
+  JmpTrue :L574 1
+  GetByIdShort 22 12 15 128 # "height"
+L574:
+  CreateClosure 4 11 24599
+  DefineOwnInDenseArray 15 22 1
+  Call3 27 21 0 4 15
+  StoreToEnvironment 11 11 27
+  GetByIdShort 21 19 16 244 # "useMemo"
+  GetById 15 14 19 42218 # "view"
+  Eq 1 15 2
+  LoadConstUndefined 4
+  JmpTrue :L618 1
+  GetByIdShort 4 15 14 254 # "width"
+L618:
+  NewArray 15 3
+  DefineOwnInDenseArray 15 4 0
+  GetById 4 14 19 42218 # "view"
+  Eq 1 4 2
+  LoadConstUndefined 22
+  JmpTrue :L646 1
+  GetByIdShort 22 4 15 128 # "height"
+L646:
+  CreateClosure 4 11 24600
+  DefineOwnInDenseArray 15 22 1
+  DefineOwnInDenseArray 15 27 2
+  Call3 4 21 0 4 15
+  GetByIdShort 21 19 17 247 # "useState"
+  CreateClosure 15 11 24601
+  Call2 15 21 0 15
+  Mov 23 15
+  IteratorBegin 21 23
+  Mov 15 23
+  IteratorNext 22 21 15
+  Mov 15 21
+  StrictEq 1 15 0
+  LoadConstUndefined 15
+  JmpTrue :L708 1
+  Mov 15 22
+L708:
+  LoadConstUndefined 22
+  JmpTrue :L738 1
+  IteratorNext 23 21 23
+  Mov 26 21
+  StrictEq 3 26 0
+  LoadConstUndefined 22
+  Mov 1 3
+  JmpTrue :L738 3
+  Mov 22 23
+  Mov 1 3
+L738:
+  StoreToEnvironment 11 12 22
+  JmpTrue :L748 1
+  IteratorClose 21 0
+L748:
+  Not 26 6
+  JmpFalse :L757 6
+  Mov 26 5
+L757:
+  StoreToEnvironment 11 13 26
+  Mov 23 7
+  JNotEqual :L771 7 2
+  Mov 23 10
+L771:
+  StoreToEnvironment 11 14 23
+  GetByIdShort 22 19 18 243 # "useEffect"
+  NewArray 21 5
+  DefineOwnInDenseArray 21 10 0
+  Eq 1 12 2
+  LoadConstUndefined 28
+  JmpTrue :L802 1
+  GetByIdShort 28 12 13 133 # "id"
+L802:
+  CreateClosure 19 11 24602
+  DefineOwnInDenseArray 21 28 1
+  DefineOwnInDenseArray 21 27 2
+  DefineOwnInDenseArray 21 26 3
+  DefineOwnInDenseArray 21 23 4
+  Call3 19 22 0 19 21
+  GetByIndex 9 9 10
+  Call2 9 17 0 9
+  GetById 9 9 20 55386 # "isRenderableImageUrl"
+  Call2 9 9 0 10
+  JmpTrue :L955 9
+  LoadFromEnvironment 9 8 6
+  GetByIdShort 19 9 21 143 # "jsx"
+  LoadFromEnvironment 9 8 4
+  GetByIdShort 17 9 22 91 # "default"
+  JNotEqual :L879 20 2
+  GetByIdShort 20 18 23 40 # "accent"
+L879:
+  NewObjectWithBufferLong 9 4397 210392
+  PutOwnBySlotIdx 9 20 1
+  LoadFromEnvironment 20 8 8
+  GetById 21 20 24 58307 # "imageFallback"
+  NewArray 20 2
+  DefineOwnInDenseArray 20 21 0
+  NewObjectWithBuffer 21 116 28500
+  GetByIdShort 22 18 25 229 # "textMuted"
+  PutOwnBySlotIdx 21 22 0
+  DefineOwnInDenseArray 20 21 1
+  PutOwnBySlotIdx 9 20 2
+  Mov 20 13
+  JmpTrue :L943 13
+  Mov 20 10
+L943:
+  PutOwnBySlotIdx 9 20 3
+  Call3 9 19 0 17 9
+  Ret 9
+L955:
+  JmpFalseLong :L1572 12
+  GetByIdShort 9 14 26 240 # "uri"
+  JmpTrueLong :L1572 9
+  Mov 22 4
+  JNotEqual :L989 4 2
+  LoadFromEnvironment 9 8 8
+  GetById 22 9 27 46469 # "imagePending"
+L989:
+  GetById 9 14 28 50087 # "tooLarge"
+  JmpTrueLong :L1398 9
+  GetById 9 14 29 41982 # "failed"
+  LoadFromEnvironment 20 8 6
+  GetByIdShort 19 20 21 143 # "jsx"
+  JmpTrueLong :L1188 9
+  LoadFromEnvironment 9 8 5
+  GetByIdShort 17 9 22 91 # "default"
+  GetById 9 14 19 42218 # "view"
+  Eq 1 9 2
+  LoadConstUndefined 21
+  JmpTrue :L1051 1
+  GetByIdShort 21 9 30 125 # "phase"
+L1051:
+  NewObjectWithBufferLong 9 4400 71763
+  PutOwnBySlotIdx 9 21 1
+  Mov 21 25
+  JmpTrue :L1077 21
+  GetById 21 14 31 60395 # "retrying"
+L1077:
+  PutOwnBySlotIdx 9 21 2
+  LoadFromEnvironment 21 8 8
+  GetById 26 21 32 42048 # "image"
+  NewArray 23 3
+  DefineOwnInDenseArray 23 26 0
+  NewObjectWithBuffer 26 193 28500
+  GetByIdShort 27 18 33 225 # "surface"
+  PutOwnBySlotIdx 26 27 0
+  DefineOwnInDenseArray 23 26 1
+  DefineOwnInDenseArray 23 22 2
+  PutOwnBySlotIdx 9 23 3
+  GetById 23 21 32 42048 # "image"
+  NewArray 21 3
+  DefineOwnInDenseArray 21 23 0
+  NewObjectWithBuffer 23 193 28500
+  GetByIdShort 26 18 33 225 # "surface"
+  PutOwnBySlotIdx 23 26 0
+  DefineOwnInDenseArray 21 23 1
+  DefineOwnInDenseArray 21 22 2
+  PutOwnBySlotIdx 9 21 4
+  Mov 21 13
+  JmpTrue :L1176 13
+  Mov 21 10
+L1176:
+  PutOwnBySlotIdx 9 21 5
+  Call3 9 19 0 17 9
+  # The viewer resolves dsh-local-image URLs itself. Tapping the placeholder
+  # lets it join the in-flight request and exposes the full-screen retry UI.
+  LoadFromEnvironment 17 8 3
+  GetByIdShort 17 17 34 25 # "Pressable"
+  NewObject 21
+  CreateClosure 22 11 24598 # openWithOrigin
+  PutByIdLoose 21 22 0 175 # "onPress"
+  PutByIdLoose 21 9 1 76 # "children"
+  Call3 9 19 0 17 21
+  Ret 9
+L1188:
+  LoadFromEnvironment 9 8 3
+  GetByIdShort 17 9 34 25 # "Pressable"
+  Mov 21 13
+  JmpTrue :L1206 13
+  Mov 21 10
+L1206:
+  NewObjectWithBufferLong 9 4399 215132
+  PutOwnBySlotIdx 9 21 1
+  PutOwnBySlotIdx 9 25 2
+  NewObjectWithBuffer 21 3046 28504
+  PutOwnBySlotIdx 21 25 0
+  PutOwnBySlotIdx 21 25 1
+  PutOwnBySlotIdx 9 21 3
+  CreateClosure 21 11 24603 # onPress
+  PutOwnBySlotIdx 9 21 4
+  LoadFromEnvironment 26 8 8
+  GetById 23 26 32 42048 # "image"
+  NewArray 21 3
+  DefineOwnInDenseArray 21 23 0
+  NewObjectWithBuffer 23 193 28500
+  GetByIdShort 27 18 33 225 # "surface"
+  PutOwnBySlotIdx 23 27 0
+  DefineOwnInDenseArray 21 23 1
+  DefineOwnInDenseArray 21 22 2
+  PutOwnBySlotIdx 9 21 5
+  GetByIdShort 23 20 21 143 # "jsx"
+  LoadFromEnvironment 20 8 4
+  GetByIdShort 21 20 22 91 # "default"
+  NewObjectWithBuffer 20 2660 28504
+  GetById 27 26 35 46470 # "imagePendingHint"
+  NewArray 26 2
+  DefineOwnInDenseArray 26 27 0
+  NewObjectWithBuffer 27 116 28500
+  GetByIdShort 28 18 25 229 # "textMuted"
+  PutOwnBySlotIdx 27 28 0
+  DefineOwnInDenseArray 26 27 1
+  PutOwnBySlotIdx 20 26 0
+  JmpTrue :L1367 25
+  LoadConstString 25 60287 # "chat.image.receiveFailedBare"
+  Call2 25 24 0 25
+  Jmp :L1376
+L1367:
+  LoadConstString 26 61217 # "common.retrying"
+  Call2 25 24 0 26
+L1376:
+  PutOwnBySlotIdx 20 25 1
+  Call3 20 23 0 21 20
+  PutOwnBySlotIdx 9 20 6
+  Call3 9 19 0 17 9
+  Ret 9
+L1398:
+  LoadFromEnvironment 20 8 6
+  GetByIdShort 19 20 21 143 # "jsx"
+  LoadFromEnvironment 9 8 3
+  GetByIdShort 17 9 36 33 # "View"
+  Mov 21 13
+  JmpTrue :L1425 13
+  Mov 21 10
+L1425:
+  NewObjectWithBufferLong 9 4398 234413
+  PutOwnBySlotIdx 9 21 1
+  LoadFromEnvironment 23 8 8
+  GetById 25 23 32 42048 # "image"
+  NewArray 21 3
+  DefineOwnInDenseArray 21 25 0
+  NewObjectWithBuffer 25 193 28500
+  GetByIdShort 26 18 33 225 # "surface"
+  PutOwnBySlotIdx 25 26 0
+  DefineOwnInDenseArray 21 25 1
+  DefineOwnInDenseArray 21 22 2
+  PutOwnBySlotIdx 9 21 2
+  GetByIdShort 22 20 21 143 # "jsx"
+  LoadFromEnvironment 20 8 4
+  GetByIdShort 21 20 22 91 # "default"
+  NewObjectWithBuffer 20 2660 28504
+  GetById 25 23 35 46470 # "imagePendingHint"
+  NewArray 23 2
+  DefineOwnInDenseArray 23 25 0
+  NewObjectWithBuffer 25 116 28500
+  GetByIdShort 26 18 25 229 # "textMuted"
+  PutOwnBySlotIdx 25 26 0
+  DefineOwnInDenseArray 23 25 1
+  PutOwnBySlotIdx 20 23 0
+  LoadConstString 23 60301 # "chat.image.tooLarge"
+  Call2 23 24 0 23
+  PutOwnBySlotIdx 20 23 1
+  Call3 20 22 0 21 20
+  PutOwnBySlotIdx 9 20 3
+  Call3 9 19 0 17 9
+  Ret 9
+L1572:
+  JmpFalse :L1682 6
+  JmpTrue :L1682 5
+  JStrictNotEqual :L1682 15 2
+  LoadFromEnvironment 5 8 6
+  GetByIdShort 9 5 21 143 # "jsx"
+  LoadFromEnvironment 5 8 3
+  GetByIdShort 6 5 36 33 # "View"
+  Mov 17 13
+  JmpTrue :L1609 13
+  Mov 17 10
+L1609:
+  NewObjectWithBufferLong 5 4401 278052
+  PutOwnBySlotIdx 5 17 1
+  LoadFromEnvironment 19 8 8
+  GetById 20 19 32 42048 # "image"
+  NewArray 17 3
+  DefineOwnInDenseArray 17 20 0
+  NewObjectWithBuffer 20 193 28500
+  GetByIdShort 21 18 33 225 # "surface"
+  PutOwnBySlotIdx 20 21 0
+  DefineOwnInDenseArray 17 20 1
+  GetById 19 19 27 46469 # "imagePending"
+  DefineOwnInDenseArray 17 19 2
+  PutOwnBySlotIdx 5 17 2
+  Call3 5 9 0 6 5
+  Ret 5
+L1682:
+  JmpFalse :L1688 12
+  Mov 15 4
+L1688:
+  LoadFromEnvironment 9 8 6
+  GetByIdShort 6 9 21 143 # "jsx"
+  LoadFromEnvironment 4 8 3
+  GetByIdShort 5 4 36 33 # "View"
+  NewObjectWithBufferLong 4 4402 231795
+  PutOwnBySlotIdx 4 16 0
+  LoadFromEnvironment 16 8 8
+  GetById 17 16 37 47758 # "imageBox"
+  PutOwnBySlotIdx 4 17 2
+  GetByIdShort 9 9 21 143 # "jsx"
+  LoadFromEnvironment 8 8 5
+  GetByIdShort 8 8 22 91 # "default"
+  GetByIdShort 17 14 26 240 # "uri"
+  JNotEqual :L1760 17 2
+  Mov 17 7
+L1760:
+  JNotEqual :L1767 17 2
+  Mov 17 10
+L1767:
+  NewObjectWithBufferLong 7 4403 269502
+  PutOwnBySlotIdx 7 17 0
+  GetById 17 14 19 42218 # "view"
+  Eq 1 17 2
+  LoadConstUndefined 14
+  JmpTrue :L1801 1
+  GetByIdShort 14 17 30 125 # "phase"
+L1801:
+  PutOwnBySlotIdx 7 14 1
+  GetById 17 16 32 42048 # "image"
+  NewArray 14 3
+  DefineOwnInDenseArray 14 17 0
+  NewObjectWithBuffer 17 193 28500
+  GetByIdShort 18 18 33 225 # "surface"
+  PutOwnBySlotIdx 17 18 0
+  DefineOwnInDenseArray 14 17 1
+  JNotEqual :L1848 15 2
+  GetById 15 16 27 46469 # "imagePending"
+L1848:
+  DefineOwnInDenseArray 14 15 2
+  PutOwnBySlotIdx 7 14 2
+  JmpTrue :L1862 13
+  Mov 13 10
+L1862:
+  CreateClosure 10 11 24598 # openWithOrigin
+  PutOwnBySlotIdx 7 13 3
+  PutOwnBySlotIdx 7 10 6
+  LoadConstUndefined 10
+  JmpTrue :L1885 12
+  CreateClosure 10 11 24604
+L1885:
+  PutOwnBySlotIdx 7 10 7
+  Call3 7 9 0 8 7
+  PutOwnBySlotIdx 4 7 3
+  Call3 4 6 0 5 4
+  Ret 4
