@@ -15,7 +15,7 @@ $env:GIT_TERMINAL_PROMPT='0'
 $env:CODEX_CLI_PATH=$null
 [void][IO.Directory]::CreateDirectory($env:CODEX_HOME)
 $before=[Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')
-$setup="$Build\Pilot-Windows-v2.0-x64.exe"
+$setup="$Build\Pilot-Windows-v2.1-x64.exe"
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Drawing
 $assembly=[Reflection.Assembly]::LoadFile($setup)
 $mode=[Reflection.BindingFlags]'Instance,NonPublic,Public'
@@ -136,6 +136,7 @@ $homeRoot=Join-Path $Sandbox 'Codeex'
 # Optional real upgrades from earlier public Windows installers. No
 # fixture may touch a user preference or run an unverified executable.
 $legacyHashes=@{
+  'Pilot-Windows-v2.0-x64.exe'='c4e2c52ec7480d2727a4b900b20eb5693725fa7001bd8849c1d38883a1fff838'
   'Codeex-Windows-v1.11-x64.exe'='691ed4e1d2042bc6c96bedff695072241ae857fc4e7dc999a052a23967d23c94'
   'Codeex-Windows-v2.0-x64.exe'='e32e15e2991140644ebb3d976069c6fc82c68ef37f4073a6b7e2a9d855cf3179'
   'Codeex-Windows-v1.7-x64.exe'='29cd77d30409ffd7c8a7d2eac0e53c33dc4cfe70e4442f28dc7e8b203bee65e8'
@@ -157,14 +158,15 @@ foreach ($previous in $PreviousSetup) {
   $identity=(Get-FileHash -LiteralPath "$homeRoot\data\relay.json").Hash
   $override=$env:CODEX_CLI_PATH
   $record=Get-Content -LiteralPath "$homeRoot\installed.json" -Raw -Encoding UTF8|ConvertFrom-Json
-  $oldProgram=Join-Path $homeRoot "$($record.service)\Codeex.exe"
+  $previousBrand=$name.Split('-')[0]
+  $oldProgram=Join-Path $homeRoot "$($record.service)\$previousBrand.exe"
   $oldHash=(Get-FileHash -LiteralPath $oldProgram).Hash
   if (!(Invoke-CodeexTestStep get_CanUpdate)) {throw 'Upgrade not offered.'}
   Invoke-CodeexTestStep Update
   $after=Get-Content -LiteralPath "$homeRoot\installed.json" -Raw -Encoding UTF8|ConvertFrom-Json
-  if ($after.package -ne 'Pilot-Windows-v2.0' -or $after.service -ne $record.service -or
+  if ($after.package -ne 'Pilot-Windows-v2.1' -or $after.service -ne $record.service -or
       !$after.steering -or $env:CODEX_CLI_PATH -ne "$homeRoot\$($after.service)\Pilot.Bridge.exe" -or
-      (Test-Path -LiteralPath $override) -or (Test-Path -LiteralPath "$Sandbox\Menu\Codeex.lnk") -or
+      ($previousBrand -eq "Codeex" -and (Test-Path -LiteralPath $override)) -or (Test-Path -LiteralPath "$Sandbox\Menu\Codeex.lnk") -or
       (Test-Path -LiteralPath "$Sandbox\Startup\Codeex.lnk") -or !(Test-Path -LiteralPath "$Sandbox\Menu\Pilot.lnk") -or
       !(Test-Path -LiteralPath "$Sandbox\Startup\Pilot.lnk") -or
       $identity -ne (Get-FileHash -LiteralPath "$homeRoot\data\relay.json").Hash -or
@@ -174,7 +176,7 @@ foreach ($previous in $PreviousSetup) {
     throw 'Upgrade receipt, identity, launcher or service mismatch.'
   }
   $backups=@(Get-ChildItem -LiteralPath $homeRoot -Directory -Filter 'backup-*' |
-    Where-Object { (Get-FileHash -LiteralPath "$($_.FullName)\Codeex.exe").Hash -eq $oldHash })
+    Where-Object { (Get-FileHash -LiteralPath "$($_.FullName)\$previousBrand.exe").Hash -eq $oldHash })
   if (!$backups.Count) {throw 'Could not verify the previous version backup.'}
   Test-CodeexRegistered
   Invoke-CodeexTestStep Remove
