@@ -53,12 +53,26 @@ function codeexControlRequest(url, request) {
   return api.request(url, options);
 }
 
-// The callback runs before the native stream reducer displays a token.
-// Ignore frames for other computers, sessions and unmarked prose.
+// The receiver is the same draft store as the native stream reducer. A delayed
+// text chunk for an already committed step must not reopen that step.
 function codeexAnswerFrame(api, session, frame) {
+  'use strict';
   const current = globalThis[Symbol.for('app.codeex.currentChat')];
   if (!current || current[0] !== api || current[1] !== session || !current[4]) return;
   const data = frame.data;
+  const stream = current[6];
+  if (stream && data && Number.isSafeInteger(data.turn) && Number.isSafeInteger(data.step)) {
+    if (frame.type === 'assistant/message' && (!stream.turn || data.turn > stream.turn ||
+        (data.turn === stream.turn && data.step > stream.step))) {
+      stream.turn = data.turn;
+      stream.step = data.step;
+      stream.seq = frame.seq;
+    }
+    if (frame.type === 'assistant/chunk' && data.chunk && data.chunk.type === 'text-delta') {
+      if (data.turn < stream.turn || (data.turn === stream.turn && data.step <= stream.step)) return true;
+      stream.draft = [data.turn, data.step, this, current[2]];
+    }
+  }
   // Extension keys aren't part of the pinned client's identifier table.
   const seq = data && typeof data === 'object' && Reflect.get(data, 'codeexFinal');
   if ((frame.type === 'assistant/chunk' || frame.type === 'assistant/message') && data &&
@@ -250,6 +264,46 @@ function codeexActivityScope(env, child) {
       const lastId = messages.length && messages[messages.length - 1].id;
       const chatKey = Symbol.for('app.codeex.currentChat');
       const checkKey = Symbol.for('app.codeex.resumeCheck');
+      const stream = react.useMemo(function codeexChatStream() { return {}; }, [api, session]);
+      // A snapshot can supply the answer without its live frame. In a Codex
+      // turn each committed assistant row advances step once (including an
+      // image). A partial page gives a lower bound, never a reason to rewind.
+      react.useLayoutEffect(function codeexRetireInsertedDraft() {
+        const last = messages[messages.length - 1];
+        if (!visible || !running || !last || !Number.isSafeInteger(last.turn) ||
+            !Number.isSafeInteger(last.seq) || last.turn < stream.turn) return;
+        let prior = null;
+        let count = 0;
+        let seq = last.seq + 1;
+        for (let offset = 0; offset < messages.length; offset += 1) {
+          const row = messages[messages.length - (offset + 1)];
+          if (row.turn !== last.turn) break;
+          if (row.role === 'assistant' && !row.kind && row.seq > 0 && row.seq < seq) {
+            if (!prior) prior = row;
+            count += 1;
+            seq = row.seq;
+          }
+        }
+        if (!prior) return;
+        if (stream.turn !== last.turn || count > stream.step) {
+          stream.turn = last.turn;
+          stream.step = count;
+        }
+        // The footer only checks the last row. An insertion used to uncover
+        // an old draft as soon as that row changed from assistant to user.
+        const draft = stream.draft;
+        if (last.role !== 'user' || !draft || last.turn !== draft[0] || draft[3] >= last.seq) return;
+        const store = draft[2];
+        if (draft[1] > stream.step) {
+          // Missing history: only retire a full copy. A prefix can belong
+          // to the next reply. Never advance the step based on text alone.
+          if (stream.seq === prior.seq || !prior.text) return;
+          const text = store.streamDraftSnapshot(session).text.trim();
+          if (!text || prior.text.trim() !== text) return;
+        }
+        stream.draft = null;
+        store.clearStreamDrafts(session);
+      }, [visible, running, stream, session, messages]);
       react.useLayoutEffect(function codeexRegisterChat() {
         if (!visible || !api) return;
         const entry = [api, session, tail, running, function codeexAnswerStart(turn, seq) {
@@ -259,13 +313,13 @@ function codeexActivityScope(env, child) {
           } else if (!boundary || boundary[2] !== turn || boundary[3] !== seq) {
             answer[1]([api, session, turn, seq]);
           }
-        }, control];
+        }, control, stream];
         if (answer[0] && !boundary) answer[1](false);
         globalThis[chatKey] = entry;
         return function codeexUnregisterChat() {
           if (globalThis[chatKey] === entry) globalThis[chatKey] = null;
         };
-      }, [visible, api, session, tail, running, boundary, question, control]);
+      }, [visible, api, session, tail, running, boundary, question, control, stream]);
       react.useLayoutEffect(function codeexResetPrediction() {
         if (predict) predict(null);
       }, [api, session, tail, lastId, running, visible, predict]);

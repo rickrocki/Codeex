@@ -10,13 +10,20 @@ function 27645 receiveChatFrame
   JmpTrueLong :L0 3
   GetParentEnvironment 7 0
   LoadParam 6 1
+  # Drop late text before it can replace a newer draft or consume its baseline.
+  LoadFromEnvironment 9 7 1 # sessionId
+  LoadFromEnvironment 10 7 0 # api
+  GetByIndex 3 2 19 # stream draft store
+  Call2 3 5 1 3
+  CreateClosure 11 7 @codeexAnswerFrame
+  Call4 11 11 3 10 9 6
+  JmpTrueLong :L0 11
   LoadFromEnvironment 8 7 81
   GetByIndex 3 2 41
   Call2 3 5 1 3
   GetById 13 3 1 61357 # consumeStreamBaseline
   GetByIdShort 19 8 2 87 # current
   GetByIdShort 18 6 3 189 # type
-  LoadFromEnvironment 9 7 1
   LoadFromEnvironment 4 7 75
   LoadFromEnvironment 15 7 73
   LoadFromEnvironment 14 7 72
@@ -25,10 +32,6 @@ function 27645 receiveChatFrame
   Mov 16 4
   Call 3 13 7
   PutByIdLoose 8 3 0 87 # current
-  # Signal a final answer before reduceFrame dispatches its first visible text.
-  LoadFromEnvironment 10 7 0 # api
-  CreateClosure 11 7 @codeexAnswerFrame
-  Call4 11 11 1 10 9 6
   GetByIndex 3 2 39
   Call2 3 5 1 3
   GetById 8 3 4 50276 # actionTraceBatch

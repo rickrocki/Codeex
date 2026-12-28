@@ -6,7 +6,7 @@ Pilot（原 Codeex）让你在安卓手机上继续电脑里的 Codex 和 DeepSe
 
 [Windows v2.5](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.5) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v2.5/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
 
-**安卓和 Windows v2.5** 修复了切到后台后实时活动仍显示「进行中」、侧栏漏掉未读绿点的问题。Codex 任务运行中，点发送会直接插入本轮。
+**安卓 v2.6** 修复了插入消息后上一段回答偶尔重复显示的问题。配合 Windows v2.5 使用时，Codex 任务运行中点发送即可直接插入本轮。
 
 **文件互传** 需要 Windows v1.6 和安卓 v1.5 或更高版本。电脑点「互传」，选接收手机，直接拖入文件即可发送。手机在聊天页点右上角「⋯ → 文件互传」，安卓 v1.5 至 v1.8 点右侧「互传」。选好电脑后核对发送按钮上的目标名称。传输时可查看速度，短暂断网会自动重试当前分块。
 

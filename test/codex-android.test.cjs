@@ -838,6 +838,75 @@ test('first marked final token folds the running turn, but progress, images and 
   assert.deepEqual(rows, [input, header, first, final]);
 });
 
+test('a Codex insert cannot expose a settled draft or replace a newer reply with a late chunk', () => {
+  const mod = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/activity.js'), 'utf8'), mod);
+  const api = {}, session = 'codex-one', stream = {};
+  const ui = { AppState: { currentState: 'active' } };
+  const react = {
+    createContext: () => ({ Provider: 'context' }), useContext: () => null,
+    createElement: (type, props) => ({ type, props }),
+    useMemo: fn => fn.name === 'codeexChatStream' ? stream : fn(),
+    useState: value => [value], useRef: current => ({ current }),
+    useEffect() {}, useLayoutEffect: fn => fn(),
+  };
+  function render(...messages) {
+    const view = mod.codeexActivityScope([react, ui, api, session, messages, true, true, {}], 'bubble');
+    view.type(view.props);
+  }
+  let draft = '', clears = 0;
+  const store = {
+    streamDraftSnapshot(id) { assert.equal(id, session); return { text: draft }; },
+    clearStreamDrafts(id) { assert.equal(id, session); clears++; draft = ''; },
+  };
+  const frame = (event, receiver = api, id = session) => mod.codeexAnswerFrame.call(store, receiver, id, event);
+  const chunk = (step, turn = 3) => ({
+    type: 'assistant/chunk', data: { turn, step, chunk: { type: 'text-delta', index: 0, text: '准备' } },
+  });
+  const image = Object.freeze({ turn: 3, seq: 36, role: 'assistant', images: [{}] });
+  const answer = Object.freeze({ turn: 3, seq: 37, role: 'assistant', text: '[试听好了](file) 准备第二集。' });
+  const insert = Object.freeze({ turn: 3, seq: 38, role: 'user', text: '继续' });
+  const second = Object.freeze({ ...insert, seq: 39 });
+  render(image);
+  assert.equal(frame(chunk(2)), undefined);
+  draft = answer.text;
+  // History catches up before the live completion frame.
+  render(image, answer);
+  assert.equal(frame(chunk(2)), true);
+  frame({ type: 'user/message', seq: 38, data: { turn: 3 } });
+  render(image, answer, insert);
+  assert.equal(draft, '');
+  assert.equal(clears, 1);
+  assert.equal(frame(chunk(2), {}), undefined);
+  assert.equal(frame(chunk(2), api, 'codex-two'), undefined);
+  assert.equal(frame(chunk(3)), undefined);
+  draft = '准备下一集';
+  render(image, answer, insert, second);
+  assert.equal(frame(chunk(2)), true);
+  assert.equal(draft, '准备下一集');
+  assert.equal(frame({ type: 'assistant/message', seq: 40, data: { turn: 3, step: 3 } }), undefined);
+  assert.equal(frame(chunk(3)), true);
+  assert.equal(frame(chunk(4)), undefined);
+  draft = answer.text;
+  render({ ...answer, seq: 40 }, { ...insert, seq: 41 });
+  assert.equal(draft, answer.text); // A distinct step is allowed to repeat the text.
+  assert.equal(frame(chunk(1, 4)), undefined);
+  assert.equal(clears, 1);
+
+  // A partially loaded turn has no live step for the previous answer.
+  const partial = { ...answer, turn: 4, seq: 145 };
+  const next = { ...insert, turn: 4, seq: 146 };
+  render(partial);
+  assert.equal(frame(chunk(17, 4)), undefined);
+  draft = '[试听好了]';
+  render(partial, next);
+  assert.equal(draft, '[试听好了]');
+  draft = answer.text;
+  render(partial, next, { ...next, seq: 147 });
+  assert.equal(clears, 2);
+  assert.equal(frame(chunk(17, 4)), undefined); // A text match alone cannot close a step.
+});
+
 test('app updates open the Codeex update settings without any credentials or external URL', () => {
   const args = ui().codeexOpenUpdates({Linking:{sendIntent:(...params)=>params}});
   assert.equal(args[0],'app.codeex.mobile.UPDATES');
