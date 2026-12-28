@@ -19,7 +19,7 @@ using System.Windows.Media.Imaging;
 [assembly: AssemblyTitle("Pilot 安装程序")]
 [assembly: AssemblyProduct("Pilot")]
 #endif
-[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
 
 namespace Codeex {
   internal sealed class Setup {
@@ -51,8 +51,8 @@ namespace Codeex {
         if(engine.CanUpdate || engine.CanRepair) {
           bool link=engine.CanLink;
           string note=link?"将把当前用户的 CODEX_CLI_PATH 切换到随包转发器，供手机和电脑共用会话。旧转发器会保留。":"";
-          if(!Confirm("请先退出 Pilot 托盘服务和 Codex。已配对设备和中继配置将保留。"+note+"继续吗？")) return;
-          Work(()=>{engine.ManualUpdate(link);engine.Start(true);},"Windows 配套已更新。请重新打开 Codex。");
+          if(!Confirm("手动迁移前，请退出旧版托盘服务。Codex 可以保持运行。已配对设备和中继配置将保留。"+note+"继续吗？")) return;
+          Work(()=>engine.ManualUpdate(link),"Windows 配套已更新并启动。下次正常启动 Codex 时会使用新桥接。");
         } else if(engine.Installed) {
           Work(()=>engine.Start(false),"请在配对窗口中点「显示二维码」，用自己的手机扫码。");
         } else {
@@ -82,7 +82,7 @@ namespace Codeex {
       Ui<Button>("Primary").Content=(engine.CanUpdate || engine.CanRepair)?"更新 Codex 配套":installed?"打开扫码配对":"安装 Codex 配套";
       Ui<Button>("Remove").Visibility=engine.CanRemove?Visibility.Visible:Visibility.Collapsed;
       Ui<StackPanel>("Options").Visibility=installed?Visibility.Collapsed:Visibility.Visible;
-      Ui<TextBlock>("CodexHint").Text=(engine.CanUpdate || engine.CanRepair)?"更新至 Pilot v2.1。请先退出 Pilot 托盘服务和 Codex。":
+      Ui<TextBlock>("CodexHint").Text=(engine.CanUpdate || engine.CanRepair)?"更新至 Pilot v2.2。手动安装前请退出旧版托盘服务，Codex 可以保持运行。":
         installed?"检测到本机已安装 Pilot。原有设备和连接设置将保留。":
         engine.HasDesktop?"安装本地插件和连接服务。手机和电脑在同一网络时可以直接扫码。":
         "请先安装并登录 Windows 版 Codex，再重新打开本安装程序。";
@@ -117,12 +117,15 @@ namespace Codeex {
     [STAThread]
     public static int Main(string[] args) {
       int pid;
-      if(args.Length==2 && args[0]=="--apply-update" && int.TryParse(args[1],out pid) && pid>0) {
-        try { return new Engine(message=>{}).ApplyFromTray(pid); }
-        catch { return 2; }
-      }
+      bool update=args.Length==2 && (args[0]=="--apply-update" || args[0]=="--apply-live" || args[0]=="--manual-live");
       bool first;
-      using(var mutex=new Mutex(true,@"Local\Codeex.Setup."+WindowsIdentity.GetCurrent().User.Value,out first)) {
+      using(var mutex=new Mutex(true,Layout.SetupLock,out first)) {
+        if(update) {
+          if(!first) return 3;
+          if(!int.TryParse(args[1],out pid) || pid<=0) return 2;
+          try { return new Engine(message=>{}).ApplyFromTray(pid,args[0]!="--apply-update",args[0]=="--manual-live"); }
+          catch { return 2; }
+        }
         if(!first){MessageBox.Show("安装窗口已打开。请切换到现有窗口。","Pilot");return 0;}
         try {
           var app=new Application();

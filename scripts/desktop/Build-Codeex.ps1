@@ -51,7 +51,7 @@ try {
     "/out:$target","/win32icon:$ico","/resource:$logo,icon.png","/resource:$source\desktop\Window.xaml,Window.xaml",
     '/r:System.Web.Extensions.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Xaml.dll',
     "/r:$wpf\WindowsBase.dll","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll",
-    "$source\desktop\Installation.cs","$source\desktop\Codeex.cs","$source\desktop\Transfer.cs","$source\desktop\WindowsUpdate.cs")
+    "$source\desktop\Installation.cs","$source\desktop\ReleaseLayout.cs","$source\desktop\Codeex.cs","$source\desktop\Transfer.cs","$source\desktop\WindowsUpdate.cs")
   & $csc @argsList
   if ($LASTEXITCODE -or !(Test-Path -LiteralPath $target)) { throw 'Failed to compile the Codeex panel.' }
 } finally {

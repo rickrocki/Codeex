@@ -33,7 +33,10 @@ function codex(action,exe) {
     check(res.status===0,21);
     return args.includes('--json')?JSON.parse(res.stdout):null;
   };
-  const market='codeex-local', id='codeex@'+market, dir=join(root,'codex-plugin');
+  const anchor=process.argv[4];
+  if (anchor) check(/^(?:core-v1|service-\d{8}-\d{6}-\d{3})$/.test(anchor),22);
+  const market='codeex-local', id='codeex@'+market;
+  const dir=join(anchor ? join(path.dirname(root),anchor) : root,'codex-plugin');
   const current=()=>run('marketplace','list','--json').marketplaces.find(m=>m.name===market);
   const installed=()=>run('list','--marketplace',market,'--json').installed.find(x=>x.pluginId===id);
   const prev=current();

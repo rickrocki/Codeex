@@ -23,7 +23,7 @@ using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Pilot")]
 [assembly: AssemblyProduct("Pilot")]
-[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
 
 namespace Codeex {
   public class Endpoint { public int port {get;set;} public int pid {get;set;} public string key {get;set;} }
@@ -42,6 +42,7 @@ namespace Codeex {
   public class Reply { public bool ok {get;set;} }
 
   internal static class Control {
+    internal static bool Trial;
     internal static readonly string Dir = Path.GetDirectoryName(
       Installation.PhysicalFile(Assembly.GetExecutingAssembly().Location));
     internal static readonly string Home = Directory.GetParent(Dir).FullName;
@@ -80,7 +81,7 @@ namespace Codeex {
     internal static Process Start() {
       var node = File.ReadAllText(Path.Combine(Dir, "node.path")).Trim();
       if (!Path.IsPathRooted(node) || !File.Exists(node)) throw new FileNotFoundException();
-      var info = new ProcessStartInfo(node, "desktop\\host.mjs run --supervised") {
+      var info = new ProcessStartInfo(node, "desktop\\host.mjs run --supervised"+(Trial?" --trial":"")) {
         WorkingDirectory = Dir, CreateNoWindow = true, UseShellExecute = false,
         RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true
       };
@@ -90,6 +91,12 @@ namespace Codeex {
       info.EnvironmentVariables.Remove("CODEEX_SHARED_CLI");
       try {
         var selected = Environment.GetEnvironmentVariable("CODEX_CLI_PATH", EnvironmentVariableTarget.User);
+        // A trial uses its own mobile transport, never the old desktop
+        // implementation still held open by the running Codex process.
+        var entry=Path.Combine(Home,Layout.Core,"Pilot.Bridge.exe");
+        if (Installation.SameFile(selected,entry) || Installation.SameFile(Environment.GetEnvironmentVariable("CODEX_CLI_PATH"),entry) ||
+            (Trial && Environment.GetCommandLineArgs().Contains("--steering")))
+          selected=Path.Combine(Dir,"Pilot.Bridge.exe");
         if (!String.IsNullOrWhiteSpace(selected) && Path.IsPathRooted(selected) &&
             !selected.StartsWith(@"\\") && File.Exists(selected) &&
             ((Path.GetFileName(selected) == "Pilot.Bridge.exe" &&
@@ -348,11 +355,16 @@ namespace Codeex {
       Select("Home");
       Open();
     }
+    readonly DateTime trialLimit=DateTime.UtcNow.AddSeconds(70);
     void Tick() {
       if (quitting) return;
       if (exit.WaitOne(0)) { Quit(); return; }
-      if (pairing.WaitOne(0)) OpenPairing();
-      else if (activate.WaitOne(0)) Open();
+      if (Control.Trial) {
+        if (Layout.Current(Control.Home,Control.Dir)) Control.Trial=false;
+        else if (DateTime.UtcNow>trialLimit) { Quit(); return; }
+      }
+      if (!Control.Trial && pairing.WaitOne(0)) OpenPairing();
+      else if (!Control.Trial && activate.WaitOne(0)) Open();
       if (child != null && child.HasExited) {
         child.Dispose(); child = null;
         retryAt = DateTime.UtcNow.AddSeconds(Math.Min(60, 2 << Math.Min(failures++,5)));
@@ -463,6 +475,7 @@ namespace Codeex {
         using (var pair = new EventWaitHandle(false,EventResetMode.AutoReset,id+".Pair"))
         using (var stop = new EventWaitHandle(false,EventResetMode.AutoReset,id+".Exit")) {
           if (args.Contains("--shutdown")) { if (!first) stop.Set(); return 0; }
+          Control.Trial=args.Contains("--trial");
           bool background = args.Contains("--background");
           if (!first) { if (!background) (args.Contains("--pair") ? pair : signal).Set(); return 0; }
           try { new App().Run(background,signal,pair,stop); } finally { mutex.ReleaseMutex(); }

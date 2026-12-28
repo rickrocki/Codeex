@@ -49,6 +49,7 @@ def build(base: Path) -> None:
             info = zipfile.ZipInfo(rel, date_time=(2026, 1, 1, 0, 0, 0))
             archive.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED, compresslevel=6)
     assert {"Pilot.exe", "Pilot.Bridge.exe", "runtime/node.exe", "licenses/AIHub.txt",
+            "Pilot.Updater.exe", "entry/Pilot.Start.exe", "entry/Pilot.Bridge.exe",
             "codex-plugin/plugins/codeex/skills/codeex/Pilot.Plugin.exe",
             "deepseek/manifest.json", "scripts/desktop/setup/integrate.cjs", "modules.bin"} <= hashes.keys()
     (base / "payload.json").write_text(json.dumps(hashes), encoding="ascii")

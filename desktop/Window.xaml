@@ -82,7 +82,7 @@
      <Border Style="{StaticResource Card}" Margin="0,12,0,0">
       <StackPanel>
        <CheckBox x:Name="AutoUpdate" Content="自动下载并安装正式版" FontWeight="SemiBold" FontSize="15"/>
-       <TextBlock Style="{StaticResource Note}" Margin="22,8,0,0" Text="启动时和每 6 小时检查一次。下载并校验后，等你退出 Codex、将 Pilot 收到托盘且没有进行中的任务或传输时再安装。"/>
+       <TextBlock Style="{StaticResource Note}" Margin="22,8,0,0" TextWrapping="Wrap" Text="启动时和每 6 小时检查一次。关闭面板后，等手机任务、待答问题和传输结束再静默更新。Codex 可保持运行，手机会短暂重连。"/>
        <TextBlock Style="{StaticResource Note}" Margin="22,12,0,0" Text="更新来源   GitHub   /   Pilot 正式版"/>
       </StackPanel>
      </Border>
