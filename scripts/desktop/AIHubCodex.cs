@@ -613,6 +613,7 @@ internal static class AIHubCodex
     static int Shared(SharedAppServer shared, bool desktop)
     {
         using (shared) {
+            shared.Mobile = !desktop;
             server = shared;
             new Thread(ForwardDesktopInput) { IsBackground = true }.Start();
             if (desktop) new Thread(Listen) { IsBackground = true }.Start();

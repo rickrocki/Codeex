@@ -453,3 +453,60 @@ test('Desktop with equivalent feature switches joins a phone-created thread whil
   assert.equal(result.turnId,turnId);
   await pc.call('turn/interrupt',{threadId,turnId});
 });
+
+// Use the installed app-server and an isolated CODEX_HOME. The same fixture
+// used to terminate the mobile bridge on the first 8-turn history read.
+test('136 MiB of tool output stays off the phone and an oversized RPC does not close the bridge', windows, async t => {
+  const { runtime, home, cwd, phone, open } = await fixture(t);
+  const { randomUUID } = require('node:crypto');
+  const id = randomUUID();
+  const dir = path.join(home, 'sessions', '2026', '12', '28');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'rollout-2026-12-28T11-15-12-' + id + '.jsonl');
+  let ms = Date.parse('2026-12-28T03:15:12Z');
+  const stamp = () => new Date(ms += 100).toISOString();
+  const add = (type, payload) => fs.appendFileSync(file, JSON.stringify({ timestamp: stamp(), type, payload }) + '\n');
+  const event = (type, fields) => add('event_msg', { type, ...fields });
+  function message(role, text, phase) {
+    add('response_item', { type: 'message', role, phase,
+      content: [{ type: role === 'user' ? 'input_text' : 'output_text', text }] });
+    if (role === 'user') event('user_message', { message: text, images: [], local_images: [], text_elements: [] });
+    else event('agent_message', { message: text, phase });
+  }
+  add('session_meta', { id, timestamp: stamp(), cwd, originator: 'codex_cli_rs', cli_version: '0.1.0',
+    source: 'cli', model_provider: 'fixture', base_instructions: { text: 'fixture' } });
+  const text = 'x'.repeat(1024 * 1024);
+  for (let turn = 0; turn < 8; turn++) {
+    const turn_id = randomUUID();
+    event('task_started', { turn_id, started_at: Math.floor(ms / 1000), collaboration_mode_kind: 'default' });
+    message('user', 'check');
+    message('assistant', 'first', 'commentary');
+    for (let k = 0; k < 17; k++) event('mcp_tool_call_end', {
+      call_id: 'mcp' + turn + '_' + k, turn_id, invocation: { server: 'local', tool: 'sample', arguments: {} },
+      duration: { secs: 0, nanos: 12 }, result: { Ok: { content: [{ type: 'text', text }] } },
+    });
+    message('assistant', 'second', 'commentary');
+    message('assistant', 'done', 'final_answer');
+    event('task_complete', { turn_id, last_agent_message: 'done', completed_at: Math.floor(ms / 1000) });
+  }
+  const pc = open(false);
+  await pc.connect();
+  await phone.connect();
+  const connection = phone.child;
+  const row = { id, path: file, updatedAt: ms };
+  const before = phone.seq;
+  const tr = await runtime.transcript(row);
+  assert.equal(phone.seq, before);
+  const visible = tr.events.filter(e => e.type.endsWith('/message')).map(e => (e.data.message || e.data).content[0].text);
+  assert.deepEqual(visible, Array(8).fill(['check', 'first', 'second', 'done']).flat());
+  assert.ok(Buffer.byteLength(JSON.stringify(tr.events)) < 12 * 1024);
+  assert.equal(tr.activity.groups.size, 8);
+  assert.equal(tr.page({ maxMessages: 6 }).events[0].seq, 43);
+  const params = { threadId: id, itemsView: 'full', limit: 8, sortDirection: 'asc', deferImages: true };
+  await assert.rejects(phone.call('thread/turns/list', params, 60000), { code: 'codex-history-large' });
+  assert.equal(phone.child, connection);
+  const page = await phone.call('thread/turns/list', { ...params, itemsView: 'summary' }, 30000);
+  assert.equal(page.data.length, 8);
+  assert.equal(phone.child, connection);
+  assert.equal((await runtime.desktop.status(true)).shared, true);
+});
