@@ -232,41 +232,65 @@ test('prediction send waits for composition checks, rejects stale presses and su
   assert.equal(chat[2], null);
 });
 
-test('a healthy Codex chat survives any background duration, and stale or failed checks recover once', () => {
-  let now = 100;
-  const timers = new Set();
-  const mod = { Date: { now: () => now }, setTimeout: fn => { timers.add(fn); return fn; },
-    clearTimeout: token => timers.delete(token) };
-  vm.createContext(mod);
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../android/src/resume.js'), 'utf8'), mod);
+test('only the chat stream defers its close, visibility and read tracking follow every real edge', () => {
+  const timers = new Set(), listeners = new Set(), waking = new Set(), edges = [];
+  const mod = { setTimeout: fn => { timers.add(fn); return fn; }, clearTimeout: token => timers.delete(token) };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/resume.js'), 'utf8'), mod);
+  const app = {
+    onAppLeave(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    onAppResume(fn) { waking.add(fn); return () => waking.delete(fn); },
+  };
+  const background = () => listeners.forEach(fn => fn());
+  const foreground = info => waking.forEach(fn => fn(info));
   const chat = Symbol.for('app.codeex.currentChat'), check = Symbol.for('app.codeex.resumeCheck');
-  mod[chat] = [{}, 'codex-chat', 4, false];
-  const edges = [];
-  const state = mod.codeexResumeListener((...event) => edges.push(event), { currentState: 'active' });
-  state('background');
+  const scope = vm.runInContext('globalThis', mod);
+  const api = {}, id = 'codex-chat', stream = { current: true };
+  mod[chat] = [api, id, 4, true];
+  let active = true;
+  app.onAppLeave(() => { active = false; });
+  app.onAppResume(() => { active = true; });
+  const close = mod.codeexChatLifecycle(app, { sessionId: id, streamConnectedRef: stream },
+    [() => edges.push('leave'), event => edges.push(event)]);
+  background();
+  assert.equal(active, false);
   assert.equal(timers.size, 0);
-  now += 24 * 60 * 60 * 1000;
-  state('active');
-  const stale = mod[check];
-  stale(true);
+  const stale = scope[check];
+  stale(true, api, id); // The cursor can arrive before the native network check finishes.
+  foreground({ gap: 86400000 });
+  assert.equal(active, true);
   assert.deepEqual(edges, []);
+  background();
+  const event = { gap: 100 };
+  foreground(event);
+  stale(false, api, id);
+  scope[check](true, {}, id);
+  scope[check](true, api, 'another');
+  assert.deepEqual(edges, []);
+  scope[check](false, api, id);
+  assert.deepEqual(edges, ['leave', event]);
   assert.equal(timers.size, 0);
-  state('background');
-  const left = now;
-  now += 60000;
-  state('active');
-  stale(false);
-  assert.deepEqual(edges, []);
-  mod[check](false);
-  assert.deepEqual(edges, [['background', left], ['active']]);
-  state('background');
-  state('active');
+  background();
+  foreground(event);
+  const oldTimer = [...timers][0];
+  background();
+  oldTimer();
+  assert.equal(edges.length, 2);
+  foreground(event);
   [...timers][0]();
   assert.equal(edges.length, 4);
-  mod[chat] = null;
-  state('background');
-  state('active');
-  assert.deepEqual(edges.slice(-2), [['background'], ['active']]);
+  stream.current = false;
+  background();
+  assert.equal(edges.at(-1), 'leave');
+  foreground(event);
+  stream.current = true;
+  background();
+  foreground(event);
+  close.forEach(fn => fn());
+  assert.equal(timers.size, 0);
+  assert.equal(scope[check], null);
+  assert.equal(listeners.size, 1);
+  assert.equal(waking.size, 1);
+  assert.equal(edges.length, 6);
 });
 
 test('the clicked device decides which add-workspace UI is shown, independent of the chat', () => {
@@ -905,16 +929,16 @@ test('a Codex-only phone starts on Codex and can still switch tabs after adding 
   assert.equal(ui().codeexSelected(false, null, [rows[0]]), false);
 });
 
-test('native composer offers queue and steer for Codex and respects the DSH setting', () => {
+test('Codex sends directly with either busy menu setting and leaves DSH unchanged', () => {
   const { codeexImmediate: send } = ui();
-  assert.equal(send('codex-123', false), false);
-  assert.equal(send('codex-123', true), false);
+  assert.equal(send('codex-123', false), true);
+  assert.equal(send('codex-123', true), true);
   assert.equal(send('other', false), false);
   assert.equal(send('other', true), true);
   assert.equal(send(undefined, false), false);
 });
 
-test('Codex controls bind queue, steer and stop to the displayed turn and leave other services alone', async () => {
+test('a direct Codex send always inserts into the displayed turn and never queues', async () => {
   const mod = {};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/activity.js'), 'utf8'), mod);
   const calls = [];
@@ -923,17 +947,32 @@ test('Codex controls bind queue, steer and stop to the displayed turn and leave 
   const view = [api, sessionId, 7, true, null, { version: 1, turnId: 'first' }];
   mod[Symbol.for('app.codeex.currentChat')] = view;
   const send = (path, body) => mod.codeexControlRequest.call(api, '/mobile/session/' + path, { body: JSON.stringify(body) });
+  send('send', { sessionId });
   send('send', { sessionId, mode: 'queue' });
   send('send', { sessionId, mode: 'steer' });
-  assert.deepEqual(calls.map(c => [c.control, c.expectedTurnId, c.mode]), [[1, 'first', 'queue'], [1, 'first', 'steer']]);
+  assert.deepEqual(calls.map(c => [c.control, c.expectedTurnId, c.mode]), [
+    [1, 'first', 'steer'], [1, 'first', 'steer'], [1, 'first', 'steer'],
+  ]);
   const stop = mod.codeexPinStop(sessionId, () => {});
   stop();
   view[5] = { version: 1, turnId: 'second' };
   await assert.rejects(send('stop', { sessionId }), /任务已切换/);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
   stop();
   send('stop', { sessionId });
   assert.equal(calls.at(-1).expectedTurnId, 'second');
+  assert.equal(calls.at(-1).mode, undefined);
+  view[5] = { version: 1 };
+  await assert.rejects(send('send', { sessionId }), /正在同步/);
+  view[5] = null;
+  await assert.rejects(send('send', { sessionId, mode: 'queue' }), /正在同步/);
+  assert.equal(calls.length, 4);
+  view[3] = false;
+  view[5] = { version: 1, turnId: null };
+  send('send', { sessionId, mode: 'queue' });
+  assert.deepEqual(calls.at(-1), { sessionId, control: 1 });
+  send('send', { sessionId: 'other', mode: 'queue' });
+  assert.deepEqual(calls.at(-1), { sessionId: 'other', mode: 'queue' });
   send('stop', { sessionId: 'other' });
   assert.deepEqual(calls.at(-1), { sessionId: 'other' });
 });

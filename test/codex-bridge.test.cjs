@@ -32,7 +32,8 @@ const { handleSessionAttachment } = require('../lib/mobile/session-send.js');
 const { handlePluginUpdateApply } = require('../lib/mobile/plugin-update.js');
 const { handlePluginAuto } = require('../lib/mobile/plugin-self.js');
 const { handleQuestionRespond, pendingCardOf: question, attachSession } = require('../lib/mobile/questions.js');
-const { monitorItem } = require('../lib/mobile/monitor.js');
+const { monitorItem, buildMonitorState } = require('../lib/mobile/monitor.js');
+const { markDeviceRead } = require('../lib/mobile/session-cache.js');
 const { handleApprovalRespond, pendingCardOf: approval } = require('../lib/mobile/approvals.js');
 
 const id = '11111111-1111-1111-1111-111111111111';
@@ -1299,6 +1300,79 @@ test('a desktop question raised after SSE disconnect reaches monitor and replays
   assert.equal(question(sessionId), undefined);
 });
 
+test('a desktop turn finishing offscreen wakes monitor and stays unread in the drawer until opened', async t => {
+  const { ctx, client, request } = await fixture(t);
+  ctx.get = name => name === 'workspaceRegistry' ? { list: () => [] } : null;
+  const rt = runtimeOf(ctx);
+  const thread = 'aa000000-1111-2222-3333-444444444444';
+  const sid = sessionOf(thread);
+  Object.assign(client.rows[0], { id: thread, status: { type: 'active' } });
+  const current = { ...turn(1), status: 'inProgress' };
+  let reads = 0;
+  const call = client.call.bind(client);
+  client.call = async (method, params) => {
+    if (method !== 'thread/turns/list') return call(method, params);
+    reads++;
+    return { data: [current] };
+  };
+  const monitor = device => buildMonitorState(ctx, device, null, sid);
+  const running = await monitor('legacy');
+  assert.equal(running.items[0].running, true);
+  assert.equal(reads, 0);
+  // Keep the timestamp unchanged, including a running transcript in the cache.
+  const row = rt.catalog.rows.get(thread);
+  await rt.transcript(row);
+  client.rows[0].status.type = 'idle';
+  current.status = 'completed';
+  current.completedAt = Date.now() / 1000 + 1;
+  const version = rt.version;
+  client.emit('notification', 'turn/completed', { threadId: thread, turn: current });
+  assert.ok(rt.version > version);
+  const done = await monitor('legacy');
+  assert.notEqual(done.revision, running.revision);
+  assert.equal(done.items[0].running, false);
+  assert.equal(done.items[0].completed, true);
+  assert.equal(done.items[0].lastTurn.status, 'completed');
+  const drawer = async () => (await request('sessions')).items.find(s => s.sessionId === sid);
+  assert.equal((await drawer()).completed, true);
+  assert.equal((await monitor('legacy')).revision, done.revision);
+  markDeviceRead(ctx, 'legacy', sid, current.completedAt * 1000 + 1);
+  assert.equal((await drawer()).completed, false);
+  assert.equal((await monitor('legacy')).items[0].completed, false);
+  assert.equal((await monitor('another')).items[0].completed, true);
+  assert.equal(reads, 2, 'only the running read and one fresh completion read');
+});
+
+test('a disappearing desktop owner without SSE is rechecked and interrupted turns never turn green', async t => {
+  const { ctx, client } = await fixture(t);
+  ctx.get = name => name === 'workspaceRegistry' ? { list: () => [] } : null;
+  const rt = runtimeOf(ctx);
+  const thread = 'bb000000-1111-2222-3333-444444444444';
+  const sid = sessionOf(thread);
+  client.rows[0].id = thread;
+  const owners = new Map([[thread, { turnId: 'turn-1' }]]);
+  rt.desktop = { status: async () => ({ owners }) };
+  const call = client.call.bind(client);
+  let reads = 0;
+  client.call = async (method, params) => {
+    if (method !== 'thread/turns/list') return call(method, params);
+    reads++;
+    return { data: [{ ...turn(1), status: reads === 1 ? 'inProgress' : 'interrupted', completedAt: Date.now() / 1000 }] };
+  };
+  const monitor = async () => (await buildMonitorState(ctx, 'legacy', null, sid)).items[0];
+  assert.equal((await monitor()).running, true);
+  assert.equal((await monitor()).running, true);
+  assert.equal(reads, 0);
+  owners.clear();
+  assert.equal((await monitor()).completed, false);
+  const ended = await monitor();
+  assert.equal(ended.running, false);
+  assert.equal(ended.completed, false);
+  assert.equal(ended.lastTurn.status, 'incomplete');
+  await monitor();
+  assert.equal(reads, 2);
+});
+
 test('shared turns stop background observation on completion and cannot resurrect a stale question', async t => {
   const { ctx, client } = await fixture(t);
   const runtime = runtimeOf(ctx);
@@ -1327,7 +1401,7 @@ test('shared turns stop background observation on completion and cannot resurrec
   assert.equal(monitorItem({ sessionId, running: false }).pendingCard, null);
 });
 
-function localFixture(client, name) {
+function localFixture(client, name, threadId = id) {
   const file = path.join(temp, 'sessions', 'rollout-' + name + '.jsonl');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   client.rows[0].path = file;
@@ -1335,10 +1409,32 @@ function localFixture(client, name) {
   const event = (type, p) => line('event_msg', { type, ...p });
   const message = (role, text, parts = []) => line('response_item', { type: 'message', role,
     content: [{ type: role === 'assistant' ? 'output_text' : 'input_text', text }, ...parts] });
-  const header = line('session_meta', { id, cwd: temp }) + event('task_started', { turn_id: 'one' });
+  const header = line('session_meta', { id: threadId, cwd: temp }) + event('task_started', { turn_id: 'one' });
   fs.writeFileSync(file, header + message('user', 'start'));
   return { file, event, line, message, header, append: text => fs.appendFileSync(file, text) };
 }
+
+test('the drawer waits for a desktop end marker that reaches disk just after idle', async t => {
+  const { ctx, client, request } = await fixture(t);
+  const thread = 'cc000000-1111-2222-3333-444444444444';
+  const sid = sessionOf(thread);
+  client.rows[0].id = thread;
+  const log = localFixture(client, 'delayed-end', thread);
+  const owners = new Map([[thread, { turnId: 'one' }]]);
+  runtimeOf(ctx).desktop = { status: async () => ({ owners }) };
+  const list = async () => (await request('sessions?fresh=1')).items.find(s => s.sessionId === sid);
+  assert.equal((await list()).running, true);
+  assert.equal(runtimeOf(ctx).rollouts.size, 0);
+  owners.clear();
+  log.append(log.message('assistant', 'done'));
+  const timer = setTimeout(() => log.append(log.event('task_complete', { turn_id: 'one' })), 60);
+  t.after(() => clearTimeout(timer));
+  const done = await list();
+  assert.equal(done.running, false);
+  assert.equal(done.completed, true);
+  assert.equal(done.lastTurn.status, 'completed');
+  assert.equal(client.calls.some(c => c.method === 'thread/turns/list'), false);
+});
 
 test('local projection reads only appends, waits for split UTF-8 and preserves prompts and receipts', async t => {
   const { ctx, client } = await fixture(t);

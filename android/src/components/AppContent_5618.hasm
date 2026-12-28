@@ -2881,7 +2881,7 @@ L160:
   PutOwnBySlotIdx 42 47 15
   Call3 43 46 3 43 42
   Mov 47 42
-  NewArray 42 5
+  NewArray 42 4
   DefineOwnInDenseArray 42 43 0
   LoadFromEnvironment 44 23 3
   GetByIndex 45 24 43
@@ -2915,10 +2915,6 @@ L160:
   Call4 43 43 3 44 20 46
   DefineOwnInDenseArray 42 43 2
   Mov 50 47 # paired device groups
-  LoadFromEnvironment 43 27 7
-  CreateClosure 46 27 @codeexResumeHost
-  Call4 46 46 3 44 47 43
-  DefineOwnInDenseArray 42 46 4
   GetByIndex 43 24 30
   Call2 43 25 3 43
   GetById 43 43 156 52047 # "isDevBuildPackage"

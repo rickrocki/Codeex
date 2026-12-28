@@ -69,9 +69,9 @@ function codeexGroupKey(byPath, key, item) {
   return byPath.has(key) ? null : key;
 }
 
-// Expose the native Queue / Steer choices for every busy Codex session.
+// Both the send key and Enter use the same direct-send flag.
 function codeexImmediate(sessionId, skip) {
-  return typeof sessionId === 'string' && sessionId.startsWith('codex-') ? false : skip;
+  return typeof sessionId === 'string' && sessionId.startsWith('codex-') ? true : skip;
 }
 
 // The original tab controller stores a boolean and toggles it on every
