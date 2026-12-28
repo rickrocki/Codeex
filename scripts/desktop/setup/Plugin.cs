@@ -13,7 +13,7 @@ using Codeex;
 
 [assembly: System.Reflection.AssemblyProduct("Pilot")]
 [assembly: System.Reflection.AssemblyTitle("Pilot 手机连接")]
-[assembly: System.Reflection.AssemblyVersion("2.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.3.0.0")]
 class CodeexPlugin {
   static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
   static dynamic Read(string file) {

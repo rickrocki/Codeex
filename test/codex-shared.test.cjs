@@ -206,6 +206,48 @@ test('Phone project, first-message visibility and exact desktop prediction share
   assert.equal(requests.length, 2);
 });
 
+test('the PC samples once for either origin when the desktop composer has no suggestion', windows, async t => {
+  const { open, cwd, runtime, requests, finish, send, desktop } = await fixture(t);
+  const pc = open(false);
+  const { thread } = await pc.call('thread/start', { cwd, sandbox: 'read-only', approvalPolicy: 'never',
+    historyMode: 'paginated' });
+  const threadId = thread.id, sessionId = 'codex-' + threadId;
+  const completed = [];
+  pc.on('notification', (method, p) => {
+    if (method === 'turn/completed' && p.threadId === threadId) completed.push(p.turn.id);
+  });
+  const page = () => runtime.activity(sessionId, new URLSearchParams('prediction=1&resume=1'),
+    new AbortController().signal, true);
+  for (const origin of ['desktop', 'phone']) {
+    const offset = requests.length;
+    if (origin === 'desktop') {
+      await pc.call('turn/start', { threadId, input: [{ type: 'text', text: origin }] });
+    } else {
+      await send(sessionId, origin, 'phone-two');
+    }
+    await until(() => finish.length === offset + 1, 'missing turn');
+    finish[offset]('answer ' + origin);
+    await until(() => completed.length === offset / 2 + 1 && !runtime.active.size, 'unfinished turn');
+    await desktop.status(true);
+    await runtime.catalog.refresh(true);
+    const turn = completed.at(-1);
+    assert.equal(await desktop.prediction(threadId, turn), undefined);
+    await until(async () => {
+      const pages = await Promise.all([page(), page()]);
+      assert.ok(pages.every(p => !p.composer?.text));
+      return finish.length === offset + 2;
+    }, 'missing fallback');
+    finish[offset + 1]('suggestion ' + origin);
+    const suggestion = await until(async () => (await page()).composer?.text, 'no phone suggestion');
+    assert.equal(suggestion, 'suggestion ' + origin);
+    assert.equal((await page()).composer.text, suggestion);
+    assert.equal(await desktop.prediction(threadId, turn), undefined, 'no write to the desktop composer');
+    assert.equal(requests.length, offset + 2);
+    assert.equal((await runtime.transcript(await runtime.catalog.require(sessionId))).lastTurnId, turn);
+  }
+  assert.equal(completed.length, 2);
+});
+
 test('Persistent selected from the read-only catalog reaches the shared Codex turn', windows, async t => {
   const { ctx, phone, runtime, requests, send } = await fixture(t);
   const catalog = await runtime.options({});
