@@ -282,18 +282,20 @@ test('the clicked device decides which add-workspace UI is shown, independent of
 });
 
 function drawerHooks() {
-  let value = 0;
+  let value;
   return {
     useMemo: fn => fn(),
-    useState: () => [value, next => { value = next; }],
+    useEffect: () => {},
+    useState: initial => [value ?? initial, next => { value = next; }],
     createElement: (type, props, ...children) => ({ type, props, children }),
   };
 }
 
-test('recent tab sorts by latest activity per device, folds to five and preserves attention state', () => {
-  const { codeexSessionTabs } = ui();
+test('recent is the only drawer section and keeps device, deduplication and search boundaries', () => {
+  const { codeexRecentSection } = ui();
   const react = drawerHooks();
-  const session = (sessionId, updatedAt) => Object.freeze({ sessionId, updatedAt });
+  const now = Date.now();
+  const session = (sessionId, offset) => Object.freeze({ sessionId, updatedAt: now - 1000 + offset });
   const originals = Object.freeze([session('same', 30), session('two', 80), session('three', 50),
     session('four', 90), session('five', 70), session('six', 60), { sessionId: 'old', updatedAt: 100, archived: true }]);
   const devices = [
@@ -302,16 +304,14 @@ test('recent tab sorts by latest activity per device, folds to five and preserve
     { deviceId: 'b', groups: [{ name: '项目三', sessions: [session('same', 85)] }] },
   ];
   const props = { colors: {}, groups: [[{ sessions: [session('other-service', 200)] }], devices, false] };
-  let toggled = 0;
   function render(selecting = false) {
-    const [rows, header] = codeexSessionTabs(react, props, selecting);
-    const [attention, recent, more] = header({}, () => toggled++, '关注会话').children;
-    return { rows, attention, recent, more };
+    const [rows, header] = codeexRecentSection(react, props, selecting);
+    const node = header({ Text: 'Text', View: 'View', Pressable: 'Pressable' });
+    return { rows, header: node, more: node?.children[1] };
   }
-  assert.equal(render().rows, null);
-  render().attention.props.onPress();
-  assert.equal(toggled, 1);
-  render().recent.props.onPress();
+  assert.equal(render().header.children[0].type, 'Text');
+  assert.deepEqual(render().header.children[0].children, ['最近会话']);
+  assert.equal(render().header.children.length, 2);
   assert.deepEqual(Array.from(render().rows, r => r.session.sessionId), ['four', 'same', 'two', 'five', 'six']);
   assert.equal(render().rows[1].session.deviceId, 'b');
   assert.equal(render().more.props.accessibilityState.expanded, false);
@@ -320,21 +320,92 @@ test('recent tab sorts by latest activity per device, folds to five and preserve
   assert.equal(render().rows.at(-1).workspace, '项目二');
   assert.equal(render().rows.at(-1).session.deviceId, 'a');
   assert.equal(originals[0].deviceId, undefined);
-  assert.equal(render(true).rows, null);
+  assert.equal(render(true).rows.length, 0);
+  assert.equal(render(true).header, null);
   props.groups[2] = true;
-  assert.equal(render().rows, null);
+  assert.equal(render().rows.length, 0);
+  assert.equal(render().header, null);
   props.groups[2] = false;
   render().more.props.onPress();
   assert.equal(render().rows.length, 5);
-  render().attention.props.onPress();
-  assert.equal(render().rows, null);
-  assert.equal(toggled, 1);
+  props.groups[1] = [{ deviceId: 'offline', groups: [] }];
+  assert.equal(render().rows.length, 0, 'do not fall back to another service');
   props.groups = [[{ sessions: originals.slice(0, 5) }], undefined, false];
-  render().recent.props.onPress();
   assert.equal(render().rows.length, 5);
   assert.equal(render().more, null);
   props.groups = [[], [], false];
   assert.equal(render().rows.length, 0);
+});
+
+test('all running conversations are pinned, including old turns beyond the five-row viewport', () => {
+  const { codeexRecentSection } = ui();
+  const react = drawerHooks();
+  const now = Date.now();
+  const metrics = {
+    attentionRowHeight: scale => 40 * scale,
+    attentionAreaHeight: (n, scale) => n ? 37 + Math.min(n, 5) * 40 * scale : 0,
+    attentionRowsHeight: (n, scale) => n ? Math.min(n, 5) * 40 * scale - 1 : 0,
+    attentionListMaxHeight: scale => 5 * 40 * scale - 1,
+    attentionMaxRows: () => 5,
+  };
+  function render(running, idle) {
+    const sessions = Object.freeze([
+      ...Array.from({ length: idle }, (_, i) => Object.freeze({ sessionId: 'idle' + i, updatedAt: now - i })),
+      ...Array.from({ length: running }, (_, i) => Object.freeze({
+        sessionId: 'run' + i, updatedAt: now - (72 - i) * 3600000, running: true,
+      })),
+    ]);
+    const [rows, header, measure] = codeexRecentSection(react, { colors: {}, groups: [[{ sessions }]] });
+    assert.equal(sessions[0].sessionId, idle ? 'idle0' : 'run0');
+    return { ids: Array.from(rows, r => r.session.sessionId), more: header({}).children[1],
+      layout: Array.from(measure(metrics, 1.5)) };
+  }
+  assert.deepEqual(render(2, 6).ids, ['run1', 'run0', 'idle0', 'idle1', 'idle2']);
+  assert.deepEqual(render(5, 2).ids, ['run4', 'run3', 'run2', 'run1', 'run0']);
+  const seven = ['run6', 'run5', 'run4', 'run3', 'run2', 'run1', 'run0'];
+  assert.deepEqual(render(7, 0).ids, seven);
+  assert.equal(render(7, 0).more, null);
+  const folded = render(7, 3);
+  assert.deepEqual(folded.ids, seven);
+  assert.deepEqual(folded.layout, [457, 419, 60, 419, 7]);
+  folded.more.props.onPress();
+  const expanded = render(7, 3);
+  assert.deepEqual(expanded.ids, [...seven, 'idle0', 'idle1', 'idle2']);
+  assert.deepEqual(expanded.layout, [637, 599, 60, 599, 10]);
+  render(7, 3).more.props.onPress();
+  assert.deepEqual(render(7, 3).ids, seven);
+  assert.deepEqual(render(7, 3).layout, folded.layout);
+  assert.deepEqual(render(0, 8).ids, ['idle0', 'idle1', 'idle2', 'idle3', 'idle4']);
+});
+
+test('Expand all reveals only the rolling 48 hours of additional sessions and drops expired entries', () => {
+  const now = Date.UTC(2026, 11, 28, 10);
+  const boundary = now - 48 * 3600000;
+  const mod = { Date: { now: () => now, parse: Date.parse } };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/drawer.js'), 'utf8'), mod);
+  const react = drawerHooks();
+  const sessions = [
+    { sessionId: 'old-running', updatedAt: boundary - 86400000, running: true },
+    ...Array.from({ length: 4 }, (_, i) => ({ sessionId: 'new' + i, updatedAt: now - i })),
+    { sessionId: 'old', updatedAt: boundary - 1, createdAt: now },
+    { sessionId: 'cutoff', updatedAt: new Date(boundary).toISOString() },
+    { sessionId: 'seconds', updatedAt: (boundary + 2000) / 1000 },
+    { sessionId: 'created', createdAt: boundary + 1000 },
+    { sessionId: 'missing' },
+  ];
+  function render() {
+    const [rows, header] = mod.codeexRecentSection(react, { colors: {}, groups: [[{ sessions }]] });
+    return { ids: Array.from(rows, r => r.session.sessionId), more: header({}).children[1] };
+  }
+  const first = ['old-running', 'new0', 'new1', 'new2', 'new3'];
+  assert.deepEqual(render().ids, first);
+  render().more.props.onPress();
+  assert.deepEqual(render().ids, [...first, 'seconds', 'created', 'cutoff']);
+  mod.Date.now = () => now + 1;
+  assert.deepEqual(render().ids, [...first, 'seconds', 'created']);
+  mod.Date.now = () => now + 2001;
+  assert.deepEqual(render().ids, first);
+  assert.equal(render().more, null);
 });
 
 test('flat session view expands without limiting search or changing the native ordering', () => {

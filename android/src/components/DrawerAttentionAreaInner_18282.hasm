@@ -2,7 +2,6 @@ function 18282 DrawerAttentionAreaInner
   GetParentEnvironment 25 0
   CreateFunctionEnvironment 27 45
   LoadParam 11 1
-  GetById 12 11 0 42688 # "sessions"
   GetById 54 11 1 57542 # "palette"
   StoreToEnvironment 27 0 54
   GetByIdShort 53 11 2 82 # "colors"
@@ -73,120 +72,20 @@ function 18282 DrawerAttentionAreaInner
   GetById 13 13 13 65266 # "useDrawerSelection"
   Call1 13 13 3
   GetById 13 13 14 52138 # "active"
-  StoreToEnvironment 27 44 13 # selection active
-  JmpFalse :L0 13
-  GetByIndex 13 38 0
-  Call2 13 41 3 13
-  GetById 12 13 15 53612 # "NO_ATTENTION"
-L0:
-  StoreToEnvironment 27 6 12
+  # The same recent rows feed callbacks, layout and the visible window.
+  LoadParam 15 1
+  GetByIdShort 17 11 8 91 # "default"
+  CreateClosure 16 27 @codeexRecentSection
+  Call4 16 16 3 17 15 13
+  StoreToEnvironment 27 44 16
+  GetByIndex 36 16 0
+  StoreToEnvironment 27 6 36
   GetByIndex 13 38 11
   Call2 13 41 3 13
   GetByIdShort 13 13 16 248 # "useT"
   Call1 44 13 3
   StoreToEnvironment 27 7 44
-  GetByIndex 13 38 12
-  Call2 13 41 3 13
-  GetById 13 13 17 65366 # "usePressFeedback"
-  Call1 51 13 3
-  StoreToEnvironment 27 8 51
-  GetByIndex 13 38 12
-  Call2 13 41 3 13
-  GetById 13 13 17 65366 # "usePressFeedback"
-  Call1 49 13 3
-  StoreToEnvironment 27 9 49
-  GetByIndex 13 38 12
-  Call2 13 41 3 13
-  GetById 13 13 17 65366 # "usePressFeedback"
-  Call1 64 13 3
-  StoreToEnvironment 27 10 64
-  GetByIdShort 13 11 18 247 # "useState"
-  LoadConstFalse 4
-  Call2 15 13 3 4
-  Mov 16 15
-  IteratorBegin 13 16
-  Mov 15 16
-  IteratorNext 15 13 15
-  Mov 17 13
-  StrictEq 7 17 3
-  LoadConstUndefined 58
-  JmpTrue :L1 7
-  Mov 58 15
-L1:
-  StoreToEnvironment 27 11 58
-  LoadConstUndefined 15
-  JmpTrue :L2 7
-  IteratorNext 16 13 16
-  Mov 17 13
-  StrictEq 5 17 3
-  LoadConstUndefined 15
-  Mov 7 5
-  JmpTrue :L2 5
-  Mov 15 16
-  Mov 7 5
-L2:
-  StoreToEnvironment 27 12 15
-  JmpTrue :L3 7
-  IteratorClose 13 0
-L3:
-  GetByIdShort 13 11 18 247 # "useState"
-  LoadConstNull 7
-  Call2 15 13 3 7
-  Mov 16 15
-  IteratorBegin 13 16
-  Mov 15 16
-  IteratorNext 15 13 15
-  Mov 17 13
-  StrictEq 5 17 3
-  LoadConstUndefined 57
-  JmpTrue :L4 5
-  Mov 57 15
-L4:
-  StoreToEnvironment 27 13 57
-  LoadConstUndefined 15
-  JmpTrue :L5 5
-  IteratorNext 16 13 16
-  Mov 17 13
-  StrictEq 8 17 3
-  LoadConstUndefined 15
-  Mov 5 8
-  JmpTrue :L5 8
-  Mov 15 16
-  Mov 5 8
-L5:
-  StoreToEnvironment 27 14 15
-  JmpTrue :L6 5
-  IteratorClose 13 0
-L6:
-  GetByIdShort 17 11 8 91 # "default"
-  GetByIdShort 16 17 19 244 # "useMemo"
-  NewArray 15 1
-  DefineOwnInDenseArray 15 12 0
-  CreateClosure 13 27 28948
-  Call3 56 16 17 13 15
-  GetByIdShort 13 56 20 207 # "size"
-  LoadConstUInt8 2 1
-  Greater 8 13 2
-  GetByIdShort 17 11 8 91 # "default"
-  GetByIdShort 16 17 19 244 # "useMemo"
-  NewArray 15 2
-  DefineOwnInDenseArray 15 57 0
-  DefineOwnInDenseArray 15 12 1
-  CreateClosure 13 27 28949
-  Call3 36 16 17 13 15
-  # Keep native attention filtering separate. The chosen rows feed both
-  # the existing scroll window and its measured height.
-  LoadParam 15 1
-  LoadFromEnvironment 13 27 44
-  CreateClosure 16 27 @codeexSessionTabs
-  Call4 16 16 3 17 15 13
-  StoreToEnvironment 27 44 16
-  GetByIndex 13 16 0
-  JmpFalse :attentionRows 13
-  Mov 36 13
-  Mov 12 13
-  StoreToEnvironment 27 6 13
-attentionRows:
+  Mov 12 36
   GetByIndex 13 38 14
   Call2 13 41 3 13
   GetById 13 13 21 65378 # "useReduceMotionPreference"
@@ -201,81 +100,9 @@ attentionRows:
   GetById 13 13 23 65392 # "useScrollFreeze"
   Call1 26 13 3
   StoreToEnvironment 27 16 26
-  GetByIdShort 13 11 18 247 # "useState"
-  Call2 15 13 3 2
-  Mov 16 15
-  IteratorBegin 13 16
-  Mov 15 16
-  IteratorNext 15 13 15
-  Mov 17 13
-  StrictEq 5 17 3
-  LoadConstUndefined 39
-  JmpTrue :L7 5
-  Mov 39 15
-L7:
-  StoreToEnvironment 27 17 39
-  LoadConstUndefined 15
-  JmpTrue :L8 5
-  IteratorNext 16 13 16
-  Mov 17 13
-  StrictEq 6 17 3
-  LoadConstUndefined 15
-  Mov 5 6
-  JmpTrue :L8 6
-  Mov 15 16
-  Mov 5 6
-L8:
-  StoreToEnvironment 27 18 15
-  JmpTrue :L9 5
-  IteratorClose 13 0
-L9:
   LoadConstZero 1
-  StrictEq 5 39 1
-  StoreNPToEnvironment 27 19 5
-  GetByIdShort 16 11 24 243 # "useEffect"
-  NewArray 15 2
-  DefineOwnInDenseArray 15 5 0
-  DefineOwnInDenseArray 15 58 1
-  CreateClosure 13 27 28950
-  Call3 13 16 3 13 15
-  GetByIdShort 13 11 18 247 # "useState"
-  Call2 15 13 3 4
-  Mov 16 15
-  IteratorBegin 13 16
-  Mov 15 16
-  IteratorNext 15 13 15
-  Mov 17 13
-  StrictEq 4 17 3
-  LoadConstUndefined 43
-  JmpTrue :L10 4
-  Mov 43 15
-L10:
-  StoreToEnvironment 27 20 43
-  LoadConstUndefined 15
-  JmpTrue :L11 4
-  IteratorNext 16 13 16
-  Mov 17 13
-  StrictEq 6 17 3
-  LoadConstUndefined 15
-  Mov 4 6
-  JmpTrue :L11 6
-  Mov 15 16
-  Mov 4 6
-L11:
-  StoreToEnvironment 27 21 15
-  JmpTrue :L12 4
-  IteratorClose 13 0
-L12:
-  GetByIdShort 16 11 24 243 # "useEffect"
-  NewArray 15 0
-  CreateClosure 13 27 28951
-  Call3 13 16 3 13 15
-  GetByIdShort 16 11 24 243 # "useEffect"
-  NewArray 15 2
-  DefineOwnInDenseArray 15 39 0
-  DefineOwnInDenseArray 15 43 1
-  CreateClosure 13 27 28952
-  Call3 13 16 3 13 15
+  LoadConstUInt8 2 1
+  LoadConstNull 7
   GetByIdShort 16 11 8 91 # "default"
   GetByIdShort 15 16 25 245 # "useRef"
   GetGlobalObject 13
@@ -308,48 +135,17 @@ L12:
   CreateClosure 12 27 28955
   Call3 12 14 15 12 13
   StoreToEnvironment 27 25 12
-  # Level 2 fits five full rows and scrolls longer lists. Override only
-  # rendering, leaving the user's attention-level preference unchanged.
-  LoadFromEnvironment 12 27 44
-  GetByIndex 12 12 0
-  JmpFalse :useAttentionLevel 12
-  LoadConstUInt8 39 2
-  LoadConstFalse 5
-useAttentionLevel:
+  # Compute both clips and the scroll window from the live session count.
   GetByIdShort 34 36 28 145 # "length"
   StoreToEnvironment 27 26 34
   GetByIndex 12 38 17
   Call2 12 41 3 12
-  GetById 12 12 29 41951 # "attentionHasMoreTier"
-  Call3 52 12 3 39 34
-  LoadConstZero 14
-  JmpFalse :L13 43
-  JGreater :L14 34 1
-  GetByIndex 12 38 17
-  Call2 12 41 3 12
-  GetById 12 12 30 56360 # "ATTENTION_COLLAPSED_HEIGHT"
-  Jmp :L15
-L14:
-  GetByIndex 13 38 17
-  Call2 13 41 3 13
-  GetById 13 13 31 42750 # "attentionAreaHeight"
-  Call4 12 13 3 34 40 39
-L15:
-  Mov 14 12
-L13:
+  LoadFromEnvironment 39 27 44
+  GetByIndex 39 39 2
+  Call3 39 39 3 12 40
+  GetByIndex 14 39 0
   StoreToEnvironment 27 27 14
-  LoadConstZero 15
-  JmpFalse :L16 43
-  LoadConstZero 15
-  JmpTrue :L16 5
-  Greater 4 34 1
-  LoadConstZero 15
-  JmpFalse :L16 4
-  GetByIndex 12 38 17
-  Call2 12 41 3 12
-  GetById 12 12 32 59196 # "attentionRowsHeight"
-  Call4 15 12 3 34 40 39
-L16:
+  GetByIndex 15 39 1
   StoreToEnvironment 27 28 15
   LoadFromEnvironment 17 25 5
   GetByIdShort 12 17 33 246 # "useSharedValue"
@@ -477,22 +273,13 @@ L24:
   PutByIdLoose 12 0 2 37 # "__workletHash"
   PutByIdLoose 12 15 3 38 # "__initData"
   Call2 21 13 3 12
-  Not 4 5
+  Greater 4 34 1
   StoreNPToEnvironment 27 32 4
-  GetByIndex 12 38 17
-  Call2 12 41 3 12
-  GetById 12 12 35 58796 # "attentionRowHeight"
-  Call2 33 12 3 40
+  GetByIndex 33 39 2
   StoreToEnvironment 27 33 33
-  GetByIndex 12 38 17
-  Call2 12 41 3 12
-  GetById 12 12 36 59188 # "attentionListMaxHeight"
-  Call3 16 12 3 40 39
+  GetByIndex 16 39 3
   StoreToEnvironment 27 34 16
-  GetByIndex 12 38 17
-  Call2 12 41 3 12
-  GetById 12 12 37 59189 # "attentionMaxRows"
-  Call2 30 12 3 39
+  GetByIndex 30 39 4
   StoreToEnvironment 27 35 30
   GetByIdShort 13 11 8 91 # "default"
   GetByIdShort 12 13 25 245 # "useRef"
@@ -576,7 +363,6 @@ L28:
   DefineOwnInDenseArray 11 30 3
   CreateClosure 10 27 28962
   Call3 10 12 3 10 11
-  CreateClosure 45 27 28963
   LoadFromEnvironment 29 25 6
   GetByIdShort 12 29 42 143 # "jsx"
   GetByIdShort 10 17 8 91 # "default"
@@ -605,171 +391,11 @@ L28:
   NewObjectWithBuffer 16 2660 28504
   GetById 20 35 48 59183 # "attentionHeader"
   PutOwnBySlotIdx 16 20 0
-  # Native legend, level selector and title toggle stay on the first tab.
   LoadFromEnvironment 22 27 44
   GetByIndex 46 22 1
-  LoadConstString 48 43169 # "drawer.attention.title"
-  Call2 48 44 3 48
-  Call4 46 46 3 28 45 48
-  GetByIndex 22 22 0
-  JmpFalse :attentionHeader 22
+  Call2 46 46 3 28
   NewArray 20 1
   DefineOwnInDenseArray 20 46 0
-  JmpLong :headerReady
-attentionHeader:
-  LoadConstString 42 50636 # "drawer.attention.collapse"
-  NewArray 20 4
-  DefineOwnInDenseArray 20 46 0
-  LoadConstNull 22
-  JmpTrueLong :L30 5
-  LoadConstNull 22
-  JmpFalseLong :L30 43
-  LoadConstNull 22
-  JmpFalseLong :L30 8
-  GetByIdShort 46 29 45 144 # "jsxs"
-  GetByIdShort 25 28 43 33 # "View"
-  NewObjectWithBuffer 24 2660 28504
-  GetById 47 35 56 49968 # "legendToggleWrap"
-  PutOwnBySlotIdx 24 47 0
-  GetByIdShort 50 29 42 143 # "jsx"
-  GetByIdShort 48 28 49 25 # "Pressable"
-  NewObjectWithBufferLong 47 5956 70114
-  GetById 51 35 57 55870 # "headerLegendToggle"
-  PutOwnBySlotIdx 47 51 0
-  GetById 51 64 51 49533 # "onPressIn"
-  PutOwnBySlotIdx 47 51 1
-  GetById 51 64 52 45191 # "onPressOut"
-  PutOwnBySlotIdx 47 51 2
-  CreateClosure 51 27 28964
-  PutOwnBySlotIdx 47 51 3
-  LoadConstString 51 47292 # "drawer.attention.statusIconsA11y"
-  Call2 51 44 3 51
-  PutOwnBySlotIdx 47 51 5
-  NewObjectWithBuffer 51 3091 28500
-  PutOwnBySlotIdx 51 58 0
-  PutOwnBySlotIdx 47 51 6
-  GetByIdShort 60 29 42 143 # "jsx"
-  GetByIndex 51 38 22
-  Call2 51 41 3 51
-  GetById 59 51 58 57499 # "SpringRotate"
-  LoadConstUInt8 0 180
-  JmpFalse :L31 58
-  LoadConstZero 0
-L31:
-  NewObjectWithBuffer 51 4558 28504
-  PutOwnBySlotIdx 51 0 0
-  GetByIdShort 63 29 42 143 # "jsx"
-  GetByIdShort 61 17 8 91 # "default"
-  GetByIdShort 62 61 43 33 # "View"
-  NewObjectWithBuffer 61 2660 28504
-  GetById 64 64 55 58015 # "animatedStyle"
-  PutOwnBySlotIdx 61 64 0
-  GetByIdShort 66 29 42 143 # "jsx"
-  GetByIndex 64 38 23
-  Call2 64 41 3 64
-  GetById 65 64 59 57063 # "IconChevronAttentionLeft14"
-  NewObjectWithBufferLong 64 3096 227784
-  GetByIdShort 67 53 54 230 # "textSecondary"
-  PutOwnBySlotIdx 64 67 1
-  Call3 64 66 3 65 64
-  PutOwnBySlotIdx 61 64 1
-  Call3 61 63 3 62 61
-  PutOwnBySlotIdx 51 61 1
-  Call3 51 60 3 59 51
-  PutOwnBySlotIdx 47 51 7
-  Call3 48 50 3 48 47
-  NewArray 47 2
-  DefineOwnInDenseArray 47 48 0
-  GetByIdShort 51 29 42 143 # "jsx"
-  GetByIndex 48 38 24
-  Call2 48 41 3 48
-  GetById 50 48 60 56657 # "DrawerAttentionLegend"
-  JmpFalse :L32 58
-  Mov 58 4
-L32:
-  NewObjectWithBufferLong 48 5959 69192
-  PutOwnBySlotIdx 48 58 0
-  PutOwnBySlotIdx 48 57 1
-  PutOwnBySlotIdx 48 56 2
-  PutOwnBySlotIdx 48 55 3
-  GetByIdShort 55 53 54 230 # "textSecondary"
-  PutOwnBySlotIdx 48 55 4
-  PutOwnBySlotIdx 48 54 5
-  Call3 48 51 3 50 48
-  DefineOwnInDenseArray 47 48 1
-  PutOwnBySlotIdx 24 47 1
-  Call3 22 46 3 25 24
-L30:
-  DefineOwnInDenseArray 20 22 1
-  GetByIdShort 25 29 42 143 # "jsx"
-  GetByIdShort 24 28 49 25 # "Pressable"
-  NewObjectWithBufferLong 22 5957 78932
-  GetById 46 35 61 62958 # "headerFill"
-  PutOwnBySlotIdx 22 46 1
-  PutOwnBySlotIdx 22 45 2
-  Call3 22 25 3 24 22
-  DefineOwnInDenseArray 20 22 2
-  GetByIdShort 25 29 42 143 # "jsx"
-  GetByIdShort 24 28 49 25 # "Pressable"
-  NewObjectWithBufferLong 22 5958 70114
-  GetById 45 35 62 62956 # "headerChevron"
-  PutOwnBySlotIdx 22 45 0
-  GetById 45 49 51 49533 # "onPressIn"
-  PutOwnBySlotIdx 22 45 1
-  GetById 45 49 52 45191 # "onPressOut"
-  PutOwnBySlotIdx 22 45 2
-  CreateClosure 45 27 28965
-  PutOwnBySlotIdx 22 45 3
-  LoadConstString 45 42434 # "drawer.attention.levelA11y"
-  Call2 45 44 3 45
-  PutOwnBySlotIdx 22 45 5
-  JmpTrue :L33 52
-  JStrictNotEqual :L34 39 1
-L33:
-  LoadConstString 45 59333 # "drawer.attention.expandMore"
-  JmpFalse :L35 5
-  LoadConstString 45 59332 # "drawer.attention.expand"
-L35:
-  Mov 42 45
-L34:
-  Call2 42 44 3 42
-  PutOwnBySlotIdx 22 42 6
-  LoadConstNull 42
-  JmpFalseLong :L36 43
-  GetByIdShort 45 29 42 143 # "jsx"
-  GetByIndex 43 38 22
-  Call2 43 41 3 43
-  GetById 44 43 58 57499 # "SpringRotate"
-  LoadConstZero 0
-  JmpFalse :L37 5
-  LoadConstInt 0 -90
-L37:
-  NewObjectWithBuffer 43 4558 28504
-  PutOwnBySlotIdx 43 0 0
-  GetByIdShort 48 29 42 143 # "jsx"
-  GetByIdShort 46 17 8 91 # "default"
-  GetByIdShort 47 46 43 33 # "View"
-  NewObjectWithBuffer 46 2660 28504
-  GetById 49 49 55 58015 # "animatedStyle"
-  PutOwnBySlotIdx 46 49 0
-  GetByIdShort 51 29 42 143 # "jsx"
-  GetByIndex 49 38 23
-  Call2 49 41 3 49
-  GetById 50 49 63 48393 # "IconChevronAttention14"
-  NewObjectWithBufferLong 49 5961 281770
-  GetByIdShort 53 53 54 230 # "textSecondary"
-  PutOwnBySlotIdx 49 53 1
-  PutOwnBySlotIdx 49 52 2
-  Call3 49 51 3 50 49
-  PutOwnBySlotIdx 46 49 1
-  Call3 46 48 3 47 46
-  PutOwnBySlotIdx 43 46 1
-  Call3 42 45 3 44 43
-L36:
-  PutOwnBySlotIdx 22 42 7
-  Call3 22 25 3 24 22
-  DefineOwnInDenseArray 20 22 3
-headerReady:
   PutOwnBySlotIdx 16 20 1
   Call3 18 19 3 18 16
   NewArray 16 2
@@ -797,10 +423,7 @@ headerReady:
   NewArray 35 2
   DefineOwnInDenseArray 35 37 0
   NewObjectWithBuffer 37 363 28500
-  GetByIndex 38 38 17
-  Call2 38 41 3 38
-  GetById 38 38 36 59188 # "attentionListMaxHeight"
-  Call3 38 38 3 40 39
+  GetByIndex 38 39 3
   PutOwnBySlotIdx 37 38 0
   DefineOwnInDenseArray 35 37 1
   PutOwnBySlotIdx 23 35 1

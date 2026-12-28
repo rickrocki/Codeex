@@ -8,6 +8,7 @@
     "deepseek": "Deepseek"
   },
   "strings": {
+    "293": "Recent chats and workspace chats",
     "403": "Retour sur Pilot",
     "404": "Pilot has no account, no ads and no cross-app tracking. Here is what you need to know: where your data is stored, who receives it and how to delete it.",
     "799": "Comentarios de Pilot",
@@ -57,6 +58,7 @@
     "29176": "У Pilot нет учётной записи, рекламы и отслеживания между приложениями. Ниже — где хранятся ваши данные, кто их получает и как их удалить.",
     "32336": "扫描电脑上 Pilot 或 DeepSeek Harness 的二维码，每个服务单独配对",
     "32507": "查看历史消息，随时追加指令",
+    "32582": "最近会话和工作区会话列表",
     "32784": "设备名称保存失败",
     "32905": "裝置名稱儲存失敗",
     "33029": "Codex 和 Deepseek 各有自己的二维码。可以只连接一个，也可以添加两个。",
@@ -67,6 +69,7 @@
     "33662": "在手机上继续电脑里的对话",
     "34242": "切换工作区",
     "34380": "打开电脑上的 Pilot，扫描配对二维码。使用 Codex 时可以退出 DeepSeek Harness。",
+    "34775": "最近會話與工作區會話列表",
     "34896": "连接 Deepseek",
     "35322": "连接 Codex 或 Deepseek",
     "35499": "打开侧栏，点 Deepseek 或 Codex。两边的设备、项目和中继设置彼此独立。",
