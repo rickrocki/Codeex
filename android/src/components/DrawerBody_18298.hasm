@@ -56,6 +56,9 @@ function 18298 DrawerBody
   GetById 102 8 32 64115 # "panelWidth"
   GetById 22 8 33 65111 # "topInset"
   GetByIdShort 21 8 34 82 # "colors"
+  CreateClosure 20 7 @codeexAppearance
+  LoadConstUndefined 0
+  Call2 21 20 0 21
   StoreToEnvironment 7 11 21
   GetById 20 8 35 54227 # "drawerPalette"
   StoreToEnvironment 7 12 20
@@ -517,7 +520,7 @@ L27:
 L28:
   LoadFromEnvironment 13 80 7
   GetByIdShort 9 13 99 144 # "jsxs"
-  GetByIdShort 8 13 100 10 # "Fragment"
+  GetByIdShort 8 77 111 33 # "View"
   GetByIdShort 18 13 93 143 # "jsx"
   GetByIndex 10 11 19
   Call2 10 12 2 10
@@ -549,6 +552,8 @@ L28:
   GetByIdShort 51 51 105 223 # "styles"
   GetById 50 51 107 51442 # "listContentFill"
 L29:
+  CreateClosure 4 2 @codeexDrawerInsets
+  Call2 50 4 2 50
   PutOwnBySlotIdx 43 50 2
   Not 4 65
   PutOwnBySlotIdx 43 4 5
@@ -636,7 +641,7 @@ L30:
   GetById 72 72 114 55910 # "sectionHeaderRow"
   LoadParam 73 1
   CreateClosure 74 2 @codeexHeader
-  Call3 72 74 2 72 73
+  Call4 72 74 2 72 73 102
   PutOwnBySlotIdx 50 72 0
   GetById 72 23 115 55149 # "idleHeader"
   JmpTrue :L32 72
@@ -1176,5 +1181,10 @@ L74:
   Call3 11 13 2 12 11
   DefineOwnInDenseArray 10 11 7
   PutOwnBySlotIdx 7 10 0
+  NewArray 11 2
+  DefineOwnInDenseArray 11 13 0
+  DefineOwnInDenseArray 11 8 1
+  CreateClosure 0 2 @codeexDrawerSurface
+  Call4 7 0 2 7 21 11
   Call3 7 9 2 8 7
   Ret 7

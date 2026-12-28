@@ -17,13 +17,13 @@ function codeexFooter(env, props) {
   const ui = env[1];
   const theme = env[2].useTheme();
   const dark = theme.mode !== 'light';
-  const colors = theme.colors;
+  const colors = env[7](theme.colors);
   const t = env[3].useT();
   const icons = env[4];
   const bottom = env[5].useSafeAreaInsets().bottom;
   const row = {};
-  const style = JSON.parse('{"flexDirection":"row","alignItems":"center","paddingHorizontal":12,"paddingTop":4,"borderTopWidth":0.5}');
-  style.backgroundColor = colors.sidebarBackground;
+  const style = JSON.parse('{"flexDirection":"row","alignItems":"center","paddingHorizontal":14,"paddingTop":6,"borderTopWidth":0.5}');
+  style.backgroundColor = dark ? 'rgba(35,37,43,0.70)' : 'rgba(252,253,255,0.72)';
   style.borderTopColor = colors.border;
   style.paddingBottom = bottom + 4;
   row.style = style;
@@ -31,7 +31,7 @@ function codeexFooter(env, props) {
     if (props.onContentHeight) props.onContentHeight(event.nativeEvent.layout.height);
   };
   const title = {};
-  title.style = JSON.parse('{"flex":1,"fontSize":15,"fontWeight":"600","paddingLeft":8}');
+  title.style = JSON.parse('{"flex":1,"fontSize":17,"fontWeight":"600","paddingLeft":11}');
   title.style.color = colors.text;
   function codeexFooterButton(label, icon, action) {
     const button = {};
@@ -40,11 +40,11 @@ function codeexFooter(env, props) {
     button.accessibilityLabel = label;
     button.onPress = action;
     const glyph = {};
-    glyph.color = colors.text;
+    glyph.color = colors.accent;
     glyph.size = 19;
     return el(ui.Pressable, button, el(icon, glyph));
   }
-  return el(ui.View, row, el(ui.Text, title, 'Codeex'),
+  return el(ui.View, row, el(ui.Text, title, 'Pilot'),
     codeexFooterButton(t(dark ? 'drawer.logo.themeToLight' : 'drawer.logo.themeToDark'),
       dark ? icons.IconSunOutline16 : icons.IconMoonOutline16, theme.toggle),
     codeexFooterButton(t('drawer.logo.settings'), icons.IconSettingsOutline16, env[6]));
@@ -235,7 +235,7 @@ function codeexSessionTabs(react, props, selecting) {
       button.style = JSON.parse('{"height":"100%","justifyContent":"center","marginRight":14,"borderBottomWidth":2,"paddingTop":2}');
       button.style.borderBottomColor = active ? colors.accent : 'transparent';
       const label = {};
-      label.style = JSON.parse('{"fontSize":14,"lineHeight":20}');
+      label.style = JSON.parse('{"fontSize":13.5,"lineHeight":20}');
       label.style.color = active ? colors.text : colors.textSecondary;
       label.style.fontWeight = active ? '600' : '400';
       label.numberOfLines = 1;
@@ -373,26 +373,11 @@ function codeexRelayNote(device, warning, display) {
 }
 
 // The top inset varies with the display cutout and split-screen mode.
-function codeexHeader(style, props) {
+function codeexHeader(style, props, panelWidth) {
   const spacing = {};
-  spacing.marginTop = Math.max(8, props.topInset || 0);
+  // The mobile drawer already lives within the safe area.
+  spacing.marginTop = panelWidth > 0 ? 10 : Math.max(8, props.topInset || 0);
   return [style, spacing];
-}
-
-function codeexTab(selected, color) {
-  const style = {};
-  style.fontWeight = selected ? '700' : '500';
-  style.fontSize = 15;
-  // The stock pressables already add side padding. Reclaim some of it so
-  // Deepseek, Codex, search and filter fit on the same row at 320dp.
-  style.minWidth = 73;
-  style.marginHorizontal = -5;
-  style.textAlign = 'center';
-  style.paddingVertical = 5;
-  style.borderRadius = 9;
-  style.backgroundColor = selected ? color : 'transparent';
-  style.color = selected ? '#ffffff' : color;
-  return style;
 }
 
 // The original note sat beside the device name. Stack it below the name so
@@ -400,8 +385,8 @@ function codeexTab(selected, color) {
 function codeexDeviceStyle(note) {
   const style = {};
   if (note) {
-    style.fontSize = 10;
-    style.lineHeight = 14;
+    style.fontSize = 12;
+    style.lineHeight = 16;
     style.marginTop = 2;
     style.flexShrink = 1;
   } else {

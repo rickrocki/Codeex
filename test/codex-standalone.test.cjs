@@ -64,7 +64,7 @@ test('second service cannot share the same data home; service diagnostics are an
   assert.equal((await control('update/status')).data.autoUpdate,false);
 });
 test('a paired mobile identity cannot control the Windows service', async () => {
-  for (const route of ['/codeex/panel','/codeex/qr','/codeex/status','/api/relay/config','/api/relay/devices']) {
+  for (const route of ['/codeex/panel','/codeex/qr','/codeex/status','/codeex/update-status','/api/relay/config','/api/relay/devices']) {
     assert.equal((await http(route,{'x-dsh-device-credential':own.credential})).status,404);
     assert.equal((await http(route,{'x-codeex-control':app.endpoint.key,origin:'https://example.invalid'})).status,404);
     assert.equal((await http(route,{'x-codeex-control':app.endpoint.key,'x-dsh-via':'relay'})).status,404);
@@ -139,6 +139,34 @@ test('shutdown waits for mobile turns, queued sends and pending desktop project 
     finally { jobs.delete(uuid); }
   }
   assert.equal((await control('/codeex/panel')).engine,'codex');
+});
+
+test('background switch keeps compatible desktop turns but never detaches phone work or transfers', async () => {
+  const rt = require('../lib/mobile/codex/registry.js').runtimeOf(app.ctx);
+  const desktop = { owners: new Map([[uuid, { turnId:'test' }]]), shared:true };
+  const snapshot = { ...rt, client:{ shared:true, ready:Promise.resolve() } };
+  assert.equal(host.canSwitch(snapshot,desktop,1),true);
+  assert.equal(host.canSwitch(snapshot,desktop,2),false);
+  assert.equal(host.canSwitch(snapshot,{...desktop,failed:true},1),false);
+  assert.equal(host.canSwitch(snapshot,{...desktop,shared:false},1),false);
+  assert.equal(host.canSwitch({...snapshot,client:{shared:true}},desktop,1),false);
+  assert.equal(host.canSwitch(snapshot,desktop,1,1),false);
+  assert.equal(host.canSwitch({...snapshot,transfers:{busy:()=>true}},desktop,1),false);
+  for (const pending of [rt.active,rt.creating,rt.sidebarWrites,rt.pendingInputs,rt.cards,rt.asyncQuestions.sessions]) {
+    pending.set(uuid,{});
+    try {
+      assert.equal(host.canSwitch(snapshot,desktop,1),false);
+      await assert.rejects(control('/codeex/stop',{update:true,protocol:1}),{code:'HTTP_409'});
+    } finally { pending.delete(uuid); }
+  }
+  rt.locks.add(uuid);
+  try { assert.equal(host.canSwitch(snapshot,desktop,1),false); } finally { rt.locks.delete(uuid); }
+  await assert.rejects(control('/codeex/stop',{update:true,protocol:99}),{code:'HTTP_409'});
+  const state=await control('/codeex/update-status');
+  assert.equal(state.protocol,1);
+  assert.equal(state.idle,true);
+  assert.equal(state.trial,false);
+  assert.equal(JSON.stringify(state).includes(uuid),false);
 });
 
 test('relay A and relay B accept independent registrations; one can drop without disturbing the other',

@@ -46,7 +46,6 @@ L4:
   LoadFromEnvironment 12 4 0
 L5:
   CreateFunctionEnvironment 14 1
-  LoadParam 8 2
   StoreToEnvironment 14 0 12
   GetParentEnvironment 16 1
   LoadFromEnvironment 13 16 6
@@ -54,28 +53,7 @@ L5:
   LoadFromEnvironment 5 16 2
   GetByIdShort 5 5 1 91 # "default"
   GetByIdShort 5 5 2 10 # "Fragment"
-  LoadConstZero 0
-  Greater 1 8 0
-  LoadConstNull 9
-  JmpFalse :L6 1
-  GetByIdShort 11 13 3 143 # "jsx"
-  LoadFromEnvironment 8 16 3
-  GetByIdShort 10 8 4 33 # "View"
-  NewObjectWithBuffer 8 2737 28500
-  LoadFromEnvironment 17 16 8
-  GetById 18 17 5 46333 # "separator"
-  NewArray 17 2
-  DefineOwnInDenseArray 17 18 0
-  NewObjectWithBuffer 18 193 28500
-  LoadFromEnvironment 19 4 2
-  GetByIdShort 19 19 6 230 # "textSecondary"
-  PutOwnBySlotIdx 18 19 0
-  DefineOwnInDenseArray 17 18 1
-  PutOwnBySlotIdx 8 17 0
-  Call3 9 11 2 10 8
-L6:
-  NewArray 8 2
-  DefineOwnInDenseArray 8 9 0
+  NewArray 8 1
   GetByIdShort 11 13 3 143 # "jsx"
   LoadFromEnvironment 9 16 4
   GetByIdShort 10 9 1 91 # "default"
@@ -90,7 +68,8 @@ L6:
   Not 17 18
 L7:
   PutOwnBySlotIdx 9 17 3
-  CreateClosure 17 4 35077 # style
+  CreateClosure 17 4 @codeexSegmentButton
+  Call1 17 17 2
   PutOwnBySlotIdx 9 17 4
   CreateClosure 14 14 35078 # onPress
   PutOwnBySlotIdx 9 14 5
@@ -102,15 +81,9 @@ L7:
   NewArray 16 2
   DefineOwnInDenseArray 16 17 0
   LoadFromEnvironment 4 4 2
-  JmpTrue :L8 12
-  GetByIdShort 18 4 6 230 # "textSecondary"
-  Jmp :L9
-L8:
-  GetByIdShort 18 4 8 40 # "accent"
-L9:
-  NewObjectWithBuffer 4 2925 28500
   CreateClosure 17 2 @codeexTab
-  Call3 17 17 2 12 18
+  Call3 17 17 2 12 4
+  NewObjectWithBuffer 4 2925 28500
   NewObjectWithBufferLong 12 3315 266861
   DefineOwnInDenseArray 16 17 1
   PutOwnBySlotIdx 12 16 1
@@ -125,7 +98,7 @@ L9:
   CreateClosure 17 2 @codeexComputerTab
   Call3 9 17 2 9 16
 Lnative:
-  DefineOwnInDenseArray 8 9 1
+  DefineOwnInDenseArray 8 9 0
   PutOwnBySlotIdx 4 8 0
   Call4 4 6 2 5 4 7
   Ret 4

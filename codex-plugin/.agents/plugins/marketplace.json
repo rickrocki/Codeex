@@ -1,6 +1,6 @@
 {
   "name": "codeex-local",
-  "interface": { "displayName": "Codeex" },
+  "interface": { "displayName": "Pilot" },
   "plugins": [
     {
       "name": "codeex",

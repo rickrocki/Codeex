@@ -19,7 +19,7 @@ def metadata(apk, report, notes):
     variant.require(report.get("packageId") == variant.PACKAGE, "Invalid package")
     variant.require(report.get("versionName") == variant.version_name(report["versionCode"]), "Invalid version")
     variant.require(0 < apk.stat().st_size <= 300 * 1024 * 1024, "Installation file exceeds the mobile limit")
-    variant.require(re.fullmatch(r"Codeex-[a-zA-Z0-9._-]{1,110}\.apk", apk.name), "Invalid release filename")
+    variant.require(re.fullmatch(r"(?:Pilot|Codeex)-[a-zA-Z0-9._-]{1,110}\.apk", apk.name), "Invalid release filename")
     digest = variant.file_digest(apk)
     variant.require(digest == report.get("apkSha256"), "APK checksum does not match the verified build")
     notes = notes.strip()

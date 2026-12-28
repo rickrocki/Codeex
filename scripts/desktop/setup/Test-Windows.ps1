@@ -15,7 +15,7 @@ $env:GIT_TERMINAL_PROMPT='0'
 $env:CODEX_CLI_PATH=$null
 [void][IO.Directory]::CreateDirectory($env:CODEX_HOME)
 $before=[Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')
-$setup="$Build\Codeex-Windows-v1.11-x64.exe"
+$setup="$Build\Pilot-Windows-v2.2-x64.exe"
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Drawing
 $assembly=[Reflection.Assembly]::LoadFile($setup)
 $mode=[Reflection.BindingFlags]'Instance,NonPublic,Public'
@@ -108,7 +108,7 @@ public static class CheckCodeexRoutes {
     }
 }
 "@
-[CheckCodeexRoutes]::Verify((Join-Path $Build 'payload\Codeex.exe'))
+[CheckCodeexRoutes]::Verify((Join-Path $Build 'payload\Pilot.exe'))
 'Windows updater rate limit, direct fallback and error checks passed'
 if(!(Invoke-CodeexTestStep get_HasDesktop)){throw 'Test requires the official Windows Codex app.'}
 $cli=& node.exe -p "require('./lib/mobile/codex/client').executable()"
@@ -136,6 +136,9 @@ $homeRoot=Join-Path $Sandbox 'Codeex'
 # Optional real upgrades from earlier public Windows installers. No
 # fixture may touch a user preference or run an unverified executable.
 $legacyHashes=@{
+  'Pilot-Windows-v2.0-x64.exe'='c4e2c52ec7480d2727a4b900b20eb5693725fa7001bd8849c1d38883a1fff838'
+  'Codeex-Windows-v1.11-x64.exe'='691ed4e1d2042bc6c96bedff695072241ae857fc4e7dc999a052a23967d23c94'
+  'Codeex-Windows-v2.0-x64.exe'='e32e15e2991140644ebb3d976069c6fc82c68ef37f4073a6b7e2a9d855cf3179'
   'Codeex-Windows-v1.7-x64.exe'='29cd77d30409ffd7c8a7d2eac0e53c33dc4cfe70e4442f28dc7e8b203bee65e8'
   'Codeex-Windows-v1.6-x64.exe'='69736e54b2d14444bb7b3db784ead1cbc49d91bf1f99d8f7ffde53cf470fc54b'
   'Codeex-Windows-v1.0-x64.exe'='f57bc297fb7f08b02f12befffb93e839d2b9a3408e6e59ccc8d4fafb42b57dc0'
@@ -155,22 +158,29 @@ foreach ($previous in $PreviousSetup) {
   $identity=(Get-FileHash -LiteralPath "$homeRoot\data\relay.json").Hash
   $override=$env:CODEX_CLI_PATH
   $record=Get-Content -LiteralPath "$homeRoot\installed.json" -Raw -Encoding UTF8|ConvertFrom-Json
-  $oldProgram=Join-Path $homeRoot "$($record.service)\Codeex.exe"
+  $previousBrand=$name.Split('-')[0]
+  $oldProgram=Join-Path $homeRoot "$($record.service)\$previousBrand.exe"
   $oldHash=(Get-FileHash -LiteralPath $oldProgram).Hash
   if (!(Invoke-CodeexTestStep get_CanUpdate)) {throw 'Upgrade not offered.'}
   Invoke-CodeexTestStep Update
   $after=Get-Content -LiteralPath "$homeRoot\installed.json" -Raw -Encoding UTF8|ConvertFrom-Json
-  if ($after.package -ne 'Codeex-Windows-v1.11' -or $after.service -ne $record.service -or
-      !$after.steering -or $override -ne $env:CODEX_CLI_PATH -or !(Test-Path -LiteralPath $override) -or
+  if ($after.package -ne 'Pilot-Windows-v2.2' -or $after.service -eq $record.service -or
+      !$after.steering -or $env:CODEX_CLI_PATH -ne "$homeRoot\core-v1\Pilot.Bridge.exe" -or
+      !(Test-Path -LiteralPath $override) -or (Test-Path -LiteralPath "$Sandbox\Menu\Codeex.lnk") -or
+      (Test-Path -LiteralPath "$Sandbox\Startup\Codeex.lnk") -or !(Test-Path -LiteralPath "$Sandbox\Menu\Pilot.lnk") -or
+      !(Test-Path -LiteralPath "$Sandbox\Startup\Pilot.lnk") -or
       $identity -ne (Get-FileHash -LiteralPath "$homeRoot\data\relay.json").Hash -or
-      (Get-FileHash -LiteralPath $oldProgram).Hash -ne $after.sha256 -or
-      (Get-FileHash -LiteralPath $override).Hash -ne (Get-FileHash -LiteralPath "$Build\payload\Codeex.Bridge.exe").Hash -or
+      (Get-FileHash -LiteralPath "$homeRoot\$($after.service)\Pilot.exe").Hash -ne $after.sha256 -or
+      (Get-FileHash -LiteralPath $env:CODEX_CLI_PATH).Hash -ne (Get-FileHash -LiteralPath "$Build\payload\entry\Pilot.Bridge.exe").Hash -or
       (Invoke-CodeexTestStep get_CanUpdate) -or !(Invoke-CodeexTestStep get_CanRemove)) {
     throw 'Upgrade receipt, identity, launcher or service mismatch.'
   }
-  $backups=@(Get-ChildItem -LiteralPath $homeRoot -Directory -Filter 'backup-*' |
-    Where-Object { (Get-FileHash -LiteralPath "$($_.FullName)\Codeex.exe").Hash -eq $oldHash })
-  if (!$backups.Count) {throw 'Could not verify the previous version backup.'}
+  $saved=Get-Content -LiteralPath "$homeRoot\previous.json" -Raw -Encoding utf8 | ConvertFrom-Json
+  if ($saved.service -ne $record.service -or (Get-FileHash -LiteralPath $oldProgram).Hash -ne $oldHash) {
+    throw 'Could not verify the previous version backup.'
+  }
+  $current=Join-Path $homeRoot $after.service
+  Start-Process -WindowStyle Hidden -Wait -FilePath "$current\Pilot.exe" -WorkingDirectory $current -ArgumentList '--shutdown'
   Test-CodeexRegistered
   Invoke-CodeexTestStep Remove
   Test-CodeexRemoved
@@ -182,10 +192,10 @@ foreach ($previous in $PreviousSetup) {
 Invoke-CodeexTestStep Install @($true,$true)
 $receipt=Get-Content -LiteralPath "$homeRoot\installed.json" -Encoding utf8 -Raw|ConvertFrom-Json
 $dir=Join-Path $homeRoot $receipt.service
-$exe=Join-Path $dir 'Codeex.exe'
-if($env:CODEX_CLI_PATH -ne "$dir\Codeex.Bridge.exe" -or !(Test-Path -LiteralPath "$Sandbox\Startup\Codeex.lnk") -or !(Test-Path -LiteralPath "$Sandbox\Menu\Codeex.lnk")){throw 'Missing desktop integration.'}
+$exe=Join-Path $dir 'Pilot.exe'
+if($env:CODEX_CLI_PATH -ne "$homeRoot\core-v1\Pilot.Bridge.exe" -or !(Test-Path -LiteralPath "$Sandbox\Startup\Pilot.lnk") -or !(Test-Path -LiteralPath "$Sandbox\Menu\Pilot.lnk")){throw 'Missing desktop integration.'}
 Test-CodeexRegistered
-$helper=(Get-ChildItem -LiteralPath "$env:CODEX_HOME\plugins\cache\codeex-local\codeex" -Recurse -File -Filter 'Codeex.Plugin.exe').FullName
+$helper=(Get-ChildItem -LiteralPath "$env:CODEX_HOME\plugins\cache\codeex-local\codeex" -Recurse -File -Filter 'Pilot.Plugin.exe').FullName
 $first=Get-Content -LiteralPath "$homeRoot\data\relay.json" -Raw -Encoding utf8|ConvertFrom-Json
 if (!$first.lanEnabled -or $first.relayUrl -or $first.relayUrls.Count -or $first.registerSecret -or $first.license -or $first.publicRelayFallback){throw 'Not a fresh LAN profile.'}
 if(!(Read-CodeexFixtureReport Status).Installed){throw 'Plugin cannot detect fixture.'}
@@ -225,8 +235,8 @@ try {
 # finish exiting. Wait only for this sandbox and still fail on a stuck process.
 $deadline=(Get-Date).AddSeconds(12)
 do {
-  $children=@(Get-Process -Name 'node','Codeex.Bridge' -ErrorAction SilentlyContinue | Where-Object {
-    $_.Path -in @("$dir\runtime\node.exe","$dir\Codeex.Bridge.exe")
+  $children=@(Get-Process -Name 'node','Pilot.Bridge' -ErrorAction SilentlyContinue | Where-Object {
+    $_.Path -in @("$dir\runtime\node.exe","$dir\Pilot.Bridge.exe")
   })
   if (!$children.Count) {break}
   Start-Sleep -Milliseconds 150
@@ -242,7 +252,7 @@ if(!$blocked -or $env:CODEX_CLI_PATH -ne 'existing-override'){throw 'Did not pre
 Invoke-CodeexTestStep Install @($false,$false)
 Test-CodeexRegistered
 $second=Get-Content -LiteralPath "$homeRoot\data\relay.json" -Raw -Encoding utf8|ConvertFrom-Json
-if($second.instanceId -ne $first.instanceId -or $first.historyKey -ne $second.historyKey -or (Test-Path -LiteralPath "$Sandbox\Startup\Codeex.lnk")){throw 'Reinstall failed to preserve state.'}
+if($second.instanceId -ne $first.instanceId -or $first.historyKey -ne $second.historyKey -or (Test-Path -LiteralPath "$Sandbox\Startup\Pilot.lnk")){throw 'Reinstall failed to preserve state.'}
 Invoke-CodeexTestStep Remove
 Test-CodeexRemoved
 if($env:CODEX_CLI_PATH -ne 'existing-override' -or $before -ne [Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')) { throw 'CLI preference changed.' }

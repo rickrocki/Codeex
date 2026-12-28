@@ -175,7 +175,21 @@ async function lockHome() {
   catch (e) { throw e.code === 'EADDRINUSE' ? error('ALREADY_RUNNING') : e; }
   return lock;
 }
-export async function start({ engine = {}, log = () => {}, allowTest = false, onStop } = {}) {
+const updateProtocol = 1;
+function mobileBusy(runtime) {
+  return !!(runtime.active.size || runtime.locks.size || runtime.cards.size || runtime.creating.size ||
+    runtime.sidebarWrites.size || runtime.pendingInputs.size);
+}
+
+// Do not detach a phone-owned turn or drop a pending answer. A compatible
+// desktop keeps the shared app-server alive with its own connection.
+export function canSwitch(runtime, desktop, protocol, inFlight = 0) {
+  if (protocol !== updateProtocol || inFlight || mobileBusy(runtime) || runtime.transfers.busy() ||
+      runtime.asyncQuestions.sessions.size || desktop.failed) return false;
+  return !desktop.owners.size || (desktop.shared && runtime.client.shared && !!runtime.client.ready);
+}
+
+export async function start({ engine = {}, log = () => {}, allowTest = false, onStop, trial = false } = {}) {
   selectHome();
   if (!fs.existsSync(settings)) throw error('INITIALIZE_FIRST');
   initialize();
@@ -185,6 +199,19 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
   const key = randomBytes(32).toString('hex');
   const lock = await lockHome();
   let ready = false, closing = false, ctx;
+  let inFlight = 0;
+  // The installer publishes the selector only after probing this exact
+  // worker. No phone request can write to a candidate before that commit.
+  const staging = () => {
+    if (trial) {
+      try {
+        const record = json(path.join(root, 'installed.json'));
+        if (record.protocol === updateProtocol && record.service === path.basename(process.cwd()) &&
+            path.resolve(root, record.service) === process.cwd()) trial = false;
+      } catch {}
+    }
+    return trial;
+  };
   const shutdown = async () => {
     if (closing) return;
     closing = true;
@@ -203,6 +230,19 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
       const url = req.url.split('?')[0];
       const admin = privateCall(req, key);
       if (!ready && !url.startsWith(internal)) return failure(res, 503);
+      if (staging() && !url.startsWith(internal) && !(admin &&
+          (url === '/codeex/update-status' || url === '/codeex/stop' || url === '/api/relay/status')))
+        return failure(res, 503);
+      if (admin && url === '/codeex/update-status' && req.method === 'GET') {
+        const runtime = runtimeOf(ctx);
+        const status = await runtime.diagnostics();
+        const desktop = await runtime.desktop.status(true);
+        const state = await query({ port: server.address().port, key }, 'status');
+        return reply(res, { pid: process.pid, protocol: updateProtocol, trial,
+          ready: status.ready && state.sidecar?.state === 'healthy' && !desktop.failed,
+          shared: Boolean(desktop.shared && runtime.client.shared && runtime.client.ready),
+          idle: canSwitch(runtime, desktop, updateProtocol, inFlight) });
+      }
       if (admin && url === '/codeex/panel' && req.method === 'GET') {
         return reply(res, await panel(route => query({ port: server.address().port, key }, route), json(settings)));
       }
@@ -224,10 +264,10 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
       if (admin && url === '/codeex/stop' && req.method === 'POST') {
         const runtime = runtimeOf(ctx);
         const options = await input(req);
-        if (options.update && (runtime.transfers.busy() || runtime.asyncQuestions.sessions.size ||
-            (await runtime.diagnostics()).desktop.running)) return failure(res, 409);
-        if (runtime.active.size || runtime.locks.size || runtime.cards.size || runtime.creating.size ||
-            runtime.sidebarWrites.size || runtime.pendingInputs.size) return failure(res, 409);
+        if (options.update && !canSwitch(runtime, await runtime.desktop.status(true), options.protocol, inFlight))
+          return failure(res, 409);
+        if (mobileBusy(runtime) || !ready) return failure(res, 409);
+        ready = false;
         res.once('finish', () => setImmediate(onStop || shutdown));
         reply(res, { ok: true });
         return;
@@ -243,6 +283,10 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
           (admin && url.startsWith('/api/relay/') && localApi.has(url.slice(11))))) return failure(res);
       const route = routes.get(url);
       if (!route) return failure(res);
+      if (url.startsWith(prefix) && (req.method !== 'GET' || url.endsWith('/session/file'))) {
+        inFlight++;
+        res.once('close', () => { inFlight--; });
+      }
       await route.handler(req, res);
     } catch (e) {
       log('request', e);
@@ -257,7 +301,7 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
   server.on('upgrade', (req, socket, head) => {
     const url = req.url.split('?')[0];
     const route = upgrades.get(url);
-    if (!route || !url.startsWith(prefix)) return socket.destroy();
+    if (!ready || staging() || !route || !url.startsWith(prefix)) return socket.destroy();
     try { Promise.resolve(route.handler(req, socket, head)).catch(() => socket.destroy()); }
     catch { socket.destroy(); }
   });
@@ -321,7 +365,7 @@ async function main() {
   // The desktop supervisor owns the single-instance mutex. A dedicated stdin
   // pipe also lets a crashed supervisor take its children down with it.
   let stopping = false;
-  const host = await start({ onStop: close });
+  const host = await start({ onStop: close, trial: process.argv.includes('--trial') });
   async function close() {
     if (stopping) return;
     stopping = true;
@@ -339,7 +383,7 @@ async function main() {
 }
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   main().catch(e => {
-    process.stderr.write('Codeex startup failed (' + (/^[A-Z0-9_]+$/.test(e.code || '') ? e.code : 'FAILED') + ')\n');
+    process.stderr.write('Pilot startup failed (' + (/^[A-Z0-9_]+$/.test(e.code || '') ? e.code : 'FAILED') + ')\n');
     process.exit(1);
   });
 }

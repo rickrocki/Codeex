@@ -9,10 +9,23 @@ const { once } = require('node:events');
 const { setTimeout: delay } = require('node:timers/promises');
 const http = require('node:http');
 const { CodexClient } = require('../lib/mobile/codex/client.js');
-const { Desktop } = require('../lib/mobile/codex/desktop.js');
+const { Desktop, confirmIdle } = require('../lib/mobile/codex/desktop.js');
 const { installCodex } = require('../lib/mobile/codex/runtime.js');
 const { sessionOf, runtimeOf } = require('../lib/mobile/codex/registry.js');
 const { callSessions } = require('../lib/mobile/rpc.js');
+
+test('idle delivery retries only failed discovery, never overrides a live owner', async () => {
+  const offline = {failed:true, owners:new Map()};
+  const healthy = {failed:false, owners:new Map()};
+  const active = {failed:true, owners:new Map([['thread',null]])};
+  const sequence = [offline, healthy, offline, offline, offline, active, active];
+  const desktop = { status(fresh) { assert.equal(fresh,true); return sequence.shift(); } };
+  assert.equal(await confirmIdle(desktop,'thread'), healthy);
+  await assert.rejects(confirmIdle(desktop,'thread'), {code:'codex-status-unavailable'});
+  await assert.rejects(confirmIdle(desktop,'thread'), {code:'codex-turn-changed'});
+  await assert.rejects(confirmIdle(desktop,'thread'), {code:'codex-turn-changed'});
+  assert.equal(sequence.length,0);
+});
 
 async function until(fn, description) {
   for (let i = 0; i < 150; i++) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the maintained Codeex APK without exporting the upstream client."""
+"""Build the maintained Pilot APK without exporting the upstream client."""
 import argparse
 import json
 import os
@@ -118,7 +118,7 @@ def main():
         result["ui"] = details
         result["ui"]["verifiedFunctions"] = count
         opts.report.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-        print(f"Codeex {result['versionName']} · {opts.output.name}" + (" · unsigned" if opts.unsigned else ""))
+        print(f"Pilot {result['versionName']} · {opts.output.name}" + (" · unsigned" if opts.unsigned else ""))
         print(f"SHA-256 {result['apkSha256']}")
 
 
@@ -126,4 +126,4 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, zipfile.BadZipFile) as err:
-        sys.exit(f"Codeex build failed: {err}")
+        sys.exit(f"Pilot build failed: {err}")

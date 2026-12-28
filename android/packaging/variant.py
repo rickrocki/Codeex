@@ -11,10 +11,11 @@ BASE_DIGEST = "cf8d4ee06335ea65262e3f28d79d339c4b4a9c5ce4bed6d4c4bab13700a0e1d1"
 BUNDLE_DIGEST = "20fb9d182bc1cc7ee6c9d8c8a2b2a9563c6256c4ab76d51c5333a712e1a96b70"
 BASE_PACKAGE = "com.dsh.mobile"
 PACKAGE = "app.codeex.mobile"
-NAME = "Codeex"
+NAME = "Pilot"
 BASE_BUILD = 603
 BASE_VERSION = "0.5.183"
 V1_BUILD = 612
+V2_BUILD = 623
 MANIFEST = "AndroidManifest.xml"
 RESOURCES = "resources.arsc"
 BUNDLE = "assets/index.android.bundle"
@@ -56,6 +57,8 @@ def chunks(data, offset):
 
 def version_name(build):
     require(BASE_BUILD < build < 2100000000, "Build number must be 604 or greater and below 2100000000")
+    if build >= V2_BUILD:
+        return f"v2.{build - V2_BUILD}"
     if build >= V1_BUILD:
         return f"v1.{build - V1_BUILD}"
     return f"{BASE_VERSION}-codeex.{build - BASE_BUILD}"
@@ -145,9 +148,12 @@ def client_resources(source):
         out[prefix:prefix + 256] = PACKAGE.encode("utf-16le").ljust(256, b"\0")
         packages += 1
     old = b"\x06\x06AI-HUB\0"
-    new = b"\x06\x06" + NAME.encode("ascii") + b"\0"
-    require(packages == 1 and out.count(old) == 1 and len(new) == len(old), "Unexpected Android label")
-    return bytes(out.replace(old, new))
+    # Both UTF-16 and UTF-8 lengths are one byte for this ASCII name.
+    # Keep the pool's original offsets and pad after the terminator.
+    name = NAME.encode("ascii")
+    new = bytes([len(name), len(name)]) + name + b"\0"
+    require(packages == 1 and out.count(old) == 1 and len(new) <= len(old), "Unexpected Android label")
+    return bytes(out.replace(old, new.ljust(len(old), b"\0")))
 
 
 def make_variant(base, bundle, destination, build, icon_files, update_dex=None, primary_dex=None):

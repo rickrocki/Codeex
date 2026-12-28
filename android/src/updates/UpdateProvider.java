@@ -25,6 +25,12 @@ public final class UpdateProvider extends ContentProvider {
                 if (!(activity instanceof UpdatesActivity)) UpdateJob.foreground(app);
             }
             @Override public void onActivityCreated(Activity a, Bundle state) {}
+            @Override public void onActivityPostCreated(Activity a, Bundle state) {
+                if (android.os.Build.VERSION.SDK_INT >= 31 && "com.dsh.mobile.MainActivity".equals(a.getClass().getName())) {
+                    FrostedDialogs.attach(a);
+                    DrawerFrost.attach(a.getWindow().getDecorView());
+                }
+            }
             @Override public void onActivityPaused(Activity a) {}
             @Override public void onActivityStarted(Activity a) {}
             @Override public void onActivityStopped(Activity a) {}

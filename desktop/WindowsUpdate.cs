@@ -9,8 +9,10 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
+#if !UPDATE_AGENT
 using System.Windows;
 using System.Windows.Controls;
+#endif
 
 namespace Codeex {
   // Only this repository can supply executables. Never follow a URL from
@@ -48,11 +50,12 @@ namespace Codeex {
         string number = match.Groups[1].Value;
         var version = new Version(number + ".0.0");
         if (best != null && best.Version >= version) continue;
-        string name = "Codeex-Windows-v" + number + "-x64.exe";
-        var file = r.assets.SingleOrDefault(a => a != null && a.name == name && a.state == "uploaded");
+        string suffix = "-Windows-v" + number + "-x64.exe";
+        var file = r.assets.SingleOrDefault(a => a != null && a.name == "Pilot" + suffix && a.state == "uploaded")
+            ?? r.assets.SingleOrDefault(a => a != null && a.name == "Codeex" + suffix && a.state == "uploaded");
         if (file == null || file.size <= 0 || file.size > 256L*1024*1024 ||
             !Regex.IsMatch(file.digest ?? "",@"\Asha256:[0-9a-f]{64}\z")) continue;
-        best = new WindowsUpdate { Name=name, Tag=r.tag_name, Version=version,
+        best = new WindowsUpdate { Name=file.name, Tag=r.tag_name, Version=version,
           Checksum=file.digest.Substring(7), Length=file.size, AssetId=file.id };
       }
       if (best == null) throw new InvalidDataException();
@@ -141,7 +144,7 @@ namespace Codeex {
         if (direct) req.Proxy=null; // Request-local only, including permitted asset redirects.
         req.AllowAutoRedirect=false;
         if (asset && hop==0) req.Accept="application/octet-stream";
-        req.UserAgent="Codeex-Windows/" + Current.ToString(2);
+        req.UserAgent="Pilot-Windows/" + Current.ToString(2);
         req.Timeout=20000;
         req.ReadWriteTimeout=30000;
         req.UseDefaultCredentials=false;
@@ -181,7 +184,8 @@ namespace Codeex {
         if (f.Length!=Length || BitConverter.ToString(hash.ComputeHash(f)).Replace("-","").ToLowerInvariant()!=Checksum)
           throw new InvalidDataException();
         var info=FileVersionInfo.GetVersionInfo(path);
-        if (info.ProductName!="Codeex" || info.FileDescription!="Codeex 安装程序" ||
+        string brand=Name.StartsWith("Pilot-",StringComparison.Ordinal) ? "Pilot" : "Codeex";
+        if (info.ProductName!=brand || info.FileDescription!=brand+" 安装程序" ||
             info.FileVersion!=Version.ToString()) throw new InvalidDataException();
       }
     }
@@ -215,35 +219,35 @@ namespace Codeex {
         File.Move(part,Filename);
       } finally { if (File.Exists(part)) File.Delete(part); }
     }
-    internal static bool DesktopOpen() {
-      foreach (var name in new[]{"ChatGPT","Codex"}) foreach (var p in Process.GetProcessesByName(name)) using(p) {
-        try { if (!p.HasExited && (name=="ChatGPT" || p.MainWindowHandle!=IntPtr.Zero)) return true; }
-        catch(InvalidOperationException) {}
+    internal Process Apply(int trayPid,bool manual) {
+      if (Version<=Current) throw new InvalidDataException();
+      using(var file=File.OpenRead(Filename)) {
+        Verify(Filename);
+        return Layout.Launch(Filename,(manual?"--manual-live ":"--apply-live ")+trayPid);
       }
-      return false;
     }
   }
-
+#if !UPDATE_AGENT
   internal sealed partial class App {
     WindowsUpdate pendingUpdate;
-    string announcedChecksum;
     bool checking, installing;
-    DateTime nextCheck=DateTime.UtcNow.AddSeconds(20), nextApply;
+    Process watcher;
+    DateTime nextWatch;
+    readonly string switchName=Layout.Signal(Process.GetCurrentProcess().Id);
+    System.Threading.EventWaitHandle automaticSwitch, manualSwitch, postponed, available, checkSoon;
     bool AutoUpdate { get { return Ui<CheckBox>("AutoUpdate").IsChecked==true; } }
     void InitUpdates() {
       Label("UpdateVersion").Text="Windows v"+WindowsUpdate.Current.ToString(2)+"   ·   x64";
       var enabled=Ui<CheckBox>("AutoUpdate");
       enabled.IsChecked=!File.Exists(WindowsUpdate.Disabled);
       if(File.Exists(WindowsUpdate.Failed)) {
-        Label("UpdateStatus").Text="上次更新未完成，已保留原版。请退出 Codex 后重新检查。";
-        nextCheck=DateTime.UtcNow.AddHours(6);
+        Label("UpdateStatus").Text="上次更新未完成，仍在使用原版。可以手动重试。";
       } else if (!AutoUpdate) Label("UpdateStatus").Text="自动更新已关闭，可随时手动检查。";
       enabled.Click+=(s,e)=>{
         try {
           WindowsUpdate.Prepare();
           if(AutoUpdate) File.Delete(WindowsUpdate.Disabled);
           else File.WriteAllText(WindowsUpdate.Disabled,"");
-          nextCheck=DateTime.UtcNow;
           Label("UpdateStatus").Text=AutoUpdate ? "自动更新已开启。" : "自动更新已关闭。";
         } catch {
           enabled.IsChecked=!enabled.IsChecked;
@@ -254,10 +258,46 @@ namespace Codeex {
       Btn("InstallUpdate").Click+=(s,e)=>ApplyUpdate(true);
     }
     void UpdateTick() {
-      if (!AutoUpdate || checking || installing || quitting) return;
-      if (DateTime.UtcNow>=nextCheck) CheckUpdate(false);
-      else if (pendingUpdate!=null && !window.IsVisible && DateTime.UtcNow>=nextApply)
-        ApplyUpdate(false);
+      if (Control.Trial) return;
+      if (automaticSwitch==null) {
+        automaticSwitch=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,switchName+".Auto");
+        manualSwitch=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,switchName+".Manual");
+        postponed=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,switchName+".Later");
+        available=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.ManualReset,switchName+".Idle");
+        checkSoon=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,switchName+".Check");
+      }
+      if (!busy && !checking && !installing && !window.IsVisible && transfer==null && AutoUpdate) available.Set();
+      else available.Reset();
+      if (manualSwitch.WaitOne(0)) { YieldForUpdate(true); return; }
+      if (automaticSwitch.WaitOne(0)) { YieldForUpdate(false); return; }
+      if (DateTime.UtcNow<nextWatch || (watcher!=null && !watcher.HasExited)) return;
+      nextWatch=DateTime.UtcNow.AddMinutes(1);
+      try {
+        if (!Layout.Current(Control.Home,Control.Dir)) return;
+        var record=Layout.Read(Control.Home);
+        if (record.protocol!=Layout.Protocol) return;
+        if(watcher!=null) { watcher.Dispose(); watcher=null; }
+        watcher=Layout.Launch(Layout.Verified(Control.Home,record,"Pilot.Updater.exe"),
+                             "--watch "+Process.GetCurrentProcess().Id);
+      } catch { Label("UpdateStatus").Text="更新服务暂不可用，稍后自动重试。"; }
+    }
+    async void YieldForUpdate(bool manual) {
+      if (quitting || busy || transfer!=null || checking || (!manual && (!AutoUpdate || window.IsVisible))) {
+        postponed.Set(); return;
+      }
+      quitting=true;
+      Ui<FrameworkElement>("Body").IsEnabled=false;
+      try {
+        await Task.Run(()=>Control.Request("/codeex/stop",new {update=true, protocol=Layout.Protocol}));
+      } catch {
+        quitting=false;
+        Ui<FrameworkElement>("Body").IsEnabled=!busy && latest!=null;
+        postponed.Set();
+        return;
+      }
+      timer.Stop();
+      tray.Visible=false;
+      app.Shutdown();
     }
     async void CheckUpdate(bool manual) {
       if (checking || installing || quitting) return;
@@ -267,7 +307,6 @@ namespace Codeex {
       Btn("CheckUpdate").IsEnabled=false;
       var status=Label("UpdateStatus");
       status.Text="正在检查 GitHub 正式版…";
-      nextCheck=DateTime.UtcNow.AddHours(6);
       try {
         var release=await Task.Run(()=>WindowsUpdate.Latest());
         if (quitting || (!manual && !AutoUpdate)) return;
@@ -287,19 +326,11 @@ namespace Codeex {
         await Task.Run(()=>release.Download(progress));
         if (quitting || (!manual && !AutoUpdate)) return;
         pendingUpdate=release;
-        nextApply=DateTime.UtcNow.AddMinutes(1);
-        status.Text=version+" 已校验，请退出 Codex。"+(AutoUpdate ? "关闭这个窗口后会在空闲时自动安装。" : "");
+        if (AutoUpdate && checkSoon!=null) checkSoon.Set();
+        status.Text=version+" 已校验。"+(AutoUpdate ? "关闭面板后将在手机空闲时自动切换。" : "可立即安装。");
         Btn("InstallUpdate").Visibility=Visibility.Visible;
-        if (tray!=null && !window.IsVisible && announcedChecksum!=release.Checksum) {
-          tray.ShowBalloonTip(8000,"Codeex 更新已就绪",status.Text,System.Windows.Forms.ToolTipIcon.Info);
-          announcedChecksum=release.Checksum;
-        }
       } catch (InvalidDataException) { status.Text="未找到可验证的正式安装包，已保留当前版本。"; }
-        catch (WindowsUpdate.NetworkError error) {
-          status.Text=error.Message;
-          nextCheck=error.RetryAt.HasValue && error.RetryAt.Value>DateTime.UtcNow
-            ? error.RetryAt.Value.AddSeconds(5) : DateTime.UtcNow.AddHours(1);
-        }
+        catch (WindowsUpdate.NetworkError error) { status.Text=error.Message; }
         catch { status.Text="更新未完成，请检查网络和可用空间。"; }
       finally { checking=false; Btn("CheckUpdate").IsEnabled=true; }
     }
@@ -307,38 +338,21 @@ namespace Codeex {
       var update=pendingUpdate;
       if (update==null || checking || installing || quitting) return;
       var status=Label("UpdateStatus");
-      nextApply=DateTime.UtcNow.AddMinutes(2);
       if (transfer!=null || busy) { status.Text="请等待当前操作完成。"; return; }
       installing=true;
+      status.Text="正在准备新版，Codex 可以保持运行…";
       try {
-        if (WindowsUpdate.DesktopOpen()) { status.Text="更新已就绪，请在任务结束后完全退出 Codex。"; return; }
-        await Task.Run(()=>update.Verify(update.Filename));
-        if (quitting || busy || transfer!=null || (!manual && (!AutoUpdate || window.IsVisible))) return;
-        quitting=true;
-        Ui<FrameworkElement>("Body").IsEnabled=false;
-        try {
-          await Task.Run(()=>Control.Request("/codeex/stop",new {update=true}));
-        } catch {
-          quitting=false;
-          status.Text="有任务正在进行或服务尚未就绪，更新已推迟。";
-          return;
-        }
-        using(var file=File.OpenRead(update.Filename)) {
-          update.Verify(update.Filename);
-          using(var p=Process.Start(new ProcessStartInfo(update.Filename,"--apply-update "+Process.GetCurrentProcess().Id){
-            WorkingDirectory=WindowsUpdate.Folder,UseShellExecute=false
-          })) {}
-        }
-        timer.Stop(); tray.Visible=false; app.Shutdown();
-      } catch {
-        quitting=false;
-        pendingUpdate=null;
-        Btn("InstallUpdate").Visibility=Visibility.Collapsed;
-        status.Text="未能启动更新，已保留原版。请重新检查。";
-      } finally {
-        installing=false;
-        if (!quitting) Ui<FrameworkElement>("Body").IsEnabled=!busy && latest!=null;
-      }
+        int code=await Task.Run(()=>{
+          using(var p=update.Apply(Process.GetCurrentProcess().Id,manual)) {
+            p.WaitForExit();
+            return p.ExitCode;
+          }
+        });
+        if(!quitting) status.Text=code==3 ? "手机任务、待答问题或传输尚未结束，稍后可重试。" :
+          "暂未切换，请稍后再试。";
+      } catch { status.Text="未能启动更新，已保留原版。请重新检查。"; }
+      finally { installing=false; }
     }
   }
+#endif
 }

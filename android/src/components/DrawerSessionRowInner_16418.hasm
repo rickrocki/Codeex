@@ -17,6 +17,8 @@ function 16418 DrawerSessionRowInner
   GetById 10 3 4 57542 # "palette"
   StoreToEnvironment 25 1 10
   GetByIdShort 7 3 5 82 # "colors"
+  CreateClosure 29 25 @codeexAppearance
+  Call2 7 29 1 7
   GetById 29 3 6 46415 # "deviceOnline"
   GetById 27 3 7 51598 # "listStale"
   GetById 28 3 8 49429 # "lastSyncedAt"
@@ -330,6 +332,9 @@ L23:
 L24:
   LoadFromEnvironment 3 11 7
   GetById 30 3 38 59200 # "attentionTitle"
+  LoadConstUInt8 3 15
+  CreateClosure 0 25 @codeexRowTitle
+  Call3 30 0 1 30 3
   NewArray 3 2
   DefineOwnInDenseArray 3 30 0
   NewObjectWithBuffer 30 116 28500

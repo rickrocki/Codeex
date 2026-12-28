@@ -199,9 +199,15 @@ def album_dex(base, aapt, work):
     v.require(code.startswith(b"dex\n037\0") and code.count(labels[0]) == len(labels)
               and all(code.count(bytes([len(x.decode())]) + x + b"\0") == 1 for x in labels),
               "Unexpected native image album strings")
-    code = code.replace(labels[0], b"Codeex")
-    # Repair the DEX header before re-indexing. Even same-length replacements
-    # can change the required lexicographic order of the DEX string table.
+    # Encode the short string_data_item lengths in UTF-16 units. Keep the
+    # input offsets stable until D8 re-serializes and sorts the string pool.
+    brand = v.NAME.encode("ascii")
+    v.require(0 < len(brand) <= len(labels[0]), "Image album name exceeds the original slot")
+    for label in labels:
+        old = bytes([len(label.decode())]) + label + b"\0"
+        renamed = label.replace(labels[0], brand)
+        new = bytes([len(renamed.decode())]) + renamed + b"\0"
+        code = code.replace(old, new.ljust(len(old), b"\0"))
     code[12:32] = hashlib.sha1(code[32:]).digest()
     code[8:12] = zlib.adler32(code[12:]).to_bytes(4, "little")
     src = work / "album.dex"
@@ -214,7 +220,7 @@ def album_dex(base, aapt, work):
         "--no-desugaring", "--output", dest, src)
     result = (dest / "classes.dex").read_bytes()
     v.require(result[96:100] == code[96:100] and len(list(dest.glob("*.dex"))) == 1
-              and labels[0] not in result and all(x.replace(labels[0], b"Codeex") in result for x in labels),
+              and labels[0] not in result and all(x.replace(labels[0], brand) in result for x in labels),
               "Image album rewrite failed")
     return result
 

@@ -341,7 +341,7 @@ namespace Codeex {
       var item = row.Item;
       if ((string)action.Tag == "Remove") {
         if (MessageBox.Show(window,"从两端的互传列表移除「" + row.Name + "」？已保存的副本和原文件会保留。",
-          "Codeex",MessageBoxButton.OKCancel,MessageBoxImage.Question) != MessageBoxResult.OK) return;
+          "Pilot",MessageBoxButton.OKCancel,MessageBoxImage.Question) != MessageBoxResult.OK) return;
         RunTransfer(null,(token,progress) => {
           TransferFiles.Call(new {op="remove",item.id});
           return "已从互传列表移除。";
@@ -352,7 +352,7 @@ namespace Codeex {
         save.FileOk += (s,args) => {
           if (File.Exists(save.FileName) || Directory.Exists(save.FileName)) {
             args.Cancel = true;
-            MessageBox.Show(window,"同名文件已存在，请换个文件名保存。","Codeex",MessageBoxButton.OK,MessageBoxImage.Information);
+            MessageBox.Show(window,"同名文件已存在，请换个文件名保存。","Pilot",MessageBoxButton.OK,MessageBoxImage.Information);
           }
         };
         if (save.ShowDialog(window) != true) return;
@@ -396,7 +396,7 @@ namespace Codeex {
       var now = DateTimeOffset.Now.ToUnixTimeMilliseconds();
       RenderTransfers(new [] {
         new TransferItem{deviceId="example",name="设计稿.pdf",size=2358900,createdAt=now,direction="toDesktop"},
-        new TransferItem{deviceId="example",name="Codeex.apk",size=54463851,createdAt=now-300000,direction="toPhone"},
+        new TransferItem{deviceId="example",name="Pilot.apk",size=54463851,createdAt=now-300000,direction="toPhone"},
         new TransferItem{deviceId="example",name="项目计划.docx",size=184320,createdAt=now-3600000,direction="toDesktop",savedAt=now}
       });
     }

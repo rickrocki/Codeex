@@ -14,12 +14,12 @@
 python -m pip install -r android/packaging/requirements.txt
 $base = Join-Path $env:LOCALAPPDATA 'Codeex\base\AI-HUB-0.5.183-603.apk'
 $out = Join-Path $HOME 'Documents\Codeex-Release'
-$next = 622
-$apk = Join-Path $out "Codeex-v1.10.apk"
+$next = 624
+$apk = Join-Path $out "Codeex-Pilot-v2.1.apk"
 python -B android/build_codeex.py --base $base --build $next --output $apk --fetch-tools
 ```
 
-`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。复建本版时使用 622 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。构建号 622 对应 `v1.10`，623 对应 `v2.0`。624 对应 `v2.1`。复建本版时使用 624 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
 
 ## 连接多台 Codex 电脑
 
@@ -74,6 +74,10 @@ Codex 回复后，空输入框可以显示下一句建议。按一次空格或�
 电脑端在 `lib/mobile/codex/reply-files.js` 识别同一会话内助手显式交付的文件。只读详情复用 `/session/artifacts` 的文件权限校验，仅在用户点开单个文件并且请求携带 `preview: true` 时附加可用的小图。原件仍经 `/session/file` 分段传输。模型缩略图限小型 OBJ 和 STL，另支持部分文件的内嵌 PNG 缩略图。无法生成时回退到文件类型图标。
 
 ## 修改和回归
+
+后续安卓更新沿用 Jiaayu 在 `424c1f2` 引入的构建方式。基于 GitHub 最新源码修改 `src/*.js` 和 `src/components/*.hasm`，通过 `build_codeex.py` 调用 `client_ui.py` 和 `codeex_hbc.py` 统一编译、链接与校验。界面预览使用现有构建号和 `--verify-ui-only`，不触发签名或发布。
+
+- `src/appearance.js` 维护深浅色语义配色和常用界面样式。透明弹窗使用 `testID="codeex.frosted"` 标记背景视图，`FrostedDialogs.java` 在 Android 12 及以上只为带标记的弹窗模糊下方的主界面，弹窗关闭时恢复清晰。低版本使用半透明底色。左侧栏与对话在同一窗口。`DrawerFrost.java` 按 `codeex.drawer.page` 的水平位移控制模糊，在独立的 `codeex.drawer.content` 层设置效果，避免动画结束时消失。侧栏下方的背景层用 RenderNode 在内存中复用对话绘制指令，按四分之一宽高渲染并对齐窗口。收起后释放绘制层并恢复对话。验收时应在安卓模拟器覆盖安装 APK，实际拖动、停住、反向、完全展开再收起，检查深浅色、双机选择和右上角菜单。
 
 - `src/updates/` 维护 GitHub 仓库输入、通知、下载校验和安装页。`packaging/updates.py` 编译独立 DEX 并注册组件。`release_feed.py` 核对正式包并生成 [GitHub Releases 清单](../docs/releases.md)。
 

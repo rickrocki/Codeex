@@ -28,7 +28,7 @@ final class Release {
         if (value.endsWith(".git")) value = value.substring(0, value.length()-4);
         if (!value.matches("[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?/[A-Za-z0-9_.-]{1,100}")
                 || value.endsWith("/.") || value.endsWith("/..") || value.split("/")[0].contains("--")) {
-            throw new Problem("请填写 GitHub 用户名和仓库名，例如 owner/Codeex。");
+            throw new Problem("请填写 GitHub 用户名和仓库名，例如 owner/Pilot。");
         }
         return value;
     }
@@ -45,10 +45,10 @@ final class Release {
             notes = data.optString("notes","").trim();
             if (code <= 0 || code >= 2100000000 || !name.matches("[A-Za-z0-9][A-Za-z0-9.+_-]{0,79}")
                     || !sha.matches("[a-f0-9]{64}") || size < 1 || size > MAX_APK ||
-                    !file.matches("Codeex-[a-zA-Z0-9._-]{1,110}\\.apk") || notes.length() > 4096)
+                    !file.matches("(?:Pilot|Codeex)-[a-zA-Z0-9._-]{1,110}\\.apk") || notes.length() > 4096)
                 throw new IllegalArgumentException();
         } catch (Exception e) {
-            throw new Problem("更新清单不符合 Codeex 格式，请检查发布文件。");
+            throw new Problem("更新清单不符合 Pilot 格式，请检查发布文件。");
         }
     }
     static String asset(String source, String item) throws Problem {
@@ -67,7 +67,7 @@ final class Release {
         for (int hops = 0; hops <= 5; ++hops) {
             if (!permitted(url)) throw new Problem("下载地址不属于 GitHub，已停止。");
             HttpsURLConnection conn = (HttpsURLConnection)url.openConnection();
-            conn.setRequestProperty("User-Agent","Codeex-Android-Updates");
+            conn.setRequestProperty("User-Agent","Pilot-Android-Updates");
             conn.setRequestProperty("Accept-Encoding","identity");
             conn.setInstanceFollowRedirects(false);
             conn.setUseCaches(false);
@@ -138,7 +138,7 @@ final class Release {
             throw new Problem("包名或版本不匹配，无法安装。");
         Signature[] a = signers(current), b = signers(incoming);
         if (a == null || b == null || a.length != 1 || b.length != 1 || !a[0].equals(b[0]))
-            throw new Problem("安装包签名与当前 Codeex 不一致，已停止安装。");
+            throw new Problem("安装包签名与当前 Pilot 不一致，已停止安装。");
     }
     void download(Context ctx, Progress progress) throws Exception {
         File target = apk(ctx);

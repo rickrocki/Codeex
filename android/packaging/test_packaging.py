@@ -63,6 +63,9 @@ class TestPackage(unittest.TestCase):
         self.assertEqual(v.version_name(611), "0.5.183-codeex.8")
         self.assertEqual(v.version_name(612), "v1.0")
         self.assertEqual(v.version_name(613), "v1.1")
+        self.assertEqual(v.version_name(622), "v1.10")
+        self.assertEqual(v.version_name(623), "v2.0")
+        self.assertEqual(v.version_name(624), "v2.1")
         with self.assertRaises(ValueError):
             v.version_name(v.BASE_BUILD)
         self.assertNotIn(".MainActivity", v.SUFFIXES)
@@ -144,7 +147,7 @@ class TestPackage(unittest.TestCase):
                     if name == "classes.dex":
                         code = signed.read(name)
                         self.assertNotIn(b"AI-HUB", code)
-                        self.assertIn("相册/Codeex/".encode(), code)
+                        self.assertIn("相册/Pilot/".encode(), code)
                         original = dex_classes(source.read(name))
                         primary = dex_classes(code)
                         components = dex_classes(signed.read("classes3.dex"))

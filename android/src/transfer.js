@@ -1,4 +1,4 @@
-// Keep the menu independent of pairing and the drawer's transfer lifecycle.
+// Keep the menu independent of pairing and the sheet's transfer lifecycle.
 function codeexTransferMenuAction(close) {
   return function codeexOpenTransfer() {
     close();
@@ -7,7 +7,7 @@ function codeexTransferMenuAction(close) {
   };
 }
 
-// Keep credentials in the paired API. The drawer receives only display names,
+// Keep credentials in the paired API. The sheet receives only display names,
 // device IDs and the corresponding API objects. It never falls back to the
 // current conversation's API, which may belong to a different computer.
 function codeexTransferHost(react, ui, context) {
@@ -79,27 +79,30 @@ function codeexTransferHost(react, ui, context) {
     const run = context[6];
     const el = react.createElement;
     const styles = JSON.parse(`{
-      "backdrop":{"flex":1,"flexDirection":"row","justifyContent":"flex-end","backgroundColor":"rgba(0,0,0,0.35)"},
+      "backdrop":{"flex":1,"justifyContent":"flex-end","backgroundColor":"rgba(0,0,0,0.24)"},
       "spacer":{"flex":1},
-      "panel":{"width":"89%","maxWidth":408,"borderTopLeftRadius":24,"borderBottomLeftRadius":24,"paddingHorizontal":18},
-      "header":{"flexDirection":"row","alignItems":"center","justifyContent":"space-between","minHeight":56},
-      "title":{"fontSize":22,"fontWeight":"700"},
-      "action":{"alignItems":"center","justifyContent":"center","minHeight":44,"minWidth":44,"paddingHorizontal":6},
-      "actionText":{"fontSize":14,"fontWeight":"600"},
-      "chip":{"minHeight":40,"borderRadius":12,"paddingHorizontal":12,"alignItems":"center","justifyContent":"center","marginBottom":8,"borderWidth":1},
-      "button":{"borderRadius":14,"minHeight":50,"alignItems":"center","justifyContent":"center","marginVertical":8,"padding":12,"backgroundColor":"#2C62DF"},
-      "buttonText":{"fontSize":16,"fontWeight":"600","color":"#FFFFFF"},
+      "panel":{"alignSelf":"center","width":"100%","maxWidth":540,"maxHeight":"91%","borderTopWidth":1,"borderTopLeftRadius":28,"borderTopRightRadius":28,"paddingHorizontal":20},
+      "header":{"flexDirection":"row","alignItems":"center","justifyContent":"space-between","minHeight":60},
+      "title":{"fontSize":22,"lineHeight":28,"fontWeight":"600","flexShrink":1},
+      "action":{"alignItems":"center","justifyContent":"center","minHeight":44,"minWidth":44,"paddingHorizontal":4},
+      "actionText":{"fontSize":15,"lineHeight":22,"fontWeight":"500","textAlign":"center"},
+      "chip":{"minHeight":48,"borderRadius":14,"paddingVertical":10,"paddingHorizontal":14,"alignItems":"center","justifyContent":"center","marginBottom":6,"borderWidth":1},
+      "button":{"borderRadius":15,"minHeight":50,"alignItems":"center","justifyContent":"center","marginVertical":8,"padding":12,"backgroundColor":"#0064D2"},
+      "buttonText":{"fontSize":17,"lineHeight":22,"fontWeight":"600","textAlign":"center","color":"#FFFFFF"},
       "disabled":{"opacity":0.5},
-      "caption":{"fontSize":12,"lineHeight":18,"marginVertical":4},
-      "warning":{"fontSize":14,"lineHeight":21,"marginVertical":8},
-      "section":{"fontSize":15,"lineHeight":22,"fontWeight":"600","marginTop":19,"marginBottom":8},
-      "card":{"borderRadius":15,"borderWidth":0.5,"paddingHorizontal":13,"paddingTop":13,"marginBottom":9},
-      "name":{"fontSize":15,"lineHeight":21,"fontWeight":"600"},
-      "row":{"flexDirection":"row","alignItems":"center","justifyContent":"space-between"},
+      "caption":{"fontSize":13,"lineHeight":19,"marginTop":3},
+      "warning":{"fontSize":15,"lineHeight":21,"marginVertical":8},
+      "section":{"fontSize":17,"lineHeight":23,"fontWeight":"600","marginVertical":12},
+      "card":{"borderRadius":17,"paddingHorizontal":14,"paddingTop":14,"paddingBottom":2,"marginBottom":10},
+      "file":{"flexDirection":"row","alignItems":"center","gap":12,"paddingBottom":10,"borderBottomWidth":0.5},
+      "badge":{"width":46,"height":46,"borderRadius":13,"alignItems":"center","justifyContent":"center"},
+      "suffix":{"fontSize":12,"fontWeight":"700"},
+      "name":{"fontSize":16,"lineHeight":22,"fontWeight":"600"},
+      "row":{"flexDirection":"row","flexWrap":"wrap","alignItems":"center","justifyContent":"space-between"},
       "track":{"height":5,"borderRadius":3,"overflow":"hidden","marginTop":8},
       "fill":{"height":"100%","borderRadius":3},
-      "empty":{"fontSize":14,"lineHeight":22,"paddingVertical":15},
-      "tint":{"backgroundColor":"rgba(70,122,240,0.12)"}
+      "empty":{"fontSize":15,"lineHeight":22,"paddingVertical":24,"textAlign":"center","paddingHorizontal":16,"borderRadius":17},
+      "tint":{"backgroundColor":"rgba(0,122,255,0.12)"}
     }`);
     function codeexTransferLabel(value, style, color) {
       const label = {};
@@ -136,7 +139,7 @@ function codeexTransferHost(react, ui, context) {
       if (code === 'transfer-permission' || status === 403) return '需要电脑端的完整读写权限。';
       if (code === 'transfer-checksum' || code === 'checksum' || code === 'transfer-offset') return '文件校验失败，请重新传输。';
       if (code === 'transfer-storage') return '无法写入电脑，请检查磁盘空间。';
-      if (code === 'transfer-unsupported' || status === 404) return '请将电脑端 Codeex 升级至 v1.6 或更高版本。';
+      if (code === 'transfer-unsupported' || status === 404) return '请将电脑端 Pilot 升级至 v1.6 或更高版本。';
       if (code === 'busy') return '另一个文件操作正在进行中，请稍后重试。';
       if (code === 'io' || code === 'invalid') return '手机无法读写该文件，请重新选择文件或保存位置。';
       if (code === 'transfer-invalid') return '文件信息无效，请刷新后重试。';
@@ -228,8 +231,11 @@ function codeexTransferHost(react, ui, context) {
       function codeexCloseTransfer() {
         if (!operation.current) props.close();
       }
-      const border = {};
-      border.borderColor = colors.border;
+      const card = {};
+      card.backgroundColor = colors.background === '#000000' ?
+        'rgba(59,59,65,0.74)' : 'rgba(255,255,255,0.83)';
+      const rule = {};
+      rule.borderBottomColor = colors.border;
       function codeexTransferCard(item) {
         const incoming = item.direction === 'toPhone';
         const minutes = Math.max(1, Math.ceil((item.expiresAt - Date.now()) / 60000));
@@ -245,9 +251,15 @@ function codeexTransferHost(react, ui, context) {
           remove.onPress = function codeexConfirmRemove() { codeexTransferAction('remove', item); };
           ui.Alert.alert('从互传列表移除？', item.name + '\n已另存的副本不会被删除。', [cancel, remove]);
         }
-        return el(ui.View, codeexTransferView([styles.card, border], item.id),
-          codeexTransferLabel(item.name, styles.name, colors.text),
-          codeexTransferLabel(codeexTransferSize(item.size) + '  ·  ' + status + '  ·  ' + expiry, styles.caption, muted),
+        const dot = item.name.lastIndexOf('.');
+        const ext = dot > 0 && dot + 1 < item.name.length ? item.name.slice(dot + 1, dot + 5).toUpperCase() : '文件';
+        return el(ui.View, codeexTransferView([styles.card, card], item.id),
+          el(ui.View, codeexTransferView([styles.file, rule]),
+            el(ui.View, codeexTransferView([styles.badge, styles.tint]),
+              codeexTransferLabel(ext, styles.suffix, accent)),
+            el(ui.View, codeexTransferView(styles.spacer),
+              codeexTransferLabel(item.name, styles.name, colors.text),
+              codeexTransferLabel(codeexTransferSize(item.size) + '  ·  ' + status + '  ·  ' + expiry, styles.caption, muted))),
           el(ui.View, codeexTransferView(styles.row),
             codeexTransferButton('移除', codeexRemoveTransfer, muted, current),
             incoming ? codeexTransferButton(item.savedAt ? '再次保存' : '保存到手机',
@@ -258,10 +270,10 @@ function codeexTransferHost(react, ui, context) {
         const selected = device.id === props.deviceId;
         if (selected && props.devices.length > 1) sendTitle = '发送到 ' + device.name;
         const tint = {};
-        tint.borderColor = selected ? accent : colors.border;
+        tint.borderColor = selected ? accent : 'transparent';
         return codeexTransferButton(device.name, function codeexSelectTransferTarget() {
           if (!selected && !operation.current) props.select(device.id);
-        }, selected ? accent : colors.text, current, [styles.chip, selected && styles.tint, tint], device.id);
+        }, selected ? accent : colors.text, current, [styles.chip, selected ? styles.tint : card, tint], device.id);
       });
       const received = [];
       const sent = [];
@@ -288,19 +300,24 @@ function codeexTransferHost(react, ui, context) {
       }
       const modal = {};
       modal.transparent = true;
-      modal.animationType = 'fade';
+      modal.animationType = 'slide';
       modal.onRequestClose = codeexCloseTransfer;
       const background = codeexTransferView(styles.spacer);
       background.onPress = codeexCloseTransfer;
       const panel = {};
-      panel.backgroundColor = colors.background;
-      panel.paddingTop = Math.max(10, insets.top);
-      panel.paddingBottom = Math.max(18, insets.bottom);
-      panel.paddingRight = Math.max(18, insets.right);
-      const blank = !api ? '请先扫描电脑端 Codeex 的 Codex 配对码。' :
+      panel.backgroundColor = colors.background === '#000000' ?
+        'rgba(24,24,28,0.92)' : 'rgba(245,246,251,0.92)';
+      panel.borderTopColor = colors.menuBorder;
+      panel.paddingTop = 6;
+      panel.paddingBottom = Math.max(18, insets.bottom + 8);
+      panel.paddingLeft = Math.max(20, insets.left || 0);
+      panel.paddingRight = Math.max(20, insets.right || 0);
+      const blank = !api ? '请先扫描电脑端 Pilot 的 Codex 配对码。' :
         failure[0] ? '' : !list[0] ? '正在连接电脑…' :
         !received.length && !sent.length ? '还没有文件。可在电脑端打开「互传」发送文件到手机。' : '';
-      return el(ui.Modal, modal, el(ui.View, codeexTransferView(styles.backdrop),
+      const shade = codeexTransferView(styles.backdrop);
+      shade.testID = 'codeex.frosted';
+      return el(ui.Modal, modal, el(ui.View, shade,
         el(ui.Pressable, background),
         el(ui.View, codeexTransferView([styles.panel, panel]),
           el(ui.View, codeexTransferView(styles.header),
@@ -310,14 +327,14 @@ function codeexTransferHost(react, ui, context) {
             api ? codeexTransferButton(sendTitle, function codeexSendTransfer() {
               codeexTransferAction('send');
             }, null, current || !list[0] || failure[0], styles.button) : null,
-            api ? codeexTransferLabel('支持 APK、PDF、Word 等文件，单个不超过 128 MB。互传文件保留 24 小时。', styles.caption, muted) : null,
+            api ? codeexTransferLabel('单个文件不超过 128 MB，保留 24 小时。', styles.caption, muted) : null,
             progress,
             notice[0] ? codeexTransferLabel(notice[0], styles.warning, accent) : null,
             failure[0] ? codeexTransferLabel(failure[0], styles.warning, colors.text) : null,
             api ? el(ui.View, codeexTransferView(styles.row),
               codeexTransferLabel('电脑发来', styles.section, colors.text),
               codeexTransferButton('刷新', codeexLoadTransferList, accent, current)) : null,
-            blank ? codeexTransferLabel(blank, styles.empty, muted) : null,
+            blank ? codeexTransferLabel(blank, [styles.empty, card], muted) : null,
             received.length || !sent.length ? received : codeexTransferLabel('暂无待接收文件', styles.caption, muted),
             sent.length ? codeexTransferLabel('已发到电脑', styles.section, colors.text) : null, sent))));
     }

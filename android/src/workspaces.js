@@ -108,7 +108,7 @@ function codeexWorkspaceDialog(react, ui, args) {
           const code = reason && reason.code;
           error[1](code === 'codex-project-conflict' ? '已存在同名项目或文件夹，请换个名字。' :
             code === 'codex-project-name' ? '请输入有效名称，不要输入路径或保留名。' :
-            code === 'bad-request' || code === 'codex-unsupported' ? '请先更新电脑端 Codeex，再创建工作区。' :
+            code === 'bad-request' || code === 'codex-unsupported' ? '请先更新电脑端 Pilot，再创建工作区。' :
             '未能创建工作区，请检查电脑连接和目录权限后重试。');
         });
       }

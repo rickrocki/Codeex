@@ -19,7 +19,8 @@ function Read-CodeexPanel([string]$Path) {
 try {
   $root=Join-Path $env:LOCALAPPDATA 'Codeex'
   if (!(Test-Path -LiteralPath "$root\installed.json")) {
-    $shortcut=Join-Path ([Environment]::GetFolderPath('Programs')) 'Codeex.lnk'
+    $shortcut=Join-Path ([Environment]::GetFolderPath('Programs')) 'Pilot.lnk'
+    if (!(Test-Path -LiteralPath $shortcut)) { $shortcut=Join-Path ([Environment]::GetFolderPath('Programs')) 'Codeex.lnk' }
     $exe=(New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
     $root=[IO.Directory]::GetParent([IO.Path]::GetDirectoryName($exe)).FullName
     $packages=[IO.Path]::GetFullPath("$env:LOCALAPPDATA\Packages\")
@@ -28,7 +29,8 @@ try {
   }
   $receipt=[IO.File]::ReadAllText("$root\installed.json")|ConvertFrom-Json
   if ($receipt.service -notmatch '^service-\d{8}-\d{6}-\d{3}$') {throw 'Version'}
-  $exe=Join-Path $root "$($receipt.service)\Codeex.exe"
+  $brand=if($receipt.package -like 'Pilot-Windows-v*'){'Pilot'}else{'Codeex'}
+  $exe=Join-Path $root "$($receipt.service)\$brand.exe"
   if ($receipt.sha256 -notmatch '^[a-f0-9]{64}$' -or (Get-FileHash -LiteralPath $exe).Hash -ne $receipt.sha256) {throw 'Mismatch'}
   $report.Installed=$true
   if ($Action -eq 'Pair') {
@@ -39,7 +41,7 @@ try {
     $limit=(Get-Date).AddSeconds(15)
     do {
       Start-Sleep -Milliseconds 230
-      foreach ($p in (Get-Process -Name Codeex -ErrorAction SilentlyContinue)) {
+      foreach ($p in (Get-Process -Name $brand -ErrorAction SilentlyContinue)) {
         if (!$p.Path -or $p.MainWindowHandle -eq 0 -or
             [IO.Path]::GetDirectoryName($p.Path).Split('\')[-1] -ne $receipt.service) {continue}
         try {

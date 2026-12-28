@@ -1,5 +1,5 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Codeex  ·  Codex 手机连接"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Pilot  ·  Codex 手机连接"
  Width="760" Height="612" MinWidth="648" MinHeight="486" WindowStartupLocation="CenterScreen"
  Background="#F5F7FC" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14"
  Foreground="#171E34" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
@@ -46,7 +46,7 @@
   </Grid.RowDefinitions>
   <DockPanel Margin="0,0,0,18">
    <Image x:Name="Logo" Width="40" Height="40" VerticalAlignment="Center"/>
-   <TextBlock Text="Codeex" FontSize="25" FontWeight="SemiBold" Margin="11,0,0,1" VerticalAlignment="Center"/>
+   <TextBlock Text="Pilot" FontSize="25" FontWeight="SemiBold" Margin="11,0,0,1" VerticalAlignment="Center"/>
    <Border DockPanel.Dock="Right" Background="#E8EEFB" CornerRadius="13" Padding="12,5" VerticalAlignment="Center">
     <TextBlock x:Name="Health" Text="正在启动" Foreground="#3950AF" FontSize="13"/>
    </Border>
@@ -82,8 +82,8 @@
      <Border Style="{StaticResource Card}" Margin="0,12,0,0">
       <StackPanel>
        <CheckBox x:Name="AutoUpdate" Content="自动下载并安装正式版" FontWeight="SemiBold" FontSize="15"/>
-       <TextBlock Style="{StaticResource Note}" Margin="22,8,0,0" Text="启动时和每 6 小时检查一次。下载并校验后，等你退出 Codex、将 Codeex 收到托盘且没有进行中的任务或传输时再安装。"/>
-       <TextBlock Style="{StaticResource Note}" Margin="22,12,0,0" Text="更新来源   GitHub   /   rickrocki / Codeex-Updates"/>
+       <TextBlock Style="{StaticResource Note}" Margin="22,8,0,0" TextWrapping="Wrap" Text="启动时和每 6 小时检查一次。关闭面板后，等手机任务、待答问题和传输结束再静默更新。Codex 可保持运行，手机会短暂重连。"/>
+       <TextBlock Style="{StaticResource Note}" Margin="22,12,0,0" Text="更新来源   GitHub   /   Pilot 正式版"/>
       </StackPanel>
      </Border>
     </StackPanel>
@@ -112,7 +112,7 @@
      <Border Grid.Column="1" Style="{StaticResource Card}" Margin="14,0,0,0">
       <StackPanel VerticalAlignment="Center">
        <TextBlock Text="连接这台电脑" Style="{StaticResource Heading}"/>
-       <TextBlock Text="打开手机上的 Codeex，扫描左侧二维码。已连过 DSH 的手机可在「设置 → 设备管理 → ＋」添加 Codex。" Style="{StaticResource Note}" Margin="0,9,0,15"/>
+       <TextBlock Text="打开手机上的 Pilot，扫描左侧二维码。已连过 DSH 的手机可在「设置 → 设备管理 → ＋」添加 Codex。" Style="{StaticResource Note}" Margin="0,9,0,15"/>
        <Border Height="1" Background="#E5E9F1" Margin="0,0,0,12"/>
        <TextBlock x:Name="HostName" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
        <TextBlock x:Name="Catalog" Text="正在读取项目和会话" Style="{StaticResource Note}" Margin="0,5,0,0"/>
@@ -241,6 +241,6 @@
    <TextBlock x:Name="DropMessage" Foreground="#304BCE" Style="{StaticResource Heading}"
     TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"/>
   </Border>
-  <TextBlock x:Name="Footer" Grid.Row="3" Style="{StaticResource Note}" Text="关闭窗口后，Codeex 会继续在系统托盘运行。" Margin="1,10,0,0"/>
+  <TextBlock x:Name="Footer" Grid.Row="3" Style="{StaticResource Note}" Text="关闭窗口后，Pilot 会继续在系统托盘运行。" Margin="1,10,0,0"/>
  </Grid>
 </Window>

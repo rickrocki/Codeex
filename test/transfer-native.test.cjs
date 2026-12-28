@@ -82,7 +82,7 @@ test('provider error codes propagate without exposing local request details', as
   });
   await assert.rejects(files.pick(), { code: 'busy' });
   await assert.rejects(files.finish('a', '1'.repeat(64)), { code: 'checksum' });
-  await assert.rejects(files.create('secret.pdf', 0), { code: 'io', message: 'Codeex transfer' });
+  await assert.rejects(files.create('secret.pdf', 0), { code: 'io', message: 'Pilot transfer' });
 });
 
 test('Android transfer cache handles same names, bounds, SHA-256, cancellation and empty files', t => {

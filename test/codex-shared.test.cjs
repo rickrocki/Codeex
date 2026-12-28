@@ -416,3 +416,109 @@ test('Large frames, separate homes and a cold restart stay isolated', windows, a
   assert.equal(result.thread.turns.length, 1);
   assert.equal(b.requests.length, 0);
 });
+
+// A marker may be left behind after forced shutdown. Keep the live peer even
+// when its lexicographical position is beyond the old 24-entry cutoff.
+test('stale Windows pipes never block a healthy shared session', windows, async t => {
+  const { open, desktop, cwd, runtime, ctx, requests, finish } = await fixture(t);
+  const pc = open(false);
+  const { thread } = await pc.call('thread/start', { cwd, sandbox: 'read-only', approvalPolicy: 'never' });
+  await pc.call('turn/start', { threadId: thread.id, input: [{type:'text', text:'fixture'}] });
+  await until(() => finish.length, 'no response');
+  finish[0]();
+  await until(async () => (await pc.call('thread/read',{ threadId: thread.id })).thread.status.type === 'idle','not idle');
+  for(let i=0;i<26;i++) fs.writeFileSync(path.join(desktop.folder,'AIHub.Codex.v1.'+i.toString(16).padStart(32,'0')), '');
+  const status = await desktop.status(true);
+  assert.equal(status.failed,false);
+  assert.equal(status.shared,true);
+  await runtime.catalog.refresh(true);
+  // Reproduce the mobile retry with the same screenshot and receipt.
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAI0lEQVR4nGOsmPiBgRTARJJqhlENxAEmItXBwagGYgDJoQQAOpACGf26LDQAAAAASUVORK5CYII=';
+  const payload = { sessionId: 'codex-'+thread.id, content: [
+    { type: 'text', text: 'after restart' }, { type: 'image', mediaType: 'image/png', data: png },
+  ] };
+  const submit = () => callSessions(ctx, 'prompt', payload, 'mobile:after-restart');
+  const results = await Promise.all([submit(), submit()]);
+  for (const {result} of results) assert.equal(result.ok, true, result.error?.code);
+  await until(() => requests.length===2, 'not sent');
+  assert.ok(requests[1].includes('after restart'));
+  const images = JSON.parse(requests[1]).input.flatMap(item =>
+    Array.isArray(item.content) ? item.content.filter(c => c.type === 'input_image') : []);
+  assert.equal(images.length, 1);
+  assert.ok(/^data:image\/(png|jpeg|webp);base64,/.test(images[0].image_url));
+  finish[1]();
+});
+
+test('Desktop with equivalent feature switches joins a phone-created thread while active', windows, async t => {
+  const {ctx, open, requests, runtime, send} = await fixture(t);
+  const {sessionId} = (await callSessions(ctx,'create',{workspaceId:WORKSPACE})).result.value;
+  const threadId = sessionId.slice(6);
+  await send(sessionId,'started on phone','first-phone');
+  await until(() => requests.length,'no initial request');
+  const turnId = runtime.active.get(threadId).turnId;
+  const pc = open(false, ['--enable','prefer_mxc']);
+  const {thread} = await pc.call('thread/resume',{threadId,historyMode:'paginated'});
+  assert.equal(thread.id,threadId);
+  assert.equal(thread.canAcceptDirectInput,true);
+  assert.equal(thread.status.type,'active');
+  const result=await pc.call('turn/steer',{threadId,expectedTurnId:turnId,input:[{type:'text',text:'desktop'}]});
+  assert.equal(result.turnId,turnId);
+  await pc.call('turn/interrupt',{threadId,turnId});
+});
+
+// Use the installed app-server and an isolated CODEX_HOME. The same fixture
+// used to terminate the mobile bridge on the first 8-turn history read.
+test('136 MiB of tool output stays off the phone and an oversized RPC does not close the bridge', windows, async t => {
+  const { runtime, home, cwd, phone, open } = await fixture(t);
+  const { randomUUID } = require('node:crypto');
+  const id = randomUUID();
+  const dir = path.join(home, 'sessions', '2026', '12', '28');
+  fs.mkdirSync(dir, { recursive: true });
+  const file = path.join(dir, 'rollout-2026-12-28T11-15-12-' + id + '.jsonl');
+  let ms = Date.parse('2026-12-28T03:15:12Z');
+  const stamp = () => new Date(ms += 100).toISOString();
+  const add = (type, payload) => fs.appendFileSync(file, JSON.stringify({ timestamp: stamp(), type, payload }) + '\n');
+  const event = (type, fields) => add('event_msg', { type, ...fields });
+  function message(role, text, phase) {
+    add('response_item', { type: 'message', role, phase,
+      content: [{ type: role === 'user' ? 'input_text' : 'output_text', text }] });
+    if (role === 'user') event('user_message', { message: text, images: [], local_images: [], text_elements: [] });
+    else event('agent_message', { message: text, phase });
+  }
+  add('session_meta', { id, timestamp: stamp(), cwd, originator: 'codex_cli_rs', cli_version: '0.1.0',
+    source: 'cli', model_provider: 'fixture', base_instructions: { text: 'fixture' } });
+  const text = 'x'.repeat(1024 * 1024);
+  for (let turn = 0; turn < 8; turn++) {
+    const turn_id = randomUUID();
+    event('task_started', { turn_id, started_at: Math.floor(ms / 1000), collaboration_mode_kind: 'default' });
+    message('user', 'check');
+    message('assistant', 'first', 'commentary');
+    for (let k = 0; k < 17; k++) event('mcp_tool_call_end', {
+      call_id: 'mcp' + turn + '_' + k, turn_id, invocation: { server: 'local', tool: 'sample', arguments: {} },
+      duration: { secs: 0, nanos: 12 }, result: { Ok: { content: [{ type: 'text', text }] } },
+    });
+    message('assistant', 'second', 'commentary');
+    message('assistant', 'done', 'final_answer');
+    event('task_complete', { turn_id, last_agent_message: 'done', completed_at: Math.floor(ms / 1000) });
+  }
+  const pc = open(false);
+  await pc.connect();
+  await phone.connect();
+  const connection = phone.child;
+  const row = { id, path: file, updatedAt: ms };
+  const before = phone.seq;
+  const tr = await runtime.transcript(row);
+  assert.equal(phone.seq, before);
+  const visible = tr.events.filter(e => e.type.endsWith('/message')).map(e => (e.data.message || e.data).content[0].text);
+  assert.deepEqual(visible, Array(8).fill(['check', 'first', 'second', 'done']).flat());
+  assert.ok(Buffer.byteLength(JSON.stringify(tr.events)) < 12 * 1024);
+  assert.equal(tr.activity.groups.size, 8);
+  assert.equal(tr.page({ maxMessages: 6 }).events[0].seq, 43);
+  const params = { threadId: id, itemsView: 'full', limit: 8, sortDirection: 'asc', deferImages: true };
+  await assert.rejects(phone.call('thread/turns/list', params, 60000), { code: 'codex-history-large' });
+  assert.equal(phone.child, connection);
+  const page = await phone.call('thread/turns/list', { ...params, itemsView: 'summary' }, 30000);
+  assert.equal(page.data.length, 8);
+  assert.equal(phone.child, connection);
+  assert.equal((await runtime.desktop.status(true)).shared, true);
+});

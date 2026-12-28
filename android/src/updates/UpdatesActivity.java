@@ -117,7 +117,7 @@ public final class UpdatesActivity extends Activity {
         identity.addView(icon,dp(56),dp(56));
         LinearLayout titles = stack();
         titles.setPadding(dp(13),0,0,0);
-        titles.addView(label("Codeex",21,ink,true));
+        titles.addView(label("Pilot",21,ink,true));
         add(titles,label("当前版本  " + info.versionName + "  ·  " + Release.version(info),13,muted,false),2);
         identity.addView(titles,new LinearLayout.LayoutParams(0,-2,1));
         version.addView(identity);
@@ -137,7 +137,7 @@ public final class UpdatesActivity extends Activity {
         add(version,check,10);
         LinearLayout settings = group(body);
         settings.addView(label("GitHub 更新源",17,ink,true));
-        add(settings,label("默认从 Codeex 的 GitHub 发布页检查正式版。清空后保存可恢复默认更新源。",13,muted,false),5);
+        add(settings,label("默认从 Pilot 的 GitHub 发布页检查正式版。清空后保存可恢复默认更新源。",13,muted,false),5);
         source=new EditText(this);
         source.setSingleLine(true);
         source.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -194,7 +194,7 @@ public final class UpdatesActivity extends Activity {
         notice.setTextColor(open ? blue : muted);
         notice.setOnClickListener(open ? v -> {
             try {startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:"+getPackageName())));}
-            catch (RuntimeException ignored) {status.setText("请在系统设置中允许 Codeex 发送通知。");}
+            catch (RuntimeException ignored) {status.setText("请在系统设置中允许 Pilot 发送通知。");}
         } : null);
     }
     private void save() {
@@ -258,7 +258,7 @@ public final class UpdatesActivity extends Activity {
         final Release target=available;
         if (running != null || target==null || !target.repo.equals(UpdateJob.source(this))) return;
         if (Build.VERSION.SDK_INT>=26 && !getPackageManager().canRequestPackageInstalls()) {
-            status.setText("请允许 Codeex 安装应用，返回后再点下载更新。");
+            status.setText("请允许 Pilot 安装应用，返回后再点下载更新。");
             try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName()))); }
             catch (RuntimeException ignored) {}
             return;
@@ -286,7 +286,7 @@ public final class UpdatesActivity extends Activity {
             // The base application also handles generic VIEW intents. Prefer
             // the installer-specific action so it cannot select itself.
             Intent intent = new Intent(Intent.ACTION_INSTALL_PACKAGE).setDataAndType(UpdateProvider.APK, UpdateProvider.TYPE);
-            intent.setClipData(ClipData.newRawUri("Codeex",UpdateProvider.APK));
+            intent.setClipData(ClipData.newRawUri("Pilot",UpdateProvider.APK));
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             try { startActivity(intent); }
             catch (ActivityNotFoundException absent) { startActivity(intent.setAction(Intent.ACTION_VIEW)); }

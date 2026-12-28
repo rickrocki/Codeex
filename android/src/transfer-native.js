@@ -6,7 +6,7 @@ function codeexTransferFiles(rn) {
   let generation = 0;
 
   function codeexLocalError(code) {
-    const e = new Error('Codeex transfer');
+    const e = new Error('Pilot transfer');
     e.code = code;
     return e;
   }

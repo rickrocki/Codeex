@@ -1146,3 +1146,192 @@ test('shared turns stop background observation on completion and cannot resurrec
   assert.equal(service.sessions.has(id), false);
   assert.equal(monitorItem({ sessionId, running: false }).pendingCard, null);
 });
+
+function localFixture(client, name) {
+  const file = path.join(temp, 'sessions', 'rollout-' + name + '.jsonl');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  client.rows[0].path = file;
+  const line = (type, payload) => JSON.stringify({ timestamp: new Date().toISOString(), type, payload }) + '\n';
+  const event = (type, p) => line('event_msg', { type, ...p });
+  const message = (role, text, parts = []) => line('response_item', { type: 'message', role,
+    content: [{ type: role === 'assistant' ? 'output_text' : 'input_text', text }, ...parts] });
+  const header = line('session_meta', { id, cwd: temp }) + event('task_started', { turn_id: 'one' });
+  fs.writeFileSync(file, header + message('user', 'start'));
+  return { file, event, line, message, header, append: text => fs.appendFileSync(file, text) };
+}
+
+test('local projection reads only appends, waits for split UTF-8 and preserves prompts and receipts', async t => {
+  const { ctx, client } = await fixture(t);
+  const { file, event, message, line, append } = localFixture(client, 'appending');
+  const rt = runtimeOf(ctx);
+  const row = await rt.catalog.require(sessionId);
+  append(event('item_completed', { turn_id: 'one', item: { type: 'UserMessage', client_id: 'mobile:hello' } }));
+  append(line('response_item', { type: 'custom_tool_call_output', output: 'raw-body'.repeat(150000) }));
+  append(event('item_completed', { turn_id: 'one', item: { type: 'AgentMessage', id: 'call_choice',
+    questions: [{ title: '继续吗？', options: ['好'] }] } }));
+  const progress = Buffer.from(message('assistant', '中途反馈'));
+  const cut = progress.indexOf('中') + 1;
+  append(progress.subarray(0, cut));
+  const [a, b] = await Promise.all([rt.transcript(row), rt.transcript(row)]);
+  assert.equal(a, b);
+  assert.equal(a.events.length, 2);
+  assert.equal(a.events[1].data.clientMessageId, 'hello');
+  assert.equal(a.pending().length, 1);
+  assert.equal(rt.rollouts.get(id).offset, fs.statSync(file).size - cut);
+  await assert.rejects(rt.transcript(row, 'delivery'), { code: 'codex-busy' });
+  append(progress.subarray(cut));
+  const second = await rt.transcript(row, true);
+  assert.equal(second.events[0], a.events[0], 'old prefix was decoded again');
+  assert.equal(second.events[2].data.message.content[0].text, '中途反馈');
+  assert.equal(a.events.length, 2, 'a previously delivered view changed');
+  const answer = '<send_user_message_question_reply>' + JSON.stringify([{
+    questionItemId: second.pending()[0].rows[0].questionItemId, answer: '好',
+  }]) + '</send_user_message_question_reply>';
+  append(message('user', answer) + event('item_completed', { turn_id: 'one',
+    item: { type: 'UserMessage', client_id: 'mobile:answer' } }));
+  append(message('developer', 'hidden') + message('assistant', '完成') + event('task_complete', { turn_id: 'one' }));
+  const last = await rt.transcript(row, true);
+  assert.equal(last.events[3].data.clientMessageId, 'answer');
+  assert.equal(last.events[4].data.message.content[0].text, '完成');
+  assert.equal(last.events.at(-1).type, 'turn/end');
+  assert.equal(last.pending().length, 0);
+  assert.equal(second.pending().length, 1);
+  assert.doesNotMatch(JSON.stringify(last.events), /raw-body|hidden|question_reply/);
+  assert.deepEqual(last.page({ maxMessages: 3, beforeSeq: 4 }).events, last.events.slice(0, 3));
+  assert.equal((await rt.transcript(row, true)), last);
+  const delivery = await rt.transcript(row, 'delivery');
+  delivery.start({ id: 'private' });
+  assert.equal(last.turnId, null);
+  assert.equal(last.events.length, 6);
+  assert.equal(client.calls.some(c => c.method === 'thread/turns/list'), false);
+});
+
+test('fallback safely shrinks oversized pages and requests a summary for an unsplittable turn', async t => {
+  const { client, ctx } = await fixture(t);
+  const requests = [];
+  client.call = async (method, p) => {
+    assert.equal(method, 'thread/turns/list');
+    requests.push([p.itemsView, p.limit]);
+    if (p.itemsView === 'full') throw new CodexError('codex-history-large', 'synthetic page limit');
+    return { data: [turn(1)] };
+  };
+  const history = await runtimeOf(ctx).transcript({ id, updatedAt: 123 });
+  assert.deepEqual(requests, [['full', 8], ['full', 4], ['full', 2], ['full', 1], ['summary', 1]]);
+  assert.equal(history.events.at(-2).data.message.content[0].text, 'output 1');
+});
+
+test('local pictures are indexed on demand, file links stay scoped and rollback revokes the old references', async t => {
+  const { ctx, client, request, base } = await fixture(t);
+  const { event, message, append } = localFixture(client, 'pictures');
+  const file = path.join(temp, 'light.txt');
+  fs.writeFileSync(file, 'content');
+  append(event('task_complete', { turn_id: 'one' }) + event('task_started', { turn_id: 'two' }));
+  append(message('user', 'photo', [{ type: 'input_image', image_url: inline.url }]));
+  append(event('item_completed', { turn_id: 'two', item: {
+    type: 'Extension', kind: 'image_gen.generation', id: 'gen', result: png, status: 'completed',
+  } }));
+  append(message('assistant', '[file](' + file.replaceAll('\\', '/') + ')') + event('task_complete', { turn_id: 'two' }));
+  const rt = runtimeOf(ctx);
+  const row = await rt.catalog.require(sessionId);
+  const before = await rt.transcript(row);
+  assert.equal(rt.images.bytes.size, 0);
+  const keys = [...before.imageRefs.keys()];
+  assert.equal(keys.length, 2);
+  assert.doesNotMatch(JSON.stringify(before.events), /fingerprint|iVBORw|base64/);
+  for (const key of keys) {
+    const reply = await request('attachment', { sessionId, attachmentId: key });
+    assert.equal(reply.data, png);
+  }
+  const download = () => fetch(base + 'file', { method: 'POST', body: JSON.stringify({ sessionId, path: file }) });
+  assert.equal(await (await download()).text(), 'content');
+  append(event('thread_rolled_back', { num_turns: 1 }));
+  const after = await rt.transcript(row, true);
+  assert.equal(after.lastTurnId, 'one');
+  assert.equal(after.events.length, 3);
+  assert.equal(after.imageRefs.size, 0);
+  assert.equal(before.imageRefs.size, 2);
+  assert.equal((await request('attachment', { sessionId, attachmentId: keys[0] })).ok, false);
+  assert.equal((await download()).status, 403);
+  assert.equal(client.calls.some(c => c.method === 'thread/turns/list'), false);
+});
+
+test('rewritten and mismatched rollouts cannot borrow cached messages or close other streams', async t => {
+  const { ctx, client } = await fixture(t);
+  const { file, header, line, message, append } = localFixture(client, 'replaced');
+  const rt = runtimeOf(ctx);
+  const row = await rt.catalog.require(sessionId);
+  append(message('assistant', 'old'));
+  const first = await rt.transcript(row);
+  const controller = new AbortController();
+  const stream = rt.streams.listen(sessionOf(next), controller.signal);
+  const waiting = stream.next();
+  try {
+    fs.writeFileSync(file, line('session_meta', { id: next, cwd: temp }) + message('user', 'unrelated'));
+    await assert.rejects(rt.transcript(row, true), { code: 'codex-history' });
+    await assert.rejects(rt.transcript(row, true), { code: 'codex-history' });
+    rt.streams.publish(sessionOf(next), { type: 'assistant/chunk', data: { text: 'still live' } });
+    assert.equal((await waiting).value.payload.event.data.text, 'still live');
+    fs.writeFileSync(file, header + message('user', 'replacement input') + message('assistant', 'reloaded'));
+    const latest = await rt.transcript(row, true);
+    assert.notEqual(latest.events[0], first.events[0]);
+    assert.equal(latest.events.at(-1).data.message.content[0].text, 'reloaded');
+    assert.doesNotMatch(JSON.stringify(latest.events), /old|unrelated/);
+  } finally { controller.abort(); await stream.return(); }
+});
+
+test('an open chat receives only new desktop text, even when a short turn ends between polls',
+  { timeout: 5000 }, async t => {
+    const { ctx, client } = await fixture(t);
+    const { event, message, append } = localFixture(client, 'visible');
+    const rt = runtimeOf(ctx);
+    const row = await rt.catalog.require(sessionId);
+    rt.desktop.status = async () => ({ connected: true, owners: new Map() });
+    await rt.transcript(row);
+    const entry = { viewers: 1 };
+    rt.asyncQuestions.watched.set(id, entry);
+    const ctrl = new AbortController();
+    const stream = rt.streams.listen(sessionId, ctrl.signal);
+    const first = stream.next();
+    try {
+      append(message('assistant', '进度一'));
+      await rt.asyncQuestions.update(id, entry);
+      const progress = (await first).value.payload.event;
+      assert.equal(progress.seq, 3);
+      assert.equal(progress.data.message.content[0].text, '进度一');
+      await rt.asyncQuestions.update(id, entry);
+      append(message('assistant', '最终答复') + event('task_complete', { turn_id: 'one' }));
+      await rt.asyncQuestions.update(id, entry);
+      const final = (await stream.next()).value.payload.event;
+      assert.equal(final.seq, 4);
+      assert.equal(final.data.message.content[0].text, '最终答复');
+      assert.equal((await stream.next()).value.payload.event.type, 'turn/end');
+      assert.equal(client.calls.some(c => c.method === 'thread/turns/list'), false);
+    } finally {
+      ctrl.abort();
+      await stream.return();
+    }
+  });
+
+test('an idle desktop can finish persisting before a send, but a new writer blocks that delivery', async t => {
+  const { ctx, client } = await fixture(t);
+  const { event, append } = localFixture(client, 'finishing');
+  const rt = runtimeOf(ctx);
+  const row = await rt.catalog.require(sessionId);
+  rt.desktop.status = async () => ({ connected: true, owners: new Map() });
+  assert.equal((await rt.transcript(row)).turnId, 'one');
+  const complete = setTimeout(() => append(event('task_complete', { turn_id: 'one' })), 20);
+  t.after(() => clearTimeout(complete));
+  const delivered = await rt.transcript(row, 'delivery');
+  assert.equal(delivered.turnId, null);
+  assert.equal(delivered.lastTurnId, 'one');
+  append(event('task_started', { turn_id: 'two' }));
+  const read = rt.localHistory.bind(rt);
+  let reads = 0;
+  rt.localHistory = async (...args) => {
+    const state = await read(...args);
+    if (++reads === 1) append(event('task_complete', { turn_id: 'two' }) + event('task_started', { turn_id: 'three' }));
+    return state;
+  };
+  await assert.rejects(rt.transcript(row, 'delivery'), { code: 'codex-turn-changed' });
+  assert.equal(client.calls.some(c => c.method === 'turn/start' || c.method === 'turn/steer'), false);
+});

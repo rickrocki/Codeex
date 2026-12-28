@@ -1,6 +1,7 @@
 // Two native app-server clients, one thread writer. Keep the desktop and
 // phone on distinct WebSockets so Codex owns subscription and RPC routing.
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -13,16 +14,25 @@ using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Security.Principal;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
-[assembly: System.Reflection.AssemblyProduct("Codeex Local Session Bridge")]
-[assembly: System.Reflection.AssemblyVersion("1.11.0.0")]
+[assembly: System.Reflection.AssemblyProduct("Pilot Local Session Bridge")]
+[assembly: System.Reflection.AssemblyVersion("2.2.0.0")]
 
 internal sealed class SharedAppServer : TextWriter
 {
     static readonly Encoding Utf8 = new UTF8Encoding(false, true);
     readonly byte[] buffer = new byte[64 * 1024];
     const int MaxMessage = 128 * 1024 * 1024;
+    // Only mobile history reads can be safely retried with fewer items.
+    // Never rewrite a mutation, a notification or a Desktop response.
+    const int MobilePage = 16 * 1024 * 1024;
+    internal bool Mobile;
+    readonly ConcurrentDictionary<string,byte> pages = new ConcurrentDictionary<string,byte>();
+    static readonly Regex HistoryRead = new Regex(
+        @"^\{""id"":([1-9][0-9]{0,15}),""method"":""thread/(?:turns|items)/list""[,}]");
+    static readonly Regex ReplyId = new Regex(@"^\{""id"":([1-9][0-9]{0,15}),""(?:result|error)"":");
     WebSocket socket;
     NetworkStream stream;
     IntPtr job;
@@ -196,6 +206,10 @@ internal sealed class SharedAppServer : TextWriter
 
     public override void WriteLine(string line)
     {
+        if (Mobile && pages.Count < 1024) {
+            var read = HistoryRead.Match(line);
+            if (read.Success) pages.TryAdd(read.Groups[1].Value, 0);
+        }
         try {
             socket.SendAsync(new ArraySegment<byte>(Utf8.GetBytes(line)), WebSocketMessageType.Text,
                 true, CancellationToken.None).GetAwaiter().GetResult();
@@ -205,12 +219,32 @@ internal sealed class SharedAppServer : TextWriter
     public string ReadLine()
     {
         using (var message = new MemoryStream()) {
+            string pageId = null;
+            bool checkedHeader = false, discard = false;
             while (true) {
                 var part = socket.ReceiveAsync(new ArraySegment<byte>(buffer), CancellationToken.None).GetAwaiter().GetResult();
                 if (part.MessageType == WebSocketMessageType.Close) return null;
-                if (part.MessageType != WebSocketMessageType.Text || message.Length + part.Count > MaxMessage)
+                if (part.MessageType != WebSocketMessageType.Text)
+                    throw new IOException("Invalid app-server message");
+                if (pageId != null && message.Length + part.Count > MobilePage) discard = true;
+                if (discard) {
+                    // Drain to the WebSocket boundary. Other in-flight requests
+                    // on the same connection must still get their original reply.
+                    if (!part.EndOfMessage) continue;
+                    return "{\"id\":" + pageId +
+                        ",\"error\":{\"code\":-32097,\"message\":\"history-page-too-large\"}}";
+                }
+                if (message.Length + part.Count > MaxMessage)
                     throw new IOException("Invalid app-server message");
                 message.Write(buffer, 0, part.Count);
+                if (Mobile && !checkedHeader && (message.Length >= 64 || part.EndOfMessage)) {
+                    checkedHeader = true;
+                    var reply = ReplyId.Match(Encoding.ASCII.GetString(message.GetBuffer(), 0,
+                        (int)Math.Min(message.Length, 64)));
+                    byte ignored;
+                    if (reply.Success && pages.TryRemove(reply.Groups[1].Value, out ignored))
+                        pageId = reply.Groups[1].Value;
+                }
                 if (part.EndOfMessage) return Utf8.GetString(message.GetBuffer(), 0, (int)message.Length);
             }
         }
