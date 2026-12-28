@@ -554,7 +554,7 @@ test('named Codex workspaces are desktop projects, with scoped roots, retry and 
   assert.equal((await request('workspace/create', { path: temp })).workspace.path, temp);
 });
 
-test('phone-only composer samples the completed turn once and never posts the predicted text', async t => {
+test('phone composer samples the completed turn once and never posts the predicted text', async t => {
   const { Predictions } = require('../lib/mobile/codex/predictions.js');
   const { ctx, client } = await fixture(t);
   const runtime = runtimeOf(ctx);
@@ -592,6 +592,186 @@ test('phone-only composer samples the completed turn once and never posts the pr
   resolve({ sourceTurnId: turn, text: '迟到的结果' });
   assert.equal(await read(), undefined);
   assert.equal(closed, 1);
+});
+
+test('only an input-capable phone can request a missing desktop prediction, once per final reply', async t => {
+  const { ctx, client, base } = await fixture(t);
+  const rt = runtimeOf(ctx);
+  const row = await rt.catalog.require(sessionId);
+  const tr = await rt.transcript(row);
+  const turnId = tr.lastTurnId;
+  const original = JSON.stringify(tr.events);
+  const url = base + 'head?activity=1&prediction=1&sessionId=' + sessionId;
+  const page = async (full = true, extra = '') => {
+    const res = await fetch(url + extra, { headers: full ? { 'x-test-full': 'yes' } : {} });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+  let native = { sourceTurnId: turnId, text: '  ' };
+  rt.desktop.prediction = async () => native;
+  const calls = [];
+  let respond;
+  const call = client.call.bind(client);
+  client.call = async (method, params) => {
+    if (method === 'thread/read') {
+      assert.deepEqual(params, { threadId: id, includeTurns: false });
+      return { thread: { id, status: { type: 'idle' } } };
+    }
+    if (method !== 'thread/sample') return call(method, params);
+    calls.push(params);
+    return new Promise(resolve => { respond = resolve; });
+  };
+  assert.equal((await page(false)).composer, undefined);
+  assert.equal((await page(true, '&before=3')).composer, undefined);
+  assert.equal((await page()).composer.pending, true);
+  rt.predictions.byThread.get(id).started -= 2000;
+  assert.equal((await page(false)).composer, undefined);
+  assert.equal(calls.length, 0);
+  native = { sourceTurnId: turnId, pending: true };
+  assert.equal((await page()).composer.pending, true);
+  assert.equal(calls.length, 0);
+  native = { sourceTurnId: turnId, text: '' };
+  const pages = await Promise.all([page(), page(), page()]);
+  assert.ok(pages.every(p => p.composer.pending));
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].expectedTurnId, turnId);
+  assert.equal(calls[0].disableMcp, true);
+  respond({ sourceTurnId: turnId, text: JSON.stringify({ suggestion: '继续检查', private: 'ignore' }) });
+  const result = (await page()).composer;
+  const last = tr.events.at(-2);
+  assert.deepEqual(result, { text: '继续检查', seq: last.seq, id: last.data.message.id });
+  assert.deepEqual((await page(true, '&resume=1')).composer, result);
+  native = { sourceTurnId: turnId, text: '桌面原生建议' };
+  assert.equal((await page()).composer.text, native.text);
+  native = undefined;
+  assert.equal((await page()).composer.text, '桌面原生建议');
+  assert.equal(calls.length, 1);
+  assert.equal(JSON.stringify(tr.events), original);
+  assert.equal(client.calls.some(c => c.method === 'turn/start' || c.method === 'thread/resume'), false);
+});
+
+test('returning after the phone subscription expires can sample a cold turn without changing history', async t => {
+  const { Predictions } = require('../lib/mobile/codex/predictions.js');
+  const { ctx } = await fixture(t);
+  const rt = runtimeOf(ctx);
+  const row = await rt.catalog.require(sessionId);
+  const tr = await rt.transcript(row);
+  const calls = [];
+  const predictions = new Predictions({ shared: true, async call(method, params) {
+    calls.push(method);
+    assert.equal(params.threadId, id);
+    if (method === 'thread/read') return { thread: { id, status: { type: 'notLoaded' } } };
+    if (method === 'thread/resume') {
+      assert.deepEqual(params, { threadId: id, excludeTurns: true });
+      return { thread: { id, status: { type: 'idle' } } };
+    }
+    if (method === 'thread/sample') return { sourceTurnId: tr.lastTurnId, text: '补一条测试' };
+    assert.equal(method, 'thread/unsubscribe');
+  } }, { status: async () => ({ connected: true, shared: true, owners: new Map() }) });
+  t.after(() => predictions.dispose());
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.now() });
+  let closed = 0;
+  predictions.arm(id, tr.lastTurnId, () => closed++);
+  t.mock.timers.tick(60000);
+  assert.equal(closed, 1);
+  assert.equal(calls.length, 0);
+  assert.equal((await predictions.read(row, tr)).pending, true);
+  await new Promise(r => setImmediate(r));
+  assert.equal((await predictions.read(row, tr)).text, '补一条测试');
+  assert.deepEqual(calls, ['thread/read', 'thread/resume', 'thread/sample', 'thread/unsubscribe']);
+  assert.equal(closed, 1);
+});
+
+test('late, stale, empty and failed samples cannot replace native suggestions or leak into another turn', async t => {
+  const { Predictions } = require('../lib/mobile/codex/predictions.js');
+  const { ctx } = await fixture(t);
+  const rt = runtimeOf(ctx);
+  const row = await rt.catalog.require(sessionId);
+  const tr = await rt.transcript(row);
+  let native, resolve, count = 0;
+  const predictions = new Predictions({ call() {
+    count++;
+    return new Promise(r => { resolve = r; });
+  } }, { prediction: async () => native });
+  t.after(() => predictions.dispose());
+  const read = () => predictions.read(row, tr);
+  const start = async () => {
+    predictions.arm(id, tr.lastTurnId, () => {});
+    predictions.byThread.get(id).started -= 2000;
+    assert.equal((await read()).pending, true);
+  };
+  for (const reply of [{ sourceTurnId: 'stale', text: 'stale' }, { sourceTurnId: tr.lastTurnId, text: ' ' },
+    { sourceTurnId: tr.lastTurnId, text: 'x'.repeat(2049) }, null]) {
+    await start();
+    const n = count;
+    resolve(reply || Promise.reject(new Error('private-error')));
+    await new Promise(r => setImmediate(r));
+    assert.equal(await read(), undefined);
+    assert.equal(await read(), undefined);
+    assert.equal(count, n);
+  }
+  await start();
+  native = { sourceTurnId: tr.lastTurnId, text: '电脑优先' };
+  assert.equal((await read()).text, native.text);
+  resolve({ sourceTurnId: tr.lastTurnId, text: '迟到的补算' });
+  native = null;
+  assert.equal((await read()).text, '电脑优先');
+  predictions.clear(id);
+  assert.equal(await read(), undefined);
+  assert.equal(count, 5);
+});
+
+test('aborts, active writers and interrupted turns never start composer samples', async t => {
+  const { Predictions } = require('../lib/mobile/codex/predictions.js');
+  const { ctx } = await fixture(t);
+  const rt = runtimeOf(ctx);
+  const row = await rt.catalog.require(sessionId);
+  const tr = await rt.transcript(row);
+  let calls = 0, finish;
+  const predictions = new Predictions({ async call() { calls++; } },
+    { prediction: () => new Promise(r => { finish = r; }) });
+  t.after(() => predictions.dispose());
+  predictions.arm(id, tr.lastTurnId, () => {});
+  predictions.byThread.get(id).started -= 2000;
+  assert.equal(await predictions.read({ ...row, active: true }, tr), undefined);
+  const controller = new AbortController();
+  const first = predictions.read(row, tr, { signal: controller.signal });
+  controller.abort();
+  finish();
+  assert.equal(await first, undefined);
+  const second = predictions.read(row, tr);
+  predictions.clear(id);
+  finish({ sourceTurnId: tr.lastTurnId, text: 'old desktop reply' });
+  assert.equal(await second, undefined);
+  tr.events.at(-1).data.reason.kind = 'aborted';
+  assert.equal(await predictions.read(row, tr), undefined);
+  assert.equal(calls, 0);
+});
+
+test('an old Android prediction poll cannot replace a newer completed turn while waiting', async t => {
+  const { Predictions } = require('../lib/mobile/codex/predictions.js');
+  const { ctx } = await fixture(t);
+  const rt = runtimeOf(ctx);
+  const row = await rt.catalog.require(sessionId);
+  const tr = await rt.transcript(row);
+  const predictions = new Predictions({}, { prediction: async (_, turn) =>
+    turn === tr.lastTurnId ? { sourceTurnId: turn, pending: true } : { sourceTurnId: turn, text: '新的预测' } });
+  t.after(() => predictions.dispose());
+  const signal = new AbortController().signal;
+  assert.equal((await predictions.read(row, tr)).pending, true);
+  const late = predictions.read(row, tr, { since: tr.activity.version, signal });
+  assert.equal(tr.activity.listeners.size, 1);
+  const next = tr.fork();
+  next.start({ id: 'new-turn' });
+  next.item({ type: 'agentMessage', id: 'new-message', text: 'done' }, Date.now());
+  next.finish({ id: 'new-turn', status: 'completed' });
+  let released = 0;
+  predictions.arm(id, next.lastTurnId, () => released++);
+  tr.activity.changed();
+  assert.equal(await late, undefined);
+  assert.equal((await predictions.read(row, next)).text, '新的预测');
+  assert.equal(released, 1);
+  assert.equal(tr.activity.listeners.size, 0);
 });
 
 test('long shared histories coalesce readers, preserve cursors and only refresh a verified live tail', async t => {
