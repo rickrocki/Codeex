@@ -10,12 +10,12 @@ function codeexAppearance(original) {
   const bg = original.background || original.sidebarBackground || '#FFFFFF';
   const dark = typeof bg === 'string' && bg.startsWith('#') && parseInt(bg.slice(1, 2), 16) < 8;
   const c = Object.assign({}, original);
-  c.background = dark ? '#000000' : '#FFFFFF';
-  c.sidebarBackground = dark ? '#111113' : '#F2F2F7';
+  c.background = dark ? '#000000' : '#EDF4FD';
+  c.sidebarBackground = dark ? '#111113' : '#E6F0FD';
   c.cardBg = dark ? '#1C1C1E' : '#FFFFFF';
   c.inputBg = c.cardBg;
   c.menuBg = dark ? 'rgba(38,40,47,0.80)' : 'rgba(250,252,255,0.80)';
-  c.surface = dark ? '#2C2C2E' : '#F2F2F7';
+  c.surface = dark ? '#2C2C2E' : '#E5EFFB';
   c.text = dark ? '#F5F5F7' : '#1C1C1E';
   c.textSecondary = dark ? '#C2C2C9' : '#56565D';
   c.textMuted = dark ? '#ADADB5' : '#686870';
@@ -30,7 +30,7 @@ function codeexAppearance(original) {
 
 function codeexUserBubble(colors) {
   const style = {};
-  style.backgroundColor = colors.background === '#000000' ? '#143455' : '#E3F0FF';
+  style.backgroundColor = colors.background === '#000000' ? '#143455' : '#D8E9FF';
   style.borderRadius = 21;
   style.paddingHorizontal = 15;
   style.paddingVertical = 11;
@@ -57,7 +57,7 @@ function codeexGlassHost(props) {
 function codeexDrawerSurface(props, colors, ui) {
   const dark = colors.background === '#000000';
   const style = JSON.parse('{"flex":1,"marginHorizontal":6,"marginTop":6,"marginBottom":18,"borderRadius":24,"borderWidth":0.7,"overflow":"hidden"}');
-  style.backgroundColor = dark ? 'rgba(35,39,50,0.62)' : 'rgba(248,251,255,0.64)';
+  style.backgroundColor = dark ? 'rgba(35,39,50,0.62)' : 'rgba(245,250,255,0.68)';
   style.borderColor = colors.menuBorder;
   style.boxShadow = dark ? '4px 4px 12px rgba(0,0,0,0.33)' : '4px 4px 12px rgba(30,46,74,0.16)';
   const card = {};

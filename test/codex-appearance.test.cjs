@@ -46,6 +46,12 @@ for (const background of ['#f7f7fa', '#151518']) {
   });
 }
 
+test('the native chat canvas matches the light drawer palette', () => {
+  const resources = require('../android/src/components/messages.json');
+  assert.equal(resources.strings['76249'].toUpperCase(),ui.codeexAppearance({background:'#ffffff'}).background);
+  assert.equal(ui.codeexAppearance({background:'#000000'}).background,'#000000');
+});
+
 test('frost only opts in marked dialogs and retains their existing props', () => {
   const parent = { pointerEvents: 'auto' };
   const frost = ui.codeexGlassHost(parent);
