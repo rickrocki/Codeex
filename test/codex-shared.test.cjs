@@ -420,7 +420,7 @@ test('Large frames, separate homes and a cold restart stay isolated', windows, a
 // A marker may be left behind after forced shutdown. Keep the live peer even
 // when its lexicographical position is beyond the old 24-entry cutoff.
 test('stale Windows pipes never block a healthy shared session', windows, async t => {
-  const { open, desktop, cwd, runtime, send, requests, finish } = await fixture(t);
+  const { open, desktop, cwd, runtime, ctx, requests, finish } = await fixture(t);
   const pc = open(false);
   const { thread } = await pc.call('thread/start', { cwd, sandbox: 'read-only', approvalPolicy: 'never' });
   await pc.call('turn/start', { threadId: thread.id, input: [{type:'text', text:'fixture'}] });
@@ -432,8 +432,20 @@ test('stale Windows pipes never block a healthy shared session', windows, async 
   assert.equal(status.failed,false);
   assert.equal(status.shared,true);
   await runtime.catalog.refresh(true);
-  await send('codex-'+thread.id,'after restart','after-restart');
+  // Reproduce the mobile retry with the same screenshot and receipt.
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAI0lEQVR4nGOsmPiBgRTARJJqhlENxAEmItXBwagGYgDJoQQAOpACGf26LDQAAAAASUVORK5CYII=';
+  const payload = { sessionId: 'codex-'+thread.id, content: [
+    { type: 'text', text: 'after restart' }, { type: 'image', mediaType: 'image/png', data: png },
+  ] };
+  const submit = () => callSessions(ctx, 'prompt', payload, 'mobile:after-restart');
+  const results = await Promise.all([submit(), submit()]);
+  for (const {result} of results) assert.equal(result.ok, true, result.error?.code);
   await until(() => requests.length===2, 'not sent');
+  assert.ok(requests[1].includes('after restart'));
+  const images = JSON.parse(requests[1]).input.flatMap(item =>
+    Array.isArray(item.content) ? item.content.filter(c => c.type === 'input_image') : []);
+  assert.equal(images.length, 1);
+  assert.ok(/^data:image\/(png|jpeg|webp);base64,/.test(images[0].image_url));
   finish[1]();
 });
 

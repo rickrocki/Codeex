@@ -4,9 +4,9 @@
 
 Pilot（原 Codeex）让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对话。你可以查看项目和历史消息、跟进任务进度、追加指令和下载文件。左侧栏的 **Deepseek** 与 **Codex** 各自扫码，可以只连一边，也可以同时使用。
 
-[Windows v2.0](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.0) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v2.0/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
+[Windows v2.1](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.1) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v2.1/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
 
-**v2.0 升级** 建议两端一起更新。手机请直接覆盖安装，电脑请在安装后重新打开 Codex。安卓安装包保留 Codeex 前缀，兼容原更新器。
+**v2.1 升级** 建议两端一起更新。手机请直接覆盖安装，电脑请在安装后重新打开 Codex。安卓安装包保留 Codeex 前缀，兼容原更新器。
 
 **文件互传** 需要 Windows v1.6 和安卓 v1.5 或更高版本。电脑点「互传」，选接收手机，直接拖入文件即可发送。手机在聊天页点右上角「⋯ → 文件互传」，安卓 v1.5 至 v1.8 点右侧「互传」。选好电脑后核对发送按钮上的目标名称。传输时可查看速度，短暂断网会自动重试当前分块。
 
@@ -20,7 +20,7 @@ Pilot（原 Codeex）让你在安卓手机上继续电脑里的 Codex 和 DeepSe
 
 ## 连接手机
 
-新电脑可从 [Windows v2.0 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.0)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v2.0/Pilot-Windows-v2.0-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v2.0/README.md)。已有开发版安装的电脑继续使用原有维护入口。
+新电脑可从 [Windows v2.1 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.1)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v2.1/Pilot-Windows-v2.1-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v2.1/README.md)。已有开发版安装的电脑继续使用原有维护入口。
 
 安装 [Pilot 安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest)。默认简体中文，支持 ARM64，包名为 `app.codeex.mobile`。使用同一签名的旧版可直接覆盖安装，保留配对。请勿卸载旧版或清空数据。首次使用请扫描相应服务的二维码。
 
