@@ -39,6 +39,8 @@ L3:
   LoadConstFalse 85
 L4:
   GetByIdShort 29 8 18 203 # "sessionId"
+  CreateClosure 6 14 @codeexPinStop
+  Call3 28 6 1 29 28
   JStrictNotEqual :L5 29 1
   LoadConstString 29 41239 # ""
 L5:

@@ -1,5 +1,5 @@
 function 17191 ChatMessageRegion
-  CreateFunctionEnvironment 5 25
+  CreateFunctionEnvironment 5 26
   LoadParam 6 1
   GetByIdShort 31 6 0 50 # "api"
   StoreToEnvironment 5 0 31
@@ -114,6 +114,7 @@ L1:
   GetById 38 6 55 41809 # "loadOlder"
   GetById 35 6 56 43066 # "retry"
   GetById 33 6 57 50082 # "pendingQuestion"
+  StoreToEnvironment 5 25 33
   GetByIndex 6 27 8
   Call2 6 28 1 6
   GetByIdShort 6 6 58 248 # "useT"
@@ -430,7 +431,7 @@ L4:
   PutOwnBySlotIdx 13 32 1
   PutOwnBySlotIdx 13 30 2
   PutOwnBySlotIdx 13 19 3
-  NewArray 86 11
+  NewArray 86 12
   LoadFromEnvironment 87 23 2
   DefineOwnInDenseArray 86 87 0
   LoadFromEnvironment 87 23 3
@@ -444,6 +445,8 @@ L4:
   DefineOwnInDenseArray 86 58 8
   DefineOwnInDenseArray 86 42 9
   DefineOwnInDenseArray 86 71 10
+  LoadFromEnvironment 87 5 25
+  DefineOwnInDenseArray 86 87 11
   PutOwnBySlotIdx 13 18 4
   Call2 43 16 1 13
   StoreToEnvironment 5 23 43

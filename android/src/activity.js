@@ -1,3 +1,75 @@
+// Remember the turn before opening the native confirmation sheet. If the
+// computer moves on while the sheet is open, it must reject the old ID.
+function codeexPinStop(session, stop) {
+  if (!stop || typeof session !== 'string' || !session.startsWith('codex-')) return stop;
+  return function codeexConfirmStop(arg) {
+    const view = globalThis[Symbol.for('app.codeex.currentChat')];
+    const key = Symbol.for('app.codeex.stopTurn');
+    globalThis[key] = view && view[1] === session && view[5] ?
+      [view[0], session, Reflect.get(view[5], 'turnId'), Date.now()] : null;
+    return stop(arg);
+  };
+}
+
+// This is called with the same API receiver as the native request. Pin the
+// command to the observed turn before the transport can reroute or retry it.
+function codeexControlRequest(url, request) {
+  'use strict';
+  const api = this;
+  if (!request || typeof request.body !== 'string') return api.request(url, request);
+  const body = JSON.parse(request.body);
+  const session = body && body.sessionId;
+  if (typeof session !== 'string' || !session.startsWith('codex-')) return api.request(url, request);
+  const current = globalThis[Symbol.for('app.codeex.currentChat')];
+  const view = current && current[0] === api && current[1] === session ? current : null;
+  const stop = typeof url === 'string' && url.includes('/session/stop');
+  const control = view && view[5];
+  const turnId = control && Reflect.get(control, 'turnId');
+  if (stop) {
+    const slot = Symbol.for('app.codeex.stopTurn');
+    const captured = globalThis[slot];
+    Reflect.set(globalThis, slot, null);
+    if (captured && (captured[0] !== api || captured[1] !== session ||
+        captured[2] !== turnId || Date.now() - captured[3] > 90000)) {
+      return Promise.reject(new Error('任务已切换，请重新确认要停止的任务。'));
+    }
+  }
+  if (stop && (!view || !view[3] || !turnId)) {
+    return Promise.reject(new Error('电脑尚未确认当前任务，请刷新后再停止。'));
+  }
+  if (!control || control.version !== 1) {
+    if (view && view[3] && body.mode === 'queue') {
+      return Promise.reject(new Error('电脑尚未确认排队功能，请检查 Pilot 电脑端版本。'));
+    }
+    return api.request(url, request);
+  }
+  body.control = 1;
+  if (view[3] || stop) {
+    if (!turnId) return Promise.reject(new Error('正在同步本轮任务，请稍后再试。'));
+    Reflect.set(body, 'expectedTurnId', turnId);
+    if (!stop && !body.mode) body.mode = 'steer';
+  } else body.mode = undefined;
+  const options = Object.assign({}, request);
+  options.body = JSON.stringify(body);
+  return api.request(url, options);
+}
+
+// The callback runs before the native stream reducer displays a token.
+// Ignore frames for other computers, sessions and unmarked prose.
+function codeexAnswerFrame(api, session, frame) {
+  const current = globalThis[Symbol.for('app.codeex.currentChat')];
+  if (!current || current[0] !== api || current[1] !== session || !current[4]) return;
+  const data = frame.data;
+  // Extension keys aren't part of the pinned client's identifier table.
+  const seq = data && typeof data === 'object' && Reflect.get(data, 'codeexFinal');
+  if ((frame.type === 'assistant/chunk' || frame.type === 'assistant/message') && data &&
+      Number.isSafeInteger(seq) && Number.isSafeInteger(data.turn)) {
+    current[4](data.turn, seq);
+  } else if (frame.type === 'user/message' || frame.type === 'turn/start' ||
+             frame.type === 'question/requested' || (frame.type === 'turn/end' &&
+             data && data.reason && data.reason.kind !== 'completed')) current[4](0, 0);
+}
+
 // Rearrange only the list projection. The transcript, message IDs, cursors
 // and native process disclosure still refer to the original turn.
 function codeexCompletedRows(session, rows) {
@@ -5,10 +77,12 @@ function codeexCompletedRows(session, rows) {
   let result = null;
   let start = -1;
   let turn = null;
+  let active = false;
   const additions = [];
   rows.forEach(function codeexCollectRequests(row, index) {
     if (row.kind === 'turn-process') {
-      start = !row.running && row.status === 'closed' && Number.isSafeInteger(row.turn) ? index : -1;
+      active = !!row.running;
+      start = (active || row.status === 'closed') && Number.isSafeInteger(row.turn) ? index : -1;
       turn = row.turn;
       additions.length = 0;
       return;
@@ -24,7 +98,8 @@ function codeexCompletedRows(session, rows) {
       return;
     }
     const end = item.turnLifecycle;
-    if (item.role !== 'assistant' || item.kind || !item.text || !Number.isSafeInteger(item.seq) ||
+    if (item.role !== 'assistant' || item.kind || !item.text || !Number.isSafeInteger(item.seq)) return;
+    if (active ? !Reflect.get(item, 'codeexFinal') || (end && end.state !== 'running') :
         !end || end.state !== 'completed' || end.turn !== turn || end.seq !== item.seq + 1) return;
     if (additions.length || row.conclusion === true) {
       if (!result) result = rows.slice();
@@ -74,24 +149,30 @@ function codeexActivityScope(env, child) {
       const child = props.children;
       if (!value || value[0] !== props.sessionId) return child;
       const final = value[4].get(props.turn);
+      const entry = value[1] && value[1].get(props.seq);
+      const note = value[5] && props.seq === value[6] ? value[5] : '';
+      if (typeof props.id === 'string' && props.id.startsWith('pending-')) return child;
+      const reconnecting = value[3] && entry && Reflect.get(entry, 'reconnecting') && entry.live && entry.id === props.id;
+      const hidden = final && props.role === 'assistant' && !props.kind && !props.images && props.seq < final;
       if (final && props.seq <= final) {
         // Generated images can arrive in their own row before the final text.
         // Collapse the progress rows without hiding those results.
-        return props.role === 'assistant' && !props.kind && !props.images && props.seq < final ? null : child;
+        if (!reconnecting) return hidden ? null : child;
       }
-      const entry = value[1] && value[1].get(props.seq);
-      if (!entry || (typeof props.id === 'string' && props.id.startsWith('codex-') && props.id !== entry.id)) return child;
+      if ((!entry && !note) || (entry && typeof props.id === 'string' && props.id.startsWith('codex-') &&
+          props.id !== entry.id)) return child;
       const tint = {};
       tint.color = value[2].textMuted || value[2].textSecondary;
       const caption = {};
       caption.style = [style, tint];
-      const text = entry.text;
-      const live = value[3] && entry.live;
-      if (!text && !live) return child;
+      const text = final || !entry ? '' : entry.text;
+      const live = value[3] && entry && entry.live;
+      if (!text && !live && !note) return child;
       const mark = text.indexOf('编辑') !== -1 ? '✎  ' : '›_  ';
       const label = text ? mark + text : '';
-      const line = el(ui.Text, caption, label + (live ? (text ? '\n' : '') + '◌  ' + live + '…' : ''));
-      return el(react.Fragment, null, child, line);
+      const status = label + (live ? (text ? '\n' : '') + (reconnecting ? '↻  ' : '◌  ') + live + '…' : '');
+      const line = el(ui.Text, caption, status + (note ? (status ? '\n' : '') + '✓  ' + note : ''));
+      return el(react.Fragment, null, hidden ? null : child, line);
     }
     function codeexObserveActivity(props) {
       const args = props.value;
@@ -103,6 +184,12 @@ function codeexActivityScope(env, child) {
       const rows = args[8] || [];
       const open = args[9];
       const setOpen = args[10];
+      const question = args[11];
+      const answer = react.useState(false);
+      const receipt = react.useState(0);
+      const control = receipt[0] && receipt[0][0] === api && receipt[0][1] === session ? receipt[0][2] : null;
+      const boundary = running && !question && answer[0] && answer[0][0] === api &&
+        answer[0][1] === session && answer[0];
       const predictionKey = Symbol.for('app.codeex.prediction');
       const channel = globalThis[predictionKey] || (globalThis[predictionKey] = react.createContext(null));
       const chat = react.useContext(channel);
@@ -113,16 +200,27 @@ function codeexActivityScope(env, child) {
         const closed = new Map();
         const finals = new Map();
         let active = null;
+        let activeTurn = null;
+        let streaming = 0;
         let finishedOpen = false;
         rows.forEach(function codeexFindProcess(row) {
           if (row.kind !== 'turn-process' || !row.id) return;
-          if (row.running) active = row.id;
+          if (row.running) {
+            active = row.id;
+            activeTurn = row.turn;
+            if (boundary && boundary[2] === activeTurn) streaming = boundary[3];
+          }
           else if (row.status === 'closed') closed.set(row.turn, row.id);
         });
         rows.forEach(function codeexFindConclusion(row) {
           if (row.kind !== 'message' || !row.item) return;
           const item = row.item;
           const end = item.turnLifecycle;
+          if (running && active && !question && item.turn === activeTurn) {
+            if (item.role === 'assistant' && Reflect.get(item, 'codeexFinal') && item.text && !item.kind &&
+                Number.isSafeInteger(item.seq) && (!end || end.state === 'running')) streaming = item.seq;
+            if (item.role === 'user' && item.seq >= streaming) streaming = 0;
+          }
           // Transcript.finish appends turn/end immediately after the answer.
           // An older partial page, failure or interrupted turn stays readable.
           if (item.role === 'assistant' && !item.kind && item.text && end &&
@@ -133,8 +231,14 @@ function codeexActivityScope(env, child) {
             else finals.set(item.turn, item.seq);
           }
         });
-        return [finals, active, finishedOpen];
-      }, [rows, open]);
+        if (streaming && active !== open) finals.set(activeTurn, streaming);
+        return [finals, active, finishedOpen, streaming];
+      }, [rows, open, running, boundary, question]);
+      // Close a previously opened strip once. A deliberate tap to inspect
+      // progress during a long answer must survive subsequent tokens.
+      react.useLayoutEffect(function codeexCloseOnAnswer() {
+        if (folds[3] && folds[1] && folds[1] === open) setOpen(null);
+      }, [api, session, folds[1], folds[3]]);
       // If the user opened the running strip, close only that strip on finish.
       const previous = react.useRef(null);
       react.useEffect(function codeexCloseFinished() {
@@ -149,12 +253,20 @@ function codeexActivityScope(env, child) {
       const checkKey = Symbol.for('app.codeex.resumeCheck');
       react.useLayoutEffect(function codeexRegisterChat() {
         if (!visible || !api) return;
-        const entry = [api, session, tail, running];
+        const entry = [api, session, tail, running, function codeexAnswerStart(turn, seq) {
+          if (turn && (!running || question || seq < tail)) return;
+          if (!turn || !seq) {
+            if (answer[0]) answer[1](false);
+          } else if (!boundary || boundary[2] !== turn || boundary[3] !== seq) {
+            answer[1]([api, session, turn, seq]);
+          }
+        }, control];
+        if (answer[0] && !boundary) answer[1](false);
         globalThis[chatKey] = entry;
         return function codeexUnregisterChat() {
           if (globalThis[chatKey] === entry) globalThis[chatKey] = null;
         };
-      }, [visible, api, session, tail, running]);
+      }, [visible, api, session, tail, running, boundary, question, control]);
       react.useLayoutEffect(function codeexResetPrediction() {
         if (predict) predict(null);
       }, [api, session, tail, lastId, running, visible, predict]);
@@ -195,6 +307,7 @@ function codeexActivityScope(env, child) {
             req.headers = api.headers(false);
             req.signal = signal;
             const q = '/api/mobile/v1/session/head?activity=1&sessionId=' + encodeURIComponent(session) +
+              '&control=1' +
               (check ? '&resume=1' : '') +
               (predict && !running && !before ? '&prediction=1' : '') +
               '&from=' + start + '&before=' + before + '&since=' + version;
@@ -207,6 +320,13 @@ function codeexActivityScope(env, child) {
             const items = body.items;
             if (!before) {
               const current = globalThis[chatKey];
+              if (body.control && body.control.version === 1 && current && current[0] === api && current[1] === session) {
+                const prior = current[5];
+                if (!prior || Reflect.get(prior, 'turnId') !== Reflect.get(body.control, 'turnId') ||
+                    prior.delivery !== body.control.delivery || prior.queued !== body.control.queued) {
+                  receipt[1]([api, session, body.control, body.seq]);
+                }
+              }
               if (check && current && current[0] === api && current[1] === session) {
                 check(!body.pending && body.lastSeq === current[2] && !!body.running === !!current[3]);
               }
@@ -218,6 +338,11 @@ function codeexActivityScope(env, child) {
                 predict(match ? [api, session, suggestion.text] : null);
               }
               if (body.running && body.live) heartbeats.set(api, [session, Date.now()]);
+              const final = body.running && Reflect.get(body, 'finalAnswer');
+              if (final && current && current[0] === api && current[1] === session && current[4] &&
+                  Number.isSafeInteger(final.turn) && Number.isSafeInteger(final.seq)) {
+                current[4](final.turn, final.seq);
+              }
               if (version === body.version && body.live === live && running && body.running) {
                 timer = setTimeout(codeexNextActivity, 700);
                 return;
@@ -236,7 +361,9 @@ function codeexActivityScope(env, child) {
             const more = body.hasMore && items.length && items[0].seq;
             if (more && (!before || more < before)) return codeexReadActivity(more);
             cached.current = !running && !body.running ? [api, session, first, tail, lastId, entries] : null;
-            if (running || body.running) timer = setTimeout(codeexNextActivity, 700);
+            if (running || body.running || (body.control && body.control.queued && !body.control.delivery)) {
+              timer = setTimeout(codeexNextActivity, 700);
+            }
             else if (waiting) {
               checks += 1;
               timer = setTimeout(codeexNextActivity, checks < 4 ? 950 : 2200);
@@ -258,7 +385,15 @@ function codeexActivityScope(env, child) {
       const state = data[0];
       const provider = {};
       const entries = state && state[0] === api && state[1] === session ? state[2] : null;
-      provider.value = [session, entries, args[7], running, folds[0]];
+      let note = '';
+      if (control) {
+        if (control.delivery === 'steered' && running) note = '电脑已接收，等待 Codex 处理';
+        else if (control.delivery === 'recorded' && running) note = '已插入当前对话';
+        else if (control.delivery === 'paused') note = '上一轮已中断，排队消息已暂停';
+        else if (control.delivery === 'uncertain') note = '排队消息待核对，请检查电脑上的对话';
+        else if (control.queued) note = '电脑已接收，' + control.queued + ' 条消息排队中';
+      }
+      provider.value = [session, entries, args[7], running, folds[0], note, control && receipt[0][3]];
       return el(scope.Provider, provider, props.children);
     }
     globalThis[key] = [codeexObserveActivity, codeexActivityRow, el, heartbeats];

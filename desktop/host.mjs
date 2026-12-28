@@ -311,6 +311,9 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
     const port = server.address().port;
     ctx = context(port, routes, upgrades, releases, errors, allowTest);
     applyCodeex(ctx, { ...engine, independent: true });
+    // A candidate update can inspect the shared queue, but only the selected
+    // service may submit a deferred turn.
+    runtimeOf(ctx).control.canDeliver = () => ready && !closing && !staging();
     const { TransferStore } = require('../lib/mobile/transfer.js');
     const { credentialsEntry } = require('../lib/shared/credentials-entry.js');
     const { instanceId } = json(settings);

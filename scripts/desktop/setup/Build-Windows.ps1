@@ -9,7 +9,7 @@ $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $csc=Join-Path $fx 'csc.exe'
 $wpf=Join-Path $fx 'WPF'
 $package=Join-Path $work 'payload'
-$setup=Join-Path $work 'Pilot-Windows-v2.3-x64.exe'
+$setup=Join-Path $work 'Pilot-Windows-v2.4-x64.exe'
 if(Test-Path -LiteralPath $work){throw 'Use an empty new working directory.'}
 $sig=Get-AuthenticodeSignature -FilePath (Get-Command node.exe).Source
 if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=OpenJS Foundation,') {throw 'Use official Node.js for Windows.'}
@@ -50,7 +50,7 @@ $gui=@('/r:System.IO.Compression.dll','/r:System.Xaml.dll',"/r:$wpf\WindowsBase.
 if($LASTEXITCODE){throw 'Setup build failed.'}
 # Old clients require the original filename and version resource. Both
 # launchers install the exact same Pilot payload and use the same UI.
-$compat=Join-Path $work 'Codeex-Windows-v2.3-x64.exe'
+$compat=Join-Path $work 'Codeex-Windows-v2.4-x64.exe'
 & $csc @common '/target:winexe' '/define:LEGACY_UPDATE' "/out:$compat" "/win32icon:$work\setup.ico" @gui
 if($LASTEXITCODE){throw 'Compatibility setup build failed.'}
 Get-FileHash -LiteralPath $setup,$compat -Algorithm SHA256 | Select-Object -ExpandProperty Hash

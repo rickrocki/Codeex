@@ -252,8 +252,7 @@ L19:
   Call4 14 18 4 13 20 14
   GetByIndex 15 14 0
   StoreToEnvironment 41 0 15
-  GetByIndex 15 14 1
-  StoreToEnvironment 41 22 15
+  StoreToEnvironment 41 22 14
   GetByIdShort 18 13 11 243 # "useEffect"
   Eq 6 11 8
   LoadConstUndefined 20
@@ -847,6 +846,7 @@ L54:
   GetByIdShort 46 40 62 96 # "disabled"
 L55:
   LoadFromEnvironment 43 41 22 # guarded skipQuestion
+  GetByIndex 43 43 1
   NewObjectWithBufferLong 30 6137 265990
   DefineOwnInDenseArray 45 46 2
   PutOwnBySlotIdx 30 45 0
@@ -865,6 +865,11 @@ L55:
   PutOwnBySlotIdx 43 47 0
   LoadConstString 47 60502 # "chat.question.skip"
   Call2 47 48 4 47
+  LoadFromEnvironment 50 41 22
+  GetByIndex 50 50 2
+  JmpFalse :skipLabel 50
+  Mov 47 50
+skipLabel:
   PutOwnBySlotIdx 43 47 4
   Call3 43 46 4 45 43
   PutOwnBySlotIdx 30 43 4

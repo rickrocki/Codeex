@@ -69,10 +69,9 @@ function codeexGroupKey(byPath, key, item) {
   return byPath.has(key) ? null : key;
 }
 
-// Let the native composer run its normal send guard and handle attachments.
-// Codex routes a normal send during a live turn to the same turn via steer.
+// Expose the native Queue / Steer choices for every busy Codex session.
 function codeexImmediate(sessionId, skip) {
-  return skip || (typeof sessionId === 'string' && sessionId.startsWith('codex-'));
+  return typeof sessionId === 'string' && sessionId.startsWith('codex-') ? false : skip;
 }
 
 // The original tab controller stores a boolean and toggles it on every
