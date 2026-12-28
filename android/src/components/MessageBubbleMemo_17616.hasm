@@ -65,6 +65,8 @@ L2:
   GetByIdShort 14 14 15 249 # "useTheme"
   Call1 14 14 3
   GetByIdShort 57 14 16 82 # "colors"
+  CreateClosure 14 12 @codeexAppearance
+  Call2 57 14 3 57
   GetByIndex 14 10 27
   Call2 14 11 3 14
   GetById 15 14 17 43258 # "useRetryFeedback"
@@ -721,10 +723,8 @@ L63:
   DefineOwnInDenseArray 35 31 1
   Not 37 6
   JmpTrue :L64 6
-  NewObjectWithBuffer 31 193 28500
-  GetByIdShort 38 57 82 225 # "surface"
-  PutOwnBySlotIdx 31 38 0
-  Mov 37 31
+  CreateClosure 31 12 @codeexUserBubble
+  Call2 37 31 3 57
 L64:
   NewObjectWithBuffer 31 2660 28504
   DefineOwnInDenseArray 35 37 2

@@ -11,6 +11,9 @@ using System.Web.Script.Serialization;
 using System.Windows.Automation;
 using Codeex;
 
+[assembly: System.Reflection.AssemblyProduct("Pilot")]
+[assembly: System.Reflection.AssemblyTitle("Pilot 手机连接")]
+[assembly: System.Reflection.AssemblyVersion("2.0.0.0")]
 class CodeexPlugin {
   static readonly JavaScriptSerializer Json = new JavaScriptSerializer();
   static dynamic Read(string file) {
@@ -41,7 +44,7 @@ class CodeexPlugin {
       var show = new PropertyCondition(AutomationElement.AutomationIdProperty,"ShowQR");
       do {
         Thread.Sleep(250);
-        foreach (var p in Process.GetProcessesByName("Codeex")) using (p) {
+        foreach (var p in Process.GetProcessesByName("Pilot")) using (p) {
           try {
             if (p.MainWindowHandle==IntPtr.Zero || !Installation.SameFile(p.MainModule.FileName,exe)) continue;
             var w = AutomationElement.FromHandle(p.MainWindowHandle);
@@ -69,7 +72,7 @@ class CodeexPlugin {
       var home = Path.Combine(local,"Codeex");
       var file = Path.Combine(home,"installed.json");
       if (!File.Exists(file)) {
-        var menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Codeex.lnk");
+        var menu = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Pilot.lnk");
         if (!File.Exists(menu)) throw new FileNotFoundException();
         dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
         string p = shell.CreateShortcut(menu).TargetPath;
@@ -81,7 +84,7 @@ class CodeexPlugin {
       dynamic info=Read(file);
       string directory=info["service"];
       if (!Regex.IsMatch(directory,@"\Aservice-\d{8}-\d{6}-\d{3}\z")) throw new InvalidDataException();
-      var exe=Path.Combine(home,directory,"Codeex.exe");
+      var exe=Path.Combine(home,directory,"Pilot.exe");
       if (!String.Equals(Hash(exe),(string)info["sha256"],StringComparison.OrdinalIgnoreCase))
         throw new InvalidDataException();
       report["Installed"]=true;

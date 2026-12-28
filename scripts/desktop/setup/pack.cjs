@@ -143,7 +143,7 @@ for (const f of ['.agents/plugins/marketplace.json','plugins/codeex/.codex-plugi
   write('codex-plugin/'+f,fs.readFileSync('codex-plugin/'+f));
 }
 const skill='codex-plugin/plugins/codeex/skills/codeex/';
-const header=read(skill+'SKILL.md').split('##')[0].split('# Codeex 手机连接')[0];
-write(skill+'SKILL.md',header+'# Codeex 手机连接\n\n只在用户要求时调用本技能目录内的 Codeex.Plugin.exe，使用绝对路径。查询连接执行 Status，显示配对窗口执行 Pair。仅在 PairingWindow 为 true 时提示用户在电脑点击「显示二维码」并用 Codeex 扫码。只报告连接状态和设备数量。配对数量不表示手机在线。不要读取配置、会话、设备明细，不输出二维码、地址或凭据，不替用户授权或解绑。DeepSeek 在 DeepSeek Harness 的手机面板单独配对。\n');
+const header=read(skill+'SKILL.md').split('##')[0].split('# Pilot 手机连接')[0];
+write(skill+'SKILL.md',header+'# Pilot 手机连接\n\n只在用户要求时调用本技能目录内的 Pilot.Plugin.exe，使用绝对路径。查询连接执行 Status，显示配对窗口执行 Pair。仅在 PairingWindow 为 true 时提示用户在电脑点击「显示二维码」并用 Pilot 扫码。只报告连接状态和设备数量。配对数量不表示手机在线。不要读取配置、会话、设备明细，不输出二维码、地址或凭据，不替用户授权或解绑。DeepSeek 在 DeepSeek Harness 的手机面板单独配对。\n');
 console.log('Compiled',entries.size,'runtime modules,',notices.size,'third-party notices.');
 console.log('Runtime imports:',[...dependencies].filter(k=>!require('node:module').isBuiltin(k)).sort().join(', '));

@@ -48,11 +48,12 @@ namespace Codeex {
         string number = match.Groups[1].Value;
         var version = new Version(number + ".0.0");
         if (best != null && best.Version >= version) continue;
-        string name = "Codeex-Windows-v" + number + "-x64.exe";
-        var file = r.assets.SingleOrDefault(a => a != null && a.name == name && a.state == "uploaded");
+        string suffix = "-Windows-v" + number + "-x64.exe";
+        var file = r.assets.SingleOrDefault(a => a != null && a.name == "Pilot" + suffix && a.state == "uploaded")
+            ?? r.assets.SingleOrDefault(a => a != null && a.name == "Codeex" + suffix && a.state == "uploaded");
         if (file == null || file.size <= 0 || file.size > 256L*1024*1024 ||
             !Regex.IsMatch(file.digest ?? "",@"\Asha256:[0-9a-f]{64}\z")) continue;
-        best = new WindowsUpdate { Name=name, Tag=r.tag_name, Version=version,
+        best = new WindowsUpdate { Name=file.name, Tag=r.tag_name, Version=version,
           Checksum=file.digest.Substring(7), Length=file.size, AssetId=file.id };
       }
       if (best == null) throw new InvalidDataException();
@@ -141,7 +142,7 @@ namespace Codeex {
         if (direct) req.Proxy=null; // Request-local only, including permitted asset redirects.
         req.AllowAutoRedirect=false;
         if (asset && hop==0) req.Accept="application/octet-stream";
-        req.UserAgent="Codeex-Windows/" + Current.ToString(2);
+        req.UserAgent="Pilot-Windows/" + Current.ToString(2);
         req.Timeout=20000;
         req.ReadWriteTimeout=30000;
         req.UseDefaultCredentials=false;
@@ -181,7 +182,8 @@ namespace Codeex {
         if (f.Length!=Length || BitConverter.ToString(hash.ComputeHash(f)).Replace("-","").ToLowerInvariant()!=Checksum)
           throw new InvalidDataException();
         var info=FileVersionInfo.GetVersionInfo(path);
-        if (info.ProductName!="Codeex" || info.FileDescription!="Codeex 安装程序" ||
+        string brand=Name.StartsWith("Pilot-",StringComparison.Ordinal) ? "Pilot" : "Codeex";
+        if (info.ProductName!=brand || info.FileDescription!=brand+" 安装程序" ||
             info.FileVersion!=Version.ToString()) throw new InvalidDataException();
       }
     }
@@ -291,7 +293,7 @@ namespace Codeex {
         status.Text=version+" 已校验，请退出 Codex。"+(AutoUpdate ? "关闭这个窗口后会在空闲时自动安装。" : "");
         Btn("InstallUpdate").Visibility=Visibility.Visible;
         if (tray!=null && !window.IsVisible && announcedChecksum!=release.Checksum) {
-          tray.ShowBalloonTip(8000,"Codeex 更新已就绪",status.Text,System.Windows.Forms.ToolTipIcon.Info);
+          tray.ShowBalloonTip(8000,"Pilot 更新已就绪",status.Text,System.Windows.Forms.ToolTipIcon.Info);
           announcedChecksum=release.Checksum;
         }
       } catch (InvalidDataException) { status.Text="未找到可验证的正式安装包，已保留当前版本。"; }

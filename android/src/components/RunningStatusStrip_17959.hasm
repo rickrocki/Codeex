@@ -136,6 +136,8 @@ L12:
   GetByIdShort 11 11 23 249 # "useTheme"
   Call1 11 11 2
   GetByIdShort 32 11 24 82 # "colors"
+  CreateClosure 11 50 @codeexAppearance
+  Call2 32 11 2 32
   GetByIndex 11 10 11
   JStrictNotEqual :L13 11 30
   GetByIndex 11 10 12

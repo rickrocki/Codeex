@@ -28,6 +28,8 @@ function 17989 ChatHeaderMenu
   GetByIdShort 8 8 5 249 # "useTheme"
   Call1 8 8 2
   GetByIdShort 33 8 6 82 # "colors"
+  CreateClosure 8 25 @codeexAppearance
+  Call2 33 8 2 33
   GetByIndex 8 29 9
   Call2 8 31 2 8
   GetByIdShort 8 8 7 248 # "useT"
@@ -109,10 +111,12 @@ L7:
   JNotEqual :L8 20 5
   GetByIdShort 20 8 10 87 # "current"
 L8:
-  GetByIndex 8 29 10
-  Call2 8 31 2 8
-  GetById 8 8 11 57256 # "useMenuPresence"
-  Call2 24 8 2 19
+  LoadFromEnvironment 8 25 3
+  NewArray 10 2
+  DefineOwnInDenseArray 10 19 0
+  DefineOwnInDenseArray 10 20 1
+  CreateClosure 24 25 @codeexMenuMotion
+  Call4 24 24 2 9 8 10
   GetById 12 9 12 43017 # "useSyncExternalStore"
   GetByIndex 8 29 11
   Call2 8 31 2 8
@@ -306,7 +310,9 @@ L27:
   GetByIdShort 14 32 29 143 # "jsx"
   GetById 13 37 35 41434 # "Modal"
   NewObjectWithBufferLong 8 5825 222569
-  PutOwnBySlotIdx 8 19 1
+  # Stay visible through the exit transition. Hit testing follows open.
+  LoadConstTrue 0
+  PutOwnBySlotIdx 8 0 1
   PutOwnBySlotIdx 8 22 3
   GetByIdShort 17 32 27 144 # "jsxs"
   GetByIdShort 16 37 36 33 # "View"
@@ -320,6 +326,8 @@ L27:
   LoadConstString 18 42167 # "auto"
 L28:
   PutOwnBySlotIdx 15 18 3
+  CreateClosure 21 25 @codeexGlassHost
+  Call2 15 21 2 15
   GetByIdShort 21 32 29 143 # "jsx"
   GetById 19 37 30 57692 # "TouchableOpacity"
   NewObjectWithBufferLong 18 4188 277485
@@ -333,11 +341,13 @@ L28:
   LoadConstNull 19
   JmpFalseLong :L36 20
   GetByIdShort 22 32 27 144 # "jsxs"
-  LoadFromEnvironment 20 25 4
-  GetByIdShort 20 20 39 91 # "default"
+  LoadFromEnvironment 20 25 3
+  GetById 20 20 39 51104 # "Animated"
   GetByIdShort 21 20 36 33 # "View"
   NewObjectWithBuffer 20 4189 28498
   GetById 37 23 40 45203 # "panel"
+  CreateClosure 23 25 @codeexMenuStyle
+  Call2 37 23 2 37
   NewArray 23 3
   DefineOwnInDenseArray 23 37 0
   NewObjectWithBufferLong 37 5827 71679
@@ -412,6 +422,8 @@ L29:
 L35:
   DefineOwnInDenseArray 23 24 2
   PutOwnBySlotIdx 20 23 2
+  CreateClosure 0 28 @codeexMenuPanel
+  Call2 20 0 2 20
   Call3 19 22 2 21 20
 L36:
   DefineOwnInDenseArray 18 19 1

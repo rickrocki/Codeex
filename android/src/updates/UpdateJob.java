@@ -57,7 +57,7 @@ public final class UpdateJob extends JobService {
             if (saved.getInt("notified",0) >= latest.code || !nm.areNotificationsEnabled()) return;
             Notification.Builder builder;
             if (Build.VERSION.SDK_INT >= 26) {
-                nm.createNotificationChannel(new NotificationChannel(CHANNEL,"Codeex 新版本",NotificationManager.IMPORTANCE_DEFAULT));
+                nm.createNotificationChannel(new NotificationChannel(CHANNEL,"Pilot 新版本",NotificationManager.IMPORTANCE_DEFAULT));
                 if (nm.getNotificationChannel(CHANNEL).getImportance() == NotificationManager.IMPORTANCE_NONE) return;
                 builder = new Notification.Builder(app,CHANNEL);
             } else builder = new Notification.Builder(app);
@@ -65,7 +65,7 @@ public final class UpdateJob extends JobService {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             PendingIntent tap = PendingIntent.getActivity(app,NOTICE,show,PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             Notification notice = builder.setSmallIcon(android.R.drawable.stat_sys_download_done)
-                    .setContentTitle("Codeex 有新版本").setContentText(latest.name + " 已发布，点按查看并更新")
+                    .setContentTitle("Pilot 有新版本").setContentText(latest.name + " 已发布，点按查看并更新")
                     .setAutoCancel(true).setOnlyAlertOnce(true).setContentIntent(tap).build();
             if (!enabled(app) || !repo.equals(source(app))) return;
             nm.notify(NOTICE,notice);

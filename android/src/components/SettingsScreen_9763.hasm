@@ -638,6 +638,8 @@ L67:
   GetByIdShort 14 14 46 249 # "useTheme"
   Call1 14 14 1
   GetByIdShort 45 14 47 82 # "colors"
+  CreateClosure 14 10 @codeexAppearance
+  Call2 45 14 1 45
   StoreToEnvironment 10 48 45
   GetByIndex 14 31 51
   Call2 14 32 1 14
@@ -978,6 +980,8 @@ L111:
   GetByIdShort 36 39 71 33 # "View"
   NewObjectWithBuffer 34 2660 28504
   GetByIdShort 41 42 90 70 # "card"
+  CreateClosure 40 10 @codeexGroupStyle
+  Call2 41 40 1 41
   NewArray 40 2
   DefineOwnInDenseArray 40 41 0
   NewObjectWithBuffer 41 193 28500
@@ -1072,6 +1076,8 @@ L113:
   GetByIdShort 36 39 71 33 # "View"
   NewObjectWithBuffer 34 2660 28504
   GetByIdShort 41 42 90 70 # "card"
+  CreateClosure 40 10 @codeexGroupStyle
+  Call2 41 40 1 41
   NewArray 40 2
   DefineOwnInDenseArray 40 41 0
   NewObjectWithBuffer 41 193 28500
@@ -1314,6 +1320,8 @@ L117:
   GetByIdShort 36 39 71 33 # "View"
   NewObjectWithBuffer 34 2660 28504
   GetByIdShort 41 42 90 70 # "card"
+  CreateClosure 40 10 @codeexGroupStyle
+  Call2 41 40 1 41
   NewArray 40 2
   DefineOwnInDenseArray 40 41 0
   NewObjectWithBuffer 41 193 28500
@@ -1671,6 +1679,8 @@ L118:
   GetByIdShort 36 39 71 33 # "View"
   NewObjectWithBuffer 34 2660 28504
   GetByIdShort 41 42 90 70 # "card"
+  CreateClosure 40 10 @codeexGroupStyle
+  Call2 41 40 1 41
   NewArray 40 2
   DefineOwnInDenseArray 40 41 0
   NewObjectWithBuffer 41 193 28500
@@ -1766,6 +1776,8 @@ L118:
   GetByIdShort 40 39 71 33 # "View"
   NewObjectWithBuffer 39 2660 28504
   GetByIdShort 43 42 90 70 # "card"
+  CreateClosure 42 10 @codeexGroupStyle
+  Call2 43 42 1 43
   NewArray 42 2
   DefineOwnInDenseArray 42 43 0
   NewObjectWithBuffer 43 193 28500

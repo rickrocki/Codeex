@@ -15,6 +15,8 @@ function 18252 ViewSwitchMenu
   GetById 8 6 2 48870 # "onToggleArchivedView"
   StoreToEnvironment 2 1 8
   GetByIdShort 11 6 3 82 # "colors"
+  CreateClosure 10 2 @codeexAppearance
+  Call2 11 10 1 11
   StoreToEnvironment 2 2 11
   GetById 10 6 4 58301 # "hover"
   StoreToEnvironment 2 3 10
@@ -91,6 +93,8 @@ L5:
   NewObjectWithBufferLong 3 4571 274942
   LoadFromEnvironment 9 9 8
   GetById 9 9 10 55048 # "root"
+  CreateClosure 2 1 @codeexSegmentTrack
+  Call3 9 2 1 9 11
   PutOwnBySlotIdx 3 9 0
   PutOwnBySlotIdx 3 6 2
   PutOwnBySlotIdx 3 5 3

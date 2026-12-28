@@ -124,6 +124,8 @@ L1:
   GetByIdShort 6 6 59 249 # "useTheme"
   Call1 6 6 1
   GetByIdShort 83 6 60 82 # "colors"
+  CreateClosure 6 5 @codeexAppearance
+  Call2 83 6 1 83
   GetByIndex 6 27 10
   Call2 6 28 1 6
   GetById 6 6 61 65378 # "useReduceMotionPreference"

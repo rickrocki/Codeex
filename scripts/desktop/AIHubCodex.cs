@@ -75,7 +75,7 @@ internal static class AIHubCodex
             string arg = args[verb];
             if (arg == "-c" || arg == "--config" || arg == "--enable" || arg == "--disable"
                 || arg == "--profile" || arg == "-p") { verb += 2; continue; }
-            if (arg.StartsWith("--config=") || arg == "--strict-config" || arg == "--no-daemon") { verb++; continue; }
+            if (arg.StartsWith("--config=") || arg.StartsWith("--enable=") || arg == "--strict-config" || arg == "--no-daemon") { verb++; continue; }
             break;
         }
         if (verb >= args.Length || args[verb] != "app-server") return false;
@@ -97,7 +97,14 @@ internal static class AIHubCodex
             if (arg == "app-server" || arg == "--analytics-default-enabled" || arg == "--stdio" ||
                 arg == "--listen=stdio://") continue;
             if (arg == "--listen" && i + 1 < args.Length && args[++i] == "stdio://") continue;
-            if (arg == "-c" || arg == "--config") {
+            // The same approved feature may be expressed as --enable NAME,
+            // --enable=NAME or -c features.NAME=true. Normalize only for
+            // comparison. Forward the original arguments to the real server.
+            if (arg == "--enable" || arg.StartsWith("--enable=", StringComparison.Ordinal)) {
+                if (arg == "--enable" && ++i == args.Length) return false;
+                string feature = arg == "--enable" ? args[i] : arg.Substring(9);
+                arg = "features." + feature + "=true";
+            } else if (arg == "-c" || arg == "--config") {
                 if (++i == args.Length) return false;
                 arg = args[i];
             } else if (arg.StartsWith("--config=", StringComparison.Ordinal)) arg = arg.Substring(9);
@@ -634,7 +641,7 @@ internal static class AIHubCodex
             try {
                 connection = SharedAppServer.Open(home, a => ServerInfo(cli, a, true), sharedArgs);
             } catch (Exception e) {
-                Console.Error.WriteLine("Codeex shared client unavailable: " + e.GetType().Name);
+                Console.Error.WriteLine("Pilot shared client unavailable: " + e.GetType().Name);
                 if (mobile) return 1;
             }
             // Never retry a transport after handing it any client input.

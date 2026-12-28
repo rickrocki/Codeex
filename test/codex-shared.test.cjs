@@ -416,3 +416,40 @@ test('Large frames, separate homes and a cold restart stay isolated', windows, a
   assert.equal(result.thread.turns.length, 1);
   assert.equal(b.requests.length, 0);
 });
+
+// A marker may be left behind after forced shutdown. Keep the live peer even
+// when its lexicographical position is beyond the old 24-entry cutoff.
+test('stale Windows pipes never block a healthy shared session', windows, async t => {
+  const { open, desktop, cwd, runtime, send, requests, finish } = await fixture(t);
+  const pc = open(false);
+  const { thread } = await pc.call('thread/start', { cwd, sandbox: 'read-only', approvalPolicy: 'never' });
+  await pc.call('turn/start', { threadId: thread.id, input: [{type:'text', text:'fixture'}] });
+  await until(() => finish.length, 'no response');
+  finish[0]();
+  await until(async () => (await pc.call('thread/read',{ threadId: thread.id })).thread.status.type === 'idle','not idle');
+  for(let i=0;i<26;i++) fs.writeFileSync(path.join(desktop.folder,'AIHub.Codex.v1.'+i.toString(16).padStart(32,'0')), '');
+  const status = await desktop.status(true);
+  assert.equal(status.failed,false);
+  assert.equal(status.shared,true);
+  await runtime.catalog.refresh(true);
+  await send('codex-'+thread.id,'after restart','after-restart');
+  await until(() => requests.length===2, 'not sent');
+  finish[1]();
+});
+
+test('Desktop with equivalent feature switches joins a phone-created thread while active', windows, async t => {
+  const {ctx, open, requests, runtime, send} = await fixture(t);
+  const {sessionId} = (await callSessions(ctx,'create',{workspaceId:WORKSPACE})).result.value;
+  const threadId = sessionId.slice(6);
+  await send(sessionId,'started on phone','first-phone');
+  await until(() => requests.length,'no initial request');
+  const turnId = runtime.active.get(threadId).turnId;
+  const pc = open(false, ['--enable','prefer_mxc']);
+  const {thread} = await pc.call('thread/resume',{threadId,historyMode:'paginated'});
+  assert.equal(thread.id,threadId);
+  assert.equal(thread.canAcceptDirectInput,true);
+  assert.equal(thread.status.type,'active');
+  const result=await pc.call('turn/steer',{threadId,expectedTurnId:turnId,input:[{type:'text',text:'desktop'}]});
+  assert.equal(result.turnId,turnId);
+  await pc.call('turn/interrupt',{threadId,turnId});
+});

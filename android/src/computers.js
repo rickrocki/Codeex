@@ -51,11 +51,11 @@ function codeexComputers(react, ui, args) {
     const styles = JSON.parse(`{
       "overlay":{"flex":1,"backgroundColor":"rgba(0,0,0,0.16)"},
       "close":{"position":"absolute","top":0,"bottom":0,"left":0,"right":0},
-      "card":{"borderRadius":16,"borderWidth":0.5,"elevation":8,"overflow":"hidden","paddingVertical":6},
+      "card":{"borderRadius":22,"borderWidth":1,"boxShadow":"0px 5px 16px rgba(22,35,60,0.20)","overflow":"hidden","paddingVertical":6},
       "heading":{"fontSize":13,"fontWeight":"600","paddingHorizontal":16,"paddingVertical":8},
       "row":{"flexDirection":"row","alignItems":"center","minHeight":54,"paddingHorizontal":16,"paddingVertical":8},
       "body":{"flex":1,"minWidth":0},
-      "title":{"fontSize":15,"fontWeight":"600","lineHeight":21},
+      "title":{"fontSize":16,"fontWeight":"600","lineHeight":22},
       "detail":{"fontSize":12,"lineHeight":18,"marginTop":1},
       "status":{"marginLeft":8,"fontSize":12},
       "check":{"marginLeft":8,"width":16,"fontSize":17,"fontWeight":"700"}
@@ -100,8 +100,8 @@ function codeexComputers(react, ui, args) {
       layout.marginTop = top;
       layout.width = width;
       layout.maxHeight = size.height - top - 24;
-      layout.backgroundColor = colors.cardBg || colors.background;
-      layout.borderColor = colors.border;
+      layout.backgroundColor = colors.menuBg || colors.cardBg || colors.background;
+      layout.borderColor = colors.menuBorder || colors.border;
       card.style = [styles.card, layout];
       const secondary = {};
       secondary.color = colors.textSecondary;
@@ -124,7 +124,7 @@ function codeexComputers(react, ui, args) {
           pick(device.deviceId);
         };
         const bg = {};
-        if (selected) bg.backgroundColor = colors.surface;
+        if (selected) bg.backgroundColor = 'rgba(28,126,246,0.10)';
         item.style = [styles.row, bg];
         const body = {};
         body.style = styles.body;
@@ -156,6 +156,7 @@ function codeexComputers(react, ui, args) {
           el(ui.Text, check, selected ? '✓' : ''));
       });
       const overlay = {};
+      overlay.testID = 'codeex.frosted';
       overlay.style = styles.overlay;
       const close = {};
       close.style = styles.close;

@@ -29,6 +29,8 @@ L0:
   GetByIdShort 8 8 12 249 # "useTheme"
   Call1 8 8 2
   GetByIdShort 29 8 13 82 # "colors"
+  CreateClosure 8 10 @codeexAppearance
+  Call2 29 8 2 29
   GetByIndex 8 5 9
   Call2 8 9 2 8
   GetById 8 8 14 57583 # "useShellCompact"
@@ -823,6 +825,14 @@ L59:
   NewObjectWithBuffer 4 2660 28504
   PutOwnBySlotIdx 4 8 0
   PutOwnBySlotIdx 4 16 1
+  # Tag the translated mainPage only. The drawer is a sibling view.
+  LoadFromEnvironment 19 10 3
+  GetByIdShort 19 19 43 33 # "View"
+  NewArray 20 2
+  DefineOwnInDenseArray 20 18 0
+  DefineOwnInDenseArray 20 19 1
+  CreateClosure 0 10 @codeexDrawerPage
+  Call3 4 0 2 4 20
   Call3 4 18 2 17 4
   LoadConstUInt8 0 47
   PutByValLoose 6 0 16

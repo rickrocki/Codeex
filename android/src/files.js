@@ -62,26 +62,26 @@ function codeexFileHost(react, ui, context) {
     const present = Symbol.for('app.codeex.file.show');
     const el = react.createElement;
     const styles = JSON.parse(`{
-      "backdrop":{"flex":1,"justifyContent":"flex-end","backgroundColor":"rgba(0,0,0,0.38)"},
-      "panel":{"width":"100%","maxWidth":540,"maxHeight":"88%","alignSelf":"center","borderTopLeftRadius":26,"borderTopRightRadius":26,"paddingHorizontal":22},
+      "backdrop":{"flex":1,"justifyContent":"flex-end","backgroundColor":"rgba(0,0,0,0.24)"},
+      "panel":{"width":"100%","maxWidth":540,"maxHeight":"88%","alignSelf":"center","borderTopWidth":1,"borderTopLeftRadius":28,"borderTopRightRadius":28,"paddingHorizontal":20},
       "compact":{"maxHeight":"95%"},
       "horizontal":{"flexDirection":"row","alignItems":"center","gap":14},
       "small":{"width":88,"height":88},
-      "header":{"flexDirection":"row","alignItems":"center","justifyContent":"space-between","paddingTop":10},
+      "header":{"flexDirection":"row","alignItems":"center","justifyContent":"space-between","paddingTop":14},
       "center":{"alignItems":"center","paddingVertical":16},
       "icon":{"minWidth":76,"height":76,"borderRadius":19,"alignItems":"center","justifyContent":"center","paddingHorizontal":10},
       "action":{"borderRadius":14,"minHeight":50,"alignItems":"center","justifyContent":"center","marginTop":10,"padding":12},
       "cancel":{"minWidth":52,"minHeight":46,"alignItems":"flex-end","justifyContent":"center"},
-      "title":{"fontSize":17,"fontWeight":"600"},
+      "title":{"fontSize":22,"fontWeight":"600"},
       "name":{"fontSize":18,"lineHeight":25,"fontWeight":"600","textAlign":"center","marginTop":15},
       "meta":{"fontSize":14,"lineHeight":21,"textAlign":"center","marginTop":6},
       "hint":{"fontSize":13,"lineHeight":19,"textAlign":"center","marginTop":12},
       "badge":{"fontSize":19,"fontWeight":"700"},
-      "actionText":{"fontSize":16,"fontWeight":"600"},
+      "actionText":{"fontSize":17,"fontWeight":"600"},
       "preview":{"height":138,"width":"100%","borderRadius":12},
       "spacer":{"flex":1},
-      "blue":{"backgroundColor":"#2C62DF"},
-      "tint":{"backgroundColor":"rgba(70,122,240,0.12)"}
+      "blue":{"backgroundColor":"#0064D2"},
+      "tint":{"backgroundColor":"rgba(0,122,255,0.12)"}
     }`);
     globalThis[slot] = function codeexDetails(props) {
       const screen = ui.useWindowDimensions();
@@ -163,7 +163,9 @@ function codeexFileHost(react, ui, context) {
       const primary = palette.text;
       const muted = palette.textMuted;
       const panel = {};
-      panel.backgroundColor = palette.background;
+      panel.backgroundColor = palette.background === '#000000' ?
+        'rgba(24,24,28,0.92)' : 'rgba(245,246,251,0.92)';
+      panel.borderTopColor = palette.menuBorder;
       panel.paddingBottom = Math.max(screen.width >= 600 ? 74 : 26, insets.bottom + 14);
       function codeexLabel(text, style, color) {
         const p = {};
@@ -208,6 +210,7 @@ function codeexFileHost(react, ui, context) {
       modal.animationType = 'fade';
       modal.onRequestClose = function codeexBack() { current.finish(null); };
       const shade = {};
+      shade.testID = 'codeex.frosted';
       shade.style = styles.backdrop;
       const spacer = {};
       spacer.style = styles.spacer;

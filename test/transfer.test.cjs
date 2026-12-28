@@ -167,9 +167,9 @@ test('standalone private control ↔ encrypted paired phone, multiple chunks and
         base:url=>url, headers:()=>({}), unwrap:r=>r,
         request:async (url,opts)=>{ assert.equal(url,route); return mobile(JSON.parse(opts.body)); },
       };
-      const program = path.join(dir,'service','Codeex.exe');
+      const program = path.join(dir,'service','Pilot.exe');
       fs.mkdirSync(path.dirname(program));
-      fs.copyFileSync(path.join(root,'Codeex.exe'),program);
+      fs.copyFileSync(path.join(root,'Pilot.exe'),program);
       const source = path.join(dir,'sample.apk'), destination = path.join(dir,'returned.apk');
       fs.copyFileSync(process.env.CODEEX_TRANSFER_APK,source);
       const bytes = fs.readFileSync(source), sha256 = hash(bytes), chunks = [];

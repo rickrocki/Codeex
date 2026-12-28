@@ -790,7 +790,7 @@ L50:
   LoadConstNull 34
   JmpFalseLong :L51 4
   GetByIdShort 38 21 22 144 # "jsxs"
-  GetByIdShort 36 21 42 10 # "Fragment"
+  GetByIdShort 36 29 31 33 # "View"
   NewObjectWithBuffer 35 2925 28500
   GetByIdShort 44 21 30 143 # "jsx"
   LoadFromEnvironment 42 8 10
@@ -838,6 +838,8 @@ L50:
   GetByIdShort 47 37 45 57 # "border"
   PutOwnBySlotIdx 46 47 1
   DefineOwnInDenseArray 45 46 1
+  CreateClosure 0 8 @codeexGuideCard
+  Call3 45 0 3 45 37
   PutOwnBySlotIdx 42 45 0
   LoadFromEnvironment 47 8 19
   GetByIdShort 46 47 34 153 # "map"
@@ -847,6 +849,11 @@ L50:
   Call3 42 44 3 43 42
   DefineOwnInDenseArray 39 42 2
   PutOwnBySlotIdx 35 39 0
+  NewArray 46 2
+  DefineOwnInDenseArray 46 44 0
+  DefineOwnInDenseArray 46 36 1
+  CreateClosure 0 8 @codeexGuide
+  Call4 35 0 3 35 37 46
   Call3 34 38 3 36 35
 L51:
   DefineOwnInDenseArray 32 34 1

@@ -1,10 +1,12 @@
-<p align="center"><img src="icon.png" width="84" alt="Codeex"></p>
+<p align="center"><img src="icon.png" width="84" alt="Pilot"></p>
 
-# Codeex
+# Pilot
 
-Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对话。你可以查看项目和历史消息、跟进任务进度、追加指令和下载文件。左侧栏的 **Deepseek** 与 **Codex** 各自扫码，可以只连一边，也可以同时使用。
+Pilot（原 Codeex）让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对话。你可以查看项目和历史消息、跟进任务进度、追加指令和下载文件。左侧栏的 **Deepseek** 与 **Codex** 各自扫码，可以只连一边，也可以同时使用。
 
-[Windows v1.11](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.11) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v1.11/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
+[Windows v2.0](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.0) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v2.0/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
+
+**v2.0 升级** 建议两端一起更新。手机请直接覆盖安装，电脑请在安装后重新打开 Codex。安卓安装包保留 Codeex 前缀，兼容原更新器。
 
 **文件互传** 需要 Windows v1.6 和安卓 v1.5 或更高版本。电脑点「互传」，选接收手机，直接拖入文件即可发送。手机在聊天页点右上角「⋯ → 文件互传」，安卓 v1.5 至 v1.8 点右侧「互传」。选好电脑后核对发送按钮上的目标名称。传输时可查看速度，短暂断网会自动重试当前分块。
 
@@ -18,14 +20,14 @@ Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对
 
 ## 连接手机
 
-新电脑可从 [Windows v1.11 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v1.11)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v1.11/Codeex-Windows-v1.11-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v1.11/README.md)。已有开发版安装的电脑继续使用原有维护入口。
+新电脑可从 [Windows v2.0 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.0)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v2.0/Pilot-Windows-v2.0-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v2.0/README.md)。已有开发版安装的电脑继续使用原有维护入口。
 
-安装 [Codeex 安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest)。默认简体中文，支持 ARM64，包名为 `app.codeex.mobile`。使用同一签名的旧版可直接覆盖安装，保留配对。请勿卸载旧版或清空数据。首次使用请扫描相应服务的二维码。
+安装 [Pilot 安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest)。默认简体中文，支持 ARM64，包名为 `app.codeex.mobile`。使用同一签名的旧版可直接覆盖安装，保留配对。请勿卸载旧版或清空数据。首次使用请扫描相应服务的二维码。
 
 | 想连接的服务 | 从哪里获取二维码 | 运行条件 |
 | --- | --- | --- |
-| Codex | Windows 开始菜单 → Codeex → 扫码配对 → 显示二维码 | Codeex 托盘服务运行，本机 Codex 可用。可以退出 DSH |
-| Deepseek | DeepSeek Harness 左下角 → 手机面板 | DSH 和本地固定版插件运行。可以退出 Codeex 托盘服务 |
+| Codex | Windows 开始菜单 → Pilot → 扫码配对 → 显示二维码 | Pilot 托盘服务运行，本机 Codex 可用。可以退出 DSH |
+| Deepseek | DeepSeek Harness 左下角 → 手机面板 | DSH 和本地固定版插件运行。可以退出 Pilot 托盘服务 |
 
 添加第二个服务时，点手机侧栏底部的 **设置 → 设备管理 → 右上角 ＋ → 扫码添加**。同一台电脑出现两条配对记录是正常的。已配对的服务无需重复扫码。旧版 Codeex 中共用的配对记录继续用于 DSH，请单独添加 Codex。
 
@@ -35,14 +37,14 @@ Codeex 让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对
 
 安卓 v1.6 起，每台电脑各扫一次码。已有配对可以保留，多台电脑可以使用同一个中继地址。
 
-1. 在要添加的电脑上打开 **Codeex → 扫码配对 → 显示二维码**。在手机侧栏点 **设置 → 设备管理 → ＋ → 扫码添加**。
+1. 在要添加的电脑上打开 **Pilot → 扫码配对 → 显示二维码**。在手机侧栏点 **设置 → 设备管理 → ＋ → 扫码添加**。
 2. 在 **设备管理** 点电脑名旁的铅笔，输入「办公室」或「家里」等名称并保存。名称只在这部手机上生效，清空后恢复原名。
 3. 配对两台及以上 Codex 电脑后，点侧栏的 **Codex ▾**，选择电脑。当前电脑旁有勾选标记，离线电脑也会列出。
 4. 从所选电脑的工作区打开已有对话，或点 **新对话**。切换侧栏时，原对话、草稿和运行中的任务留在原电脑。
 
 ## 用手机创建 Codex 工作区
 
-安卓 v1.5 配合 Windows v1.8 或更高版本使用。打开侧栏，选择 **Codex**，点电脑名称右侧的添加工作区图标。输入名称，点 **创建**，电脑会在 `文档\Codeex Workspaces` 下建好同名文件夹并登记为 Codex 项目。点工作区右侧的 **新对话**，发送第一条消息后，电脑端就能收到会话标题。
+安卓 v1.5 配合 Windows v1.8 或更高版本使用。打开侧栏，选择 **Codex**，点电脑名称右侧的添加工作区图标。输入名称，点 **创建**，电脑会在 `文档\Pilot Workspaces`（已有旧目录的设备沿用 `Codeex Workspaces`）下建好同名文件夹并登记为 Codex 项目。点工作区右侧的 **新对话**，发送第一条消息后，电脑端就能收到会话标题。
 
 Windows v1.10 起会在桌面数据库短暂繁忙时按顺序补写工作区和首条会话。重试发送旧消息会保留后来选择的模型和推理等级。长对话刷新时，电脑会先核对回合，再复用已结束的历史。
 
@@ -64,7 +66,7 @@ Windows v1.10 起会在桌面数据库短暂繁忙时按顺序补写工作区和
 
 ## 选择 Codex 模型
 
-Windows v1.5 优先读取当前安装的 Codex 桌面版模型列表。如果电脑支持 Persistent，手机仍显示不可用，请先更新 Windows 配套并重启 Codex 和 Codeex。
+Windows v1.5 优先读取当前安装的 Codex 桌面版模型列表。如果电脑支持 Persistent，手机仍显示不可用，请先更新 Windows 配套并重启 Codex 和 Pilot。
 
 1. 进入 Codex 会话，点输入框底部的模型名，再点「模型」。列表来自当前配对电脑的 Codex。
 2. 选择模型和推理等级。模型支持持续执行时，打开 **Persistent**，下一条任务会使用 Codex 原生持续推理。关闭后恢复之前的推理等级。切换模型后，按新模型支持的等级选择。
@@ -88,7 +90,7 @@ Windows v1.5 优先读取当前安装的 Codex 桌面版模型列表。如果电
 
 **Windows v1.4 起支持双向追加指令。** 用手机发起任务后，在电脑 Codex 里打开同一个对话就能补充要求。电脑发起任务后，手机也可以接着发。无需新开对话或重新扫码。
 
-升级前请等任务结束，再完全退出 Codex 和托盘中的 Codeex。通过旧版安装程序安装配套的用户，运行新版安装程序并点「更新 Codex 配套」，完成后重开 Codex。新安装请勾选「允许手机和电脑向同一轮 Codex 任务追加指令」。已有安装沿用原先的转发器设置。
+升级前请等任务结束，再完全退出 Codex 和托盘中的 Pilot。通过旧版安装程序安装配套的用户，运行新版安装程序并点「更新 Codex 配套」，完成后重开 Codex。新安装请勾选「允许手机和电脑向同一轮 Codex 任务追加指令」。已有安装沿用原先的转发器设置。
 
 任务执行时，手机会实时显示进度说明和灰色操作记录。任务完成后，默认收起这些内容，保留你的提问、追加指令和最终回复。点「已完成」右侧的箭头可展开或收起过程。失败或中途停止时，过程保持可见。
 
@@ -106,7 +108,7 @@ Windows v1.5 优先读取当前安装的 Codex 桌面版模型列表。如果电
 - 桌面已经答完但仍开着这条对话时，可以从手机直接发下一条。只有更换电脑端转发器后，才需要等当前任务结束，完全退出并重新打开一次 Codex。
 - 电脑发送的截图在手机里显示为缩略图。配合 Windows v1.11 和安卓 v1.9，还可查看 Codex 生成的图片。折叠任务进度后仍能看到图片，点按可看大图或保存到相册。
 - 手机发起的任务可由手机停止。电脑发起的任务通过本机后台转发追加指令。当前回合里带选项的问题可在手机答题卡上选择或填写，历史回答显示为正常文字。桌面审批仍在电脑处理。
-- 安装 `codeex@codeex-local` 后，可直接对 Codex 说「查看 Codeex 手机连接状态」或「打开 Codeex 扫码配对窗口」。二维码仍由本人在电脑上点按显示。
+- 安装 `codeex@codeex-local` 后，可直接对 Codex 说「查看 Pilot 手机连接状态」或「打开 Pilot 扫码配对窗口」。二维码仍由本人在电脑上点按显示。
 - Codex 回复中的本机插图会在原来的位置显示，点按可放大。电脑端也要更新到本版服务。每张本地插图上限 2.5 MiB，超限或原图和缓存均不可用时，会显示中文提示。
 - 右侧栏、侧轨悬浮按钮和双向滑动提示已移除。左侧栏底部的齿轮可以打开设置，聊天右上角的三点菜单仍可用。原来的归档记录保留在各自服务中。
 - 关闭 Windows 配对窗口后，服务留在托盘。双击托盘图标重新打开，进入「我的设备」修改权限或解绑，进入「中继设置」修改 Codex 的连接。DSH 的中继仍在 DSH 手机面板管理。
@@ -133,7 +135,7 @@ Windows v1.5 优先读取当前安装的 Codex 桌面版模型列表。如果电
 
 ## 更新手机
 
-v1.1 起，新保存的图片会放入「Codeex」相册，之前保存的图片仍在原位置。
+v2.0 起，新保存的图片会放入「Pilot」相册，之前保存的图片仍在原位置。
 
 上游更新保持关闭。v1.0 起，**设置 → 应用更新** 默认使用 [rickrocki/Codeex-Updates](https://github.com/rickrocki/Codeex-Updates)，无需登录 GitHub。点击「检查更新」可立即查询。清空地址并保存可恢复默认更新源。关闭「新版本提醒」并保存后只手动检查。安装需要本人确认。发布文件和构建命令见 [GitHub 发布说明](docs/releases.md)。
 

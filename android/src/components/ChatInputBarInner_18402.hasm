@@ -223,6 +223,8 @@ L21:
   GetByIdShort 8 8 76 249 # "useTheme"
   Call1 8 8 1
   GetByIdShort 24 8 77 82 # "colors"
+  CreateClosure 8 14 @codeexAppearance
+  Call2 24 8 1 24
   GetByIndex 8 17 23
   Call2 8 18 1 8
   GetById 8 8 78 65414 # "useStreamDraftPresence"
@@ -793,6 +795,8 @@ L65:
   GetById 23 54 135 60106 # "cardRef"
   PutOwnBySlotIdx 10 23 0
   GetByIdShort 23 21 136 70 # "card"
+  CreateClosure 21 14 @codeexComposerStyle
+  Call2 23 21 1 23
   NewArray 21 2
   DefineOwnInDenseArray 21 23 0
   Eq 2 80 4

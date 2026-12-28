@@ -21,9 +21,9 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 
-[assembly: AssemblyTitle("Codeex")]
-[assembly: AssemblyProduct("Codeex")]
-[assembly: AssemblyVersion("1.11.0.0")]
+[assembly: AssemblyTitle("Pilot")]
+[assembly: AssemblyProduct("Pilot")]
+[assembly: AssemblyVersion("2.0.0.0")]
 
 namespace Codeex {
   public class Endpoint { public int port {get;set;} public int pid {get;set;} public string key {get;set;} }
@@ -92,8 +92,10 @@ namespace Codeex {
         var selected = Environment.GetEnvironmentVariable("CODEX_CLI_PATH", EnvironmentVariableTarget.User);
         if (!String.IsNullOrWhiteSpace(selected) && Path.IsPathRooted(selected) &&
             !selected.StartsWith(@"\\") && File.Exists(selected) &&
-            (Path.GetFileName(selected) == "AIHubCodex.exe" || Path.GetFileName(selected) == "Codeex.Bridge.exe") &&
-            FileVersionInfo.GetVersionInfo(selected).ProductName == "Codeex Local Session Bridge")
+            ((Path.GetFileName(selected) == "Pilot.Bridge.exe" &&
+              FileVersionInfo.GetVersionInfo(selected).ProductName == "Pilot Local Session Bridge") ||
+             ((Path.GetFileName(selected) == "AIHubCodex.exe" || Path.GetFileName(selected) == "Codeex.Bridge.exe") &&
+              FileVersionInfo.GetVersionInfo(selected).ProductName == "Codeex Local Session Bridge")))
           info.EnvironmentVariables["CODEEX_SHARED_CLI"] = Installation.PhysicalFile(selected);
       } catch (IOException) { }
       catch (UnauthorizedAccessException) { }
@@ -228,7 +230,7 @@ namespace Codeex {
       bool changed = !urls.SequenceEqual(latest.relayUrls);
       if ((changed || clear) && MessageBox.Show(window,
         "只会更改 Codex 的中继。旧密钥和激活码会被清除，已配对的手机可能需要重新扫码。继续吗？",
-        "Codeex", MessageBoxButton.OKCancel, MessageBoxImage.Information) != MessageBoxResult.OK) return;
+        "Pilot", MessageBoxButton.OKCancel, MessageBoxImage.Information) != MessageBoxResult.OK) return;
       HideCode();
       ActionRequest("/codeex/config", new {
         lan, relayUrls = urls, pairing = Ui<CheckBox>("Pairing").IsChecked == true,
@@ -269,7 +271,7 @@ namespace Codeex {
         var revoke = new Button { Content="解除配对", Foreground=Brushes.Firebrick, Margin=new Thickness(8,0,0,0) };
         revoke.Click += (s,e) => {
           if (MessageBox.Show(window, "解除这台手机与 Codex 的配对？该手机的 DSH 配对不受影响。",
-              "Codeex", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
+              "Pilot", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
             ActionRequest("/api/relay/devices/revoke", new {deviceId=d.id}, "已解除配对。");
         };
         DockPanel.SetDock(revoke,Dock.Right); row.Children.Add(revoke);
@@ -281,7 +283,7 @@ namespace Codeex {
           string permission = tiers[tier.SelectedIndex];
           if (permission == d.tier) return;
           if (MessageBox.Show(window, "将这台手机的权限更改为「" + tier.SelectedItem + "」？",
-              "Codeex", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
+              "Pilot", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
             ActionRequest("/api/relay/devices/permissions", new {deviceId=d.id,tier=permission}, "权限已更新。");
         };
         DockPanel.SetDock(update,Dock.Right); row.Children.Add(update);
@@ -329,7 +331,7 @@ namespace Codeex {
         HideCode(); latest = null;
         Label("Health").Text = "等待本机服务";
         Ui<FrameworkElement>("Body").IsEnabled = false;
-        if (failures > 1) Note("服务启动未成功。请检查 Node.js 和 Codeex 安装目录。");
+        if (failures > 1) Note("服务启动未成功。请检查 Node.js 和 Pilot 安装目录。");
       } finally { refreshing = false; }
     }
     void Open() {
@@ -364,7 +366,7 @@ namespace Codeex {
       UpdateTick();
       if (!window.IsVisible) return;
       if (Ui<Image>("QR").Source != null && DateTime.UtcNow >= qrUntil) HideCode();
-      if (DateTime.UtcNow > noteUntil) Label("Footer").Text = "关闭窗口后，Codeex 会继续在系统托盘运行。";
+      if (DateTime.UtcNow > noteUntil) Label("Footer").Text = "关闭窗口后，Pilot 会继续在系统托盘运行。";
       ticks++;
       if (ticks % 4 == 0) Refresh(ticks % 24 == 0 || latest == null);
       if (ticks % 4 == 0 && Ui<FrameworkElement>("TransferPage").IsVisible) RefreshTransfers();
@@ -382,7 +384,7 @@ namespace Codeex {
           await Task.Run(() => Control.Request("/codeex/stop", new {}));
         }
       } catch {
-        quitting = false; Open(); Note("请等待手机任务结束和服务连接恢复后，再退出 Codeex。"); return;
+        quitting = false; Open(); Note("请等待手机任务结束和服务连接恢复后，再退出 Pilot。"); return;
       }
       timer.Stop(); tray.Visible = false; app.Shutdown();
     }
@@ -392,12 +394,12 @@ namespace Codeex {
       exit = stop;
       using (tray = new Forms.NotifyIcon()) {
         tray.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
-        tray.Text = "Codeex · Codex 手机连接";
+        tray.Text = "Pilot · Codex 手机连接";
         tray.ContextMenu = new Forms.ContextMenu(new[] {
-          new Forms.MenuItem("打开 Codeex", (s,e) => window.Dispatcher.BeginInvoke(new Action(Open))),
+          new Forms.MenuItem("打开 Pilot", (s,e) => window.Dispatcher.BeginInvoke(new Action(Open))),
           new Forms.MenuItem("文件互传", (s,e) => window.Dispatcher.BeginInvoke(new Action(() => { Open(); Select("Transfer"); }))),
           new Forms.MenuItem("检查更新", (s,e) => window.Dispatcher.BeginInvoke(new Action(() => { Open(); Select("Update"); CheckUpdate(true); }))),
-          new Forms.MenuItem("退出 Codeex 服务", (s,e) => window.Dispatcher.BeginInvoke(new Action(Quit)))
+          new Forms.MenuItem("退出 Pilot 服务", (s,e) => window.Dispatcher.BeginInvoke(new Action(Quit)))
         });
         tray.DoubleClick += (s,e) => window.Dispatcher.BeginInvoke(new Action(Open));
         tray.Visible = true;
@@ -470,7 +472,7 @@ namespace Codeex {
         if (args.Length == 2 && args[0] == "--preview") {
           Console.Error.WriteLine(ex.GetType().Name + " " + ex.Message);
         } else if (!args.Contains("--background")) {
-          MessageBox.Show("请检查 Codeex 程序和安装目录，然后重试。","Codeex");
+          MessageBox.Show("请检查 Pilot 程序和安装目录，然后重试。","Pilot");
         }
         return 1;
       }

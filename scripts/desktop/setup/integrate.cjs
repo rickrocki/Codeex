@@ -45,7 +45,9 @@ function codex(action,exe) {
     check(!current(),21);
     return;
   }
-  if (prev && installed()?.enabled) return;
+  if (action==='refresh') {
+    if (!prev || !installed()?.enabled) return;
+  } else if (prev && installed()?.enabled) return;
   let added=false, registered=false;
   try {
     if (!prev) {
@@ -56,8 +58,8 @@ function codex(action,exe) {
     const result=run('add',id,'--json');
     added=true;
     check(result.pluginId===id && installed()?.enabled===true &&
-      hash(join(result.installedPath,'skills/codeex/Codeex.Plugin.exe'))===
-      hash(join(dir,'plugins/codeex/skills/codeex/Codeex.Plugin.exe')),21);
+      hash(join(result.installedPath,'skills/codeex/Pilot.Plugin.exe'))===
+      hash(join(dir,'plugins/codeex/skills/codeex/Pilot.Plugin.exe')),21);
   } catch (e) {
     if (added && !prev) run('remove',id);
     if (registered) run('marketplace','remove',market);
@@ -193,7 +195,7 @@ function deepseek(action) {
 }
 try {
   const [action,exe]=process.argv.slice(2);
-  if(['add','remove'].includes(action)) codex(action,exe);
+  if(['add','remove','refresh'].includes(action)) codex(action,exe);
   else if(['install','check','restore'].includes(action)) deepseek(action);
   else throw Error('Unsupported command');
   console.log('ok');

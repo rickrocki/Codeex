@@ -1,8 +1,8 @@
-# Codeex 安卓更新
+# Pilot 安卓更新
 
 ## 手机使用
 
-从旧版升级时，可直接下载 [Codeex 最新正式版](https://github.com/rickrocki/Codeex-Updates/releases/latest)的 APK，覆盖安装并保留配对。v1.0 起默认使用 `rickrocki/Codeex-Updates`，无需登录 GitHub。打开「设置 → 应用更新」即可检查。清空自定义地址后点「恢复默认并检查」即可切回默认仓库。若只需要手动检查，关闭「新版本提醒」后保存。
+从旧版升级时，可直接下载 [Pilot 最新正式版](https://github.com/rickrocki/Codeex-Updates/releases/latest)的 APK，覆盖安装并保留配对。v1.0 起默认使用 `rickrocki/Codeex-Updates`，无需登录 GitHub。打开「设置 → 应用更新」即可检查。清空自定义地址后点「恢复默认并检查」即可切回默认仓库。若只需要手动检查，关闭「新版本提醒」后保存。
 
 [源码仓库](https://github.com/rickrocki/Codeex) 公开接受 Pull Request。[更新仓库](https://github.com/rickrocki/Codeex-Updates) 独立维护发布流程。v1.0 的 Windows 安装程序和[公开使用说明](distribution/v1.0/README.md)与原有手机附件在同一 Release。客户端代码和 PR 放在源码仓库。更新仓库的自动源码包仅对应发布工具所在的提交。
 
@@ -13,7 +13,7 @@
 
 ## Windows 配套和安卓发布边界
 
-[Windows 安装包和配对说明](windows-distribution.md)由电脑端维护。安卓 v1.7 支持互传目标备注和短暂断网重试。单独发布 Windows 版本时在更新仓库使用 `windows-v版本号` 标签，并保留最新安卓正式版的 Latest 标记。`v1.x` 在更新仓库由安卓工作流分配。
+[Windows 安装包和配对说明](windows-distribution.md)由电脑端维护。安卓 v1.7 支持互传目标备注和短暂断网重试。单独发布 Windows 版本时在更新仓库使用 `windows-v版本号` 标签，并保留最新安卓正式版的 Latest 标记。`v1.x` 和 `v2.x` 在更新仓库由安卓工作流分配。
 
 Windows 配套构建及隔离验收见 [Windows 安装包维护](windows-distribution.md)。发布说明和附件应提供 Codex 与 DeepSeek 各自的安装及扫码路径。Windows 版单独维护，更新 Windows 或说明文件时无需改动手机更新清单。
 
@@ -22,19 +22,19 @@ Windows 配套构建及隔离验收见 [Windows 安装包维护](windows-distrib
 ## 维护者从 GitHub 发布
 
 1. 合并并复核源码仓库 `main` 的改动，复制完整提交 SHA。打开更新仓库的 [Android 工作流](https://github.com/rickrocki/Codeex-Updates/actions/workflows/android.yml)，选 `main` 和默认的 `check`，先检查下一版。检查不调用签名密钥、不上传安装包，也不发布。
-2. 确认分发授权和变更内容后，重新选择 `Run workflow`，改为 `release`，填入已核对的源码 SHA 和公开更新说明，勾选分发确认。系统根据当前 Latest 自动递增构建号，612 对应 v1.0，613 对应 v1.1。无需手工改版本常量。
+2. 确认分发授权和变更内容后，重新选择 `Run workflow`，改为 `release`，填入已核对的源码 SHA 和公开更新说明，勾选分发确认。系统根据当前 Latest 自动递增构建号，612 对应 v1.0，622 对应 v1.10，623 对应 v2.0。无需手工改版本常量。
 3. 在本次运行的摘要中核对源码提交、版本、构建号和待签包摘要。进入 `Review deployments`，勾选 `codeex-signing` 并批准。两名授权维护者中的任一人可独立操作。不要批准非预期的运行。
 4. 检查发布结果和手机「设置 → 应用更新」。发布流程拒绝覆盖旧标签。若留下草稿，先核实原因及附件，避免重复上传。详情见[发布手册](https://github.com/rickrocki/Codeex-Updates#readme)。
 
 ## 本地构建安卓版本
 
-在有正式签名的电脑运行。构建依赖见 [安卓手册](../android/README.md)。下例使用下一个构建号。保持同一签名和包名，每次发布递增构建号。每个版本单独建一个输出目录。
+在有正式签名的电脑运行。构建依赖见 [安卓手册](../android/README.md)。下例使用 v2.0 构建号。保持同一签名和包名，每次发布递增构建号。每个版本单独建一个输出目录。
 
 ```powershell
-$next = 613
+$next = 623
 $base = Join-Path $env:LOCALAPPDATA 'Codeex\base\AI-HUB-0.5.183-603.apk'
 $folder = Join-Path $HOME "Documents\Codeex-Release\$next"
-$apk = Join-Path $folder "Codeex-v1.1.apk"
+$apk = Join-Path $folder "Codeex-Pilot-v2.0.apk"
 python -B android/build_codeex.py --base $base --build $next --output $apk --fetch-tools
 if ($LASTEXITCODE) { throw 'Build failed' }
 python -B android/release_feed.py $apk --notes '本次更新说明'
@@ -45,7 +45,7 @@ if ($LASTEXITCODE) { throw 'Manifest failed' }
 
 | 附件 | 作用 |
 | --- | --- |
-| `Codeex-v1.1.apk` 或对应版本的正式包 | 安卓安装包 |
+| `Codeex-Pilot-v2.0.apk` 或对应版本的正式包 | 安卓安装包 |
 | `codeex-update.json` | 由脚本生成，包含版本、对应 APK 文件名、文件大小、SHA-256 和发布说明 |
 
 构建器另存的同名 `.json` 是本地验收报告。它不会替代更新清单。原包、签名文件、个人配置、二维码、备份和中继信息均不上传。公开分发前确认客户端及第三方组件的许可。

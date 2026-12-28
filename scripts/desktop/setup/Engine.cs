@@ -22,12 +22,19 @@ namespace Codeex {
     public string sha256 {get;set;}
     public string package {get;set;}
     public bool steering {get;set;}
+    public string previousBridge {get;set;}
+    public string previousBridgeHash {get;set;}
     public bool auto {get;set;}
   }
   internal class Engine {
     const string CliKey="CODEX_CLI_PATH";
     const string Tool=@"scripts\desktop\setup\integrate.cjs ";
-    const string Format="Codeex-Windows-v1.11";
+    const string Format="Pilot-Windows-v2.0";
+    // Keep the existing data directory, installation receipt and mutex. Never
+    // choose an executable just because another file exists beside the receipt.
+    static bool Legacy(InstallRecord r) { return r.package==null || r.package.StartsWith("Codeex-Windows-v",StringComparison.Ordinal); }
+    static string ProgramName(InstallRecord r) { return Legacy(r)?"Codeex.exe":"Pilot.exe"; }
+    static string LegacyLink(string path) { return Path.Combine(Path.GetDirectoryName(path),"Codeex.lnk"); }
     readonly string home, startup, menu, receipt, original;
     readonly Action<string> progress;
     readonly Func<string> getCli;
@@ -50,8 +57,21 @@ namespace Codeex {
         Plain(source.Parent.FullName);
         home=source.Parent.Parent.FullName;
       }
-      startup=Path.Combine(test?Path.Combine(sandbox,"Startup"):Environment.GetFolderPath(Environment.SpecialFolder.Startup),"Codeex.lnk");
-      menu=Path.Combine(test?Path.Combine(sandbox,"Menu"):Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Codeex.lnk");
+      startup=Path.Combine(test?Path.Combine(sandbox,"Startup"):Environment.GetFolderPath(Environment.SpecialFolder.Startup),"Pilot.lnk");
+      menu=Path.Combine(test?Path.Combine(sandbox,"Menu"):Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Pilot.lnk");
+      // A source install made under packaged Codex may live in its redirected
+      // LocalAppData. Only adopt it when the existing shortcut points there.
+      if (!test && !File.Exists(Path.Combine(home,"installed.json"))) {
+        var redirected=Path.Combine(local,@"Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\Codeex");
+        var previous=Path.Combine(redirected,"installed.json");
+        if (File.Exists(previous)) {
+          Plain(redirected);
+          Plain(previous);
+          var old=json.Deserialize<InstallRecord>(File.ReadAllText(previous));
+          if (old!=null && Regex.IsMatch(old.service??"",@"\Aservice-\d{8}-\d{6}-\d{3}\z") &&
+              OwnLink(Legacy(old)?LegacyLink(menu):menu,SafePath(redirected,old.service+"/"+ProgramName(old)),"")) home=redirected;
+        }
+      }
       receipt=Path.Combine(home,"installed.json");
       if (test) {
         getCli=()=>Environment.GetEnvironmentVariable(CliKey,EnvironmentVariableTarget.Process);
@@ -148,7 +168,7 @@ namespace Codeex {
           case 0: return result;
           case 20: throw new SetupError("先安装并打开一次 Windows 版 Codex，登录后重试。");
           case 21: throw new SetupError("Codex 未确认插件安装状态。请更新 Codex 并确认允许本地插件。");
-          case 22: throw new SetupError("检测到另一个 Codeex 插件市场，已保留原设置。");
+          case 22: throw new SetupError("检测到另一个 Pilot 插件市场，已保留原设置。");
           case 31: throw new SetupError("需要已启用手机插件 0.5.209 的 DeepSeek Harness 桌面版。其他版本保持原样。");
           case 32: throw new SetupError("DeepSeek 插件或配置与预期不一致。请先核对版本和本机修改。");
           case 33: throw new SetupError("已存在本地版 DeepSeek 插件，无需重复安装。");
@@ -184,18 +204,19 @@ namespace Codeex {
     internal bool Installed {get{return File.Exists(receipt);}}
     bool SupportsUpdate(InstallRecord record) {
       var dir=SafePath(home,record.service);
-      var info=FileVersionInfo.GetVersionInfo(Path.Combine(dir,"Codeex.exe"));
+      var info=FileVersionInfo.GetVersionInfo(SafePath(dir,ProgramName(record)));
       Version current;
-      if(info.ProductName!="Codeex" || !Version.TryParse(info.FileVersion,out current) ||
-          current>=Assembly.GetExecutingAssembly().GetName().Version) return false;
+      var target=Assembly.GetExecutingAssembly().GetName().Version;
+      if(info.ProductName!=(Legacy(record)?"Codeex":"Pilot") || !Version.TryParse(info.FileVersion,out current) ||
+          current>target || (current==target && !Legacy(record))) return false;
       if(record.package==null) {
         // Local source installations have no packaged CLI or plugin in this
         // directory. Leave their separately installed bridge and plugin intact.
         return current>=new Version(1,6,0,0) && File.Exists(SafePath(dir,"desktop/host.mjs")) &&
           File.Exists(SafePath(dir,"node.path")) && !File.Exists(SafePath(dir,"Codeex.Bridge.exe"));
       }
-      return Regex.IsMatch(record.package,@"\ACodeex-Windows-v[0-9]+\.[0-9]+\z") &&
-        new Version(record.package.Substring("Codeex-Windows-v".Length)+".0.0") < Assembly.GetExecutingAssembly().GetName().Version;
+      var tag=Regex.Match(record.package,@"\A(?:Codeex|Pilot)-Windows-v([0-9]+\.[0-9]+)\z");
+      return tag.Success && new Version(tag.Groups[1].Value+".0.0")==current;
     }
     internal bool CanUpdate {
       get {try{return Installed && SupportsUpdate(Record());}catch{return false;}}
@@ -213,26 +234,27 @@ namespace Codeex {
       Check(Regex.IsMatch(record.service??"",@"\Aservice-\d{8}-\d{6}-\d{3}\z"),"本机已有其他版本，已保留原安装。");
       var dir=Path.Combine(home,record.service);
       Plain(dir);
-      var exe=SafePath(dir,"Codeex.exe");
-      Check(File.Exists(exe) && String.Equals(record.sha256,Digest(exe),StringComparison.OrdinalIgnoreCase),"本机 Codeex 校验失败，已保留现有文件。");
+      var exe=SafePath(dir,ProgramName(record));
+      Check(File.Exists(exe) && String.Equals(record.sha256,Digest(exe),StringComparison.OrdinalIgnoreCase),"本机程序校验失败，已保留现有文件。");
       return record;
     }
     internal void Start(bool background) {
-      var dir=Path.Combine(home,Record().service);
-      using(var process=Process.Start(new ProcessStartInfo(Path.Combine(dir,"Codeex.exe"),background?"--background":"--pair"){
+      var record=Record();
+      var dir=Path.Combine(home,record.service);
+      using(var process=Process.Start(new ProcessStartInfo(SafePath(dir,ProgramName(record)),background?"--background":"--pair"){
         UseShellExecute=false,WorkingDirectory=dir
       })) {}
     }
     internal void Install(bool steering,bool auto) {
       Check(HasDesktop,"请先安装并登录 Windows 版 Codex。首次使用需要正常打开一次。");
-      Check(!Installed && !File.Exists(menu) && (!auto || !File.Exists(startup)),"已有 Codeex 或同名快捷方式，已保留原安装。");
+      Check(!Installed && !File.Exists(menu) && (!auto || !File.Exists(startup)),"已有 Pilot 或同名快捷方式，已保留原安装。");
       Check(!steering || !HasOverride,"当前账户已有 CODEX_CLI_PATH。取消勾选实时追加后可以继续。");
       Plain(home);
       Directory.CreateDirectory(home);
       var record=new InstallRecord{service="service-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"),package=Format,steering=steering,auto=auto};
       var dir=Path.Combine(home,record.service);
-      var exe=Path.Combine(dir,"Codeex.exe");
-      var bridge=Path.Combine(dir,"Codeex.Bridge.exe");
+      var exe=Path.Combine(dir,"Pilot.exe");
+      var bridge=Path.Combine(dir,"Pilot.Bridge.exe");
       var undo=new Stack<Action>();
       Check(!Directory.Exists(dir),"请稍后重试。");
       try {
@@ -275,20 +297,62 @@ namespace Codeex {
       }
     }
     static void RequireStopped(string dir) {
-      foreach(var name in new[]{"Codeex","Codeex.Bridge","node"}) foreach(var p in Process.GetProcessesByName(name)) using(p) {
+      foreach(var name in new[]{"Pilot","Pilot.Bridge","Codeex","Codeex.Bridge","node"}) foreach(var p in Process.GetProcessesByName(name)) using(p) {
         try {
           if(!p.HasExited && p.MainModule.FileName.StartsWith(dir+@"\",StringComparison.OrdinalIgnoreCase))
-            throw new SetupError("请先结束任务，从托盘退出 Codeex 服务，并完全退出 Codex 后重试。");
+            throw new SetupError("请先结束任务，从托盘退出 Pilot 服务，并完全退出 Codex 后重试。");
         } catch(InvalidOperationException) {} catch(System.ComponentModel.Win32Exception) {}
       }
     }
-    // Keep the registered plugin path, shortcuts and CLI override unchanged.
-    // Replace only the verified service. Private data lives outside this folder.
-    internal void Update() {
+    // Only a manual, confirmed update may migrate the legacy external bridge.
+    static bool LegacyBridge(string path) {
+      return !String.IsNullOrEmpty(path) && Path.IsPathRooted(path) && !path.StartsWith(@"\\") &&
+        String.Equals(Path.GetFileName(path),"AIHubCodex.exe",StringComparison.OrdinalIgnoreCase) &&
+        File.Exists(path) && FileVersionInfo.GetVersionInfo(path).ProductName=="Codeex Local Session Bridge";
+    }
+    internal bool CanLink {
+      get {return Installed && !Record().steering && (!HasOverride || LegacyBridge(getCli()));}
+    }
+    internal bool CanRepair {
+      get {
+        if(!Installed) return false;
+        try {
+          var r=Record();
+          if(r.package!=Format) return false;
+          var dir=SafePath(home,r.service);
+          return CanLink || new[]{"modules.bin","Pilot.Bridge.exe","Pilot.exe"}.Any(name =>
+            files.ContainsKey(name) && Digest(SafePath(dir,name))!=files[name]);
+        } catch {return false;}
+      }
+    }
+    internal void Update() { ReplaceService(false,false); }
+    internal void ManualUpdate(bool link) { ReplaceService(true,link); }
+    void ReplaceService(bool manual, bool link) {
       var r=Record();
-      Check(SupportsUpdate(r) && HasDesktop,"请先安装 Windows 版 Codex，并确认新版本高于本机 Codeex。");
+      Check((SupportsUpdate(r) || (manual && CanRepair)) && HasDesktop,"请先安装 Windows 版 Codex，并确认安装包版本。");
+      var before=getCli();
+      if(link) {
+        Check(CanLink && getCli()==before,"当前转发设置已变化，请重新打开安装程序。");
+        r.steering=true;
+        if(!String.IsNullOrEmpty(before)) {
+          r.previousBridge=before;
+          r.previousBridgeHash=Digest(before);
+        }
+      }
       string dir=SafePath(home,r.service);
-      if(r.package==null) r.auto=OwnLink(startup,Path.Combine(dir,"Codeex.exe"),"--background");
+      bool migrate=Legacy(r);
+      bool refresh=migrate && r.package!=null;
+      string oldExe=SafePath(dir,ProgramName(r));
+      bool oldMenu=migrate && OwnLink(LegacyLink(menu),oldExe,"");
+      bool oldAuto=migrate && OwnLink(LegacyLink(startup),oldExe,"--background");
+      if(migrate) {
+        r.auto=oldAuto;
+        Check(!File.Exists(menu) && (!oldAuto || !File.Exists(startup)),"已有同名 Pilot 快捷方式，已保留原安装。");
+      }
+      bool switchBridge=link || (migrate && r.steering);
+      if(switchBridge && !link)
+        Check(String.Equals(before,SafePath(dir,"Codeex.Bridge.exe"),StringComparison.OrdinalIgnoreCase),
+          "当前 Codex 转发器已更改，已保留原设置。");
       RequireStopped(dir);
       string id=Guid.NewGuid().ToString("N");
       string stage=SafePath(home,"stage-"+id), old=SafePath(home,"backup-"+id);
@@ -301,8 +365,8 @@ namespace Codeex {
         File.WriteAllText(SafePath(stage,"node.path"),Node(dir),new UTF8Encoding(false));
         File.WriteAllText(SafePath(stage,"original-cli.txt"),original,new UTF8Encoding(false));
         if(r.steering)
-          Check(Run(SafePath(stage,"Codeex.Bridge.exe"),"--version",stage,home)==cliVersion,"无法验证新版 Codex 转发器。");
-        r.sha256=Digest(SafePath(stage,"Codeex.exe"));
+          Check(Run(SafePath(stage,"Pilot.Bridge.exe"),"--version",stage,home)==cliVersion,"无法验证新版 Codex 转发器。");
+        r.sha256=Digest(SafePath(stage,"Pilot.exe"));
         r.package=Format;
         using(var stream=new StreamWriter(new FileStream(next,FileMode.CreateNew),new UTF8Encoding(false)))
           stream.Write(json.Serialize(r));
@@ -311,8 +375,42 @@ namespace Codeex {
         Directory.Move(dir,old);
         try {
           Directory.Move(stage,dir);
-          try { File.Replace(next,receipt,null); }
-          catch { Directory.Move(dir,stage); throw; }
+          string bridge=Path.Combine(dir,"Pilot.Bridge.exe");
+          string exe=Path.Combine(dir,"Pilot.exe");
+          var undo=new Stack<Action>();
+          try {
+            if(migrate) {
+              MakeLink(menu,exe,"");
+              undo.Push(()=>File.Delete(menu));
+              if(oldAuto) {
+                MakeLink(startup,exe,"--background");
+                undo.Push(()=>File.Delete(startup));
+              }
+              // Move only shortcuts verified against the old receipt. Their
+              // backups stay with the previous version until manual cleanup.
+              foreach(var path in new[]{oldMenu?LegacyLink(menu):null,oldAuto?LegacyLink(startup):null}) {
+                if(path==null) continue;
+                var saved=SafePath(old,path==LegacyLink(menu)?"old-menu.lnk":"old-startup.lnk");
+                File.Move(path,saved);
+                undo.Push(()=>File.Move(saved,path));
+              }
+            }
+            if(switchBridge) {
+              Check(getCli()==before,"当前转发设置已变化。");
+              setCli(bridge);
+              Check(getCli()==bridge,"桌面转发设置未生效。");
+            }
+            if(refresh) Plugin(dir,"refresh");
+            File.Replace(next,receipt,null);
+          } catch {
+            try {
+              if(switchBridge && getCli()==bridge) setCli(before);
+            } finally {
+              while(undo.Count>0) try {undo.Pop()();} catch(IOException) {}
+              Directory.Move(dir,stage);
+            }
+            throw;
+          }
         } catch { Directory.Move(old,dir); throw; }
       } finally {
         if(File.Exists(next)) File.Delete(next);
@@ -326,7 +424,7 @@ namespace Codeex {
       string path=Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
       if(!String.Equals(path,Path.Combine(home,@"data\windows-updates"),StringComparison.OrdinalIgnoreCase)) return 2;
       var record=Record();
-      var tray=Path.Combine(home,record.service,"Codeex.exe");
+      var tray=Path.Combine(home,record.service,ProgramName(record));
       try {
         using(var parent=Process.GetProcessById(pid)) {
           if(!parent.HasExited && !Installation.SameFile(parent.MainModule.FileName,tray)) return 2;
@@ -348,8 +446,8 @@ namespace Codeex {
       var r=Record();
       Check(r.package==Format,"仅可移除本安装程序安装的版本。");
       var dir=Path.Combine(home,r.service);
-      var bridge=Path.Combine(dir,"Codeex.Bridge.exe");
-      var exe=Path.Combine(dir,"Codeex.exe");
+      var bridge=Path.Combine(dir,"Pilot.Bridge.exe");
+      var exe=Path.Combine(dir,"Pilot.exe");
       foreach(var pair in files) {
         var file=SafePath(dir,pair.Key);
         Check(File.Exists(file) && Digest(file)==pair.Value,"已安装的文件有变化，请使用安装该版本的原程序操作。");
@@ -357,7 +455,10 @@ namespace Codeex {
       RequireStopped(dir);
       progress("正在移除本地插件并还原启动设置…");
       Plugin(dir,"remove");
-      if(r.steering && getCli()==bridge) setCli(null);
+      if(r.steering && getCli()==bridge) {
+        bool restore=LegacyBridge(r.previousBridge) && Digest(r.previousBridge)==r.previousBridgeHash;
+        setCli(restore?r.previousBridge:null);
+      }
       if(OwnLink(menu,exe,"")) File.Delete(menu);
       if(r.auto && OwnLink(startup,exe,"--background")) File.Delete(startup);
       foreach(var f in new[]{"node.path","original-cli.txt"}) File.Delete(SafePath(dir,f));

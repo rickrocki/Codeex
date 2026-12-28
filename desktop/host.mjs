@@ -339,7 +339,7 @@ async function main() {
 }
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   main().catch(e => {
-    process.stderr.write('Codeex startup failed (' + (/^[A-Z0-9_]+$/.test(e.code || '') ? e.code : 'FAILED') + ')\n');
+    process.stderr.write('Pilot startup failed (' + (/^[A-Z0-9_]+$/.test(e.code || '') ? e.code : 'FAILED') + ')\n');
     process.exit(1);
   });
 }

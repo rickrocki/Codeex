@@ -6,6 +6,9 @@ writeCache 4
   StoreToEnvironment 20 0 38
   GetById 30 5 1 46050 # "expanded"
   GetByIdShort 31 5 2 82 # "colors"
+  CreateClosure 19 20 @codeexAppearance
+  LoadConstUndefined 1
+  Call2 31 19 1 31
   GetById 19 5 3 57542 # "palette"
   StoreToEnvironment 20 1 19
   GetById 6 5 4 46965 # "onToggle"
@@ -352,6 +355,9 @@ L31:
   GetByIdShort 41 26 60 91 # "default"
   NewObjectWithBufferLong 40 4338 274099
   GetById 46 29 61 41436 # "deviceLine"
+  LoadConstUInt8 45 17
+  CreateClosure 0 20 @codeexRowTitle
+  Call3 46 0 1 46 45
   NewArray 45 2
   DefineOwnInDenseArray 45 46 0
   NewObjectWithBuffer 46 116 28500
