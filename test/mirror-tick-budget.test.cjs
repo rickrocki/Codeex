@@ -190,11 +190,25 @@ const rebuilds = (calls) => callsOf(calls, 'sessions.history');
 /** 统计投影（无缓存，每轮都会真打一次 sessions.projections）。 */
 const projections = (calls) => callsOf(calls, 'sessions.projections');
 
+// 冷正文在清单之后异步构建。固定次数的 setImmediate 不保证 Windows 文件读写已经完成。
+async function waitForColdPush(pushed, start) {
+  const deadline = performance.now() + 1500;
+  while (!pushed.slice(start).some(p => {
+    const ids = Object.keys(p.messages || {});
+    return ids.length === 1 && ids[0].startsWith('session-cold-');
+  })) {
+    assert.ok(performance.now() < deadline, '等待冷会话正文推送超时');
+    await flush();
+  }
+  await flush();
+}
+
 test('清单与工作区都没变时，500ms tick 不再重建冷会话快照', async () => {
   await withPusher(async ({ h, calls, pushed, pusher }) => {
     // 第一轮：基准还是空的（lastPushedListRevision = ''），门必须开着，整轮重建并推送。
+    const start = pushed.length;
     h.tick();
-    await flush();
+    await waitForColdPush(pushed, start);
     const baseline = { rebuilds: rebuilds(calls), projections: projections(calls), pushes: pushed.length };
     assert.ok(baseline.rebuilds > 0, '第一轮就该真的去拿冷会话正文，门不该把首轮也挡掉');
     assert.ok(baseline.pushes > 0, '第一轮清单与基准不同，必须推一份镜像出去');
@@ -312,11 +326,16 @@ test('冷轮转转完一圈后，内容没变的会话不再整份重读', async
     let offset = 0;
     Date.now = () => realNow() + offset;
     try {
-      offset = 0;
-      for (let i = 0; i < 3; i += 1) { h.tick(); await flush(); offset += 60000; }
+      const rotate = async () => {
+        const start = pushed.length;
+        offset += 60000;
+        h.tick();
+        await waitForColdPush(pushed, start);
+      };
+      for (let i = 0; i < 3; i += 1) await rotate();
       const settled = { rebuilds: rebuilds(calls), projections: projections(calls), pushes: pushed.length };
       assert.ok(settled.rebuilds > 0, '冷会话的正文总得真读过一次');
-      for (let i = 0; i < 3; i += 1) { h.tick(); await flush(); offset += 60000; }
+      for (let i = 0; i < 3; i += 1) await rotate();
       assert.equal(rebuilds(calls), settled.rebuilds, '轮转绕回来又整份重读了没变的会话');
       assert.equal(projections(calls), settled.projections, '正文没变还去问统计投影，宿主要为它整份解压一次日志');
       assert.ok(pushed.length > settled.pushes, '没变的会话也要照推一帧，pushedAt 不能冻结');
@@ -332,7 +351,8 @@ function gate() {
 
 function pusherWithMutation(before, after) {
   const filename = path.join(PLUGIN_ROOT, 'lib', 'mirror', 'pusher.cjs');
-  const source = fs.readFileSync(filename, 'utf8');
+  // JS 模板字符串使用 LF，和检出时的换行方式无关。
+  const source = fs.readFileSync(filename, 'utf8').replace(/\r\n/g, '\n');
   assert.equal(source.split(before).length, 2, '变异必须命中唯一生产逻辑');
   const instance = new Module(filename, module);
   instance.filename = filename;
