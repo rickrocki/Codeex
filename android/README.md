@@ -63,7 +63,9 @@ Codex 回复后，空输入框可以显示下一句建议。按一次空格或�
 
 ## 会话文件
 
-Codex 生成的图片在对话中显示为缩略图，点按可看大图或保存。电脑端从当前会话的生成结果中读取图片，手机按附件编号加载原图。折叠任务进度时，生成的图片仍然可见。
+点聊天里的图片或图片文件链接可直接看大图。缩略图还在加载时也能点开。长按大图，点 **保存**，原图会出现在系统相册的 **Codeex** 相簿里。加载失败后可点 **重试**。
+
+手机复用正在进行的图片请求和本地文件缓存。`src/images.js` 按电脑、会话、路径和文件版本区分图片链接。15 秒内再次打开同一链接直接读缓存，之后先核对大小和修改时间。生成图按附件编号复用，折叠任务进度后仍可查看。
 
 `src/files.js` 提供共享的文件详情页。`ChatMessageRegion`、`TurnTailCards` 和文件处理组件在源码中引用其回调，复用已有的传输、取消、缓存、查看器和系统文件选择器。
 
@@ -86,7 +88,7 @@ Codex 生成的图片在对话中显示为缩略图，点按可看大图或保�
 - `packaging/` 维护 Android 变体资源、用户提供的图标和签名校验。签名私钥、DPAPI 文件、原包、完整客户端字节码与正式安装包禁止进入版本库。
 
 ```powershell
-node --test test/codex-android.test.cjs test/codex-computers.test.cjs
+node --test test/codex-android.test.cjs test/codex-computers.test.cjs test/codex-files.test.cjs test/codex-images.test.cjs
 $env:CODEEX_TEST_APK = $base
 python -B android/packaging/test_packaging.py -v
 ```
