@@ -45,7 +45,7 @@ internal static class AIHubCodex
         string desktop = Codeex.Installation.DesktopCli();
         if (desktop != null) return desktop;
         // The installer records the exact verified CLI as a fallback.
-        string pinned = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "original-cli.txt");
+        string pinned = Path.Combine(Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location), "original-cli.txt");
         if (File.Exists(pinned)) {
             string exe = File.ReadAllText(pinned).Trim();
             if (Path.IsPathRooted(exe) && String.Equals(Path.GetFileName(exe), "codex.exe",

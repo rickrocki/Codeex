@@ -2,7 +2,13 @@
 
 面向朋友的操作说明在 [Windows 使用说明](distribution/v2.0/README.md)。Windows 安装程序包含独立 Codex 服务、本地插件、可选的同账户转发器，以及对已安装的 DeepSeek Harness 手机插件 0.5.209 的适配。手机端不包含在 Windows EXE 内。
 
-## 更新电脑端
+## 使用 v2.1 开发版更新电脑端
+
+首次迁移时，等手机任务和文件传输结束，再退出系统托盘里的 Codeex 或 Pilot。运行下面构建的安装程序，点击「更新 Codex 配套」。Codex 可以保持运行。原有配对继续有效，已打开的桌面进程沿用原桥接，下一次正常启动 Codex 时会自动选用新版。
+
+旧版托盘里的自动更新仍会等待 Codex 退出。需要免退出迁移时，请使用新版安装程序。v2.1 的后台检查仅在安装后生效。
+
+## 使用已发布的 v2.0
 
 1. 下载 [Windows v2.0 x64 安装程序](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v2.0/Pilot-Windows-v2.0-x64.exe)，退出 Codex 和系统托盘里的 Pilot。
 2. 已通过旧版安装程序安装 Codex 配套的用户，运行新安装程序并点「更新 Codex 配套」。程序备份旧服务目录并保留配对数据。开发版继续用原来的维护入口。
@@ -25,11 +31,15 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/desktop/setup/Bu
 if ($LASTEXITCODE) { throw 'Build failed' }
 powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File scripts/desktop/setup/Test-Windows.ps1 -Build "$kit\build" -Sandbox "$kit\sandbox"
 if ($LASTEXITCODE) { throw 'Installation tests failed' }
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/desktop/setup/Test-BackgroundUpdate.ps1 -Build "$kit\build" -Automatic
+if ($LASTEXITCODE) { throw 'Silent update test failed' }
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/desktop/setup/Test-BackgroundUpdate.ps1 -Build "$kit\build" -Rollback
+if ($LASTEXITCODE) { throw 'Recovery test failed' }
 ```
 
 若要核验旧版升级，可在 Windows PowerShell 调用 `Test-Windows.ps1` 时用 `-PreviousSetup` 传入原版 v1.0、v1.3 和 v1.4 安装包路径数组。脚本会先校验旧版本各自的公开摘要，再验证升级、配对保留和卸载。
 
-交付文件为 `$kit\build\Pilot-Windows-v2.0-x64.exe`。构建中的 `payload`、包索引、原插件、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及 npm 基线的 SHA-512。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
+交付文件为 `$kit\build\Pilot-Windows-v2.1-x64.exe`。构建中的 `payload`、包索引、原插件、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及 npm 基线的 SHA-512。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
 
 ## 查看 Codex 生成的图片
 
@@ -57,6 +67,19 @@ Windows v1.10 起会把手机创建的项目登记到本机 Codex 的项目列�
 
 ## Windows 自动更新
 
-Windows v1.10 起，「更新」页显示安装包大小和下载进度。同一安装包在本次托盘服务运行期间只提醒一次。检查更新优先使用系统代理设置。代理限流、超时或连接失败时，同一请求会再直连一次。两条线路都失败时，更新页会显示具体错误，限流时会显示 GitHub 返回的重试时间。
+1. Pilot 启动约 20 秒后，独立进程 `Pilot.Updater.exe` 检查更新，此后每 6 小时检查一次。自动更新可在「更新」页关闭。手动检查会显示下载进度。优先使用系统代理，限流、超时或连接失败时再直连一次。
+2. 自动下载并校验安装包。面板收到托盘、手机任务和待答问题结束、文件传输空闲后自动切换。桌面任务使用兼容的共享连接时可以继续运行。切换时手机会短暂重连，自动安装成功不弹窗。
+3. 新服务在自己的目录启动，通过本机状态、手机服务和原有共享连接检查后，安装程序原子替换 `installed.json`。检查失败会恢复旧服务，自动跳过该失败版本，可手动重试。首次使用新架构时，旧版安装器无法获得新版本的回退能力。
 
-Windows 读取正式发布的 windows-v主版本.次版本 标签，优先选择 Pilot-Windows-v主版本.次版本-x64.exe。旧版按 Codeex 文件名和产品元数据验证配套安装包，发布时同时提供构建脚本生成的兼容入口。更新时需同步提高安装包和电脑程序的程序集版本。发布前核对 GitHub 提供的 SHA-256 与本地文件一致。不要给 Windows 发布设置 Latest，避免干扰安卓更新。安装会在 Codex 退出、Codeex 收到托盘且任务与文件传输空闲时进行。程序没有独立的发布者签名，发布账户和仓库权限需要严格保护。
+安装根目录沿用 `%LOCALAPPDATA%\Codeex`。打包版 Codex 重定向了本地目录时，以安装记录所在位置为准。
+
+| 位置 | 用途 |
+|---|---|
+| `core-v1` | 固定启动入口和桌面桥接入口，每次启动按安装记录加载已校验的版本 |
+| `service-日期-时间-毫秒` | 每版独立的托盘、后台服务、更新进程和桥接实现 |
+| `installed.json`、`previous.json` | 当前版本和最近一次切换前的版本 |
+| `data` | 共用的配对和设置，更新缓存放在 `windows-updates` 下 |
+
+正在使用的旧桥接保持原样。清理时只删除有安装清单、摘要匹配且已释放的过期文件。缺少清单的旧版目录和外部改动的文件予以保留。通信协议不兼容时暂停切换，禁止强制退出 Codex。
+
+Windows 读取正式发布的 windows-v主版本.次版本 标签，优先选择 Pilot-Windows-v主版本.次版本-x64.exe。旧版按 Codeex 文件名和产品元数据验证配套安装包，发布时同时提供构建脚本生成的兼容入口。更新时需同步提高安装包、托盘和更新进程的程序集版本。发布前核对 GitHub 提供的 SHA-256 与本地文件一致。不要给 Windows 发布设置 Latest，避免干扰安卓更新。程序没有独立的发布者签名，发布账户和仓库权限需要严格保护。

@@ -15,7 +15,7 @@ $env:GIT_TERMINAL_PROMPT='0'
 $env:CODEX_CLI_PATH=$null
 [void][IO.Directory]::CreateDirectory($env:CODEX_HOME)
 $before=[Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')
-$setup="$Build\Pilot-Windows-v2.0-x64.exe"
+$setup="$Build\Pilot-Windows-v2.1-x64.exe"
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Drawing
 $assembly=[Reflection.Assembly]::LoadFile($setup)
 $mode=[Reflection.BindingFlags]'Instance,NonPublic,Public'
@@ -162,20 +162,23 @@ foreach ($previous in $PreviousSetup) {
   if (!(Invoke-CodeexTestStep get_CanUpdate)) {throw 'Upgrade not offered.'}
   Invoke-CodeexTestStep Update
   $after=Get-Content -LiteralPath "$homeRoot\installed.json" -Raw -Encoding UTF8|ConvertFrom-Json
-  if ($after.package -ne 'Pilot-Windows-v2.0' -or $after.service -ne $record.service -or
-      !$after.steering -or $env:CODEX_CLI_PATH -ne "$homeRoot\$($after.service)\Pilot.Bridge.exe" -or
-      (Test-Path -LiteralPath $override) -or (Test-Path -LiteralPath "$Sandbox\Menu\Codeex.lnk") -or
+  if ($after.package -ne 'Pilot-Windows-v2.1' -or $after.service -eq $record.service -or
+      !$after.steering -or $env:CODEX_CLI_PATH -ne "$homeRoot\core-v1\Pilot.Bridge.exe" -or
+      !(Test-Path -LiteralPath $override) -or (Test-Path -LiteralPath "$Sandbox\Menu\Codeex.lnk") -or
       (Test-Path -LiteralPath "$Sandbox\Startup\Codeex.lnk") -or !(Test-Path -LiteralPath "$Sandbox\Menu\Pilot.lnk") -or
       !(Test-Path -LiteralPath "$Sandbox\Startup\Pilot.lnk") -or
       $identity -ne (Get-FileHash -LiteralPath "$homeRoot\data\relay.json").Hash -or
       (Get-FileHash -LiteralPath "$homeRoot\$($after.service)\Pilot.exe").Hash -ne $after.sha256 -or
-      (Get-FileHash -LiteralPath $env:CODEX_CLI_PATH).Hash -ne (Get-FileHash -LiteralPath "$Build\payload\Pilot.Bridge.exe").Hash -or
+      (Get-FileHash -LiteralPath $env:CODEX_CLI_PATH).Hash -ne (Get-FileHash -LiteralPath "$Build\payload\entry\Pilot.Bridge.exe").Hash -or
       (Invoke-CodeexTestStep get_CanUpdate) -or !(Invoke-CodeexTestStep get_CanRemove)) {
     throw 'Upgrade receipt, identity, launcher or service mismatch.'
   }
-  $backups=@(Get-ChildItem -LiteralPath $homeRoot -Directory -Filter 'backup-*' |
-    Where-Object { (Get-FileHash -LiteralPath "$($_.FullName)\Codeex.exe").Hash -eq $oldHash })
-  if (!$backups.Count) {throw 'Could not verify the previous version backup.'}
+  $saved=Get-Content -LiteralPath "$homeRoot\previous.json" -Raw -Encoding utf8 | ConvertFrom-Json
+  if ($saved.service -ne $record.service -or (Get-FileHash -LiteralPath $oldProgram).Hash -ne $oldHash) {
+    throw 'Could not verify the previous version backup.'
+  }
+  $current=Join-Path $homeRoot $after.service
+  Start-Process -WindowStyle Hidden -Wait -FilePath "$current\Pilot.exe" -WorkingDirectory $current -ArgumentList '--shutdown'
   Test-CodeexRegistered
   Invoke-CodeexTestStep Remove
   Test-CodeexRemoved
@@ -188,7 +191,7 @@ Invoke-CodeexTestStep Install @($true,$true)
 $receipt=Get-Content -LiteralPath "$homeRoot\installed.json" -Encoding utf8 -Raw|ConvertFrom-Json
 $dir=Join-Path $homeRoot $receipt.service
 $exe=Join-Path $dir 'Pilot.exe'
-if($env:CODEX_CLI_PATH -ne "$dir\Pilot.Bridge.exe" -or !(Test-Path -LiteralPath "$Sandbox\Startup\Pilot.lnk") -or !(Test-Path -LiteralPath "$Sandbox\Menu\Pilot.lnk")){throw 'Missing desktop integration.'}
+if($env:CODEX_CLI_PATH -ne "$homeRoot\core-v1\Pilot.Bridge.exe" -or !(Test-Path -LiteralPath "$Sandbox\Startup\Pilot.lnk") -or !(Test-Path -LiteralPath "$Sandbox\Menu\Pilot.lnk")){throw 'Missing desktop integration.'}
 Test-CodeexRegistered
 $helper=(Get-ChildItem -LiteralPath "$env:CODEX_HOME\plugins\cache\codeex-local\codeex" -Recurse -File -Filter 'Pilot.Plugin.exe').FullName
 $first=Get-Content -LiteralPath "$homeRoot\data\relay.json" -Raw -Encoding utf8|ConvertFrom-Json
