@@ -360,6 +360,36 @@ test('Phone reconnects while the late-joining desktop keeps the original turn al
     'phone could not stop the reconnected turn');
 });
 
+test('desktop-only completion reaches the background monitor with no mobile chat stream', windows, async t => {
+  const { open, cwd, runtime, ctx, finish } = await fixture(t);
+  const { buildMonitorState } = require('../lib/mobile/monitor.js');
+  const { buildSessionsResponse } = require('../lib/mobile/sessions.js');
+  const empty = async () => ({ result: { ok: true, value: { items: [], archivedSessionIds: [] } } });
+  ctx.apiProxy = { sessions: { list: empty }, workspace: { list: empty } };
+  ctx.get = name => name === 'workspaceRegistry' ? { list: () => [] } : null;
+  const pc = open(false);
+  const { thread } = await pc.call('thread/start', { cwd, sandbox: 'read-only', approvalPolicy: 'never' });
+  const sessionId = 'codex-' + thread.id;
+  await pc.call('turn/start', { threadId: thread.id, input: [{ type: 'text', text: 'desktop only' }] });
+  await until(() => finish.length, 'no desktop request');
+  await until(async () => {
+    await runtime.catalog.refresh(true);
+    return runtime.catalog.rows.has(thread.id);
+  }, 'desktop thread not listed');
+  const monitor = async () => (await buildMonitorState(ctx, 'phone', null, sessionId)).items[0];
+  assert.equal((await monitor()).running, true);
+  assert.equal(runtime.active.size, 0);
+  finish[0]('desktop answer');
+  const done = await until(async () => {
+    const item = await monitor();
+    return item.completed && item;
+  }, 'no background completion');
+  assert.equal(done.running, false);
+  assert.equal(done.lastTurn.status, 'completed');
+  const list = await buildSessionsResponse(ctx, 'phone');
+  assert.equal(list.body.items.find(row => row.sessionId === sessionId).completed, true);
+});
+
 test('Desktop first: a shared phone steers the live desktop turn and continues in that same thread', windows, async t => {
   const { open, cwd, runtime, requests, send, desktop, ctx } = await fixture(t);
   const pc = open(false);

@@ -16,6 +16,7 @@
  */
 
 const { Readable } = require('node:stream');
+const { EventEmitter } = require('node:events');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -51,7 +52,7 @@ function makeReq(url, deviceKey) {
 }
 
 function makeRes() {
-  const res = { status: null, body: null };
+  const res = Object.assign(new EventEmitter(), { status: null, body: null });
   res.writeHead = (status) => { res.status = status; };
   res.end = (payload) => { res.body = JSON.parse(payload); };
   return res;
@@ -402,7 +403,7 @@ test('宿主列表形状不对 → 5xx（别拿空清单清掉原生基线）', 
  * 不用等满；没有 rev 时一律立刻回（那是「给我完整状态」，不是「等变化」）。
  */
 
-test('带 wait 且状态位没变 → 挂到有变化才回，且立刻回', async () => {
+test('带 wait 且状态位没变 → 挂到有变化才回，且立刻回', { timeout: 6000 }, async () => {
   const ctx = makeCtx([session('s1')]);
   const first = await get(ctx, URL_);
   const url = `${URL_}?rev=${encodeURIComponent(first.revision)}&wait=10`;
@@ -419,7 +420,7 @@ test('带 wait 且状态位没变 → 挂到有变化才回，且立刻回', asy
   assert.equal(body.items[0].running, true);
 });
 
-test('会话水位涨了也能唤醒（正文变化不一定改清单）', async () => {
+test('会话水位涨了也能唤醒（正文变化不一定改清单）', { timeout: 6000 }, async () => {
   const ctx = makeCtx([session('s1')]);
   const first = await get(ctx, URL_);
   const url = `${URL_}?rev=${encodeURIComponent(first.revision)}&wait=10`;
@@ -433,6 +434,28 @@ test('会话水位涨了也能唤醒（正文变化不一定改清单）', async
   sessionSignal.bump('s1', 7);
   const body = await pending;
   assert.equal(body.unchanged, true, '醒来先如实回一次，手机自己再挂');
+});
+
+test('构建首份状态时完成的任务立即唤醒本次请求，提前返回也释放监听', { timeout: 3000 }, async () => {
+  const ctx = makeCtx([session('during-read', { running: true })]);
+  ctx.get = name => name === 'workspaceRegistry' ? { list: () => [] } : null;
+  const first = await get(ctx, URL_);
+  const read = ctx.apiProxy.workspace.list;
+  ctx.apiProxy.workspace.list = async () => {
+    ctx.apiProxy.workspace.list = read;
+    hostSessionsChanged(ctx, [session('during-read')]);
+    listSignal.bump('finished-during-workspace-read');
+    return read();
+  };
+  const req = makeReq(URL_ + '?rev=' + encodeURIComponent(first.revision) + '&wait=10');
+  const res = makeRes();
+  await handleMonitor(ctx, req, res);
+  assert.equal(res.body.items[0].running, false);
+  assert.equal(res.body.items[0].completed, true);
+  assert.equal(res.listenerCount('close'), 0);
+  const fast = makeRes();
+  await handleMonitor(ctx, req, fast);
+  assert.equal(fast.listenerCount('close'), 0);
 });
 
 test('挂满就回，不留一个转不停的请求', async () => {

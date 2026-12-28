@@ -38,16 +38,15 @@ function codeexControlRequest(url, request) {
     return Promise.reject(new Error('电脑尚未确认当前任务，请刷新后再停止。'));
   }
   if (!control || control.version !== 1) {
-    if (view && view[3] && body.mode === 'queue') {
-      return Promise.reject(new Error('电脑尚未确认排队功能，请检查 Pilot 电脑端版本。'));
-    }
+    if (view && view[3]) return Promise.reject(new Error('正在同步本轮任务，请稍后再试。'));
     return api.request(url, request);
   }
   body.control = 1;
   if (view[3] || stop) {
     if (!turnId) return Promise.reject(new Error('正在同步本轮任务，请稍后再试。'));
     Reflect.set(body, 'expectedTurnId', turnId);
-    if (!stop && !body.mode) body.mode = 'steer';
+    // The base composer's implicit mode can be queue even for direct sends.
+    if (!stop) body.mode = 'steer';
   } else body.mode = undefined;
   const options = Object.assign({}, request);
   options.body = JSON.stringify(body);
@@ -328,7 +327,7 @@ function codeexActivityScope(env, child) {
                 }
               }
               if (check && current && current[0] === api && current[1] === session) {
-                check(!body.pending && body.lastSeq === current[2] && !!body.running === !!current[3]);
+                check(!body.pending && body.lastSeq === current[2] && !!body.running === !!current[3], api, session);
               }
               const suggestion = !body.running && !running && body.composer;
               waiting = suggestion && suggestion.pending && checks < 14;
@@ -370,7 +369,7 @@ function codeexActivityScope(env, child) {
             }
           }).catch(function codeexActivityOffline() {
             if (signal.aborted) return;
-            if (check) check(false);
+            if (check) check(false, api, session);
             attempts += 1;
             if (running || attempts < 3) timer = setTimeout(codeexNextActivity, 3000);
           });
