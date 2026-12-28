@@ -420,7 +420,8 @@ L40:
   GetByIndex 8 17 28
   Call2 8 18 1 8
   GetById 8 8 100 49011 # "useSendGuard"
-  Call3 33 8 1 12 16
+  CreateClosure 33 14 @codeexUseSendGuard
+  Call4 33 33 1 8 12 16
   Mov 13 72
   JNotEqual :L41 13 4
   NewArray 13 0
@@ -706,7 +707,7 @@ L61:
   # Keep native long-text and IME handling. DraftInput's key callback also
   # forwards a soft keyboard Space if the change handler supports it.
   LoadFromEnvironment 94 11 2
-  NewArray 93 15
+  NewArray 93 16
   DefineOwnInDenseArray 93 29 0
   DefineOwnInDenseArray 93 32 1
   GetById 95 74 2 62429 # "onChangeInput"
@@ -726,10 +727,19 @@ L61:
   GetById 95 74 106 42556 # "longText"
   DefineOwnInDenseArray 93 95 13
   DefineOwnInDenseArray 93 73 14 # commandChip
+  DefineOwnInDenseArray 93 33 15 # guarded onSendNow
   CreateClosure 92 14 @codeexComposerPrediction
   Call4 93 92 1 94 10 93
   GetByIndex 79 93 1
   GetByIndex 66 93 2
+  # Only the visible send key can submit a preview. Keep Enter, the
+  # busy-send queue and the real draft unchanged until the user presses it.
+  GetByIndex 95 93 6
+  JmpFalse :ordinarySend 95
+  LoadConstTrue 36 # ComposerRow.hasDraft
+  LoadConstTrue 35 # ComposerRow.canSend
+  Mov 33 95 # ComposerRow.onSendNow
+ordinarySend:
   NewArray 9 8
   DefineOwnInDenseArray 9 13 0
   LoadConstNull 13

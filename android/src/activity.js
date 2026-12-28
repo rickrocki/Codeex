@@ -1,3 +1,60 @@
+// Rearrange only the list projection. The transcript, message IDs, cursors
+// and native process disclosure still refer to the original turn.
+function codeexCompletedRows(session, rows) {
+  if (!session || !session.startsWith('codex-')) return rows;
+  let result = null;
+  let start = -1;
+  let turn = null;
+  const additions = [];
+  rows.forEach(function codeexCollectRequests(row, index) {
+    if (row.kind === 'turn-process') {
+      start = !row.running && row.status === 'closed' && Number.isSafeInteger(row.turn) ? index : -1;
+      turn = row.turn;
+      additions.length = 0;
+      return;
+    }
+    if (start < 0 || row.kind !== 'message' || !row.item) return;
+    const item = row.item;
+    if (item.turn !== turn) {
+      start = -1;
+      return;
+    }
+    if (item.role === 'user' && !item.kind && !item.pending && !item.pendingState) {
+      additions.push(index);
+      return;
+    }
+    const end = item.turnLifecycle;
+    if (item.role !== 'assistant' || item.kind || !item.text || !Number.isSafeInteger(item.seq) ||
+        !end || end.state !== 'completed' || end.turn !== turn || end.seq !== item.seq + 1) return;
+    if (additions.length || row.conclusion === true) {
+      if (!result) result = rows.slice();
+      if (additions.length) {
+        let dest = start;
+        additions.forEach(function codeexPlaceRequest(at) {
+          result[dest] = rows[at];
+          dest += 1;
+        });
+        let next = 0;
+        for (let i = start; i < index; i += 1) {
+          if (i === additions[next]) next += 1;
+          else {
+            result[dest] = rows[i];
+            dest += 1;
+          }
+        }
+      }
+      // The process row already draws a rule below the elapsed time.
+      if (row.conclusion === true) {
+        const answer = Object.assign({}, row);
+        answer.conclusion = false;
+        result[index] = answer;
+      }
+    }
+    start = -1;
+  });
+  return result || rows;
+}
+
 // Attach operation lines to existing rows. They are never Markdown, assistant
 // messages, search matches, or part of a copied answer. One observer per
 // visible chat, independent of list virtualization and the message stream.

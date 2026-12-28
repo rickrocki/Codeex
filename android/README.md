@@ -14,12 +14,12 @@
 python -m pip install -r android/packaging/requirements.txt
 $base = Join-Path $env:LOCALAPPDATA 'Codeex\base\AI-HUB-0.5.183-603.apk'
 $out = Join-Path $HOME 'Documents\Codeex-Release'
-$next = 624
-$apk = Join-Path $out "Codeex-Pilot-v2.1.apk"
+$next = 625
+$apk = Join-Path $out "Codeex-Pilot-v2.2.apk"
 python -B android/build_codeex.py --base $base --build $next --output $apk --fetch-tools
 ```
 
-`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。构建号 622 对应 `v1.10`，623 对应 `v2.0`。624 对应 `v2.1`。复建本版时使用 624 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。构建号 622 对应 `v1.10`，623 对应 `v2.0`，624 对应 `v2.1`。复建 `v2.2` 时使用 625 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
 
 ## 连接多台 Codex 电脑
 
@@ -43,7 +43,9 @@ DeepSeek 保留原有的目录选择器。
 
 ## 使用输入预测和切回对话
 
-Codex 回复后，空输入框可以显示下一句建议。按一次空格或点 **点击或按空格填入** 放入草稿。键盘保持展开，可以接着编辑再发送。输入框已有文字时，空格正常输入。删空草稿后，同一条建议会重新出现，可以再次填入。
+Codex 回复后，空输入框出现灰色预测文字时，发送键会亮起。点发送键可直接发送整条预测。想先编辑就按一次空格，键盘保持展开。自己输入文字后只发送草稿，删空草稿后可以再次使用这条预测。普通输入提示不会点亮发送键。
+
+同一轮任务正常完成后，提问和追加要求会连续显示在「已完成」用时上方。用时和最终回复之间只保留一条分隔线。点用时可展开或收起过程。进行中、失败或中途停止的任务保留原顺序。
 
 手机优先显示 Codex 桌面端同一回合的预测。使用 Windows v2.3 时，手机或电脑发起的任务正常结束后，若桌面端没有建议，有输入权限的手机打开该对话可由电脑通过 `thread/sample` 补算一次。补算可能消耗模型额度，结果只在手机显示。只读设备不会触发补算。
 

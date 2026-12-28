@@ -19,6 +19,18 @@ function codeexPredictionScope(react, screen, child) {
   return react.createElement(globalThis[wrapper], props, child);
 }
 
+// The native send guard checks the IME asynchronously, then forwards its
+// argument to onSend. Only accept a prediction *after* that check succeeds.
+// Other delivery modes (including queued sends) pass through unchanged.
+function codeexUseSendGuard(useGuard, send, offline) {
+  return useGuard(function codeexDispatchSend(mode) {
+    if (Array.isArray(mode) && mode[0] === Symbol.for('app.codeex.sendPrediction')) {
+      return mode[1](send);
+    }
+    return send(mode);
+  }, offline);
+}
+
 function codeexComposerPrediction(react, ui, args) {
   const session = args[0];
   const input = args[1];
@@ -42,7 +54,9 @@ function codeexComposerPrediction(react, ui, args) {
   const codex = session && session.startsWith('codex-');
   const empty = codex && !input && !header && !args[6] && !args[7] && !args[8] &&
     !(args[9] && args[9].length) && !(args[10] && args[10].length) && !args[13] && !args[14];
-  const enabled = empty && entry && entry[0] === chat[0] && entry[1] === session && chat[1] === session;
+  const guardedSend = args[15];
+  const enabled = empty && entry && entry[0] === chat[0] && entry[1] === session && chat[1] === session &&
+    typeof entry[2] === 'string' && entry[2].trim().length > 0;
   const text = enabled ? entry[2] : empty && placeholder;
   // The ordinary hint may also wrap at larger font sizes. It can focus the
   // editor, but only the current prediction can replace the draft.
@@ -92,13 +106,13 @@ function codeexComposerPrediction(react, ui, args) {
       hint.numberOfLines = 3;
       hint.ellipsizeMode = 'tail';
       hint.pointerEvents = 'none';
-      hint.accessible = !enabled;
+      hint.accessible = true;
       preview = react.createElement(ui.Text, hint, text);
     }
     return react.createElement(ui.View, row, preview, react.createElement(ui.View, field, editor, extra));
   }
-  if (!enabled) return [change, header, text ? '' : placeholder, revision, focus, codeexDraftPreview];
-  function codeexFillPrediction(focusDraft) {
+  if (!enabled) return [change, header, text ? '' : placeholder, revision, focus, codeexDraftPreview, null];
+  function codeexFillPrediction() {
     const active = guard.current;
     if (!active || active.target !== entry || active.text) return;
     codeexCancelSpace(active);
@@ -106,9 +120,7 @@ function codeexComposerPrediction(react, ui, args) {
     // The suggestion belongs to the reply. The draft only controls its
     // visibility, so erasing an accepted suggestion can offer it again.
     change(text);
-    // Space comes from the focused editor. A tap can also start editing
-    // while the keyboard is closed, so focus that same editor in this render.
-    if (focusDraft) codeexRequestDraftFocus();
+    return true;
   }
   function codeexIsSpace(value) {
     return value === ' ' || value === '\u3000' || value === '\u00a0';
@@ -116,7 +128,7 @@ function codeexComposerPrediction(react, ui, args) {
   function codeexPredictionInput(next) {
     const active = guard.current;
     if (!active || active.target !== entry) return;
-    if (!active.text && codeexIsSpace(next)) return codeexFillPrediction(false);
+    if (!active.text && codeexIsSpace(next)) return codeexFillPrediction();
     // An empty IME echo on focus must not disarm the next press. Keep
     // ordinary text, including a space inside it, untouched.
     if (next) codeexCancelSpace(active);
@@ -130,17 +142,19 @@ function codeexComposerPrediction(react, ui, args) {
     if (!active || active.target !== entry || active.text || active.timer != null) return;
     if (!codeexIsSpace(key) && key !== 'Space' && key !== 'Spacebar') return;
     active.timer = setTimeout(function codeexPendingSpace() {
-      if (guard.current === active) codeexFillPrediction(false);
+      if (guard.current === active) codeexFillPrediction();
     }, 120);
   };
-  const tap = {};
-  tap.onPress = function codeexTapPrediction() { codeexFillPrediction(true); };
-  tap.accessibilityRole = 'button';
-  tap.accessibilityLabel = '填入预测 · ' + text;
-  tap.style = JSON.parse('{"minHeight":32,"paddingHorizontal":12,"alignSelf":"flex-end","justifyContent":"center"}');
-  const label = {};
-  label.style = JSON.parse('{"fontSize":12,"fontWeight":"500"}');
-  label.style.color = colors.accent;
-  const action = react.createElement(ui.Pressable, tap, react.createElement(ui.Text, label, '点击或按空格填入'));
-  return [codeexPredictionInput, action, '', revision, focus, codeexDraftPreview];
+  function codeexSendPrediction() {
+    const active = guard.current;
+    if (!active || active.target !== entry || active.text) return;
+    guardedSend([Symbol.for('app.codeex.sendPrediction'), function codeexCommitPrediction(send) {
+      // Focus, device, turn or draft may have changed during the IME check.
+      // The composer writes to the same synchronous draft store read by send.
+      if (guard.current !== active || !codeexFillPrediction()) return;
+      chat[3](null);
+      send();
+    }]);
+  }
+  return [codeexPredictionInput, header, '', revision, focus, codeexDraftPreview, codeexSendPrediction];
 }

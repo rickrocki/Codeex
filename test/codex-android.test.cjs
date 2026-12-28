@@ -19,7 +19,7 @@ test('prediction acceptance keeps the native editor mounted and Space keeps its 
   const mod = { setTimeout: fn => fn(), clearTimeout() {} };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/predictions.js'), 'utf8'), mod);
   const api = {}, id = 'codex-one', guard = { current: null };
-  const changes = [];
+  const changes = [], sent = [];
   const chat = [api, id, null, value => { chat[2] = value; }];
   let focusRequests = 0;
   const react = {
@@ -30,13 +30,15 @@ test('prediction acceptance keeps the native editor mounted and Space keeps its 
   };
   const native = { View: 'view', Text: 'text', Pressable: 'pressable' };
   const change = text => changes.push(text);
+  const send = mod.codeexUseSendGuard(fn => fn, () => sent.push(changes.at(-1)), false);
   function render(input = '', active = id, running = false, longText = null, commandChip = null) {
     return mod.codeexComposerPrediction(react, native, [active, input, change, null, '输入消息', { placeholder: '#888' },
-      false, running, false, [], [], 7, 2, longText, commandChip]);
+      false, running, false, [], [], 7, 2, longText, commandChip, send]);
   }
   const idle = render();
   assert.equal(idle[0], change);
   assert.equal(idle[1], null);
+  assert.equal(idle[6], null, 'placeholder cannot be sent');
   assert.equal(idle[5]('editor').child.child, '输入消息');
   assert.equal(idle[5]('editor').child.props.accessible, true);
   chat[2] = [api, id, '继续检查'];
@@ -44,6 +46,7 @@ test('prediction acceptance keeps the native editor mounted and Space keeps its 
   assert.equal(render('', id, true)[0], change);
   for (const protectedDraft of [render('', id, false, {}), render('', id, false, null, {})]) {
     assert.equal(protectedDraft[0], change);
+    assert.equal(protectedDraft[6], null);
     assert.equal(protectedDraft[2], '输入消息');
     assert.equal(protectedDraft[5]('editor').child, null);
   }
@@ -52,16 +55,18 @@ test('prediction acceptance keeps the native editor mounted and Space keeps its 
   const old = render();
   chat[2] = [{}, id, '另一个设备'];
   assert.equal(render()[0], change);
-  old[1].props.onPress();
+  old[6]();
   assert.deepEqual(changes, []);
   chat[2] = [api, id, '继续检查'];
   const ready = render();
+  assert.equal(ready[1], null, 'no extra prediction button above the composer');
   assert.equal(ready[2], '');
   assert.equal(ready[5]('editor').child.child, '继续检查');
   idle[5]('editor').sibling.sibling.props.onPress();
   assert.equal(render()[4], ready[4]);
   ready[0](' ');
-  ready[1].props.onPress();
+  ready[6]();
+  assert.deepEqual(sent, [], 'space only fills the editor');
   const filled = render('继续检查');
   assert.equal(filled[3], 7, 'Space must keep the TextInput key');
   assert.equal(filled[4], 2, 'Space must not schedule another focus');
@@ -87,11 +92,13 @@ test('prediction acceptance keeps the native editor mounted and Space keeps its 
   layout.sibling.sibling.props.onPress();
   assert.equal(changes.length, previousCount);
   assert.ok(render()[4] > long[4]);
-  long[1].props.onPress();
+  render()[6]();
   assert.equal(changes.at(-1), full);
+  assert.deepEqual(sent, [full], 'send the entire prediction even when the preview wraps');
+  assert.equal(chat[2], null);
   const editing = render(full);
-  assert.equal(editing[3], 7, 'the button must keep the same TextInput key');
-  assert.equal(editing[4], long[4] + 2, 'one focus for preview and one for the button');
+  assert.equal(editing[3], 7);
+  assert.equal(editing[4], long[4] + 1, 'only the preview requested focus');
   assert.equal(editing[2], '输入消息');
   assert.equal(editing[5](editor).sibling.child, editor);
   assert.equal(editing[5](editor).child, null);
@@ -101,7 +108,7 @@ test('prediction acceptance keeps the native editor mounted and Space keeps its 
   assert.equal(render('', 'dsh')[5](editor), editor);
 });
 
-test('clearing a typed or accepted draft restores the same prediction for tap, IME space and key-only space', () => {
+test('clearing a typed or accepted draft restores the same prediction for IME space and key-only space', () => {
   const timers = new Map();
   const mod = { setTimeout(fn, ms) { timers.set(fn, ms); return fn; }, clearTimeout(fn) { timers.delete(fn); } };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/predictions.js'), 'utf8'), mod);
@@ -156,19 +163,12 @@ test('clearing a typed or accepted draft restores the same prediction for tap, I
     render()[0]('');
   }
   assert.equal(edits.filter(edit => edit === text).length, 3);
-  render()[1].props.onPress();
-  assert.equal(draft, text);
-  const tapped = render();
-  assert.equal(tapped[3], 5);
-  assert.equal(tapped[4], 1, 'a tap can open a closed keyboard immediately');
-  assert.equal(timers.size, 0);
-  render()[0]('');
   render()[0].onKeyPress('Space');
   flush();
   assert.equal(draft, text);
   const keyOnly = render();
-  assert.equal(keyOnly[3], tapped[3]);
-  assert.equal(keyOnly[4], tapped[4]);
+  assert.equal(keyOnly[3], 5);
+  assert.equal(keyOnly[4], 0);
   assert.equal(timers.size, 0);
   render()[0]('');
   const composing = render()[0];
@@ -184,8 +184,52 @@ test('clearing a typed or accepted draft restores the same prediction for tap, I
   chat[2] = null;
   assert.equal(render()[1], null);
   flush();
-  previous[1].props.onPress();
+  previous[6]();
   assert.equal(draft, '');
+});
+
+test('prediction send waits for composition checks, rejects stale presses and submits only once', () => {
+  const mod = { setTimeout, clearTimeout };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/predictions.js'), 'utf8'), mod);
+  const api = {}, id = 'codex-direct', entry = [api, id, '请继续检查'];
+  const chat = [api, id, entry, value => { chat[2] = value; }];
+  const ref = { current: null }, queue = [], sent = [];
+  let draft = '';
+  const react = { createContext: () => ({}), useContext: () => chat, useRef: () => ref,
+    useState: () => [0], useLayoutEffect: fn => fn() };
+  const send = mod.codeexUseSendGuard((fn, offline) => {
+    assert.equal(offline, false);
+    return value => queue.push(() => fn(value));
+  }, mode => sent.push([draft, mode]), false);
+  const render = (overrides = {}) => mod.codeexComposerPrediction(react, {}, Object.assign(
+    [id, draft, next => { draft = next; }, null, '普通提示', {}, false, false, false, [], [], 1, 1, null, null, send], overrides));
+  for (const state of [{ 1: '自己的文字' }, { 3: {} }, { 6: true }, { 7: true }, { 8: true }, { 9: [{}] },
+    { 10: [{}] }, { 0: 'codex-other' }, { 0: 'dsh' }]) assert.equal(render(state)[6], null);
+  chat[2] = [api, id, '  '];
+  assert.equal(render()[6], null);
+  chat[2] = entry;
+  const changed = render();
+  changed[6]();
+  changed[0]('自己的草稿');
+  queue.shift()();
+  assert.equal(draft, '自己的草稿');
+  assert.deepEqual(sent, []);
+  send('steer');
+  queue.shift()();
+  assert.deepEqual(sent, [['自己的草稿', 'steer']]);
+  draft = '';
+  render()[6]();
+  chat[2] = [api, id, '下一轮'];
+  const current = render();
+  queue.shift()();
+  assert.equal(draft, '');
+  current[6]();
+  current[6]();
+  assert.equal(draft, '', 'the IME guard has not yet allowed the send');
+  queue.shift()();
+  queue.shift()();
+  assert.deepEqual(sent, [['自己的草稿', 'steer'], ['下一轮', undefined]]);
+  assert.equal(chat[2], null);
 });
 
 test('a healthy Codex chat survives any background duration, and stale or failed checks recover once', () => {
@@ -495,6 +539,49 @@ test('progress retries silently and keeps heartbeats on the same device and conv
   assert.equal(line('codex-turn-7', 'codex-two'), null);
   assert.match(line('codex-turn-7', sessionId).children[0], /运行了命令\n.*正在思考/);
   assert.equal(after(bubble, { seq: 7 }, { sessionId: 'dsh' }), bubble);
+});
+
+test('completed Codex turns group requests above elapsed time with one divider and leave source rows intact', () => {
+  const mod = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/activity.js'), 'utf8'), mod);
+  const layout = rows => mod.codeexCompletedRows('codex-demo', rows);
+  function message(turn, role, seq, extra) {
+    const id = 'codex-' + turn + '-' + seq;
+    return Object.freeze({ kind: 'message', id, item: Object.freeze({ turn, role, seq, id, text: id, ...extra }) });
+  }
+  const user = message(1, 'user', 2);
+  const header = Object.freeze({ kind: 'turn-process', turn: 1, status: 'closed', id: 'process-1' });
+  const progress = message(1, 'assistant', 3);
+  const follow1 = message(1, 'user', 4);
+  const image = message(1, 'assistant', 5, { images: [{}] });
+  const follow2 = message(1, 'user', 6);
+  const answer = Object.freeze({ ...message(1, 'assistant', 7, {
+    turnLifecycle: { state: 'completed', turn: 1, seq: 8 },
+  }), conclusion: true });
+  const tail = { kind: 'turn-tail', turn: 1, cards: [{}] };
+  const second = [message(2, 'user', 10), { ...header, turn: 2, id: 'process-2' },
+    { ...message(2, 'assistant', 11, { turnLifecycle: { state: 'completed', turn: 2, seq: 12 } }), conclusion: true }];
+  const rows = Object.freeze([user, header, progress, follow1, image, follow2, answer, tail, ...second]);
+  const shown = layout(rows);
+  assert.deepEqual(shown.slice(0, 6), [user, follow1, follow2, header, progress, image]);
+  assert.equal(shown[6].item, answer.item);
+  assert.equal(shown[6].conclusion, false, 'only the process rule remains');
+  assert.equal(shown[7], tail);
+  assert.equal(shown[8], second[0]);
+  assert.equal(shown[9], second[1]);
+  assert.equal(shown[10].conclusion, false);
+  assert.equal(rows[1], header);
+  assert.equal(answer.conclusion, true);
+  assert.equal(mod.codeexCompletedRows('dsh-other', rows), rows);
+  assert.equal(layout(shown), shown);
+  for (const untouched of [
+    [user, header, progress, follow1],
+    [user, { ...header, running: true }, follow1, answer],
+    [user, { ...header, status: 'aborted' }, follow1, answer],
+    [user, header, message(2, 'user', 5), answer],
+    [user, header, follow1, message(1, 'assistant', 7, { turnLifecycle: { state: 'error', turn: 1, seq: 8 } })],
+    [user, header, follow1, message(1, 'assistant', 7, { turnLifecycle: { state: 'completed', turn: 1, seq: 9 } })],
+  ]) assert.equal(layout(untouched), untouched);
 });
 
 test('native completed disclosure folds only progress, including activity attached to user rows', () => {
