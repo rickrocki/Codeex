@@ -1,0 +1,78 @@
+.class public final Lht3;
+.super Ljava/lang/Object;
+.source "r8-map-id-fecb147d1b6002c0a6bf48b1ddb6faebb45d957cf8c7296274b6646e1b22d017"
+
+# interfaces
+.implements Ldx1;
+
+
+# static fields
+.field public static final a:Lht3;
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .locals 2
+
+    .line 1
+    new-instance v0, Lht3;
+
+    .line 2
+    .line 3
+    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+
+    .line 4
+    .line 5
+    .line 6
+    sput-object v0, Lht3;->a:Lht3;
+
+    .line 7
+    .line 8
+    new-instance v0, Lgh3;
+
+    .line 9
+    .line 10
+    const/4 v1, 0x1
+
+    .line 11
+    invoke-direct {v0, v1}, Lgh3;-><init>(I)V
+
+    .line 12
+    .line 13
+    .line 14
+    const-class v1, Lrh3;
+
+    .line 15
+    .line 16
+    invoke-static {v1, v0}, Les2;->o(Ljava/lang/Class;Lgh3;)Ljava/util/HashMap;
+
+    .line 17
+    .line 18
+    .line 19
+    move-result-object v0
+
+    .line 20
+    invoke-static {v0}, Les2;->v(Ljava/util/HashMap;)V
+
+    .line 21
+    .line 22
+    .line 23
+    return-void
+.end method
+
+
+# virtual methods
+.method public final synthetic encode(Ljava/lang/Object;Ljava/lang/Object;)V
+    .locals 0
+
+    .line 1
+    invoke-static {p1}, Lc70;->e(Ljava/lang/Object;)Ljava/lang/ClassCastException;
+
+    .line 2
+    .line 3
+    .line 4
+    move-result-object p0
+
+    .line 5
+    throw p0
+.end method

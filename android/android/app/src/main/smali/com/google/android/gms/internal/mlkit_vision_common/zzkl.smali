@@ -1,0 +1,25 @@
+.class public final Lcom/google/android/gms/internal/mlkit_vision_common/zzkl;
+.super Ljava/lang/Object;
+.source "r8-map-id-fecb147d1b6002c0a6bf48b1ddb6faebb45d957cf8c7296274b6646e1b22d017"
+
+
+# virtual methods
+.method public final equals(Ljava/lang/Object;)Z
+    .locals 0
+
+    .line 1
+    const/4 p0, 0x0
+
+    .line 2
+    throw p0
+.end method
+
+.method public final hashCode()I
+    .locals 0
+
+    .line 1
+    const/4 p0, 0x0
+
+    .line 2
+    throw p0
+.end method

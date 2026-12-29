@@ -1,0 +1,209 @@
+.class final Lcom/google/android/gms/internal/mlkit_vision_barcode/zzkm;
+.super Ljava/lang/Object;
+.source "r8-map-id-fecb147d1b6002c0a6bf48b1ddb6faebb45d957cf8c7296274b6646e1b22d017"
+
+# interfaces
+.implements Ldx1;
+
+
+# static fields
+.field static final zza:Lcom/google/android/gms/internal/mlkit_vision_barcode/zzkm;
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .locals 3
+
+    .line 1
+    new-instance v0, Lcom/google/android/gms/internal/mlkit_vision_barcode/zzkm;
+
+    .line 2
+    .line 3
+    invoke-direct {v0}, Lcom/google/android/gms/internal/mlkit_vision_barcode/zzkm;-><init>()V
+
+    .line 4
+    .line 5
+    .line 6
+    sput-object v0, Lcom/google/android/gms/internal/mlkit_vision_barcode/zzkm;->zza:Lcom/google/android/gms/internal/mlkit_vision_barcode/zzkm;
+
+    .line 7
+    .line 8
+    const/4 v0, 0x1
+
+    .line 9
+    invoke-static {v0}, Les2;->g(I)Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;
+
+    .line 10
+    .line 11
+    .line 12
+    move-result-object v0
+
+    .line 13
+    new-instance v1, Ljava/util/HashMap;
+
+    .line 14
+    .line 15
+    invoke-direct {v1}, Ljava/util/HashMap;-><init>()V
+
+    .line 16
+    .line 17
+    .line 18
+    const/4 v2, 0x2
+
+    .line 19
+    invoke-static {v0, v1, v0, v1, v2}, Les2;->h(Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;I)Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;
+
+    .line 20
+    .line 21
+    .line 22
+    move-result-object v0
+
+    .line 23
+    new-instance v1, Ljava/util/HashMap;
+
+    .line 24
+    .line 25
+    invoke-direct {v1}, Ljava/util/HashMap;-><init>()V
+
+    .line 26
+    .line 27
+    .line 28
+    const/4 v2, 0x3
+
+    .line 29
+    invoke-static {v0, v1, v0, v1, v2}, Les2;->h(Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;I)Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;
+
+    .line 30
+    .line 31
+    .line 32
+    move-result-object v0
+
+    .line 33
+    new-instance v1, Ljava/util/HashMap;
+
+    .line 34
+    .line 35
+    invoke-direct {v1}, Ljava/util/HashMap;-><init>()V
+
+    .line 36
+    .line 37
+    .line 38
+    const/4 v2, 0x4
+
+    .line 39
+    invoke-static {v0, v1, v0, v1, v2}, Les2;->h(Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;I)Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;
+
+    .line 40
+    .line 41
+    .line 42
+    move-result-object v0
+
+    .line 43
+    new-instance v1, Ljava/util/HashMap;
+
+    .line 44
+    .line 45
+    invoke-direct {v1}, Ljava/util/HashMap;-><init>()V
+
+    .line 46
+    .line 47
+    .line 48
+    const/4 v2, 0x5
+
+    .line 49
+    invoke-static {v0, v1, v0, v1, v2}, Les2;->h(Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;I)Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;
+
+    .line 50
+    .line 51
+    .line 52
+    move-result-object v0
+
+    .line 53
+    new-instance v1, Ljava/util/HashMap;
+
+    .line 54
+    .line 55
+    invoke-direct {v1}, Ljava/util/HashMap;-><init>()V
+
+    .line 56
+    .line 57
+    .line 58
+    const/4 v2, 0x6
+
+    .line 59
+    invoke-static {v0, v1, v0, v1, v2}, Les2;->h(Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;I)Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;
+
+    .line 60
+    .line 61
+    .line 62
+    move-result-object v0
+
+    .line 63
+    new-instance v1, Ljava/util/HashMap;
+
+    .line 64
+    .line 65
+    invoke-direct {v1}, Ljava/util/HashMap;-><init>()V
+
+    .line 66
+    .line 67
+    .line 68
+    const/4 v2, 0x7
+
+    .line 69
+    invoke-static {v0, v1, v0, v1, v2}, Les2;->h(Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;I)Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;
+
+    .line 70
+    .line 71
+    .line 72
+    move-result-object v0
+
+    .line 73
+    new-instance v1, Ljava/util/HashMap;
+
+    .line 74
+    .line 75
+    invoke-direct {v1}, Ljava/util/HashMap;-><init>()V
+
+    .line 76
+    .line 77
+    .line 78
+    invoke-static {v0, v1, v0, v1}, Les2;->s(Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;Lcom/google/android/gms/internal/mlkit_vision_barcode/zzfe;Ljava/util/HashMap;)V
+
+    .line 79
+    .line 80
+    .line 81
+    return-void
+.end method
+
+.method private constructor <init>()V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 2
+    .line 3
+    .line 4
+    return-void
+.end method
+
+
+# virtual methods
+.method public final bridge synthetic encode(Ljava/lang/Object;Ljava/lang/Object;)V
+    .locals 0
+
+    .line 1
+    check-cast p1, Lcom/google/android/gms/internal/mlkit_vision_barcode/zzqr;
+
+    .line 2
+    .line 3
+    check-cast p2, Lex1;
+
+    .line 4
+    .line 5
+    const/4 p0, 0x0
+
+    .line 6
+    throw p0
+.end method

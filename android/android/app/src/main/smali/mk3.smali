@@ -1,0 +1,192 @@
+.class public final Lmk3;
+.super Ljava/lang/Object;
+.source "r8-map-id-fecb147d1b6002c0a6bf48b1ddb6faebb45d957cf8c7296274b6646e1b22d017"
+
+# interfaces
+.implements Ldx1;
+
+
+# static fields
+.field public static final a:Lmk3;
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .locals 3
+
+    .line 1
+    new-instance v0, Lmk3;
+
+    .line 2
+    .line 3
+    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+
+    .line 4
+    .line 5
+    .line 6
+    sput-object v0, Lmk3;->a:Lmk3;
+
+    .line 7
+    .line 8
+    new-instance v0, Lgh3;
+
+    .line 9
+    .line 10
+    const/4 v1, 0x1
+
+    .line 11
+    invoke-direct {v0, v1}, Lgh3;-><init>(I)V
+
+    .line 12
+    .line 13
+    .line 14
+    const-class v1, Lrh3;
+
+    .line 15
+    .line 16
+    invoke-static {v1, v0}, Les2;->o(Ljava/lang/Class;Lgh3;)Ljava/util/HashMap;
+
+    .line 17
+    .line 18
+    .line 19
+    move-result-object v0
+
+    .line 20
+    const/4 v2, 0x2
+
+    .line 21
+    invoke-static {v0, v2}, Les2;->q(Ljava/util/HashMap;I)Lgh3;
+
+    .line 22
+    .line 23
+    .line 24
+    move-result-object v0
+
+    .line 25
+    invoke-static {v1, v0}, Les2;->o(Ljava/lang/Class;Lgh3;)Ljava/util/HashMap;
+
+    .line 26
+    .line 27
+    .line 28
+    move-result-object v0
+
+    .line 29
+    const/4 v2, 0x3
+
+    .line 30
+    invoke-static {v0, v2}, Les2;->q(Ljava/util/HashMap;I)Lgh3;
+
+    .line 31
+    .line 32
+    .line 33
+    move-result-object v0
+
+    .line 34
+    invoke-static {v1, v0}, Les2;->o(Ljava/lang/Class;Lgh3;)Ljava/util/HashMap;
+
+    .line 35
+    .line 36
+    .line 37
+    move-result-object v0
+
+    .line 38
+    const/4 v2, 0x4
+
+    .line 39
+    invoke-static {v0, v2}, Les2;->q(Ljava/util/HashMap;I)Lgh3;
+
+    .line 40
+    .line 41
+    .line 42
+    move-result-object v0
+
+    .line 43
+    invoke-static {v1, v0}, Les2;->o(Ljava/lang/Class;Lgh3;)Ljava/util/HashMap;
+
+    .line 44
+    .line 45
+    .line 46
+    move-result-object v0
+
+    .line 47
+    const/4 v2, 0x5
+
+    .line 48
+    invoke-static {v0, v2}, Les2;->q(Ljava/util/HashMap;I)Lgh3;
+
+    .line 49
+    .line 50
+    .line 51
+    move-result-object v0
+
+    .line 52
+    invoke-static {v1, v0}, Les2;->o(Ljava/lang/Class;Lgh3;)Ljava/util/HashMap;
+
+    .line 53
+    .line 54
+    .line 55
+    move-result-object v0
+
+    .line 56
+    const/4 v2, 0x6
+
+    .line 57
+    invoke-static {v0, v2}, Les2;->q(Ljava/util/HashMap;I)Lgh3;
+
+    .line 58
+    .line 59
+    .line 60
+    move-result-object v0
+
+    .line 61
+    invoke-static {v1, v0}, Les2;->o(Ljava/lang/Class;Lgh3;)Ljava/util/HashMap;
+
+    .line 62
+    .line 63
+    .line 64
+    move-result-object v0
+
+    .line 65
+    const/4 v2, 0x7
+
+    .line 66
+    invoke-static {v0, v2}, Les2;->q(Ljava/util/HashMap;I)Lgh3;
+
+    .line 67
+    .line 68
+    .line 69
+    move-result-object v0
+
+    .line 70
+    invoke-static {v1, v0}, Les2;->o(Ljava/lang/Class;Lgh3;)Ljava/util/HashMap;
+
+    .line 71
+    .line 72
+    .line 73
+    move-result-object v0
+
+    .line 74
+    invoke-static {v0}, Les2;->v(Ljava/util/HashMap;)V
+
+    .line 75
+    .line 76
+    .line 77
+    return-void
+.end method
+
+
+# virtual methods
+.method public final synthetic encode(Ljava/lang/Object;Ljava/lang/Object;)V
+    .locals 0
+
+    .line 1
+    invoke-static {p1}, Lc70;->e(Ljava/lang/Object;)Ljava/lang/ClassCastException;
+
+    .line 2
+    .line 3
+    .line 4
+    move-result-object p0
+
+    .line 5
+    throw p0
+.end method
