@@ -207,3 +207,8 @@ function codeexTransferTask(api, files, action, notify) {
   });
   return task;
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexTransferTask
+};

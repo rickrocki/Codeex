@@ -21,4 +21,4 @@ jobs:
       - name: Install locked dependencies
         run: npm exec --yes --package=pnpm@11.0.0 -- pnpm install --frozen-lockfile --ignore-scripts
       - name: Test desktop sync, Android transfers and relay heartbeats
-        run: node --test --test-concurrency=2 test/codex-*.test.cjs test/transfer*.test.cjs test/relay-tunnel-heartbeat.test.cjs test/send-*.test.cjs
+        run: node --test --test-concurrency=2 android/tests/*.test.cjs test/codex-*.test.cjs test/transfer*.test.cjs test/relay-tunnel-heartbeat.test.cjs test/send-*.test.cjs

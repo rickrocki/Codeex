@@ -1,0 +1,30 @@
+plugins {
+    id "base"
+}
+
+// The resource IDs and R8 names in JNI, DEX and XML must agree. The local builder
+// assembles smali and uses D8 for the Java entry points without another R8 pass.
+def windows = System.getProperty("os.name").startsWith("Windows")
+def python = providers.gradleProperty("python").getOrElse(windows ? "python" : "python3")
+def code = providers.gradleProperty("pilotBuild").getOrElse("631")
+def js = file("src/main/assets/index.android.bundle")
+
+tasks.register("assembleDebug", Exec) {
+    group = "build"
+    description = "Assemble and verify a locally signed Pilot APK"
+    workingDir rootDir
+    commandLine python, "-B", "build.py", "--build", code
+    outputs.file(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
+    outputs.file(js)
+    outputs.upToDateWhen { false }
+}
+
+tasks.register("checkNative", Exec) {
+    group = "verification"
+    description = "Check native module registrations, DEX annotations and the embedded bundle"
+    workingDir rootDir
+    dependsOn "assembleDebug"
+    commandLine python, "-B", "check.py", "--bundle", js
+}
+tasks.named("check") { dependsOn "checkNative" }
+tasks.named("assemble") { dependsOn "assembleDebug" }

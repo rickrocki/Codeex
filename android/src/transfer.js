@@ -374,3 +374,9 @@ function codeexTransferHost(react, ui, context) {
   }
   return react.createElement(globalThis[slot], props);
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexTransferMenuAction,
+  codeexTransferHost
+};

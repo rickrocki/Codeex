@@ -508,3 +508,15 @@ function codeexRunningSwitch(api, session, label) {
   const age = Date.now() - seen[1];
   return age >= 0 && age < 6000 ? null : label;
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexPinStop,
+  codeexControlRequest,
+  codeexAnswerFrame,
+  codeexCompletedRows,
+  codeexActivityScope,
+  codeexAfterMessage,
+  codeexProgressTime,
+  codeexRunningSwitch
+};

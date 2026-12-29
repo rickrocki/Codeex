@@ -74,3 +74,8 @@ function codeexChatLifecycle(app, props, callbacks) {
     offLeave();
   }, offResume];
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexChatLifecycle
+};

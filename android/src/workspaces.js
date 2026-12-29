@@ -174,3 +174,9 @@ function codeexWorkspaceDialog(react, ui, args) {
   props.key = id;
   return react.createElement(globalThis[slot], props);
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexWorkspaceAction,
+  codeexWorkspaceDialog
+};

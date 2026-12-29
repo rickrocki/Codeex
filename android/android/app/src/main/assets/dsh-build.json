@@ -1,0 +1,9 @@
+{
+  "packageId": "app.codeex.mobile",
+  "versionName": "v2.8",
+  "nativeBuild": 631,
+  "runtimeVersion": "215",
+  "embeddedOtaId": 421,
+  "embeddedJsBuild": 631,
+  "embeddedJsSha256": ""
+}

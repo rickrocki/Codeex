@@ -1,0 +1,46 @@
+.class public final synthetic Li22;
+.super Ljava/lang/Object;
+.source "r8-map-id-fecb147d1b6002c0a6bf48b1ddb6faebb45d957cf8c7296274b6646e1b22d017"
+
+# interfaces
+.implements Landroid/graphics/ImageDecoder$OnHeaderDecodedListener;
+
+
+# instance fields
+.field public final synthetic a:I
+
+
+# direct methods
+.method public synthetic constructor <init>(I)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 2
+    .line 3
+    .line 4
+    iput p1, p0, Li22;->a:I
+
+    .line 5
+    .line 6
+    return-void
+.end method
+
+
+# virtual methods
+.method public final onHeaderDecoded(Landroid/graphics/ImageDecoder;Landroid/graphics/ImageDecoder$ImageInfo;Landroid/graphics/ImageDecoder$Source;)V
+    .locals 0
+
+    .line 1
+    iget p0, p0, Li22;->a:I
+
+    .line 2
+    .line 3
+    invoke-static {p0, p1, p2, p3}, Lcom/dsh/mobile/PhotoPrepModule;->d(ILandroid/graphics/ImageDecoder;Landroid/graphics/ImageDecoder$ImageInfo;Landroid/graphics/ImageDecoder$Source;)V
+
+    .line 4
+    .line 5
+    .line 6
+    return-void
+.end method

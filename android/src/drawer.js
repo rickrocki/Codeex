@@ -421,3 +421,22 @@ function codeexDeviceStyle(note) {
   }
   return style;
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexSettingsTarget,
+  codeexOpenUpdates,
+  codeexFooter,
+  codeexTunnel,
+  codeexGroupKey,
+  codeexImmediate,
+  codeexSelected,
+  codeexDrawer,
+  codeexFlat,
+  codeexRecentSection,
+  codeexGroupDisclosure,
+  codeexDigestRows,
+  codeexRelayNote,
+  codeexHeader,
+  codeexDeviceStyle
+};

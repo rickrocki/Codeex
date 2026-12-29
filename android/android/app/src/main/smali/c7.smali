@@ -1,0 +1,78 @@
+.class public Lc7;
+.super Ljava/lang/Exception;
+.source "r8-map-id-fecb147d1b6002c0a6bf48b1ddb6faebb45d957cf8c7296274b6646e1b22d017"
+
+
+# instance fields
+.field public final W:Lcom/google/android/gms/common/api/Status;
+
+
+# direct methods
+.method public constructor <init>(Lcom/google/android/gms/common/api/Status;)V
+    .locals 3
+
+    .line 1
+    iget v0, p1, Lcom/google/android/gms/common/api/Status;->W:I
+
+    .line 2
+    .line 3
+    iget-object v1, p1, Lcom/google/android/gms/common/api/Status;->X:Ljava/lang/String;
+
+    .line 4
+    .line 5
+    if-nez v1, :cond_0
+
+    .line 6
+    .line 7
+    const-string v1, ""
+
+    .line 8
+    .line 9
+    :cond_0
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    .line 10
+    .line 11
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    .line 12
+    .line 13
+    .line 14
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    .line 15
+    .line 16
+    .line 17
+    const-string v0, ": "
+
+    .line 18
+    .line 19
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 20
+    .line 21
+    .line 22
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 23
+    .line 24
+    .line 25
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    .line 26
+    .line 27
+    .line 28
+    move-result-object v0
+
+    .line 29
+    invoke-direct {p0, v0}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
+
+    .line 30
+    .line 31
+    .line 32
+    iput-object p1, p0, Lc7;->W:Lcom/google/android/gms/common/api/Status;
+
+    .line 33
+    .line 34
+    return-void
+.end method

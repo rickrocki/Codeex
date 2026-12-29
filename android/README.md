@@ -1,25 +1,41 @@
-# 维护 Codeex 安卓版
+# Pilot 安卓版
 
-本目录维护 Codeex 的 React Native 界面和安卓打包工具。业务逻辑写在 `src/*.js`，受维护的界面函数以完整的 Hermes v99 指令源码保存在 `src/components/`。构建时统一编译并链接这些组件。固定版本的依赖、资源和原生库仍从基线 APK 读取。
+在这里维护 Pilot 手机端。聊天、侧栏、设备连接和文件互传在同一套 React Native 工程中。仓库提供 JS、JSX、Java、smali、资源和 ARM64 原生库，可以直接生成 APK。
 
-## 构建
+## 在 Windows 构建
 
-维护者请先阅读[受保护的发布流程](../docs/releases.md)。GitHub 在独立的构建任务中传入 `--build` 与 `--unsigned`。本地只需检查编译时也可使用 `--unsigned`，它与所有签名选项互斥，未签名产物不能用于手机更新。
-
-1. 安装 Node.js、Python 3.11 以上版本、JDK 17、Android SDK Platform 33 至 37 之一、Build Tools 37.0.0 和 Android SDK Command-line Tools（latest）。依赖与签名细节见 [打包手册](packaging/README.md)。
-2. 将自己持有的 AI-HUB 0.5.183（603）原包留在仓库外。默认维护示例使用 Windows 当前用户的本地应用数据目录。输入文件的 SHA-256 应为 `cf8d4ee06335ea65262e3f28d79d339c4b4a9c5ce4bed6d4c4bab13700a0e1d1`。
-3. 在仓库根目录执行以下命令。输出路径不得与已有文件重名。首次在全新环境创建独立签名时才为正式构建增加 `--init-key`。已有用户必须使用同一签名才能覆盖更新。
+1. 安装 [Node.js 22.14 或以上](https://nodejs.org/)、[Python 3.11 或以上](https://www.python.org/downloads/windows/) 和 [JDK 17 或 21](https://adoptium.net/temurin/releases/)。
+2. 在 [Android Studio](https://developer.android.com/studio) 的 SDK Manager 安装 Android SDK Build Tools 37.0.0 和 Android 33 至 37 之间的一个 SDK Platform。将 `JAVA_HOME` 和 `ANDROID_HOME` 指向安装目录。
+3. 在源码仓库的 `android` 目录打开 PowerShell，执行以下命令。
 
 ```powershell
-python -m pip install -r android/packaging/requirements.txt
-$base = Join-Path $env:LOCALAPPDATA 'Codeex\base\AI-HUB-0.5.183-603.apk'
-$out = Join-Path $HOME 'Documents\Codeex-Release'
-$next = 631
-$apk = Join-Path $out "Codeex-Pilot-v2.8.apk"
-python -B android/build_codeex.py --base $base --build $next --output $apk --fetch-tools
+npm ci --ignore-scripts
+npm test
+npm run android
 ```
 
-`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。构建号 622 对应 `v1.10`，623 对应 `v2.0`，624 对应 `v2.1`。复建 `v2.8` 时使用 631 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+成功后会看到原生库和桥接方法的检查结果。测试包在 `android/app/build/outputs/apk/debug/app-debug.apk`，使用独立调试证书。正式发布见[发布手册](../docs/releases.md)。
+
+| 任务 | 命令 |
+| --- | --- |
+| 只编译 JS 和 JSX | `npm run bundle` |
+| 测试构建号 632 对应的 v2.9 | `npm run android -- --build 632` |
+| 在支持 ARM64 转译的 x86_64 模拟器上测试 | `npm run android:emulator` |
+| 在仓库根目录构建未签名包 | `python -B android/build_codeex.py --unsigned --build 632 --output Pilot-632.apk --fetch-tools` |
+
+模拟器选项跳过 P2P 和 Tailcat 的 Go 隧道初始化。普通构建保留这两项。调试包只在未安装正式版的独立设备上测试。
+
+## 源码位置
+
+| 功能 | 入口 |
+| --- | --- |
+| 启动和全局布局 | [index.js](index.js)、[App.jsx](App.jsx)、[注册入口](src/app/index.0000.js) |
+| 聊天和输入框 | [ChatScreen](src/chat/ChatScreen.2509.js)、[composer](src/composer/) |
+| 连接和消息同步 | [设备探测](src/devices/useDeviceProbe.2452.js)、[消息流](src/chat/stream/useChatStream.2513.js)、[轮询](src/chat/stream/chatStreamPoller.2566.js) |
+| Pilot 界面回调 | [pilot.js](src/pilot.js) 及其引用的模块 |
+| 安卓组件、图标和动态库 | [安卓宿主](android/README.md)、[桥接接口](android/native-modules.d.ts) |
+
+现有模块来自还原后的代码，部分函数保留寄存器名和数字作用域。文件名末尾的四位数字对应 [模块依赖表](src/graph.json)。新增页面可直接用 JSX 编写。Metro 将 React 和 React Native 指向工程内的运行库，避免同时加载多个 React 实例。
 
 ## 连接多台 Codex 电脑
 
@@ -71,7 +87,7 @@ Codex 任务运行中，点发送或使用已开启的回车发送，会直接�
 
 ## 会话文件
 
-点聊天里的图片或图片文件链接可直接看大图。缩略图还在加载时也能点开。长按大图，点 **保存**，原图会出现在系统相册的 **Codeex** 相簿里。加载失败后可点 **重试**。
+点聊天里的图片或图片文件链接可直接看大图。缩略图还在加载时也能点开。长按大图，点 **保存**，原图会出现在系统相册的 **Pilot** 相簿里。加载失败后可点 **重试**。
 
 手机复用正在进行的图片请求和本地文件缓存。`src/images.js` 按电脑、会话、路径和文件版本区分图片链接。15 秒内再次打开同一链接直接读缓存，之后先核对大小和修改时间。生成图按附件编号复用，折叠任务进度后仍可查看。
 
@@ -83,22 +99,16 @@ Codex 任务运行中，点发送或使用已开启的回车发送，会直接�
 
 ## 修改和回归
 
-后续安卓更新沿用 Jiaayu 在 `424c1f2` 引入的构建方式。基于 GitHub 最新源码修改 `src/*.js` 和 `src/components/*.hasm`，通过 `build_codeex.py` 调用 `client_ui.py` 和 `codeex_hbc.py` 统一编译、链接与校验。界面预览使用现有构建号和 `--verify-ui-only`，不触发签名或发布。
-
-- `src/appearance.js` 维护深浅色语义配色和常用界面样式。透明弹窗使用 `testID="codeex.frosted"` 标记背景视图，`FrostedDialogs.java` 在 Android 12 及以上只为带标记的弹窗模糊下方的主界面，弹窗关闭时恢复清晰。低版本使用半透明底色。左侧栏与对话在同一窗口。`DrawerFrost.java` 按 `codeex.drawer.page` 的水平位移控制模糊，在独立的 `codeex.drawer.content` 层设置效果，避免动画结束时消失。侧栏下方的背景层用 RenderNode 在内存中复用对话绘制指令，按四分之一宽高渲染并对齐窗口。收起后释放绘制层并恢复对话。验收时应在安卓模拟器覆盖安装 APK，实际拖动、停住、反向、完全展开再收起，检查深浅色、双机选择和右上角菜单。
-
-- `src/updates/` 维护 GitHub 仓库输入、通知、下载校验和安装页。`packaging/updates.py` 编译独立 DEX 并注册组件。`release_feed.py` 核对正式包并生成 [GitHub Releases 清单](../docs/releases.md)。
-
-- `src/drawer.js` 维护双设备筛选、首次选中服务、工作区归属、标签样式、顶部安全区域、线路文案和发送策略。手机分别扫描 Codex 与 DSH 的二维码。项目优先按工作区标识分组，同一路径允许属于不同服务。不要把电脑地址或用户凭据写入界面函数。
-- `client_ui.py` 编译完整组件和资源。修改设置、菜单或模型面板时，在 `src/components/` 打开同名的 `.hasm` 文件。通过 `@函数名` 引用 JavaScript 回调，用 `:标签名` 指定跳转目标，构建时自动解析地址。
-- `src/models.js` 读取当前设备的模型和推理等级，兼容没有返回 `routableProviders` 的旧版 Codex 服务。模型提供 `persistent` 时，开关经 `session/select-model` 选择该档位，由电脑端随下一次 `turn/start` 发送。DeepSeek 沿用自己的团队开关。
-- `codeex_hbc.py` 链接组件、字符串和依赖。`build_codeex.py` 用固定版本的编译器逐一检查组件和回调的跳转目标。
-- `packaging/` 维护 Android 变体资源、用户提供的图标和签名校验。签名私钥、DPAPI 文件、原包、完整客户端字节码与正式安装包禁止进入版本库。
+在仓库根目录执行以下命令，检查模块注册、任务控制、侧栏、会话文件和签名保护。
 
 ```powershell
-node --test test/codex-android.test.cjs test/codex-computers.test.cjs test/codex-files.test.cjs test/codex-images.test.cjs
-$env:CODEEX_TEST_APK = $base
+node --test android/tests/*.test.cjs test/codex-android*.test.cjs test/codex-computers.test.cjs test/codex-files.test.cjs test/codex-images.test.cjs
 python -B android/packaging/test_packaging.py -v
 ```
 
-发布前在隔离设备测试首启、单独配对、第二次扫码、服务分别离线、同路径工作区、长历史、后台恢复、任务中补充指令、深浅主题和覆盖安装。请同时验证单设备列表和两个已绑定设备间来回切换，尤其要检查当前输入框属于另一服务时的列表、目标项目和新建会话。检查生成报告中的包名、版本、签名指纹、APK 与 UI 摘要。
+- `src/appearance.js` 维护深浅色语义配色和常用界面样式。透明弹窗使用 `testID="codeex.frosted"` 标记背景视图，`FrostedDialogs.java` 在 Android 12 及以上只为带标记的弹窗模糊下方的主界面，弹窗关闭时恢复清晰。低版本使用半透明底色。左侧栏与对话在同一窗口。`DrawerFrost.java` 按 `codeex.drawer.page` 的水平位移控制模糊，在独立的 `codeex.drawer.content` 层设置效果，避免动画结束时消失。侧栏下方的背景层用 RenderNode 在内存中复用对话绘制指令，按四分之一宽高渲染并对齐窗口。收起后释放绘制层并恢复对话。验收时应在安卓空白模拟器安装测试包，实际拖动、停住、反向、完全展开再收起，检查深浅色、双机选择和右上角菜单。
+
+- `src/updates/` 维护 GitHub 仓库输入、通知、下载校验和安装页。`android/build.py` 编译组件，清单在 `android/app/src/main/AndroidManifest.xml`。`release_feed.py` 核对正式包并生成 [GitHub Releases 清单](../docs/releases.md)。
+
+- `src/drawer.js` 维护双设备筛选、首次选中服务、工作区归属、标签样式、顶部安全区域、线路文案和发送策略。手机分别扫描 Codex 与 DSH 的二维码。项目优先按工作区标识分组，同一路径允许属于不同服务。不要把电脑地址或用户凭据写入界面函数。
+- `src/models.js` 读取当前设备的模型和推理等级，兼容没有返回 `routableProviders` 的旧版 Codex 服务。模型提供 `persistent` 时，开关经 `session/select-model` 选择该档位，由电脑端随下一次 `turn/start` 发送。DeepSeek 沿用自己的团队开关。

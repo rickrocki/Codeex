@@ -218,3 +218,11 @@ function codeexComputerTab(child, colors) {
   const picker = globalThis[Symbol.for('app.codeex.computerPicker')];
   return picker ? picker[1](child, colors) : child;
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexComputerDirectory,
+  codeexIdentifyComputers,
+  codeexComputers,
+  codeexComputerTab
+};

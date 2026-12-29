@@ -71,3 +71,10 @@ function codeexModelControls(props, react, t) {
   return [isCodex, active, !allowed, allowed ? codeexTogglePersistent : undefined, codeexModelText, regular,
     active ? undefined : reasoning];
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexRoutable,
+  codeexGuardTeam,
+  codeexModelControls
+};

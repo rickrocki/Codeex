@@ -1,0 +1,12 @@
+.gradle/
+.local/
+local.properties
+app/build/
+app/src/main/build/
+app/src/main/assets/index.android.bundle
+*.p12
+*.keystore
+*.jks
+*.apk
+*.idsig
+__pycache__/
