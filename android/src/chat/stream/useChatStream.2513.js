@@ -1443,7 +1443,7 @@ module.exports = function(H) {
             r6 = {completedTurn: null, title: null, messages: null, presentedByTurn: null, turnFactsByTurn: null, running: null, runningTurn: null, interrupted: null, stopAck: null, queue: null, jobs: null, pendingQuestion: null, pendingApproval: null, answerApproval: null, answerQuestion: null, loading: null, historySettled: null, contentSettled: null, historyBehind: null, error: null, retry: null, retrySend: null, hasMore: null, loadingOlder: null, streamState: null, input: null, setInput: null, setAttachments: null, getAttachments: null, send: null, showPendingRow: null, dropPendingRow: null, pickImage: null, captureImage: null, attachRecentPhoto: null, removeAttachment: null, retryAttachment: null, stop: null, continueFailed: null, loadOlder: null};
             r6.completedTurn = r48;
             r6.title = r47;
-            r6.messages = r46;
+            r6.messages = H.pilot.codeexVisibleMessages(arg1.sessionId, r46);
             r6.presentedByTurn = r45;
             r6.turnFactsByTurn = r44;
             r6.running = r43;
@@ -1992,7 +1992,7 @@ module.exports = function(H) {
             if (!(r8 == r2)) { block = 366; continue; }
             r8 = "";
           case 366:
-            r8 = Reflect.apply(r11, r12, [r10, r9, r8]);
+            r8 = Reflect.apply(r11, r12, [r10, r9, H.pilot.codeexAnswerText(r10, r8)]);
           case 373:
             r9 = r7[101];
             r8 = r6.message;

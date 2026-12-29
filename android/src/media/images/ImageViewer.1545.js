@@ -110,9 +110,13 @@ module.exports = function(H) {
       scope[44] = value28;
       const value29 = {code: "(function ImageViewerTsx6(){let[runOnJS,scheduleRegion,scale,MIN_SCALE,translateX,withSpring,SPRING,translateY,renderedImageWidth,width,renderedImageHeight,height,longScrollY]=this.__closure;runOnJS(scheduleRegion)();if(scale.value<=MIN_SCALE){translateX.value=withSpring(0,SPRING.page);translateY.value=withSpring(0,SPRING.page);return;}const limitX=Math.max(0,(renderedImageWidth.value*scale.value-width)/2);const limitY=Math.max(0,(renderedImageHeight.value*scale.value-height)/2);const baseY=longScrollY.value*scale.value;translateX.value=withSpring(Math.min(limitX,Math.max(-limitX,translateX.value)),SPRING.page);translateY.value=withSpring(Math.min(limitY-baseY,Math.max(-limitY-baseY,translateY.value)),SPRING.page);})"};
       scope[45] = value29;
-      const value30 = {code: "(function ImageViewerTsx7(){let[runOnJS,armNeighbors,clearRegion,panStartX,translateX,panStartY,translateY,panStartScrollY,longScrollY,pullDown,cancelAnimation,trackOffset,panStartTrackX,dismissing,dismissCommitted,pagingCommitted,handoff,zoomSwipe,axis]=this.__closure;runOnJS(armNeighbors)();runOnJS(clearRegion)();panStartX.value=translateX.value;panStartY.value=translateY.value;panStartScrollY.value=longScrollY.value;pullDown.value=0;cancelAnimation(trackOffset);panStartTrackX.value=trackOffset.value;dismissing.value=false;dismissCommitted.value=false;pagingCommitted.value=false;handoff.value=0;zoomSwipe.value=0;axis.value=0;})"};
+      // Reanimated runs these serialized worklets on the UI thread. Keep the
+      // matching JS handlers (F31943–F31945) and worklet hashes in sync.
+      // Axis 3 locks this gesture to the image until release, even if a
+      // concurrent pinch brings it back to fit. The next pan can page again.
+      const value30 = {code: "(function ImageViewerTsx7(){let[runOnJS,armNeighbors,clearRegion,panStartX,translateX,panStartY,translateY,panStartScrollY,longScrollY,pullDown,cancelAnimation,trackOffset,panStartTrackX,dismissing,dismissCommitted,pagingCommitted,scale,MIN_SCALE,axis]=this.__closure;runOnJS(armNeighbors)();runOnJS(clearRegion)();panStartX.value=translateX.value;panStartY.value=translateY.value;panStartScrollY.value=longScrollY.value;pullDown.value=0;cancelAnimation(trackOffset);panStartTrackX.value=trackOffset.value;dismissing.value=false;dismissCommitted.value=false;pagingCommitted.value=false;axis.value=scale.value>MIN_SCALE?3:0;})"};
       scope[46] = value30;
-      const value31 = {code: "(function ImageViewerTsx8(event_0){let[scale,MIN_SCALE,renderedImageWidth,width,renderedImageHeight,height,panStartX,panStartY,translateX,longScrollY,translateY,previousSource,nextSource,zoomSwipe,HANDOFF_DISTANCE,handoff,trackOffset,currentIndex,axis,AXIS_LOCK_DISTANCE,pullDown,dismissing,longMode,panStartScrollY,longScrollLimit,panStartTrackX]=this.__closure;if(scale.value>MIN_SCALE){const limitX_0=Math.max(0,(renderedImageWidth.value*scale.value-width)/2);const limitY_0=Math.max(0,(renderedImageHeight.value*scale.value-height)/2);const rawX=panStartX.value+event_0.translationX;const rawY=panStartY.value+event_0.translationY;const clampedX=Math.min(limitX_0,Math.max(-limitX_0,rawX));translateX.value=clampedX;const baseY_0=longScrollY.value*scale.value;translateY.value=Math.min(limitY_0-baseY_0,Math.max(-limitY_0-baseY_0,rawY));const over=rawX-clampedX;const neighbor=over>0?previousSource!==null:nextSource!==null;const zoomIntentX=event_0.translationX;zoomSwipe.value=Math.abs(zoomIntentX)>Math.abs(event_0.translationY)?zoomIntentX:0;if(neighbor&&Math.abs(over)>HANDOFF_DISTANCE){handoff.value=over;trackOffset.value=-currentIndex*width+over;}else if(handoff.value!==0){handoff.value=0;trackOffset.value=-currentIndex*width;}return;}if(axis.value===0){const dx=Math.abs(event_0.translationX);const dy=Math.abs(event_0.translationY);if(dx<AXIS_LOCK_DISTANCE&&dy<AXIS_LOCK_DISTANCE)return;axis.value=dx>=dy?1:2;}if(axis.value===2){if(Math.abs(event_0.translationX)>Math.abs(event_0.translationY)+AXIS_LOCK_DISTANCE){axis.value=1;translateY.value=0;pullDown.value=0;dismissing.value=false;}else if(longMode.value===1){const raw=panStartScrollY.value+event_0.translationY;const limit=longScrollLimit.value;const clamped=Math.min(limit,Math.max(-limit,raw));longScrollY.value=clamped;const over_0=raw-clamped;pullDown.value=over_0>0?over_0:0;dismissing.value=over_0>0;translateY.value=over_0>0?over_0:0;return;}else{dismissing.value=true;translateY.value=event_0.translationY;return;}}dismissing.value=false;const requestedX=event_0.translationX;const atEdge=requestedX>0&&previousSource===null||requestedX<0&&nextSource===null;trackOffset.value=panStartTrackX.value+(atEdge?requestedX*0.28:requestedX);})"};
+      const value31 = {code: "(function ImageViewerTsx8(event_0){let[scale,MIN_SCALE,renderedImageWidth,width,renderedImageHeight,height,panStartX,panStartY,translateX,longScrollY,translateY,previousSource,nextSource,,,,trackOffset,currentIndex,axis,AXIS_LOCK_DISTANCE,pullDown,dismissing,longMode,panStartScrollY,longScrollLimit,panStartTrackX]=this.__closure;if(scale.value>MIN_SCALE){axis.value=3;trackOffset.value=-currentIndex*width;const limitX_0=Math.max(0,(renderedImageWidth.value*scale.value-width)/2);const limitY_0=Math.max(0,(renderedImageHeight.value*scale.value-height)/2);const rawX=panStartX.value+event_0.translationX;const rawY=panStartY.value+event_0.translationY;const clampedX=Math.min(limitX_0,Math.max(-limitX_0,rawX));translateX.value=clampedX;const baseY_0=longScrollY.value*scale.value;translateY.value=Math.min(limitY_0-baseY_0,Math.max(-limitY_0-baseY_0,rawY));return;}if(axis.value===3)return;if(axis.value===0){const dx=Math.abs(event_0.translationX);const dy=Math.abs(event_0.translationY);if(dx<AXIS_LOCK_DISTANCE&&dy<AXIS_LOCK_DISTANCE)return;axis.value=dx>=dy?1:2;}if(axis.value===2){if(Math.abs(event_0.translationX)>Math.abs(event_0.translationY)+AXIS_LOCK_DISTANCE){axis.value=1;translateY.value=0;pullDown.value=0;dismissing.value=false;}else if(longMode.value===1){const raw=panStartScrollY.value+event_0.translationY;const limit=longScrollLimit.value;const clamped=Math.min(limit,Math.max(-limit,raw));longScrollY.value=clamped;const over_0=raw-clamped;pullDown.value=over_0>0?over_0:0;dismissing.value=over_0>0;translateY.value=over_0>0?over_0:0;return;}else{dismissing.value=true;translateY.value=event_0.translationY;return;}}dismissing.value=false;const requestedX=event_0.translationX;const atEdge=requestedX>0&&previousSource===null||requestedX<0&&nextSource===null;trackOffset.value=panStartTrackX.value+(atEdge?requestedX*0.28:requestedX);})"};
       scope[47] = value31;
       const value32 = {code: "(function ImageViewerTsx9(finished_2){let[runOnJS,endPaging]=this.__closure;if(finished_2)runOnJS(endPaging)();})"};
       scope[48] = value32;
@@ -1993,8 +1997,8 @@ module.exports = function(H) {
             r85[14] = r72;
             r85[15] = r68;
             r85[16] = r69;
-            r85[17] = r70;
-            r85[18] = r77;
+            r85[17] = r39;
+            r85[18] = r6;
             r85[19] = r75;
             r55 = H.scope(null);
             r55[0] = r4;
@@ -2297,7 +2301,7 @@ module.exports = function(H) {
             r86[17] = r88;
             r86[18] = r87;
             r55.__closure = r86;
-            r0 = 16577999458469.0;
+            r0 = 4243897265032.0;
             r55.__workletHash = r0;
             r55.__initData = r85;
             r74 = Reflect.apply(r74, r82, [r55]);
@@ -2741,7 +2745,7 @@ module.exports = function(H) {
             r83[24] = r85;
             r83[25] = r84;
             r52.__closure = r83;
-            r0 = 15227435630566.0;
+            r0 = 10971160558581.0;
             r52.__workletHash = r0;
             r52.__initData = r82;
             r55 = Reflect.apply(r55, r74, [r52]);
@@ -3424,7 +3428,7 @@ module.exports = function(H) {
             r75[38] = r77;
             r75[39] = r76;
             r48.__closure = r75;
-            r0 = 12289468899927.0;
+            r0 = 3484249324519.0;
             r48.__workletHash = r0;
             r48.__initData = r74;
             r52 = Reflect.apply(r52, r55, [r48]);
@@ -7532,12 +7536,8 @@ module.exports = function(H) {
       value17.value = false;
       const value18 = env[15];
       value18.value = false;
-      const value19 = env[16];
-      value19.value = 0;
-      const value20 = env[17];
-      value20.value = 0;
-      const value21 = env[18];
-      value21.value = 0;
+      const scale = env[16], minScale = env[17], axis = env[18];
+      axis.value = scale.value > minScale ? 3 : 0;
       return void 0;
     }, env);
   }
@@ -7559,6 +7559,7 @@ module.exports = function(H) {
             r7 = r6[1];
             if (r8 > r7) { block = 528; continue; }
             r7 = r6[18];
+            if (r7.value === 3) return;
             r8 = r7.value;
             r1 = 0;
             if (!(r8 === r1)) { block = 121; continue; }
@@ -7689,6 +7690,8 @@ module.exports = function(H) {
             r3 = void 0;
             return r3;
           case 528:
+            env[18].value = 3;
+            env[16].value = -env[17] * env[3];
             r7 = globalThis;
             r11 = H.globalValue("Math");
             r8 = r11.max;
@@ -7744,61 +7747,7 @@ module.exports = function(H) {
             r12 = Reflect.apply(r17, r18, [r12, r19]);
             r12 = Reflect.apply(r15, r16, [r14, r12]);
             r13.value = r12;
-            r8 = r11 - r8;
-            if (r8 > r1) { block = 807; continue; }
-            r11 = r6[12];
-            r3 = null;
-            r3 = r11 !== r3;
-            block = 817; continue;
-          case 807:
-            r11 = r6[11];
-            r4 = null;
-            r3 = r11 !== r4;
-          case 817:
-            r12 = r10.translationX;
-            r11 = r6[13];
-            r14 = H.globalValue("Math");
-            r13 = r14.abs;
-            r13 = Reflect.apply(r13, r14, [r12]);
-            r15 = H.globalValue("Math");
-            r14 = r15.abs;
-            r10 = r10.translationY;
-            r10 = Reflect.apply(r14, r15, [r10]);
-            r4 = r13 > r10;
-            r10 = 0;
-            if (!r4) { block = 877; continue; }
-            r10 = r12;
-          case 877:
-            r11.value = r10;
-            if (!r3) { block = 910; continue; }
-            r10 = H.globalValue("Math");
-            r7 = r10.abs;
-            r10 = Reflect.apply(r7, r10, [r8]);
-            r7 = r6[14];
-            if (r10 > r7) { block = 952; continue; }
-          case 910:
-            r7 = r6[15];
-            r10 = r7.value;
-            if (r10 === r1) { block = 987; continue; }
-            r7.value = r1;
-            r10 = r6[16];
-            r7 = r6[17];
-            r7 = -r7;
-            r7 = r7 * r9;
-            r10.value = r7;
-            block = 987; continue;
-          case 952:
-            r7 = r6[15];
-            r7.value = r8;
-            r7 = r6[16];
-            r6 = r6[17];
-            r6 = -r6;
-            r6 = r6 * r9;
-            r6 = r6 + r8;
-            r7.value = r6;
-          case 987:
-            r3 = void 0;
-            return r3;
+            return;
         }
       }
     }, env);
@@ -7819,7 +7768,7 @@ module.exports = function(H) {
             r13 = r10[0];
             r9 = r13.value;
             r14 = r10[1];
-            if (r9 > r14) { block = 1594; continue; }
+            if (r9 > r14 || env[27].value === 3) return;
             r9 = r10[26];
             r9 = r9.value;
             r0 = 1;
@@ -8231,298 +8180,6 @@ module.exports = function(H) {
             r11.value = r9;
           case 1590:
             r5 = void 0;
-            return r5;
-          case 1594:
-            r9 = r10[2];
-            r11 = r9.value;
-            r1 = 0;
-            r5 = r11 > r1;
-            r2 = 1;
-            r0 = r2;
-            if (!r5) { block = 1624; continue; }
-            r0 = -1;
-          case 1624:
-            if (r0 < r1) { block = 1640; continue; }
-            r9 = r10[4];
-            r5 = null;
-            r7 = r9 !== r5;
-            block = 1650; continue;
-          case 1640:
-            r9 = r10[3];
-            r5 = null;
-            r7 = r9 !== r5;
-          case 1650:
-            r9 = globalThis;
-            r15 = H.globalValue("Math");
-            r12 = r15.abs;
-            r15 = Reflect.apply(r12, r15, [r11]);
-            r12 = r10[5];
-            r6 = r15 > r12;
-            r15 = H.globalValue("Math");
-            r12 = r15.abs;
-            r15 = Reflect.apply(r12, r15, [r11]);
-            r12 = r10[6];
-            r4 = r15 > r12;
-            if (!r4) { block = 1733; continue; }
-            r16 = H.globalValue("Math");
-            r15 = r16.abs;
-            r12 = r17.velocityX;
-            r15 = Reflect.apply(r15, r16, [r12]);
-            r12 = r10[7];
-            r4 = r15 > r12;
-          case 1733:
-            r5 = r11 !== r1;
-            if (!r5) { block = 1755; continue; }
-            if (!r7) { block = 1755; continue; }
-            if (r6) { block = 2327; continue; }
-            if (r4) { block = 2327; continue; }
-          case 1755:
-            r11 = r10[21];
-            r15 = r11.value;
-            r4 = r15 > r1;
-            if (!r4) { block = 1777; continue; }
-            r2 = -1;
-          case 1777:
-            if (r2 < r1) { block = 1793; continue; }
-            r11 = r10[4];
-            r4 = null;
-            r7 = r11 !== r4;
-            block = 1803; continue;
-          case 1793:
-            r11 = r10[3];
-            r4 = null;
-            r7 = r11 !== r4;
-          case 1803:
-            r12 = H.globalValue("Math");
-            r11 = r12.abs;
-            r12 = Reflect.apply(r11, r12, [r15]);
-            r11 = r10[22];
-            r6 = r12 > r11;
-            r12 = H.globalValue("Math");
-            r11 = r12.abs;
-            r12 = Reflect.apply(r11, r12, [r15]);
-            r11 = r10[23];
-            r4 = r12 > r11;
-            if (!r4) { block = 1884; continue; }
-            r15 = H.globalValue("Math");
-            r12 = r15.abs;
-            r11 = r17.velocityX;
-            r12 = Reflect.apply(r12, r15, [r11]);
-            r11 = r10[24];
-            r4 = r12 > r11;
-          case 1884:
-            if (!r7) { block = 1893; continue; }
-            if (r6) { block = 1947; continue; }
-            if (r4) { block = 1947; continue; }
-          case 1893:
-            if (!r5) { block = 1943; continue; }
-            r12 = r10[12];
-            r16 = r10[13];
-            r11 = r10[14];
-            r15 = -r11;
-            r11 = r10[15];
-            r15 = r15 * r11;
-            r11 = r10[16];
-            r11 = r11.page;
-            r5 = void 0;
-            r11 = Reflect.apply(r16, r5, [r15, r11]);
-            r12.value = r11;
-          case 1943:
-            r5 = void 0;
-            return r5;
-          case 1947:
-            r11 = r10[8];
-            r5 = true;
-            r11.value = r5;
-            r12 = r10[9];
-            r15 = H.globalValue("Date");
-            r11 = r15.now;
-            r11 = Reflect.apply(r11, r15, []);
-            r12.value = r11;
-            r12 = r10[10];
-            r11 = r10[11];
-            r5 = void 0;
-            r11 = Reflect.apply(r12, r5, [r11]);
-            r11 = Reflect.apply(r11, r5, [r2]);
-            r16 = r10[12];
-            r15 = r10[13];
-            r11 = r10[14];
-            r18 = r11 + r2;
-            r11 = r10[15];
-            r2 = -r18;
-            r2 = r2 * r11;
-            r18 = {};
-            r11 = r10[16];
-            r26 = r11.page;
-            r27 = r18;
-            r19 = H.spread(r27, r26);
-            r19 = r17.velocityX;
-            H.own(r18, "velocity", r19);
-            r20 = r10[25];
-            r19 = [];
-            r19[0] = r20;
-            r19[1] = r12;
-            r12 = r10[18];
-            r19[2] = r12;
-            r12 = H.scope(null);
-            r12[0] = r5;
-            r12[1] = r5;
-            r23 = r19;
-            r20 = H.begin(r23);
-            r19 = r23;
-            step = H.next(r20); if (step) { r21 = step.value; } else { r20 = r21 = void 0; };
-            r19 = r20;
-            r4 = r19 === r5;
-            r19 = void 0;
-            if (r4) { block = 2128; continue; }
-            r19 = r21;
-          case 2128:
-            r22 = void 0;
-            if (r4) { block = 2161; continue; }
-            r21 = r23;
-            step = H.next(r20); if (step) { r21 = step.value; } else { r20 = r21 = void 0; };
-            r24 = r20;
-            r6 = r24 === r5;
-            r22 = void 0;
-            r4 = r6;
-            if (r6) { block = 2161; continue; }
-            r22 = r21;
-            r4 = r6;
-          case 2161:
-            r12[0] = r22;
-            r21 = void 0;
-            if (r4) { block = 2195; continue; }
-            step = H.next(r20); if (step) { r23 = step.value; } else { r20 = r23 = void 0; };
-            r24 = r20;
-            r6 = r24 === r5;
-            r21 = void 0;
-            r4 = r6;
-            if (r6) { block = 2195; continue; }
-            r21 = r23;
-            r4 = r6;
-          case 2195:
-            r12[1] = r21;
-            if (r4) { block = 2205; continue; }
-            H.close(r20, false);
-          case 2205:
-            r12 = make38299(r12);
-            r20 = [];
-            r20[0] = r22;
-            r20[1] = r21;
-            r12.__closure = r20;
-            r3 = 3059892908701.0;
-            r12.__workletHash = r3;
-            r12.__initData = r19;
-            r12 = Reflect.apply(r15, r5, [r2, r18, r12]);
-            r16.value = r12;
-            r12 = r11.page;
-            r12 = Reflect.apply(r15, r5, [r14, r12]);
-            r13.value = r12;
-            r16 = r10[19];
-            r12 = r11.page;
-            r12 = Reflect.apply(r15, r5, [r1, r12]);
-            r16.value = r12;
-            r12 = r10[20];
-            r11 = r11.page;
-            r11 = Reflect.apply(r15, r5, [r1, r11]);
-            r12.value = r11;
-            return r5;
-          case 2327:
-            r11 = r10[8];
-            r5 = true;
-            r11.value = r5;
-            r11 = r10[9];
-            r12 = H.globalValue("Date");
-            r9 = r12.now;
-            r9 = Reflect.apply(r9, r12, []);
-            r11.value = r9;
-            r12 = r10[10];
-            r9 = r10[11];
-            r5 = void 0;
-            r9 = Reflect.apply(r12, r5, [r9]);
-            r9 = Reflect.apply(r9, r5, [r0]);
-            r15 = r10[12];
-            r11 = r10[13];
-            r9 = r10[14];
-            r16 = r9 + r0;
-            r9 = r10[15];
-            r0 = -r16;
-            r0 = r0 * r9;
-            r16 = {};
-            r9 = r10[16];
-            r26 = r9.page;
-            r27 = r16;
-            r18 = H.spread(r27, r26);
-            r17 = r17.velocityX;
-            H.own(r16, "velocity", r17);
-            r18 = r10[17];
-            r17 = [];
-            r17[0] = r18;
-            r17[1] = r12;
-            r12 = r10[18];
-            r17[2] = r12;
-            r12 = H.scope(null);
-            r12[0] = r5;
-            r12[1] = r5;
-            r21 = r17;
-            r18 = H.begin(r21);
-            r17 = r21;
-            step = H.next(r18); if (step) { r19 = step.value; } else { r18 = r19 = void 0; };
-            r17 = r18;
-            r4 = r17 === r5;
-            r17 = void 0;
-            if (r4) { block = 2508; continue; }
-            r17 = r19;
-          case 2508:
-            r20 = void 0;
-            if (r4) { block = 2541; continue; }
-            r19 = r21;
-            step = H.next(r18); if (step) { r19 = step.value; } else { r18 = r19 = void 0; };
-            r22 = r18;
-            r6 = r22 === r5;
-            r20 = void 0;
-            r4 = r6;
-            if (r6) { block = 2541; continue; }
-            r20 = r19;
-            r4 = r6;
-          case 2541:
-            r12[0] = r20;
-            r19 = void 0;
-            if (r4) { block = 2575; continue; }
-            step = H.next(r18); if (step) { r21 = step.value; } else { r18 = r21 = void 0; };
-            r22 = r18;
-            r6 = r22 === r5;
-            r19 = void 0;
-            r4 = r6;
-            if (r6) { block = 2575; continue; }
-            r19 = r21;
-            r4 = r6;
-          case 2575:
-            r12[1] = r19;
-            if (r4) { block = 2585; continue; }
-            H.close(r18, false);
-          case 2585:
-            r12 = make38298(r12);
-            r18 = [];
-            r18[0] = r20;
-            r18[1] = r19;
-            r12.__closure = r18;
-            r2 = 3057226893253.0;
-            r12.__workletHash = r2;
-            r12.__initData = r17;
-            r12 = Reflect.apply(r11, r5, [r0, r16, r12]);
-            r15.value = r12;
-            r12 = r9.page;
-            r12 = Reflect.apply(r11, r5, [r14, r12]);
-            r13.value = r12;
-            r13 = r10[19];
-            r12 = r9.page;
-            r12 = Reflect.apply(r11, r5, [r1, r12]);
-            r13.value = r12;
-            r10 = r10[20];
-            r9 = r9.page;
-            r9 = Reflect.apply(r11, r5, [r1, r9]);
-            r10.value = r9;
             return r5;
         }
       }
