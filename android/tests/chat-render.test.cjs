@@ -1,13 +1,14 @@
 const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const H = require('../runtime/hermes');
+const sessionSwitch = require('../src/chat/sessionSwitch');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
 function load(factory, deps) {
   const exports = {};
-  const runtime = {...H, globalValue: name => name === 'HermesInternal'
+  const runtime = {...H, pilot: sessionSwitch, globalValue: name => name === 'HermesInternal'
     ? {concat: String.prototype.concat} : H.globalValue(name)};
   factory(runtime)(globalThis, index => deps[index], null, null, {}, exports, deps.map((_, i) => i));
   return exports;
@@ -36,30 +37,110 @@ test('a draft keeps the same message list host when Codex assigns its session ID
   assert.equal(view('deepseek-existing'), list);
 });
 
-test('a selected chat renders on its first commit and the previous layer cannot receive input', () => {
-  let retained, reveal;
+test('a retained chat paints before activation without waking its stream or enabling either composer', () => {
+  let retained, pending;
+  const a = {deviceId:'office', sessionId:'same'};
+  const b = {deviceId:'home', sessionId:'same'};
+  const store = {read: () => pending, subscribe: assert.fail};
   const react = {
     useRef: current => retained ??= {current},
-    useEffect: effect => { reveal = effect; },
+    createContext: () => ({}), useContext: () => store,
+    useSyncExternalStore: (_, read) => read(),
+    createElement: (type, props, ...children) => ({type, props, children}),
   };
   const {default: Slot} = load(require('../src/app/home/ChatSlot.2946.js'), [
     {default: value => ({default: value})}, react, {View: 'view'},
     {jsx: (type, props) => ({type, ...props})}, {}, {usePageVisible: () => true, PageVisibleProvider: 'page'},
   ]);
-  let count = 0;
   const child = {};
-  const shown = Slot({children: child, onReveal: () => count++});
+  const shown = Slot({chat:b, children:child});
   assert.equal(shown.children.children, child);
   assert.equal(shown.pointerEvents, 'auto');
-  assert.equal(count, 0);
-  reveal();
-  assert.equal(count, 1);
-  const held = Slot({holding: true, children: null});
-  assert.equal(held.children.children, child);
-  assert.equal(held.pointerEvents, 'none');
-  const hidden = Slot({visible: false, children: null});
+  const hidden = Slot({chat:b, visible:false, children:null});
   assert.equal(hidden.children.visible, false);
   assert.equal(hidden.importantForAccessibility, 'no-hide-descendants');
+  pending = {...b, title:'Destination'};
+  const preview = Slot({chat:b, visible:false, children:null});
+  assert.equal(preview.children.children, child);
+  assert.equal(preview.children.visible, false);
+  assert.equal(preview.style[1].opacity, 1);
+  assert.equal(preview.pointerEvents, 'none');
+  const old = Slot({chat:a, visible:true, children:{}});
+  assert.equal(old.style[1].opacity, 0);
+  assert.equal(old.pointerEvents, 'none');
+  assert.equal(sessionSwitch.codeexSelectedSession(react, true, a.sessionId, a.deviceId), false);
+  assert.equal(sessionSwitch.codeexSelectedSession(react, false, b.sessionId, b.deviceId), true);
+  const opening = slots => sessionSwitch.codeexOpeningSession({React:react, ui:{}, slots, bar:{colors:{}}});
+  assert.equal(opening([a,b]), null);
+  assert.equal(opening([a]).children[0].children[0], 'Destination');
+});
+
+test('only the last drawer selection opens and navigating away cancels a pending frame', t => {
+  const frames = new Map();
+  let id = 0;
+  global.requestAnimationFrame = fn => { frames.set(++id, fn); return id; };
+  global.cancelAnimationFrame = key => frames.delete(key);
+  t.after(() => { delete global.requestAnimationFrame; delete global.cancelAnimationFrame; });
+  let cleanup;
+  const store = sessionSwitch.codeexUseSessionSwitch({
+    useMemo:fn => fn(), useLayoutEffect:fn => { cleanup = fn(); },
+  }, {deviceId:'home', sessionId:'a'});
+  const events = [];
+  const off = store.subscribe(() => events.push(store.read()?.sessionId || 'clear'));
+  const react = {useRef:current => ({current}), useMemo:fn => fn()};
+  const {useDrawerCallbacks} = load(require('../src/app/home/useDrawerCallbacks.2966.js'),
+    [react, {}, {}, {setHomeMode(mode) { assert.equal(mode, 'work'); }}]);
+  const drawer = {
+    activeChat:{sessionId:'a', deviceId:'home'}, currentDeviceId:'home', sessionSwitch:store,
+    closeDrawerOnSession:true, closeDrawer:() => events.push('close'),
+    openChatFromList:(session, title, device) => events.push([session,title,device]),
+  };
+  const {onOpenSession} = useDrawerCallbacks(drawer);
+  onOpenSession('b','B','home');
+  const stale = frames.get(id);
+  assert.deepEqual(events, ['close','b']);
+  drawer.closeDrawerOnSession = false;
+  onOpenSession('a','Other computer','work');
+  stale();
+  assert.equal(frames.size, 1);
+  frames.get(id)();
+  assert.deepEqual(events, ['close','b','a',['a','Other computer','work'],'clear']);
+  onOpenSession('c','C','home');
+  const cancelled = frames.get(id);
+  cleanup();
+  cancelled();
+  assert.equal(store.read(), null);
+  assert.deepEqual(events.slice(-2), ['c','clear']);
+  off();
+  onOpenSession('a','A','home');
+  assert.deepEqual(events.at(-1), ['a','A','home']);
+});
+
+test('a single commit retains one chat and cancels only evicted histories', () => {
+  let ref, commit;
+  const aborts = [];
+  const react = {useRef:current => ref ??= {current}, useLayoutEffect:fn => { commit = fn; }};
+  const {useChatHandover} = load(require('../src/app/home/useChatHandover.2961.js'),
+    [react, {abortSessionHistory:id => aborts.push(id)}]);
+  const key = chat => chat.deviceId + ':' + (chat.chatKey || chat.sessionId);
+  const render = chat => {
+    const retained = useChatHandover(chat, key);
+    commit();
+    return retained;
+  };
+  const a = {deviceId:'home', sessionId:'1'};
+  const b = {deviceId:'office', sessionId:'1'};
+  const draft = {deviceId:'home', chatKey:'draft'};
+  assert.equal(render(a), null);
+  assert.equal(render(b), a);
+  assert.equal(render(a), b);
+  useChatHandover(draft, key); // discarded render
+  assert.deepEqual(aborts, []);
+  assert.equal(render(draft), a);
+  assert.equal(render({...draft, sessionId:'2'}), a);
+  assert.deepEqual(aborts, ['office:1']);
+  assert.equal(render(null), null);
+  assert.deepEqual(aborts, ['office:1','home:draft','home:1']);
 });
 
 test('the first response keeps the user bubble live while the visible range catches up', () => {
