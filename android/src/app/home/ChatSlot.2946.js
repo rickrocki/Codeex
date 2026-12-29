@@ -31,7 +31,7 @@ module.exports = function(H) {
 
   // F18982 · ChatSlot
   function make18982(env) {
-    return H.capture(function ChatSlot({visible = true, holding = false, onReveal, children}) {
+    return H.capture(function ChatSlot({chat, visible = true, children}) {
       const React = env[2].default;
       const {View} = env[3];
       const {jsx} = env[4];
@@ -40,14 +40,13 @@ module.exports = function(H) {
       const retained = React.useRef(children);
       if (visible && children != null) retained.current = children;
 
-      // Render the destination in this commit. The departing chat remains
-      // underneath until handover, without a placeholder or a frame timer.
-      React.useEffect(() => {
-        if (visible && !holding) onReveal?.();
-      }, [visible, holding]);
-      const interactive = visible && !holding;
+      // Preview only the surface. Do not wake its subscriptions or allow
+      // touches on either composer until the active chat changes.
+      const target = H.pilot.codeexSessionTarget(React);
+      const shown = target ? H.pilot.codeexMatchSession(chat, target.sessionId, target.deviceId) : visible;
+      const interactive = visible && !target;
       return jsx(View, {
-        style: [env[5], {opacity: visible ? 1 : 0}],
+        style: [env[5], {opacity: shown ? 1 : 0}],
         pointerEvents: interactive ? "auto" : "none",
         accessibilityElementsHidden: !interactive,
         importantForAccessibility: interactive ? "auto" : "no-hide-descendants",

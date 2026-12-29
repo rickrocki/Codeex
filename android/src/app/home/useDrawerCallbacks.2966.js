@@ -109,38 +109,20 @@ module.exports = function(H) {
 
   // F35617 · onOpenSession
   function make35617(env) {
-    return H.capture(function onOpenSession(arg1, arg2, arg3) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16;
-      r1 = env;
-      r1 = r1[0];
-      r5 = r1.current;
-      r1 = false;
-      r1 = false;
-      r1 = false;
-      r0 = void 0;
-      if (!(r1)) {
-        r1 = env.p;
-        r2 = r1[0];
-        r1 = r1[1];
-        r1 = r1[3];
-        r1 = Reflect.apply(r2, r0, [r1]);
-        r2 = r1.setHomeMode;
-        r1 = "work";
-        r1 = Reflect.apply(r2, r0, [r1]);
-        r1 = r5.closeDrawerOnSession;
-        if (r1) {
-          r1 = r5.closeDrawer;
-          r1 = Reflect.apply(r1, r5, []);
-        }
-        r4 = arg1;
-        r3 = arg2;
-        r2 = arg3;
-        r1 = r5.openChatFromList;
-        r1 = Reflect.apply(r1, r5, [r4, r3, r2]);
-        return r0;
+    return H.capture(function onOpenSession(sessionId, title, deviceId) {
+      const drawer = env[0].current;
+      const {setHomeMode} = env.p[0](env.p[1][3]);
+      setHomeMode("work");
+      if (drawer.closeDrawerOnSession) drawer.closeDrawer();
+      const {sessionSwitch, activeChat} = drawer;
+      const open = () => drawer.openChatFromList(sessionId, title, deviceId);
+      const device = deviceId ?? drawer.currentDeviceId;
+      if (!sessionId || !activeChat || H.pilot.codeexMatchSession(activeChat, sessionId, device)) {
+        sessionSwitch.reset();
+        open();
+        return;
       }
-      return r0;
+      sessionSwitch.select({sessionId, title, deviceId: device}, open);
     }, env);
   }
 

@@ -417,6 +417,9 @@ module.exports = function(H) {
   // F17183 · SessionListScreenInner
   function make17183(env) {
     return H.capture(function SessionListScreenInner(arg1) {
+      const React = env[3];
+      const sessionSwitch = H.pilot.codeexUseSessionSwitch(React, arg1.activeChat);
+      let openingBar, slots;
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24, r25, r26, r27;
       var r28, r29, r30, r31, r32, r33, r34, r35, r36, r37, r38, r39, r40, r41;
@@ -564,8 +567,6 @@ module.exports = function(H) {
             r31[71] = r4;
             r31[72] = r4;
             r31[73] = r4;
-            r31[74] = r4;
-            r31[75] = r4;
             r31[76] = r4;
             r31[77] = r4;
             r31[78] = r4;
@@ -651,6 +652,7 @@ module.exports = function(H) {
             r2 = Reflect.apply(r15, r4, [r2]);
             r2 = r2.TOP_BAR_CONTENT_HEIGHT;
             r37 = r3 + r2;
+            openingBar = {colors: H.pilot.codeexAppearance(r9), inset: r3, height: r2};
             r2 = r14[27];
             r2 = Reflect.apply(r15, r4, [r2]);
             r2 = r2.useHomeMode;
@@ -1521,18 +1523,9 @@ module.exports = function(H) {
             r52 = Reflect.apply(r15, r4, [r52]);
             r52 = r52.useChatHandover;
             r52 = Reflect.apply(r52, r4, [r8, r34]);
-            r31[74] = r52;
-            r87 = r52.slot;
-            r31[75] = r87;
-            r77 = r52.retained;
-            r31[76] = r77;
+            r31[76] = r52;
             r72 = r2.useMemo;
-            r52 = [];
-            r52[0] = r88;
-            r52[1] = r8;
-            r52[2] = r87;
-            r52[3] = r77;
-            r52[4] = r34;
+            r52 = [r88, r8, r52, r34];
             r34 = make27530(r31);
             r34 = Reflect.apply(r72, r4, [r34, r52]);
             r77 = r2.useCallback;
@@ -1806,6 +1799,7 @@ module.exports = function(H) {
             r51 = {archivedView: null, closeDrawerOnSession: null, apiFor: null, api: null, closeDrawer: null, openChatFromList: null, openNewSession: null, onCloseChat: null, createWebSession: null, activeChat: null, activeChatSummary: null, currentDeviceId: null, deviceGroups: null, drawerGroups: null, workspaces: null, actions: null, batchActions: null, loadMoreArchived: null};
             r51.archivedView = r67;
             r51.closeDrawerOnSession = r66;
+            r51.sessionSwitch = sessionSwitch;
             r51.apiFor = r65;
             r51.api = r0;
             r51.closeDrawer = r64;
@@ -2121,6 +2115,7 @@ module.exports = function(H) {
             r33 = r33.styles;
             r33 = r33.flex;
             r25.style = r33;
+            slots = r34;
             r33 = r34.map;
             r31 = make27557(r31);
             r33 = Reflect.apply(r33, r34, [r31]);
@@ -2139,6 +2134,9 @@ module.exports = function(H) {
             r32.visible = r35;
             r32 = Reflect.apply(r34, r4, [r33, r32]);
             r31[1] = r32;
+            r31[2] = React.createElement(H.pilot.codeexOpeningSession, {
+              React, ui: env[4], slots, bar: openingBar,
+            });
             r25.children = r31;
             r25 = Reflect.apply(r30, r4, [r29, r25]);
             r26.children = r25;
@@ -2208,7 +2206,7 @@ module.exports = function(H) {
             r5[2] = r6;
             r0.children = r5;
             r0 = Reflect.apply(r3, r4, [r2, r0]);
-            return r0;
+            return H.pilot.codeexSessionProvider(React, sessionSwitch, r0);
             r0 = caught;
             H.close(r1, true);
             throw r0;
@@ -3294,56 +3292,15 @@ module.exports = function(H) {
   // F27530
   function make27530(env) {
     return H.capture(function fn27530() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16, r17, r18, r19;
-      r3 = env;
-      r4 = r3[9];
-      if (!(r4)) {
-        r5 = env.p;
-        r5 = r5[19];
-        return r5;
+      const active = env[9];
+      if (!active) return env.p[19];
+      const parents = env[4];
+      const keyOf = env[73];
+      const retained = env[76];
+      if (retained && !parents.some(parent => keyOf(parent) === keyOf(retained))) {
+        return [retained, ...parents, active];
       }
-      r5 = r3[73];
-      r1 = void 0;
-      r8 = Reflect.apply(r5, r1, [r4]);
-      r7 = r3[75];
-      r2 = null;
-      if (!(!(r7 == r2))) {
-        r7 = r3[76];
-      }
-      r6 = "";
-      if (r7) {
-        r6 = Reflect.apply(r5, r1, [r7]);
-      }
-      r5 = H.scope(env);
-      r5[0] = r6;
-      if (r7) {
-        if (r6) {
-          if (!(r6 === r8)) {
-            r6 = r3[4];
-            r8 = r6.some;
-            r5 = make34348(r5);
-            r5 = Reflect.apply(r8, r6, [r5]);
-            if (!(r5)) {
-              r5 = [];
-              r5[0] = r7;
-              r9 = 1;
-              r11 = r5;
-              r10 = r6;
-              r0 = H.append(r11, r10, r9);
-              H.own(r5, r0, r4, true);
-              return r5;
-            }
-          }
-        }
-      }
-      r10 = r3[4];
-      r3 = [];
-      r9 = 0;
-      r11 = r3;
-      r0 = H.append(r11, r10, r9);
-      H.own(r3, r0, r4, true);
-      return r3;
+      return [...parents, active];
     }, env);
   }
 
@@ -4233,52 +4190,14 @@ module.exports = function(H) {
 
   // F27557
   function make27557(env) {
-    return H.capture(function fn27557(arg1) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16, r17, r18, r19, r20;
-      r3 = env;
-      r9 = H.scope(env);
-      r7 = arg1;
-      r9[0] = r7;
-      r4 = env.p;
-      r5 = r4[15];
-      r6 = r5.jsx;
-      r4 = r4[8];
-      r5 = r4.default;
-      r4 = r3[9];
-      r1 = r7 === r4;
-      r0 = r1;
-      if (!(r1)) {
-        r4 = r3[75];
-        r0 = r7 === r4;
-      }
-      r4 = {visible: null, holding: null, backed: null, onReveal: null, children: null};
-      r4.visible = r0;
-      r8 = r3[75];
-      r0 = r7 === r8;
-      r4.holding = r0;
-      r0 = r1;
-      if (r0) {
-        r2 = null;
-        r0 = r8 !== r2;
-      }
-      r4.backed = r0;
-      r0 = void 0;
-      r8 = void 0;
-      if (r1) {
-        r8 = make34360(r9);
-      }
-      r4.onReveal = r8;
-      r8 = null;
-      if (r1) {
-        r9 = r3[106];
-        r8 = Reflect.apply(r9, r0, [r7]);
-      }
-      r4.children = r8;
-      r3 = r3[73];
-      r3 = Reflect.apply(r3, r0, [r7]);
-      r3 = Reflect.apply(r6, r0, [r5, r4, r3]);
-      return r3;
+    return H.capture(function fn27557(chat) {
+      const {jsx} = env.p[15];
+      const ChatSlot = env.p[8].default;
+      const visible = chat === env[9];
+      const renderChat = env[106];
+      return jsx(ChatSlot, {
+        chat, visible, children: visible ? renderChat(chat) : null,
+      }, env[73](chat));
     }, env);
   }
 
@@ -4579,17 +4498,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F34348
-  function make34348(env) {
-    return H.capture(function fn34348(arg1) {
-      const get_p = env.p;
-      const value = get_p[73];
-      const value2 = value(arg1);
-      const value3 = env[0];
-      return value2 === value3;
-    }, env);
-  }
-
   // F34349 · ?anon_0_
   function make34349(env) {
     return H.capture(function fn34349() {
@@ -4844,17 +4752,6 @@ module.exports = function(H) {
         r2 = Reflect.apply(r3, r0, []);
       }
       return r2;
-    }, env);
-  }
-
-  // F34360
-  function make34360(env) {
-    return H.capture(function fn34360() {
-      const get_p = env.p;
-      const value = get_p[74];
-      const get_claimReveal = value.claimReveal;
-      const value2 = env[0];
-      return Reflect.apply(get_claimReveal, value, [value2]);
     }, env);
   }
 

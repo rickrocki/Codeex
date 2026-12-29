@@ -664,6 +664,7 @@ module.exports = function(H) {
       r4 = {session: null, subline: null, accessibilityLabel: null, palette: null, colors: null, selected: null, onPress: null, onOpenMenu: null, onArchiveSession: null, onTogglePin: null};
       r10 = r3.session;
       r4.session = r10;
+      r4.deviceId = r3.deviceId;
       r4.subline = r9;
       r11 = r8[10];
       r10 = {title: null, workspace: null};
