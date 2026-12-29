@@ -7,6 +7,21 @@ function codeexChatLifecycle(app, props, callbacks) {
   const chatKey = Symbol.for('app.codeex.currentChat');
   const checkKey = Symbol.for('app.codeex.resumeCheck');
   let check, target, result, event, timer;
+  // Bind the native history reader to this mounted chat. The activity poll
+  // can see completion before the stream delivers the final message.
+  let bound;
+  function codeexRecoverHistory() {
+    if (!props.mountedRef.current || props.lifecycleRef.current !== props.lifecycle ||
+        props.isStopped() || check || props.resyncGate.inFlight.current) return;
+    return props.resync(false, props.lifecycle);
+  }
+  function codeexBindHistory() {
+    const chat = globalThis[chatKey];
+    if (bound || !chat || !chat[6] || chat[1] !== props.sessionId || !props.resync) return;
+    bound = chat[6];
+    bound.resync = codeexRecoverHistory;
+  }
+  codeexBindHistory();
   function codeexCancelCheck() {
     clearTimeout(timer);
     if (check && globalThis[checkKey] === check) globalThis[checkKey] = null;
@@ -43,6 +58,7 @@ function codeexChatLifecycle(app, props, callbacks) {
     globalThis[checkKey] = check;
   });
   const offResume = app.onAppResume(function codeexChatResume(info) {
+    codeexBindHistory();
     if (!check) return resume(info);
     if (event) return;
     event = info;
@@ -50,10 +66,11 @@ function codeexChatLifecycle(app, props, callbacks) {
     const token = check;
     timer = setTimeout(function codeexResumeTimeout() {
       if (token === check) codeexFinishCheck();
-    }, 3500);
+    }, target[3] ? 850 : 3500);
   });
   return [function codeexRemoveChatLeave() {
     codeexCancelCheck();
+    if (bound && bound.resync === codeexRecoverHistory) bound.resync = null;
     offLeave();
   }, offResume];
 }

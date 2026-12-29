@@ -293,6 +293,59 @@ test('only the chat stream defers its close, visibility and read tracking follow
   assert.equal(edges.length, 6);
 });
 
+test('a completed activity poll repairs missing final text without reconnecting or disturbing another chat', async () => {
+  const timers = new Map(), reads = [];
+  const mod = { AbortController, setTimeout(fn, ms) { timers.set(fn, ms); return fn; },
+    clearTimeout(token) { timers.delete(token); } };
+  for (const file of ['activity', 'resume']) {
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/' + file + '.js'), 'utf8'), mod);
+  }
+  const global = vm.runInContext('globalThis', mod), key = Symbol.for('app.codeex.currentChat');
+  const sessionId = 'codex-sample', activity = { running: false, version: 9, seq: 0, items: [] };
+  const api = { base: path => path, request: async () => activity, headers: () => ({}), unwrap: value => value };
+  const ui = { AppState: { currentState: 'active' } };
+  let watch;
+  const react = {
+    createContext: () => ({ Provider: 'context' }), useContext: () => null,
+    createElement: (type, props) => ({ type, props }),
+    useMemo: fn => fn(), useRef: current => ({ current }), useState: initial => [initial, () => {}],
+    useLayoutEffect: fn => fn(), useEffect(fn) { if (fn.name === 'codeexActivityWatch') watch = fn; },
+  };
+  const view = mod.codeexActivityScope([react, ui, api, sessionId, [{ seq: 68 }], true, true, {}], 'body');
+  view.type(view.props);
+  const props = { sessionId, lifecycle: 2, lifecycleRef: { current: 2 }, mountedRef: { current: true },
+    isStopped: () => false, resyncGate: { inFlight: { current: false } }, streamConnectedRef: { current: true },
+    resync: (...args) => reads.push(args) };
+  const app = { onAppLeave: () => () => {}, onAppResume: () => () => {} };
+  const close = mod.codeexChatLifecycle(app, props, [assert.fail, assert.fail]);
+  const chat = global[key];
+  async function repair(change) {
+    chat[6].at = 0;
+    const stop = watch();
+    await new Promise(resolve => setImmediate(resolve));
+    const timer = [...timers].find(([fn]) => fn.name === 'codeexCatchUpFinal');
+    assert.ok(timer && timer[1] < 500);
+    change();
+    timers.delete(timer[0]);
+    timer[0]();
+    stop();
+    assert.equal(timers.size, 0);
+  }
+  await repair(() => { chat[2] = 69; }); // A healthy stream won the race.
+  chat[2] = 68;
+  await repair(() => { props.resyncGate.inFlight.current = true; });
+  props.resyncGate.inFlight.current = false;
+  await repair(() => { global[key] = [{}, 'codex-other', 68, true]; });
+  global[key] = chat;
+  await repair(() => { ui.AppState.currentState = 'background'; });
+  ui.AppState.currentState = 'active';
+  assert.deepEqual(reads, []);
+  await repair(() => {});
+  assert.deepEqual(reads, [[false, 2]]);
+  close.forEach(remove => remove());
+  assert.equal(chat[6].resync, null);
+});
+
 test('the clicked device decides which add-workspace UI is shown, independent of the chat', () => {
   const mod = {};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/workspaces.js'), 'utf8'), mod);
@@ -460,15 +513,12 @@ test('only questions with a separate answer projection omit the local reply bubb
 });
 
 function questionDock() {
-  let armed = null, expire;
-  const mod = { setTimeout(fn, delay) { assert.equal(delay, 4000); expire = fn; return fn; },
-    clearTimeout(token) { if (expire === token) expire = null; } };
+  const mod = {};
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/questions.js'), 'utf8'), mod);
-  const dialogs = [], sent = [], listeners = new Set();
+  const sent = [], listeners = new Map();
   let cleanup, memo, key, effect;
   const changed = (a, b) => !a || b.some((value, i) => a[i] !== value);
   const react = {
-    useState: () => [armed, next => { armed = next; }],
     useMemo(fn, deps) {
       if (changed(key, deps)) { key = deps; memo = fn(); }
       return memo;
@@ -478,77 +528,89 @@ function questionDock() {
     },
   };
   const ui = {
+    Pressable: 'pressable',
     AppState: { currentState: 'active', addEventListener(name, fn) {
-      assert.equal(name, 'change');
-      listeners.add(fn);
-      return { remove: () => listeners.delete(fn) };
+      listeners.set(name, fn);
+      return { remove: () => listeners.delete(name) };
     } },
-    Alert: { alert(title, text, buttons, options) { dialogs.push({ text, buttons, options }); } },
   };
-  const focus = state => { ui.AppState.currentState = state; listeners.forEach(fn => fn(state)); };
+  const focus = state => { ui.AppState.currentState = state; listeners.get('change')?.(state); };
   const submit = rows => sent.push(JSON.parse(JSON.stringify(rows)));
   const skipped = { id: 'q0', selected: [], custom: '（跳过）' };
   const render = (rpcId = 'one', index = 0, skip, sessionId = 'codex-live') => {
     const card = { sessionId, rpcId, questions: [{ id: 'q0', question: '颜色？' }, { id: 'q1', question: '方向？' }] };
     const actions = mod.codeexQuestionActions(react, ui, [card, index, submit, skip || (() => actions[0]([skipped]))]);
-    return actions;
+    const button = { onPress: actions[1] };
+    actions[4]?.(button);
+    return { submit: actions[0], label: actions[2], type: actions[3], button };
   };
-  return { render, skipped, focus, dialogs, sent, listeners, submit, expire: () => expire?.(), close: () => cleanup?.() };
+  return { render, skipped, focus, sent, listeners, submit, close: () => cleanup?.() };
 }
 
-test('opening or replaying a question never shows a popup or auto-skips it', async () => {
-  const { render, skipped, focus, dialogs, sent, listeners, close, expire } = questionDock();
+function touch(timestamp, identifier = 0) {
+  return { nativeEvent: { timestamp, identifier, touches: [{}] } };
+}
+
+test('a background question survives resume, replay, short taps and duplicate press callbacks', async () => {
+  const { render, skipped, focus, sent, listeners, close } = questionDock();
   focus('background');
-  render()[1]();
+  const background = render();
+  background.button.onPressIn(touch(0));
   focus('active');
-  const [submit, skip, label] = render();
-  assert.equal(label, null);
-  assert.equal(listeners.size, 1);
+  background.button.onPress(touch(1200));
+  const { submit, button, type, label } = render();
+  assert.equal(type, 'pressable');
+  assert.equal(label, '长按跳过');
   await assert.rejects(submit([skipped]), /确认/);
   await assert.rejects(submit([{ id: 'q0', selected: [], custom: '  ' }]), /请选择/);
-  skip();
-  skip(); // Repeated delivery before the confirming label renders isn't a second gesture.
-  assert.equal(render()[2], '确认跳过');
-  assert.equal(dialogs.length, 0);
-  expire();
-  assert.equal(render()[2], null);
-  render()[1]();
-  const stale = render()[1];
+  button.onPress();
+  for (const start of [1800, 2250]) {
+    button.onPressIn(touch(start));
+    render().button.onPress(touch(start + 140));
+  }
+  button.onPressIn(touch(2500));
   focus('background');
   focus('active');
-  stale();
-  assert.equal(sent.length, 0);
-  assert.equal(render()[2], null);
+  button.onPress(touch(4200));
+  button.onPressIn(touch(5000));
+  listeners.get('blur')();
+  listeners.get('focus')();
+  button.onPress(touch(6000));
+  button.onPressIn(touch(6500));
+  button.onTouchCancel();
+  button.onPress(touch(8000));
+  assert.deepEqual(sent, []);
   const choice = { id: 'q0', selected: ['绿色'] };
-  render()[1]();
-  render()[0]([choice]);
+  submit([choice]);
   assert.deepEqual(sent, [[choice]]);
   close();
   assert.equal(listeners.size, 0);
 });
 
-test('inline skip is scoped to the displayed question, card and session', async () => {
-  const { render, skipped, dialogs, sent, submit, listeners } = questionDock();
+test('only one continuous hold on the current Codex question can skip it', async () => {
+  const { render, skipped, sent, submit, listeners } = questionDock();
   const first = render();
-  first[1]();
-  const stale = render()[1];
+  first.button.onPressIn(touch(0));
   const second = render('two');
-  stale();
-  first[0]([{ id: 'q0', selected: ['蓝色'] }]);
+  first.button.onPress(touch(1000));
+  first.submit([{ id: 'q0', selected: ['蓝色'] }]);
+  second.button.onPressIn(touch(1500));
+  second.button.onPress(touch(2800, 1));
+  second.button.onPressIn(touch(3000));
+  second.button.onPress(touch(3799));
+  second.button.onPress(touch(4000));
   assert.deepEqual(sent, []);
-  second[1]();
-  const confirm = render('two');
-  assert.equal(confirm[2], '确认跳过');
-  confirm[1]();
-  confirm[1]();
+  second.button.onPressIn(touch(5000));
+  render('two').button.onPress(touch(5800));
+  second.button.onPress(touch(5900));
   assert.deepEqual(sent, [[{ ...skipped, skipConfirmed: true }]]);
-  assert.deepEqual(dialogs, []);
-  const [next] = render('two', 0, undefined, 'codex-other');
-  await assert.rejects(next([skipped]), /确认/);
+  const next = render('two', 0, undefined, 'codex-other');
+  await assert.rejects(next.submit([skipped]), /确认/);
   const skip = () => {};
   const native = render('two', 0, skip, 'dsh');
-  assert.equal(native[0], submit);
-  assert.equal(native[1], skip);
+  assert.equal(native.submit, submit);
+  assert.equal(native.button.onPress, skip);
+  assert.equal(native.button.onPressIn, undefined);
   assert.equal(listeners.size, 0);
 });
 
@@ -556,11 +618,16 @@ test('multi-question drafts retain only individually confirmed skips on replay',
   const { render, skipped, focus, sent } = questionDock();
   let advances = 0;
   const advance = () => advances++;
-  render('batch', 0, advance)[1]();
+  const first = render('batch', 0, advance);
+  first.button.onPressIn(touch(0));
+  render('batch', 1);
+  first.button.onPress(touch(1200));
   assert.equal(advances, 0);
-  render('batch', 0, advance)[1]();
+  const { button } = render('batch', 0, advance);
+  button.onPressIn(touch(1500));
+  button.onPress(touch(2600));
   assert.equal(advances, 1);
-  const [submit] = render('batch', 1);
+  const { submit } = render('batch', 1);
   focus('background');
   focus('active');
   await assert.rejects(submit([skipped, { ...skipped, id: 'q1' }]), /确认/);

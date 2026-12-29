@@ -873,6 +873,15 @@ skipLabel:
   PutOwnBySlotIdx 43 47 4
   Call3 43 46 4 45 43
   PutOwnBySlotIdx 30 43 4
+  # Codex requires a native press-in and release on this same control.
+  # Other sessions retain the original button and skip callback.
+  LoadFromEnvironment 43 41 22
+  GetByIndex 45 43 3
+  JmpFalse :skipButton 45
+  Mov 32 45
+  GetByIndex 45 43 4
+  Call2 45 45 4 30
+skipButton:
   Call3 32 33 4 32 30
   NewArray 30 2
   DefineOwnInDenseArray 30 32 0
