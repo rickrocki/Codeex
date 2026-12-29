@@ -2669,7 +2669,7 @@ L148:
   PutOwnBySlotIdx 19 71 0
   Call3 26 41 3 33 19
 L149:
-  NewArray 19 18
+  NewArray 19 19
   DefineOwnInDenseArray 19 26 0
   GetByIdShort 41 21 99 143 # "jsx"
   LoadFromEnvironment 33 23 33
@@ -2914,6 +2914,25 @@ L160:
   CreateClosure 43 27 @codeexTransferHost
   Call4 43 43 3 44 20 46
   DefineOwnInDenseArray 42 43 2
+  # Use the existing device snapshot source and session navigation. Render
+  # alongside the other app overlays, outside the chat and drawer layouts.
+  NewArray 46 7
+  LoadFromEnvironment 43 27 98 # device snapshot source
+  DefineOwnInDenseArray 46 43 0
+  GetById 43 47 141 55950 # onOpenSession
+  DefineOwnInDenseArray 46 43 1
+  GetByIndex 43 24 52 # active chat store
+  Call2 43 25 3 43
+  DefineOwnInDenseArray 46 43 2
+  DefineOwnInDenseArray 46 35 3 # colors
+  DefineOwnInDenseArray 46 45 4 # safe area
+  LoadFromEnvironment 43 27 80 # reduce motion
+  DefineOwnInDenseArray 46 43 5
+  CreateClosure 43 27 @codeexNoticeQueue
+  DefineOwnInDenseArray 46 43 6
+  CreateClosure 43 27 @codeexNoticeHost
+  Call4 43 43 3 44 20 46
+  DefineOwnInDenseArray 19 43 18
   Mov 50 47 # paired device groups
   GetByIndex 43 24 30
   Call2 43 25 3 43

@@ -6,7 +6,7 @@ Pilot（原 Codeex）让你在安卓手机上继续电脑里的 Codex 和 DeepSe
 
 [Windows v2.5](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.5) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v2.5/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
 
-**安卓 v2.7** 将 Codex 提问卡的跳过操作改为长按，减少从后台返回时的误操作。手机先收到完成状态时，会主动补拉尚未显示的总结。电脑端继续使用 Windows v2.5。
+**安卓 v2.8** 在应用顶部提醒你其他会话的任务已完成或有问题等你回答。点提示即可进入对应会话。电脑端继续使用 Windows v2.5。
 
 **文件互传** 需要 Windows v1.6 和安卓 v1.5 或更高版本。电脑点「互传」，选接收手机，直接拖入文件即可发送。手机在聊天页点右上角「⋯ → 文件互传」，安卓 v1.5 至 v1.8 点右侧「互传」。选好电脑后核对发送按钮上的目标名称。传输时可查看速度，短暂断网会自动重试当前分块。
 
@@ -55,6 +55,8 @@ Windows v1.10 起会在桌面数据库短暂繁忙时按顺序补写工作区和
 切回 App 时保留原对话和草稿。连接正常时不按离开时长强制重连，发现漏消息、待答问题或断线时会重新同步。
 
 ## 查看最近会话和回答问题
+
+使用 Pilot 时，其他会话有任务完成或在等你回答，顶部会显示 4 秒提示。点提示打开对应会话，点「×」只关闭提示，保留未读绿点和待答问题。当前会话不重复提醒。
 
 「电脑已接收」表示要求已经送达，当前模型请求可能还在执行。电脑重连模型服务时，对话内会显示等待网络恢复。
 
