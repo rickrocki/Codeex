@@ -30,7 +30,7 @@ test('all shipped modules, dependency slots and closure factories are present on
   assert.deepEqual(ids.sort((a,b) => a-b), Array.from({length:39339}, (_,i) => i));
 });
 
-test('real Metro startup, React and RN versions, component inheritance', () => {
+function metroContext() {
   const ctx = vm.createContext({HermesInternal:{concat:String.prototype.concat}, console});
   function read(file) {
     const container = {exports:{}};
@@ -44,6 +44,11 @@ test('real Metro startup, React and RN versions, component inheritance', () => {
     // The original Metro resolver lazy-loads factories by ID.
     ctx.__d((...args) => read(info.path)(runtime)(...args), info.id, info.deps);
   }
+  return ctx;
+}
+
+test('real Metro startup, React and RN versions, component inheritance', () => {
+  const ctx = metroContext();
   assert.equal(ctx.__r(3027).name, 'DshApp');
   assert.equal(ctx.__r(52).version, '19.3.1');
   assert.equal(ctx.__r(471).version.minor, 89);
@@ -53,6 +58,57 @@ test('real Metro startup, React and RN versions, component inheritance', () => {
   assert.ok(new Filter() instanceof Component);
   assert.equal(ctx.__r(2566).pauseAfterMs(10), 30000);
   assert.equal(ctx.__r(2566).pauseAfterMs(310), 37200);
+});
+
+test('a delivered message cannot reopen the previous process while waiting for its turn', () => {
+  const {createChatRenderProjection} = metroContext().__r(2594);
+  const projection = createChatRenderProjection();
+  const project = (messages, running) => projection.project({messages, running});
+  const done = {turn:1, state:'completed', seq:4, startedAt:1000, endedAt:5000};
+  const user = {id:'u1', role:'user', turn:1, seq:2, text:'one', turnLifecycle:done};
+  const reply = {id:'a1', role:'assistant', turn:1, seq:3, text:'answer', turnLifecycle:done};
+  const pending = {id:'pending-2', role:'user', seq:3, text:'two', pending:true, pendingState:'delivered'};
+  const history = [user,reply];
+  const waiting = [...history,pending];
+  const previous = project(history, false);
+  const sent = project(waiting, false);
+  const busy = project(waiting, true);
+  assert.deepEqual(busy, sent);
+  assert.deepEqual(busy.slice(0,-1), previous);
+  assert.equal(busy.at(-1).item, pending);
+  assert.equal(busy[1].elapsedMs, 4000);
+
+  const live = {turn:2, state:'running', seq:5, startedAt:6000};
+  const confirmed = {id:'u2', role:'user', turn:2, seq:6, text:'two', turnLifecycle:live};
+  const started = project([...history,confirmed], true);
+  assert.equal(started.at(-1).turn, 2);
+  assert.equal(started.at(-1).running, true);
+  const end = {...live, state:'completed', seq:8, endedAt:9000};
+  const answer = {id:'a2', role:'assistant', turn:2, seq:7, text:'done', turnLifecycle:end};
+  const finished = project([...history,confirmed,answer], false);
+  assert.equal(finished.filter(row => row.kind === 'turn-process').length, 2);
+  assert.equal(finished.at(-2).elapsedMs, 3000);
+  assert.equal(finished.at(-1).item, answer);
+});
+
+test('pending sends preserve stopped turns without replies and inserts into an active turn', () => {
+  const {buildRenderRows} = metroContext().__r(2536);
+  const user = {id:'u', role:'user', turn:1, seq:2, text:'one'};
+  const pending = {id:'pending-2', role:'user', text:'two', pending:true, pendingState:'delivered'};
+  for (const state of ['aborted','error']) {
+    const turnLifecycle = {turn:1, state, seq:3, startedAt:1000, endedAt:2000};
+    const rows = buildRenderRows([{...user,turnLifecycle},pending], '', [], true);
+    assert.equal(rows.length, 3);
+    assert.equal(rows[1].status, state);
+    assert.equal(rows[1].elapsedMs, 1000);
+    assert.equal(rows[2].item, pending);
+  }
+  const live = {...user, turnLifecycle:{turn:1, state:'running', seq:1, startedAt:1000}};
+  const progress = {id:'a', role:'assistant', turn:1, seq:3, text:'working'};
+  const rows = buildRenderRows([live,progress,pending], '', [], true);
+  assert.equal(rows.filter(row => row.kind === 'turn-process').length, 1);
+  assert.equal(rows[1].running, true);
+  assert.equal(rows.at(-1).item, pending);
 });
 
 test('recovered root calls AppRegistry for application, browser and extension', () => {

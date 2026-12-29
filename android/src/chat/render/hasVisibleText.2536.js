@@ -2681,37 +2681,18 @@ module.exports = function(H) {
   // F27766 · flushClosedTurn
   function make27766(env) {
     return H.capture(function flushClosedTurn() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15;
-      r2 = env;
-      r3 = r2[8];
-      r1 = null;
-      if (!(r3 === r1)) {
-        r4 = r3.turn;
-        r0 = void 0;
-        r3 = void 0;
-        if (!(r4 === r0)) {
-          r6 = r2[6];
-          r5 = r6.get;
-          r4 = r2[8];
-          r4 = r4.turn;
-          r3 = Reflect.apply(r5, r6, [r4]);
-        }
-        r1 = r3 == r1;
-        r4 = void 0;
-        if (!(r1)) {
-          r4 = r3.state;
-        }
-        r3 = "running";
-        if (!(r4 === r3)) {
-          r2 = r2[41];
-          r1 = Reflect.apply(r2, r0, []);
-          return r0;
-        }
-        return r0;
-      }
-      r0 = void 0;
-      return r0;
+      const lifecycles = env[6];
+      const processRow = env[8];
+      const lastUser = env[13];
+      const flush = env[41];
+      if (processRow && lifecycles.get(processRow.turn)?.state === "running") return;
+
+      // Keep terminal rows before the pending message, even for a stop without a reply.
+      flush();
+      // Until the new turn arrives, buildRenderRows would otherwise use this
+      // old user message to create a second process when the session is busy.
+      const previous = lastUser && lifecycles.get(lastUser.turn);
+      if (previous && previous.state !== "running") env[13] = null;
     }, env);
   }
 
