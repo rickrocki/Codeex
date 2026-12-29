@@ -455,6 +455,12 @@ module.exports = function(H) {
       r11.visible = r19;
       r32 = Reflect.apply(r16, r1, [r11]);
       r5[19] = r32;
+      const outline = H.pilot.codeexOutlineHost({
+        trigger: arg1.outlineRef, sessionId: r30, api: r31, colors: r83,
+        rows: r58, flatIndexOfRow: r51.flatIndexOfRow,
+        scroll: r32, hasMore: r43, loadingOlder: r55, loadOlder: r38,
+        openFile: arg1.openChatFileLink, visible: r19, reduceMotion: r82,
+      });
       r47 = r32.atBottom;
       r29 = r32.handleRowLayout;
       r5[20] = r29;
@@ -736,6 +742,7 @@ module.exports = function(H) {
       r27.sessionId = r30;
       r27 = Reflect.apply(r29, r1, [r28, r27]);
       r26[3] = r27;
+      r26[4] = outline;
       r23.children = r26;
       r23 = Reflect.apply(r25, r1, [r24, r23]);
       r20.children = r23;
