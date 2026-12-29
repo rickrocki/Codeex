@@ -16,5 +16,15 @@ module.exports = Object.assign({},
   require('./transfer'),
   require('./workspaces'),
   require('./resume'),
-  require('./notices')
+  require('./notices'),
+  {
+    // Resolve React and the restored UI modules only after Metro registers them.
+    codeexOutlineTitle(trigger, title, colors) {
+      return require('./chat/ChatOutline.jsx').title(trigger, title, colors);
+    },
+    codeexOutlineHost(props) {
+      if (!props.sessionId || !props.trigger) return null;
+      return require('./chat/ChatOutline.jsx').host(props);
+    }
+  }
 );

@@ -178,6 +178,7 @@ module.exports = function(H) {
   // F17186 · ChatScreenBody
   function make17186(env) {
     return H.capture(function ChatScreenBody(arg1) {
+      let outlineRef;
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24, r25, r26, r27;
       var r28, r29, r30, r31, r32, r33, r34, r35, r36, r37, r38, r39, r40, r41;
@@ -584,6 +585,7 @@ module.exports = function(H) {
             r180 = Reflect.apply(r14, r2, [r19, r22]);
           case 1642:
             r19 = r11.default;
+            outlineRef = r19.useRef(null);
             r14 = r19.useRef;
             r14 = Reflect.apply(r14, r19, [r3]);
             r19 = r21[40];
@@ -1367,6 +1369,7 @@ module.exports = function(H) {
             r40 = r39.default;
             r39 = {title: null, headerLeft: null, subagentChat: null, onBackHome: null, sidebarOpen: null, transparent: null, menu: null};
             r39.title = r180;
+            if (r37 && r180 && !r177) r39.center = H.pilot.codeexOutlineTitle(outlineRef, r180, r63);
             r183 = r184;
             if (!r43) { block = 5162; continue; }
             r183 = r184;
@@ -1500,6 +1503,7 @@ module.exports = function(H) {
             r147.deviceName = r166;
             r147.openTask = r165;
             r147.fetchDeliverableForCard = r164;
+            r147.outlineRef = outlineRef;
             r147.fetchDocAssetForCard = r163;
             r147.openExtension = r162;
             r147.openChatFileLink = r160;
