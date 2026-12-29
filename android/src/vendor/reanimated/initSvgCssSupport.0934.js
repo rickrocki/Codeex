@@ -1,0 +1,130 @@
+// Metro 934 · initSvgCssSupport
+module.exports = function(H) {
+  // F935
+  function make935(env) {
+    return H.capture(function module934(global, metroRequire, importDefault, importAll, moduleRecord, exports, dependencies) {
+      "use strict";
+      const scope = H.scope(env);
+      scope[0] = metroRequire;
+      scope[1] = dependencies;
+      const global_Object = H.globalValue("Object");
+      const get_defineProperty = global_Object.defineProperty;
+      const value = {value: true};
+      Reflect.apply(get_defineProperty, global_Object, [exports, "__esModule", value]);
+      exports.initSvgCssSupport = make7455(scope);
+      return void 0;
+    }, env);
+  }
+
+  // F7455 · initSvgCssSupport
+  function make7455(env) {
+    return H.capture(function initSvgCssSupport() {
+      "use strict";
+      const value = env[0];
+      const value2 = env[1];
+      const value3 = value2[0];
+      const value4 = value(value3);
+      const get_registerComponentPropsBuilder = value4.registerComponentPropsBuilder;
+      const value5 = value2[1];
+      const value6 = value(value5);
+      const get_SVG_CIRCLE_PROPERTIES_CONFIG = value6.SVG_CIRCLE_PROPERTIES_CONFIG;
+      get_registerComponentPropsBuilder("RNSVGCircle", get_SVG_CIRCLE_PROPERTIES_CONFIG);
+      const value7 = value2[0];
+      const value8 = value(value7);
+      const get_registerComponentPropsBuilder2 = value8.registerComponentPropsBuilder;
+      const value9 = value2[1];
+      const value10 = value(value9);
+      const get_SVG_ELLIPSE_PROPERTIES_CONFIG = value10.SVG_ELLIPSE_PROPERTIES_CONFIG;
+      get_registerComponentPropsBuilder2("RNSVGEllipse", get_SVG_ELLIPSE_PROPERTIES_CONFIG);
+      const value11 = value2[0];
+      const value12 = value(value11);
+      const get_registerComponentPropsBuilder3 = value12.registerComponentPropsBuilder;
+      const value13 = value2[1];
+      const value14 = value(value13);
+      const get_SVG_IMAGE_PROPERTIES_CONFIG = value14.SVG_IMAGE_PROPERTIES_CONFIG;
+      get_registerComponentPropsBuilder3("RNSVGImage", get_SVG_IMAGE_PROPERTIES_CONFIG);
+      const value15 = value2[0];
+      const value16 = value(value15);
+      const get_registerComponentPropsBuilder4 = value16.registerComponentPropsBuilder;
+      const value17 = value2[1];
+      const value18 = value(value17);
+      const get_SVG_LINE_PROPERTIES_CONFIG = value18.SVG_LINE_PROPERTIES_CONFIG;
+      get_registerComponentPropsBuilder4("RNSVGLine", get_SVG_LINE_PROPERTIES_CONFIG);
+      const value19 = value2[0];
+      const value20 = value(value19);
+      const get_registerComponentPropsBuilder5 = value20.registerComponentPropsBuilder;
+      const value21 = value2[1];
+      const value22 = value(value21);
+      const get_SVG_LINEAR_GRADIENT_PROPERTIES_CONFIG = value22.SVG_LINEAR_GRADIENT_PROPERTIES_CONFIG;
+      get_registerComponentPropsBuilder5("RNSVGLinearGradient", get_SVG_LINEAR_GRADIENT_PROPERTIES_CONFIG);
+      const value23 = value2[0];
+      const value24 = value(value23);
+      const get_registerComponentPropsBuilder6 = value24.registerComponentPropsBuilder;
+      const value25 = value2[1];
+      const value26 = value(value25);
+      const get_SVG_RADIAL_GRADIENT_PROPERTIES_CONFIG = value26.SVG_RADIAL_GRADIENT_PROPERTIES_CONFIG;
+      get_registerComponentPropsBuilder6("RNSVGRadialGradient", get_SVG_RADIAL_GRADIENT_PROPERTIES_CONFIG);
+      const value27 = value2[0];
+      const value28 = value(value27);
+      const get_registerComponentPropsBuilder7 = value28.registerComponentPropsBuilder;
+      const value29 = value2[1];
+      const value30 = value(value29);
+      const get_SVG_PATH_PROPERTIES_CONFIG = value30.SVG_PATH_PROPERTIES_CONFIG;
+      get_registerComponentPropsBuilder7("RNSVGPath", get_SVG_PATH_PROPERTIES_CONFIG);
+      const value31 = value2[0];
+      const value32 = value(value31);
+      const get_registerComponentPropsBuilder8 = value32.registerComponentPropsBuilder;
+      const value33 = value2[1];
+      const value34 = value(value33);
+      const get_SVG_PATTERN_PROPERTIES_CONFIG = value34.SVG_PATTERN_PROPERTIES_CONFIG;
+      get_registerComponentPropsBuilder8("RNSVGPattern", get_SVG_PATTERN_PROPERTIES_CONFIG);
+      const value35 = value2[0];
+      const value36 = value(value35);
+      const get_registerComponentPropsBuilder9 = value36.registerComponentPropsBuilder;
+      const value37 = value2[0];
+      const value38 = value(value37);
+      const get_getCompoundComponentName = value38.getCompoundComponentName;
+      const value39 = get_getCompoundComponentName("RNSVGPath", "Polygon");
+      const value40 = value2[1];
+      const value41 = value(value40);
+      const get_SVG_POLYGON_PROPERTIES_CONFIG = value41.SVG_POLYGON_PROPERTIES_CONFIG;
+      get_registerComponentPropsBuilder9(value39, get_SVG_POLYGON_PROPERTIES_CONFIG);
+      const value42 = value2[0];
+      const value43 = value(value42);
+      const get_registerComponentPropsBuilder10 = value43.registerComponentPropsBuilder;
+      const value44 = value2[0];
+      const value45 = value(value44);
+      const get_getCompoundComponentName2 = value45.getCompoundComponentName;
+      const value46 = get_getCompoundComponentName2("RNSVGPath", "Polyline");
+      const value47 = value2[1];
+      const value48 = value(value47);
+      const get_SVG_POLYLINE_PROPERTIES_CONFIG = value48.SVG_POLYLINE_PROPERTIES_CONFIG;
+      get_registerComponentPropsBuilder10(value46, get_SVG_POLYLINE_PROPERTIES_CONFIG);
+      const value49 = value2[0];
+      const value50 = value(value49);
+      const get_registerComponentPropsBuilder11 = value50.registerComponentPropsBuilder;
+      const value51 = value2[1];
+      const value52 = value(value51);
+      const get_SVG_RECT_PROPERTIES_CONFIG = value52.SVG_RECT_PROPERTIES_CONFIG;
+      get_registerComponentPropsBuilder11("RNSVGRect", get_SVG_RECT_PROPERTIES_CONFIG);
+      const value53 = value2[0];
+      const value54 = value(value53);
+      const get_registerComponentPropsBuilder12 = value54.registerComponentPropsBuilder;
+      const value55 = value2[1];
+      const value56 = value(value55);
+      const get_SVG_TEXT_PROPERTIES_CONFIG = value56.SVG_TEXT_PROPERTIES_CONFIG;
+      get_registerComponentPropsBuilder12("RNSVGText", get_SVG_TEXT_PROPERTIES_CONFIG);
+      const value57 = value2[0];
+      const value58 = value(value57);
+      const get_registerComponentPropsBuilder13 = value58.registerComponentPropsBuilder;
+      const value59 = value2[1];
+      const value60 = value(value59);
+      const get_SVG_COMMON_PROPERTIES_CONFIG = value60.SVG_COMMON_PROPERTIES_CONFIG;
+      const value61 = new RegExp("^RNSVG", "");
+      get_registerComponentPropsBuilder13(value61, get_SVG_COMMON_PROPERTIES_CONFIG);
+      return void 0;
+    }, env);
+  }
+
+  return make935(void 0);
+};

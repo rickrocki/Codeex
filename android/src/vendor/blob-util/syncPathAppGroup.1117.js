@@ -1,0 +1,184 @@
+// Metro 1117 · syncPathAppGroup
+module.exports = function(H) {
+  // F1118
+  function make1118(env) {
+    return H.capture(function module1117(global, metroRequire, importDefault, importAll, moduleRecord, exports, dependencies) {
+      const global_Object = H.globalValue("Object");
+      const get_defineProperty = global_Object.defineProperty;
+      const value = {value: true};
+      Reflect.apply(get_defineProperty, global_Object, [exports, "__esModule", value]);
+      exports.default = void 0;
+      const value2 = dependencies[0];
+      metroRequire(value2);
+      const value3 = dependencies[1];
+      const imported = metroRequire(value3);
+      const get_default = imported.default;
+      const value4 = dependencies[2];
+      const imported2 = metroRequire(value4);
+      const value5 = Reflect.apply(get_default, imported, [imported2]);
+      const value6 = dependencies[1];
+      const imported3 = metroRequire(value6);
+      const get_default2 = imported3.default;
+      const value7 = dependencies[3];
+      const imported4 = metroRequire(value7);
+      const value8 = Reflect.apply(get_default2, imported3, [imported4]);
+      const value9 = {presentPreview: null, presentOpenInMenu: null, presentOptionsMenu: null, openDocument: null, previewDocument: null, excludeFromBackupKey: null, pathForAppGroup: null, syncPathAppGroup: null};
+      const get_default3 = value8.default;
+      const get_file = get_default3.file;
+      const scope = H.scope(env);
+      scope[0] = get_file;
+      const value10 = dependencies[4];
+      const imported5 = metroRequire(value10);
+      const get_platformOnly = imported5.platformOnly;
+      const global_HermesInternal = H.globalValue("HermesInternal");
+      const get_concat = global_HermesInternal.concat;
+      const value11 = Reflect.apply(get_concat, "ReactNativeBlobUtil.ios.", ["presentPreview"]);
+      const value12 = dependencies[5];
+      const imported6 = metroRequire(value12);
+      const get_deprecatedAlias = imported6.deprecatedAlias;
+      const global_HermesInternal2 = H.globalValue("HermesInternal");
+      const get_concat2 = global_HermesInternal2.concat;
+      const value13 = Reflect.apply(get_concat2, "ios.", ["presentPreview"]);
+      const value14 = make21325(scope);
+      const value15 = get_deprecatedAlias(value13, "open.file", value14);
+      const value16 = get_platformOnly("ios", value11, value15);
+      value9.presentPreview = value16;
+      const get_default4 = value8.default;
+      const get_chooser = get_default4.chooser;
+      const scope2 = H.scope(env);
+      scope2[0] = get_chooser;
+      const value17 = dependencies[4];
+      const imported7 = metroRequire(value17);
+      const get_platformOnly2 = imported7.platformOnly;
+      const global_HermesInternal3 = H.globalValue("HermesInternal");
+      const get_concat3 = global_HermesInternal3.concat;
+      const value18 = Reflect.apply(get_concat3, "ReactNativeBlobUtil.ios.", ["presentOpenInMenu"]);
+      const value19 = dependencies[5];
+      const imported8 = metroRequire(value19);
+      const get_deprecatedAlias2 = imported8.deprecatedAlias;
+      const global_HermesInternal4 = H.globalValue("HermesInternal");
+      const get_concat4 = global_HermesInternal4.concat;
+      const value20 = Reflect.apply(get_concat4, "ios.", ["presentOpenInMenu"]);
+      const value21 = make21325(scope2);
+      const value22 = get_deprecatedAlias2(value20, "open.chooser", value21);
+      const value23 = get_platformOnly2("ios", value18, value22);
+      value9.presentOpenInMenu = value23;
+      const get_default5 = value8.default;
+      const get_optionsMenu = get_default5.optionsMenu;
+      const scope3 = H.scope(env);
+      scope3[0] = get_optionsMenu;
+      const value24 = dependencies[4];
+      const imported9 = metroRequire(value24);
+      const get_platformOnly3 = imported9.platformOnly;
+      const global_HermesInternal5 = H.globalValue("HermesInternal");
+      const get_concat5 = global_HermesInternal5.concat;
+      const value25 = Reflect.apply(get_concat5, "ReactNativeBlobUtil.ios.", ["presentOptionsMenu"]);
+      const value26 = dependencies[5];
+      const imported10 = metroRequire(value26);
+      const get_deprecatedAlias3 = imported10.deprecatedAlias;
+      const global_HermesInternal6 = H.globalValue("HermesInternal");
+      const get_concat6 = global_HermesInternal6.concat;
+      const value27 = Reflect.apply(get_concat6, "ios.", ["presentOptionsMenu"]);
+      const value28 = make21325(scope3);
+      const value29 = get_deprecatedAlias3(value27, "open.optionsMenu", value28);
+      const value30 = get_platformOnly3("ios", value25, value29);
+      value9.presentOptionsMenu = value30;
+      const get_default6 = value8.default;
+      const get_optionsMenu2 = get_default6.optionsMenu;
+      const scope4 = H.scope(env);
+      scope4[0] = get_optionsMenu2;
+      const value31 = dependencies[4];
+      const imported11 = metroRequire(value31);
+      const get_platformOnly4 = imported11.platformOnly;
+      const global_HermesInternal7 = H.globalValue("HermesInternal");
+      const get_concat7 = global_HermesInternal7.concat;
+      const value32 = Reflect.apply(get_concat7, "ReactNativeBlobUtil.ios.", ["openDocument"]);
+      const value33 = dependencies[5];
+      const imported12 = metroRequire(value33);
+      const get_deprecatedAlias4 = imported12.deprecatedAlias;
+      const global_HermesInternal8 = H.globalValue("HermesInternal");
+      const get_concat8 = global_HermesInternal8.concat;
+      const value34 = Reflect.apply(get_concat8, "ios.", ["openDocument"]);
+      const value35 = make21325(scope4);
+      const value36 = get_deprecatedAlias4(value34, "open.optionsMenu", value35);
+      const value37 = get_platformOnly4("ios", value32, value36);
+      value9.openDocument = value37;
+      const get_default7 = value8.default;
+      const get_file2 = get_default7.file;
+      const scope5 = H.scope(env);
+      scope5[0] = get_file2;
+      const value38 = dependencies[4];
+      const imported13 = metroRequire(value38);
+      const get_platformOnly5 = imported13.platformOnly;
+      const global_HermesInternal9 = H.globalValue("HermesInternal");
+      const get_concat9 = global_HermesInternal9.concat;
+      const value39 = Reflect.apply(get_concat9, "ReactNativeBlobUtil.ios.", ["previewDocument"]);
+      const value40 = dependencies[5];
+      const imported14 = metroRequire(value40);
+      const get_deprecatedAlias5 = imported14.deprecatedAlias;
+      const global_HermesInternal10 = H.globalValue("HermesInternal");
+      const get_concat10 = global_HermesInternal10.concat;
+      const value41 = Reflect.apply(get_concat10, "ios.", ["previewDocument"]);
+      const value42 = make21325(scope5);
+      const value43 = get_deprecatedAlias5(value41, "open.file", value42);
+      const value44 = get_platformOnly5("ios", value39, value43);
+      value9.previewDocument = value44;
+      const get_default8 = value5.default;
+      const get_excludeFromBackup = get_default8.excludeFromBackup;
+      const value45 = dependencies[4];
+      const imported15 = metroRequire(value45);
+      const get_platformOnly6 = imported15.platformOnly;
+      const global_HermesInternal11 = H.globalValue("HermesInternal");
+      const get_concat11 = global_HermesInternal11.concat;
+      const value46 = Reflect.apply(get_concat11, "ReactNativeBlobUtil.ios.", ["excludeFromBackupKey"]);
+      const value47 = dependencies[5];
+      const imported16 = metroRequire(value47);
+      const get_deprecatedAlias6 = imported16.deprecatedAlias;
+      const global_HermesInternal12 = H.globalValue("HermesInternal");
+      const get_concat12 = global_HermesInternal12.concat;
+      const value48 = Reflect.apply(get_concat12, "ios.", ["excludeFromBackupKey"]);
+      const value49 = get_deprecatedAlias6(value48, "fs.excludeFromBackup", get_excludeFromBackup);
+      const value50 = get_platformOnly6("ios", value46, value49);
+      value9.excludeFromBackupKey = value50;
+      const get_default9 = value5.default;
+      const get_appGroupDir = get_default9.appGroupDir;
+      const value51 = dependencies[4];
+      const imported17 = metroRequire(value51);
+      const get_platformOnly7 = imported17.platformOnly;
+      const global_HermesInternal13 = H.globalValue("HermesInternal");
+      const get_concat13 = global_HermesInternal13.concat;
+      const value52 = Reflect.apply(get_concat13, "ReactNativeBlobUtil.ios.", ["pathForAppGroup"]);
+      const value53 = dependencies[5];
+      const imported18 = metroRequire(value53);
+      const get_deprecatedAlias7 = imported18.deprecatedAlias;
+      const global_HermesInternal14 = H.globalValue("HermesInternal");
+      const get_concat14 = global_HermesInternal14.concat;
+      const value54 = Reflect.apply(get_concat14, "ios.", ["pathForAppGroup"]);
+      const value55 = get_deprecatedAlias7(value54, "fs.appGroupDir", get_appGroupDir);
+      const value56 = get_platformOnly7("ios", value52, value55);
+      value9.pathForAppGroup = value56;
+      value9.syncPathAppGroup = make8272(void 0);
+      exports.default = value9;
+      return void 0;
+    }, env);
+  }
+
+  // F8272 · syncPathAppGroup
+  function make8272(env) {
+    return H.capture(function syncPathAppGroup(arg1) {
+      return "";
+    }, env);
+  }
+
+  // F21325
+  function make21325(env) {
+    return H.capture(function fn21325(arg1, arg2) {
+      const value = env[0];
+      const value2 = {scheme: null};
+      value2.scheme = arg2;
+      return value(arg1, value2);
+    }, env);
+  }
+
+  return make1118(void 0);
+};

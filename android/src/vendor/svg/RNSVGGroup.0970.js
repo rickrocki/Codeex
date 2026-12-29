@@ -1,0 +1,53 @@
+// Metro 970 · RNSVGGroup
+module.exports = function(H) {
+  // F971
+  function make971(env) {
+    return H.capture(function module970(global, metroRequire, importDefault, importAll, moduleRecord, exports, dependencies) {
+      const scope = H.scope(env);
+      const global_Object = H.globalValue("Object");
+      const get_defineProperty = global_Object.defineProperty;
+      const value = {value: true};
+      Reflect.apply(get_defineProperty, global_Object, [exports, "__esModule", value]);
+      exports.__INTERNAL_VIEW_CONFIG = void 0;
+      exports.default = void 0;
+      const value2 = dependencies[0];
+      metroRequire(value2);
+      const value3 = dependencies[1];
+      const imported = metroRequire(value3);
+      const get_NativeComponentRegistry = imported.NativeComponentRegistry;
+      const value4 = {uiViewClassName: "RNSVGGroup", directEventTypes: null, validAttributes: null};
+      const value5 = {topSvgLayout: null};
+      const value6 = {registrationName: "onSvgLayout"};
+      value5.topSvgLayout = value6;
+      value4.directEventTypes = value5;
+      const value7 = {name: true, opacity: true, matrix: true, mask: true, markerStart: true, markerMid: true, markerEnd: true, clipPath: true, clipRule: true, responsible: true, display: true, pointerEvents: true, color: null, fill: true, fillOpacity: true, fillRule: true, stroke: true, strokeOpacity: true, strokeWidth: true, strokeLinecap: true, strokeLinejoin: true, strokeDasharray: true, strokeDashoffset: true, strokeMiterlimit: true, vectorEffect: true, propList: true, filter: true, fontSize: true, fontWeight: true, font: true};
+      const value8 = dependencies[2];
+      const imported2 = metroRequire(value8);
+      const get_colorAttribute = imported2.colorAttribute;
+      value7.color = get_colorAttribute;
+      const value9 = dependencies[2];
+      const imported3 = metroRequire(value9);
+      const get_ConditionallyIgnoredEventHandlers = imported3.ConditionallyIgnoredEventHandlers;
+      const value10 = {onSvgLayout: true};
+      const value11 = Reflect.apply(get_ConditionallyIgnoredEventHandlers, imported3, [value10]);
+      H.spread(value7, value11);
+      value4.validAttributes = value7;
+      exports.__INTERNAL_VIEW_CONFIG = value4;
+      scope[0] = value4;
+      const get_get = get_NativeComponentRegistry.get;
+      const value12 = make7710(scope);
+      const value13 = Reflect.apply(get_get, get_NativeComponentRegistry, ["RNSVGGroup", value12]);
+      exports.default = value13;
+      return void 0;
+    }, env);
+  }
+
+  // F7710
+  function make7710(env) {
+    return H.capture(function fn7710() {
+      return env[0];
+    }, env);
+  }
+
+  return make971(void 0);
+};
