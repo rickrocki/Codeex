@@ -133,7 +133,7 @@ function codeexTransferHost(react, ui, context) {
       const status = error && error.status;
       if (code === 'cancelled') return '已取消';
       if (code === 'too-large' || code === 'transfer-size') return '文件过大，单个文件不能超过 128 MB。';
-      if (code === 'transfer-full') return '电脑互传空间已满，请先移除不再需要的文件。';
+      if (code === 'transfer-full') return '电脑上的文件互传空间已满，请先移除不再需要的文件。';
       if (code === 'transfer-missing') return '文件已过期或已移除，请刷新列表。';
       if (code === 'transfer-unconfirmed') return '文件可能已送达。请刷新「已发到电脑」列表，确认后再决定是否重发。';
       if (code === 'transfer-permission' || status === 403) return '需要电脑端的完整读写权限。';
@@ -223,7 +223,7 @@ function codeexTransferHost(react, ui, context) {
         }
         task.promise.then(function codeexTransferSuccess(result) {
           codeexTransferEnd(typeof result === 'string' ? result : op === 'save' ? '已保存到手机' :
-            op === 'send' ? '已发送到电脑' : '已从互传列表移除');
+            op === 'send' ? '已发送到电脑' : '已从文件互传列表移除');
         }, function codeexTransferFailure(error) {
           codeexTransferEnd(codeexTransferError(error));
         });
@@ -249,7 +249,7 @@ function codeexTransferHost(react, ui, context) {
           remove.style = 'destructive';
           remove.text = '移除';
           remove.onPress = function codeexConfirmRemove() { codeexTransferAction('remove', item); };
-          ui.Alert.alert('从互传列表移除？', item.name + '\n已另存的副本不会被删除。', [cancel, remove]);
+          ui.Alert.alert('从文件互传列表移除？', item.name + '\n已另存的副本不会被删除。', [cancel, remove]);
         }
         const dot = item.name.lastIndexOf('.');
         const ext = dot > 0 && dot + 1 < item.name.length ? item.name.slice(dot + 1, dot + 5).toUpperCase() : '文件';
@@ -314,7 +314,7 @@ function codeexTransferHost(react, ui, context) {
       panel.paddingRight = Math.max(20, insets.right || 0);
       const blank = !api ? '请先扫描电脑端 Pilot 的 Codex 配对码。' :
         failure[0] ? '' : !list[0] ? '正在连接电脑…' :
-        !received.length && !sent.length ? '还没有文件。可在电脑端打开「互传」发送文件到手机。' : '';
+        !received.length && !sent.length ? '还没有文件。可在电脑端打开「文件互传」发送文件到手机。' : '';
       const shade = codeexTransferView(styles.backdrop);
       shade.testID = 'codeex.frosted';
       return el(ui.Modal, modal, el(ui.View, shade,
