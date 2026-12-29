@@ -1,0 +1,6 @@
+plugins {
+    id "base"
+}
+
+tasks.named("assemble") { dependsOn ":app:assembleDebug" }
+tasks.named("clean") { dependsOn ":app:clean" }

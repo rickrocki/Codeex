@@ -1,0 +1,673 @@
+{
+  "name": "Pilot",
+  "build": 631,
+  "reactNative": "0.89.0",
+  "entry": "DshApp",
+  "libraries": {
+    "lib/arm64-v8a/libNitroImage.so": "270515f01fca8879896e095dad3d59cb5923af390273d5a30da23b391d7a8ce4",
+    "lib/arm64-v8a/libNitroModules.so": "4f5f991014465193a0092466dee5c545c0eaa0f86e0e2022b32656a24c701ae5",
+    "lib/arm64-v8a/libVisionCamera.so": "8662b37bcdfeb443632d1f5bfe73d61bf47fd2ab4411fe38fceb5699f0b2942c",
+    "lib/arm64-v8a/libVisionCameraBarcodeScanner.so": "a6969e8c36c0d2d76cb398c8116ad506069a8b71fb48b30044dd1fc2b3059ffd",
+    "lib/arm64-v8a/libappmodules.so": "238fb6ce63e63174535677366bcb38969f40ef77958f6a28a7a5c94d9f245379",
+    "lib/arm64-v8a/libbarhopper_v3.so": "ec09597e9eb3aee0eb55ae3366da0d4ba416f5aa35a1af0b3811f50ff46743a1",
+    "lib/arm64-v8a/libc++_shared.so": "cd61762848882a16c8244c964a6f396c0caa0b440588a210ce9cc4ab0e6d9f0c",
+    "lib/arm64-v8a/libdatastore_shared_counter.so": "178f89a2c6c9234ddf980dd4cd1f3616186a46b2b932aafa6707abd04c5fd76a",
+    "lib/arm64-v8a/libfbjni.so": "1c053463132748945d7cee2451f8f0b7003f3aaac29d7c37964c947aa14eaa48",
+    "lib/arm64-v8a/libgesturehandler.so": "87611aaecd1a38b9ec5605e2e69e6591b6b2c0f58751ff25953d766ac985cc8e",
+    "lib/arm64-v8a/libgifimage.so": "22105046f9e55d3c9b00c997ec522d58cccaa227dea91ea66aec05cea97d0a71",
+    "lib/arm64-v8a/libgojni.so": "7db8675accd9381eada3db8143c18cd4b5ef8239793335d8a197d9bf65c9f250",
+    "lib/arm64-v8a/libhermestooling.so": "1e6858ca658e695bebaaa07d66e4efae39847d16abf4b6ce3fca435cb1380f85",
+    "lib/arm64-v8a/libhermesvm.so": "a7a2998a6d0836d1ab3fd9a2337dade0049dddc718af055cba8ec570343d2076",
+    "lib/arm64-v8a/libimage_processing_util_jni.so": "90e98f71d13a746edc1f12e9810d55061f77d2095d220239ec9ec6917dabffed",
+    "lib/arm64-v8a/libimagepipeline.so": "8e0ce0086856a5a13c7b858c2ca782e7c5034977a51738449b4b1a6443dea4c9",
+    "lib/arm64-v8a/libjsi.so": "be8266cc8cd7f5c19f9be9ca2b378c5c693489ecfeaea3a795c5636f88555b83",
+    "lib/arm64-v8a/libnative-filters.so": "cffd920a1b45dd838a7169c98c8cb76982066408e9174cc468f31a61cf091389",
+    "lib/arm64-v8a/libnative-imagetranscoder.so": "7d5b092b60a33d565f9c113ae21c952efeb6d3fe89abb0a2d272c2d9a244d682",
+    "lib/arm64-v8a/libonnxruntime.so": "7a2fb92eb67037837c3f0e428bd732fd0d05ced0546d9e740090c07573d8249a",
+    "lib/arm64-v8a/libop-sqlite.so": "62d6f05febd75fd3ad6bb8c015568b2e77efabda178730162d55745604f0148a",
+    "lib/arm64-v8a/libratex_ffi.so": "07bcbe723bc7da257ad1d67ba8bc511c362a2b6691e57d0b550355849828130a",
+    "lib/arm64-v8a/libreact_codegen_EnrichedMarkdownTextSpec.so": "7b7150627f33781053402b939d1e61617526321c26eb3ae243a333a8924a4d9d",
+    "lib/arm64-v8a/libreact_codegen_rngesturehandler_codegen.so": "8e0281c783be45b8286276d112e81fed49168b4555fb9b19d16f76357f25b214",
+    "lib/arm64-v8a/libreact_codegen_rnsvg.so": "0901d7dad358c42976209eaa0a420e5d12ae26ce26ff999857e1477026152d1f",
+    "lib/arm64-v8a/libreact_codegen_safeareacontext.so": "0fb6b99b00d221ad69db90c97cb5101bdd9961e2b99ea3fe170fc0f9b3a4afa6",
+    "lib/arm64-v8a/libreactnative.so": "be69268f9919edaa409a15079a961c33d70510a78d08ad72328a7ad84c552391",
+    "lib/arm64-v8a/libreanimated.so": "96ccad3ca8890c8b4ca237733492a60e7c1944bc12dd824cce511f23734bf4ef",
+    "lib/arm64-v8a/libsherpa-onnx-c-api.so": "cbc14c8dd88737cffd4abd37391a74967162d8ceee234778ab223f1bda186821",
+    "lib/arm64-v8a/libsherpa-onnx-cxx-api.so": "3b8bf549d0eb37d88c0569bc6d88215414e58ba9c8cfd6511226c1c5e6ad852f",
+    "lib/arm64-v8a/libsherpa-onnx-jni.so": "089fd48ee0218cdb6be0a533e775c80e90c6ae935f5082630695276ad5898084",
+    "lib/arm64-v8a/libsqliteJni.so": "5c4aa613a0bc34878ddc87d1bd02c3b0d10dee56473e3e34781d21db55346372",
+    "lib/arm64-v8a/libsurface_util_jni.so": "afc5380aa70fd952f414750e95638ebe370325583319f551d9b1ac33252f217f",
+    "lib/arm64-v8a/libworklets.so": "791e69aea836f3dbcbf37a25d9e631555adc0e37ba03dd96a554a0d034fc8d71"
+  },
+  "modules": {
+    "DSHAppMeta": {
+      "package": "AppMetaPackage",
+      "implementation": "AppMetaModule",
+      "declaredBy": "AppMetaModule",
+      "methods": {
+        "getBuildMetadata()Ljava/lang/String;": true,
+        "getDeviceProfile()Ljava/lang/String;": true,
+        "getLastExitReason()Ljava/lang/String;": true
+      }
+    },
+    "DSHRecorder": {
+      "package": "AudioRecorderPackage",
+      "implementation": "AudioRecorderModule",
+      "declaredBy": "AudioRecorderModule",
+      "methods": {
+        "addListener(Ljava/lang/String;)V": false,
+        "cancel(Lcom/facebook/react/bridge/Promise;)V": false,
+        "cancelStream(Lcom/facebook/react/bridge/Promise;)V": false,
+        "closeSocket(Lcom/facebook/react/bridge/Promise;)V": false,
+        "openSocket(Ljava/lang/String;Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false,
+        "removeListeners(I)V": false,
+        "requestPermission(Lcom/facebook/react/bridge/Promise;)V": false,
+        "sendBinary(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "sendText(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "start(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "startStream(Lcom/facebook/react/bridge/Promise;)V": false,
+        "stop(Lcom/facebook/react/bridge/Promise;)V": false,
+        "stopStream(Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHBrowser": {
+      "package": "BrowserLauncherPackage",
+      "implementation": "BrowserLauncherModule",
+      "declaredBy": "BrowserLauncherModule",
+      "methods": {
+        "close()V": false,
+        "getInitialUrl()Ljava/lang/String;": true,
+        "isWindowFocused()Z": true,
+        "minimize()V": false,
+        "open(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHCadence": {
+      "package": "CadencePackage",
+      "implementation": "CadenceModule",
+      "declaredBy": "CadenceModule",
+      "methods": {
+        "addListener(Ljava/lang/String;)V": false,
+        "cancelRecovery()V": false,
+        "finishRecovery(Ljava/lang/String;I)V": false,
+        "recover(Ljava/lang/String;)V": false,
+        "removeListeners(I)V": false,
+        "setJobs(Ljava/lang/String;)V": false,
+        "stop()V": false
+      }
+    },
+    "DSHCipher": {
+      "package": "CipherPackage",
+      "implementation": "CipherModule",
+      "declaredBy": "specs/NativeDSHCipherSpec",
+      "methods": {
+        "encodeText(Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false,
+        "openDown(Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false,
+        "openFile(Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false,
+        "randomBytes(D)Lcom/facebook/react/bridge/ArrayBuffer;": true,
+        "sealUp(Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHComposition": {
+      "package": "CompositionPackage",
+      "implementation": "CompositionModule",
+      "declaredBy": "CompositionModule",
+      "methods": {
+        "isComposing(Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DshDebugProfiler": {
+      "package": "DebugProfilerPackage",
+      "implementation": "DebugProfilerModule",
+      "declaredBy": "DebugProfilerModule",
+      "methods": {
+        "dump()V": false,
+        "start()V": false
+      }
+    },
+    "DSHDevMetro": {
+      "package": "DevMetroPackage",
+      "implementation": "DevMetroModule",
+      "declaredBy": "DevMetroModule",
+      "methods": {
+        "save(Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false,
+        "status(Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHDevSupport": {
+      "package": "DevSupportPackage",
+      "implementation": "DevSupportModule",
+      "declaredBy": "DevSupportModule",
+      "methods": {
+        "setSkipDevSupport(ZLcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHDownloader": {
+      "package": "DownloaderPackage",
+      "implementation": "DownloaderModule",
+      "declaredBy": "specs/NativeDSHDownloaderSpec",
+      "methods": {
+        "addListener(Ljava/lang/String;)V": false,
+        "cancel(Ljava/lang/String;)V": false,
+        "concatParts(Lcom/facebook/react/bridge/ReadableArray;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "copyFile(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "listPending(Lcom/facebook/react/bridge/Promise;)V": false,
+        "readSliceBytes(Ljava/lang/String;DD)Lcom/facebook/react/bridge/ArrayBuffer;": true,
+        "removeListeners(D)V": false,
+        "start(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "writeBytes(Lcom/facebook/react/bridge/ArrayBuffer;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHFonts": {
+      "package": "DSHFontsPackage",
+      "implementation": "DSHFontsModule",
+      "declaredBy": "specs/NativeDSHFontsSpec",
+      "methods": {
+        "list(Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHGoogleAuth": {
+      "package": "DSHGoogleAuthPackage",
+      "implementation": "DSHGoogleAuthModule",
+      "declaredBy": "DSHGoogleAuthModule",
+      "methods": {
+        "getCurrentUser(Lcom/facebook/react/bridge/Promise;)V": false,
+        "signIn(Lcom/facebook/react/bridge/Promise;)V": false,
+        "signOut(Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHTelegramLogin": {
+      "package": "DSHTelegramLoginPackage",
+      "implementation": "DSHTelegramLoginModule",
+      "declaredBy": "DSHTelegramLoginModule",
+      "methods": {
+        "signIn(Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHUpload": {
+      "package": "DSHUploadPackage",
+      "implementation": "DSHUploadModule",
+      "declaredBy": "specs/NativeDSHUploadSpec",
+      "methods": {
+        "acknowledge(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "addListener(Ljava/lang/String;)V": false,
+        "cancel(Ljava/lang/String;)V": false,
+        "query(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "removeListeners(D)V": false,
+        "start(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHVoiceNote": {
+      "package": "DSHVoiceNotePackage",
+      "implementation": "DSHVoiceNoteModule",
+      "declaredBy": "DSHVoiceNoteModule",
+      "methods": {
+        "addListener(Ljava/lang/String;)V": false,
+        "pause()V": false,
+        "play(Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false,
+        "removeListeners(I)V": false,
+        "stop()V": false
+      }
+    },
+    "DSHEntryLinks": {
+      "package": "EntryPackage",
+      "implementation": "EntryModule",
+      "declaredBy": "EntryModule",
+      "methods": {
+        "addListener(Ljava/lang/String;)V": false,
+        "removeListeners(I)V": false,
+        "setEntryState(Ljava/lang/String;)V": false,
+        "takePendingProcessText(Lcom/facebook/react/bridge/Promise;)V": false,
+        "takePendingTarget(Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHExtension": {
+      "package": "ExtensionLauncherPackage",
+      "implementation": "ExtensionLauncherModule",
+      "declaredBy": "ExtensionLauncherModule",
+      "methods": {
+        "close()V": false,
+        "minimize()V": false,
+        "open(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHFilePicker": {
+      "package": "FilePickerPackage",
+      "implementation": "FilePickerModule",
+      "declaredBy": "FilePickerModule",
+      "methods": {
+        "pickFiles(Lcom/facebook/react/bridge/Promise;)V": false,
+        "saveFile(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "saveFileFromPath(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHFold": {
+      "package": "FoldPackage",
+      "implementation": "FoldModule",
+      "declaredBy": "FoldModule",
+      "methods": {
+        "addListener(Ljava/lang/String;)V": false,
+        "getFolds(Lcom/facebook/react/bridge/Promise;)V": false,
+        "removeListeners(I)V": false
+      }
+    },
+    "DSHFrameTrace": {
+      "package": "FrameTracePackage",
+      "implementation": "FrameTraceModule",
+      "declaredBy": "FrameTraceModule",
+      "methods": {
+        "drainAction(DLcom/facebook/react/bridge/Promise;)V": false,
+        "finishAction(DLcom/facebook/react/bridge/Promise;)V": false,
+        "pauseAction(Z)V": false,
+        "startAction(DZ)V": false,
+        "watchMediaPicker(I)V": false
+      }
+    },
+    "DSHHaptic": {
+      "package": "HapticPackage",
+      "implementation": "HapticModule",
+      "declaredBy": "HapticModule",
+      "methods": {
+        "isSupported()Z": true,
+        "play(Ljava/lang/String;)V": false
+      }
+    },
+    "DSHImageSave": {
+      "package": "ImageSavePackage",
+      "implementation": "ImageSaveModule",
+      "declaredBy": "specs/NativeDSHImageSaveSpec",
+      "methods": {
+        "saveImageBytes(Lcom/facebook/react/bridge/ArrayBuffer;Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHInstaller": {
+      "package": "InstallerPackage",
+      "implementation": "InstallerModule",
+      "declaredBy": "InstallerModule",
+      "methods": {
+        "canInstallPackages()Z": true,
+        "installApk(Ljava/lang/String;)V": false,
+        "openInstallPermissionSettings()V": false
+      }
+    },
+    "DSHKeepAlive": {
+      "package": "KeepAlivePackage",
+      "implementation": "KeepAliveModule",
+      "declaredBy": "KeepAliveModule",
+      "methods": {
+        "cleanStaleNotificationChannels(Lcom/facebook/react/bridge/Promise;)V": false,
+        "clearNotificationDebugLog()V": false,
+        "clearTaskNotifications(Ljava/lang/String;Ljava/lang/String;)V": false,
+        "getInitialNotificationDeviceId(Lcom/facebook/react/bridge/Promise;)V": false,
+        "getInitialNotificationSession(Lcom/facebook/react/bridge/Promise;)V": false,
+        "getLivePreview(Lcom/facebook/react/bridge/Promise;)V": false,
+        "getLiveUpdateStatus(Lcom/facebook/react/bridge/Promise;)V": false,
+        "getNotificationDebugInfo(Lcom/facebook/react/bridge/Promise;)V": false,
+        "getNotificationDebugLog(Lcom/facebook/react/bridge/Promise;)V": false,
+        "getNotificationSnapshot(Lcom/facebook/react/bridge/Promise;)V": false,
+        "getPendingCards(Lcom/facebook/react/bridge/Promise;)V": false,
+        "getPermissionSnapshot(Lcom/facebook/react/bridge/Promise;)V": false,
+        "notifyDone(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V": false,
+        "notifyFeedbackReply(Ljava/lang/String;Ljava/lang/String;)V": false,
+        "notifyTaskEventAfter(Ljava/lang/String;DLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V": false,
+        "openPermissionSettings(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "prepareLiveCard(Ljava/lang/String;)V": false,
+        "probePromotion(Lcom/facebook/react/bridge/Promise;)V": false,
+        "setActiveSession(Ljava/lang/String;Ljava/lang/String;)V": false,
+        "setAppForeground(Z)V": false,
+        "setDebugIslandCycle(Z)V": false,
+        "setLanguage(Ljava/lang/String;)V": false,
+        "setLiveUpdateEnabled(Z)V": false,
+        "startTaskMonitor(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "stopTaskMonitor()V": false
+      }
+    },
+    "DSHKeepScreen": {
+      "package": "KeepScreenOnPackage",
+      "implementation": "KeepScreenOnModule",
+      "declaredBy": "KeepScreenOnModule",
+      "methods": {
+        "acquire()V": false,
+        "release()V": false
+      }
+    },
+    "DSHKeyboardDock": {
+      "package": "KeyboardDockPackage",
+      "implementation": "KeyboardDockModule",
+      "declaredBy": "KeyboardDockModule",
+      "methods": {
+        "addListener(Ljava/lang/String;)V": false,
+        "attach(DLcom/facebook/react/bridge/ReadableMap;)V": false,
+        "detach(D)V": false,
+        "removeListeners(I)V": false,
+        "update(DLcom/facebook/react/bridge/ReadableMap;)V": false
+      }
+    },
+    "DSHKeyboard": {
+      "package": "KeyboardPackage",
+      "implementation": "KeyboardModule",
+      "declaredBy": "KeyboardModule",
+      "methods": {
+        "addListener(Ljava/lang/String;)V": false,
+        "removeListener(Ljava/lang/String;)V": false,
+        "setCapture(Z)V": false
+      }
+    },
+    "DSHLanDiscovery": {
+      "package": "LanDiscoveryPackage",
+      "implementation": "LanDiscoveryModule",
+      "declaredBy": "LanDiscoveryModule",
+      "methods": {
+        "discover(ILcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHMediaPlayer": {
+      "package": "MediaPlayerPackage",
+      "implementation": "MediaPlayerModule",
+      "declaredBy": "MediaPlayerModule",
+      "methods": {
+        "addListener(Ljava/lang/String;)V": false,
+        "failSource(Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false,
+        "open(Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false,
+        "removeListeners(I)V": false,
+        "supplyRange(Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHMQTT": {
+      "package": "MqttBridgePackage",
+      "implementation": "MqttBridgeModule",
+      "declaredBy": "MqttBridgeModule",
+      "methods": {
+        "startAsync(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "stop(D)I": true
+      }
+    },
+    "DSHNetProbe": {
+      "package": "NetProbePackage",
+      "implementation": "NetProbeModule",
+      "declaredBy": "NetProbeModule",
+      "methods": {
+        "probe(Lcom/facebook/react/bridge/ReadableArray;IILcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHNetScheduler": {
+      "package": "NetSchedulerPackage",
+      "implementation": "NetSchedulerModule",
+      "declaredBy": "NetSchedulerModule",
+      "methods": {
+        "acquire(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "cancel(Ljava/lang/String;)V": false,
+        "configure(Ljava/lang/String;)V": false,
+        "release(Ljava/lang/String;)V": false,
+        "request(Ljava/lang/String;DLcom/facebook/react/bridge/Promise;)V": false,
+        "setPolicy(Ljava/lang/String;)V": false,
+        "stats(Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHOpenFile": {
+      "package": "OpenFilePackage",
+      "implementation": "OpenFileModule",
+      "declaredBy": "OpenFileModule",
+      "methods": {
+        "openFile(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHOrientation": {
+      "package": "OrientationPackage",
+      "implementation": "OrientationModule",
+      "declaredBy": "OrientationModule",
+      "methods": {
+        "isLargeScreen()Z": true,
+        "isLocked()Z": true,
+        "isPortraitLocked()Z": true,
+        "setLocked(Z)V": false,
+        "setPortraitLocked(Z)V": false
+      }
+    },
+    "DSHOutbox": {
+      "package": "OutboxPackage",
+      "implementation": "DSHOutboxModule",
+      "declaredBy": "DSHOutboxModule",
+      "methods": {
+        "addListener(Ljava/lang/String;)V": false,
+        "appendEntry(Ljava/lang/String;)V": false,
+        "clear()V": false,
+        "getState(Lcom/facebook/react/bridge/Promise;)V": false,
+        "readEntries(Lcom/facebook/react/bridge/Promise;)V": false,
+        "removeListeners(I)V": false,
+        "retryNow(Ljava/lang/String;)V": false,
+        "settleLease(Ljava/lang/String;)V": false,
+        "sync(Ljava/lang/String;)V": false
+      }
+    },
+    "DSHP2P": {
+      "package": "P2PPackage",
+      "implementation": "P2PModule",
+      "declaredBy": "P2PModule",
+      "methods": {
+        "candidates(D)Ljava/lang/String;": true,
+        "diagnose(DLcom/facebook/react/bridge/Promise;)V": false,
+        "newKeyPair()Ljava/lang/String;": true,
+        "path(D)Ljava/lang/String;": true,
+        "publicKey(Ljava/lang/String;)Ljava/lang/String;": true,
+        "start(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;D)Ljava/lang/String;": true,
+        "startAsync(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DLcom/facebook/react/bridge/Promise;)V": false,
+        "stop(D)D": true,
+        "updateCandidates(DLjava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHPhotoPrep": {
+      "package": "PhotoPrepPackage",
+      "implementation": "PhotoPrepModule",
+      "declaredBy": "PhotoPrepModule",
+      "methods": {
+        "decodeRegion(Ljava/lang/String;Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false,
+        "prepare(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHPreview": {
+      "package": "PreviewPackage",
+      "implementation": "PreviewModule",
+      "declaredBy": "PreviewModule",
+      "methods": {
+        "clearAssetCache(Lcom/facebook/react/bridge/Promise;)V": false,
+        "start(Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false,
+        "status(Lcom/facebook/react/bridge/Promise;)V": false,
+        "stop(Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHQRCode": {
+      "package": "QRCodePackage",
+      "implementation": "QRCodeModule",
+      "declaredBy": "QRCodeModule",
+      "methods": {
+        "decodeQrImage(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHQrEncode": {
+      "package": "QrEncodePackage",
+      "implementation": "QrEncodeModule",
+      "declaredBy": "QrEncodeModule",
+      "methods": {
+        "encodeQr(Ljava/lang/String;DLcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHQrScan": {
+      "package": "QrScanPackage",
+      "implementation": "QrScanModule",
+      "declaredBy": "QrScanModule",
+      "methods": {
+        "scan(Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHRecentPhoto": {
+      "package": "RecentPhotoPackage",
+      "implementation": "RecentPhotoModule",
+      "declaredBy": "RecentPhotoModule",
+      "methods": {
+        "addListener(Ljava/lang/String;)V": false,
+        "latestAlbumPhoto(DLcom/facebook/react/bridge/Promise;)V": false,
+        "removeListeners(I)V": false
+      }
+    },
+    "DSHRestart": {
+      "package": "RestartPackage",
+      "implementation": "RestartModule",
+      "declaredBy": "RestartModule",
+      "methods": {
+        "restartApp()V": false
+      }
+    },
+    "DSHScrollAnchor": {
+      "package": "ScrollAnchorPackage",
+      "implementation": "ScrollAnchorModule",
+      "declaredBy": "ScrollAnchorModule",
+      "methods": {
+        "attach(D)V": false,
+        "attachReading(D)V": false,
+        "detach()V": false,
+        "detachReading(D)V": false,
+        "discardReadingDebt()V": false,
+        "setEnabled(Z)V": false,
+        "setReadingAnchoring(Z)V": false,
+        "setReadingCoasting(Z)V": false,
+        "setReadingFollow(Z)V": false,
+        "setReadingPaused(Z)V": false
+      }
+    },
+    "DSHSettledLog": {
+      "package": "SettledLogPackage",
+      "implementation": "SettledLogModule",
+      "declaredBy": "SettledLogModule",
+      "methods": {
+        "append(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DZ)V": false,
+        "clear(Ljava/lang/String;Ljava/lang/String;)V": false,
+        "drain(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHShareOut": {
+      "package": "ShareOutPackage",
+      "implementation": "ShareOutModule",
+      "declaredBy": "ShareOutModule",
+      "methods": {
+        "listTargets(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "shareFile(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "shareFileTo(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHShareReceiver": {
+      "package": "ShareReceiverPackage",
+      "implementation": "ShareReceiverModule",
+      "declaredBy": "ShareReceiverModule",
+      "methods": {
+        "ackPendingShares(Lcom/facebook/react/bridge/ReadableArray;)V": false,
+        "addListener(Ljava/lang/String;)V": false,
+        "getPendingShares(Lcom/facebook/react/bridge/Promise;)V": false,
+        "removeListeners(I)V": false
+      }
+    },
+    "DSHSpeak": {
+      "package": "SpeakPackage",
+      "implementation": "SpeakModule",
+      "declaredBy": "SpeakModule",
+      "methods": {
+        "beginSession()V": false,
+        "endSession()V": false,
+        "isAvailable()Z": true,
+        "playWav(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "stop()V": false
+      }
+    },
+    "DSHStartup": {
+      "package": "StartupPackage",
+      "implementation": "StartupModule",
+      "declaredBy": "StartupModule",
+      "methods": {
+        "hide()V": false,
+        "setTheme(Ljava/lang/String;)V": false,
+        "setThemePreference(Ljava/lang/String;)V": false
+      }
+    },
+    "DSHStream": {
+      "package": "StreamPackage",
+      "implementation": "StreamModule",
+      "declaredBy": "StreamModule",
+      "methods": {
+        "acknowledge(I)V": false,
+        "addListener(Ljava/lang/String;)V": false,
+        "removeListeners(I)V": false,
+        "setActive(Ljava/lang/String;Z)V": false,
+        "start(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/ReadableMap;)V": false,
+        "startDecoded(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/ReadableMap;Ljava/lang/String;)V": false,
+        "startRequest(Ljava/lang/String;Ljava/lang/String;)V": false,
+        "stop(Ljava/lang/String;)V": false
+      }
+    },
+    "DSHSystemBack": {
+      "package": "SystemBackPackage",
+      "implementation": "SystemBackModule",
+      "declaredBy": "SystemBackModule",
+      "methods": {
+        "addListener(Ljava/lang/String;)V": false,
+        "removeListeners(I)V": false,
+        "setIntercepting(Z)V": false
+      }
+    },
+    "DSHTailcat": {
+      "package": "TailcatPackage",
+      "implementation": "TailcatModule",
+      "declaredBy": "TailcatModule",
+      "methods": {
+        "diagnose(DLcom/facebook/react/bridge/Promise;)V": false,
+        "newClientKey()Ljava/lang/String;": true,
+        "path(DLcom/facebook/react/bridge/Promise;)V": false,
+        "publicKey(Ljava/lang/String;)Ljava/lang/String;": true,
+        "start(Ljava/lang/String;Ljava/lang/String;D)Ljava/lang/String;": true,
+        "stop(D)D": true
+      }
+    },
+    "DSHTextSelectionClear": {
+      "package": "TextSelectionClearPackage",
+      "implementation": "TextSelectionClearModule",
+      "declaredBy": "TextSelectionClearModule",
+      "methods": {
+        "clearSelection()V": false
+      }
+    },
+    "DSHThemeReveal": {
+      "package": "ThemeRevealPackage",
+      "implementation": "ThemeRevealModule",
+      "declaredBy": "ThemeRevealModule",
+      "methods": {
+        "cancel()V": false,
+        "prepare(DDLcom/facebook/react/bridge/Promise;)V": false,
+        "reveal(DLcom/facebook/react/bridge/Promise;)V": false
+      }
+    },
+    "DSHVoiceOnDevice": {
+      "package": "VoiceOnDevicePackage",
+      "implementation": "VoiceOnDeviceModule",
+      "declaredBy": "VoiceOnDeviceModule",
+      "methods": {
+        "addListener(Ljava/lang/String;)V": false,
+        "cancelStream(Lcom/facebook/react/bridge/Promise;)V": false,
+        "detectLanguage(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "enrollSpeaker(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "feedPcm(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "feedVad(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "getStatus(Lcom/facebook/react/bridge/Promise;)V": false,
+        "identifySpeaker(Ljava/lang/String;DLcom/facebook/react/bridge/Promise;)V": false,
+        "loadModel(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "punctuate(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "removeListeners(I)V": false,
+        "startStream(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "startVad(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "stopStream(Lcom/facebook/react/bridge/Promise;)V": false,
+        "stopVad(Lcom/facebook/react/bridge/Promise;)V": false,
+        "transcribeFile(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "unloadModel(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
+        "verifySpeaker(Ljava/lang/String;Ljava/lang/String;DLcom/facebook/react/bridge/Promise;)V": false
+      }
+    }
+  }
+}
