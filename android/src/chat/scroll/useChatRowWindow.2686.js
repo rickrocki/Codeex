@@ -712,6 +712,9 @@ module.exports = function(H) {
   function make28434(env) {
     return H.capture(function fn28434(arg1) {
       var r0, r1, r2, r3, r4;
+      // The first response inserts answer and process rows before the
+      // user's bubble. A stale [0, 1) window would briefly hide it.
+      if (env[14].current && env[12].current.length <= 3) return true;
       r3 = env;
       r2 = r3[22];
       r4 = r2.ready;

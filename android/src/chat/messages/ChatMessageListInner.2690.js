@@ -38,6 +38,7 @@ module.exports = function(H) {
       const value12 = dependencies[5];
       const imported8 = metroRequire(value12);
       scope[6] = imported8;
+      scope[7] = make28447(void 0);
       const get_default4 = value7.default;
       const get_memo = get_default4.memo;
       const fn_ChatMessageListInner = make17956(scope);
@@ -164,7 +165,10 @@ module.exports = function(H) {
       r9 = r12[6];
       r9 = Reflect.apply(r17, r1, [r9]);
       r9 = r9.useChatStagedList;
-      r9 = Reflect.apply(r9, r1, []);
+      // Only an uncached history needs a placeholder. Drafts and cached rows
+      // can render with the first commit, before any network response.
+      const listReady = Reflect.apply(r9, r1, [!!r49 && r36.length === 0]);
+      r9 = listReady || r36.length > 0;
       r28.current = r33;
       r54 = r4.default;
       r30 = r54.useCallback;
@@ -269,8 +273,7 @@ module.exports = function(H) {
         r37 = r37.flex;
         r8.style = r37;
         r8.data = r36;
-        r36 = make28447(r1);
-        r8.keyExtractor = r36;
+        r8.keyExtractor = env[7];
         r8.renderItem = r35;
         r35 = r33.key;
         r33 = "|";

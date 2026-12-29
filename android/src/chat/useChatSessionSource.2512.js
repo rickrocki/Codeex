@@ -201,9 +201,16 @@ module.exports = function(H) {
       H.own(r6, "queueActive", r10);
       H.own(r6, "historyWorkflowRuns", r9);
       r6 = Reflect.apply(r7, r8, [r6]);
-      r5 = r5.useEffect;
-      r4 = make27623(r4);
-      r4 = Reflect.apply(r5, r1, [r4]);
+      // Flush a new local echo with the composer clear. Keep history and
+      // streaming updates in the normal passive publish.
+      const messages = r4[1].messages;
+      const last = messages[messages.length - 1];
+      const echo = last && last.role === "user" && (last.pending || last.pendingState) ? last.id : null;
+      const publish = make27623(r4);
+      r5.useLayoutEffect(() => {
+        if (echo) publish();
+      }, [r8, echo]);
+      r5.useEffect(publish);
       r1 = null;
       return r1;
     }, env);

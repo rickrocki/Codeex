@@ -148,7 +148,9 @@ function codeexCompletedRows(session, rows) {
 // visible chat, independent of list virtualization and the message stream.
 function codeexActivityScope(env, child) {
   const id = env[3];
-  if (!id || !id.startsWith('codex-')) return child;
+  // Keep the list mounted when the first send gives a draft its Codex ID.
+  // A new wrapper here would reset FlatList and its scroll measurements.
+  if (id && !id.startsWith('codex-')) return child;
   const key = Symbol.for('app.codeex.activity');
   const react = env[0];
   const ui = env[1];
@@ -193,8 +195,8 @@ function codeexActivityScope(env, child) {
       const session = args[3];
       const messages = args[4];
       const running = args[5];
-      const visible = args[6];
-      const rows = args[8] || [];
+      const visible = !!session && args[6];
+      const rows = (session && args[8]) || [];
       const open = args[9];
       const setOpen = args[10];
       const question = args[11];
@@ -321,17 +323,18 @@ function codeexActivityScope(env, child) {
         };
       }, [visible, api, session, tail, running, boundary, question, control, stream]);
       react.useLayoutEffect(function codeexResetPrediction() {
-        if (predict) predict(null);
+        if (session && predict) predict(null);
       }, [api, session, tail, lastId, running, visible, predict]);
       const data = react.useState(null);
       const cached = react.useRef(null);
       const focus = react.useState(ui.AppState.currentState !== 'background');
       react.useEffect(function codeexActivityFocus() {
+        if (!session) return;
         const sub = ui.AppState.addEventListener('change', function codeexFocusChange(state) {
           focus[1](state === 'active');
         });
         return function codeexRemoveFocus() { sub.remove(); };
-      }, []);
+      }, [session]);
       react.useEffect(function codeexActivityWatch() {
         if (!api || !visible || !focus[0] || !messages.length) return;
         const controller = new AbortController();
