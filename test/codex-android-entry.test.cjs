@@ -187,6 +187,78 @@ test('send, sendContent and stop bind to one Codex turn and leave DSH payloads i
   ]);
 });
 
+test('an existing receipt completes immediately and cancels further checks', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
+  const { confirmInterruptedSend } = load('./src/chat/send/confirmInterruptedSend');
+  const entry = { sessionId: 'codex-123', clientMessageId: 'mobile-1' };
+  const checks = [];
+  const api = { async sessionDelivery(...args) { checks.push(args); return { delivered: true }; } };
+  assert.equal(await confirmInterruptedSend(api, entry, assert.fail), 'delivered');
+  t.mock.timers.tick(3000);
+  assert.deepEqual(checks, [[entry.sessionId, entry.clientMessageId]]);
+});
+
+test('a delayed receipt confirms the original Codex message using only GET requests', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
+  const { confirmInterruptedSend } = load('./src/chat/send/confirmInterruptedSend');
+  const { messagingDomain } = metro()(1791);
+  const entry = { sessionId: 'codex-123', clientMessageId: 'mobile-1' };
+  const requests = [];
+  const api = {
+    ...messagingDomain, base: path => path, headers: () => ({}), unwrap: response => response,
+    async request(url, options) {
+      requests.push([url, options.method || 'GET']);
+      return { delivered: Date.now() >= 11000 };
+    },
+  };
+  const settled = [];
+  const result = confirmInterruptedSend(api, entry, (...args) => settled.push(args));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(settled, []);
+  t.mock.timers.tick(1500);
+  assert.equal(await result, 'delivered');
+  assert.deepEqual(settled, []);
+  const path = '/api/mobile/v1/session/delivery?sessionId=codex-123&clientMessageId=mobile-1';
+  assert.deepEqual(requests, [[path, 'GET'], [path, 'GET']]);
+});
+
+test('failed receipt checks keep the original outbox retry deadline', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
+  const { confirmInterruptedSend } = load('./src/chat/send/confirmInterruptedSend');
+  const resolve = metro({
+    AsyncStorageError: { getItem: async () => null, setItem: async () => {} },
+    NativeOutboxUnavailable: { syncNativeOutbox() {}, settleNativeOutboxLease() {} },
+  });
+  const outbox = resolve(507);
+  const entry = { sessionId: 'codex-123', clientMessageId: 'mobile-1', deviceId: 'pc', text: 'hello', attachments: [] };
+  await outbox.beginInflightOutboxEntry(entry);
+  const api = { async sessionDelivery() { throw new Error('offline'); } };
+  const result = confirmInterruptedSend(api, entry, outbox.settleInflightOutboxEntry);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(outbox.listOutbox()[0].inflightSince, 10000);
+  t.mock.timers.tick(1500);
+  assert.equal(await result, undefined);
+  const [waiting] = outbox.listOutbox();
+  assert.equal(waiting.clientMessageId, entry.clientMessageId);
+  assert.equal(waiting.inflightSince, undefined);
+  assert.equal(waiting.state, 'waiting');
+  assert.equal(waiting.nextAt, 10000 + resolve(508).outboxBackoffMs(0));
+});
+
+test('a hanging receipt query cannot stall the outbox or settle a later attempt', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
+  const { confirmInterruptedSend } = load('./src/chat/send/confirmInterruptedSend');
+  const entry = { sessionId: 'codex-123', clientMessageId: 'mobile-2' };
+  const late = Promise.withResolvers();
+  const settled = [];
+  const result = confirmInterruptedSend({ sessionDelivery: () => late.promise }, entry, (...args) => settled.push(args));
+  t.mock.timers.tick(2500);
+  assert.equal(await result, undefined);
+  late.resolve({ delivered: true });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(settled, [['mobile-2', 'unknown', 10000]]);
+});
+
 test('chat lifecycle retains the verified Codex stream but closes a DSH stream on leave', t => {
   const key = Symbol.for('app.codeex.currentChat');
   const check = Symbol.for('app.codeex.resumeCheck');

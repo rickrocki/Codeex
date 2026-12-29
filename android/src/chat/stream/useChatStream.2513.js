@@ -1,4 +1,6 @@
 // Metro 2513 · useChatStream
+const {confirmInterruptedSend} = require('../send/confirmInterruptedSend');
+
 module.exports = function(H) {
   // F2514
   function make2514(env) {
@@ -5755,6 +5757,8 @@ module.exports = function(H) {
               if (r9 === r41) { block = 480; continue; }
               if (r3 === r5) { block = 471; continue; }
               if (r3 === r4) { block = 421; continue; }
+              // A matching receipt follows the same path as a successful POST.
+              if (r0 === "delivered") { block = 561; continue; }
               r41 = r1[8];
               r42 = r1[9];
               r42 = r42.p;
@@ -6051,7 +6055,7 @@ module.exports = function(H) {
               r2 = r7;
               r1[13] = r7;
               throw r0;
-            case 1281:
+            case 1281: {
               handler = 4448;
               r41 = r1[8];
               r42 = r1[9];
@@ -6059,6 +6063,11 @@ module.exports = function(H) {
               r6 = r43;
               r1[11] = r5;
               r41[21] = r43;
+              // Only the original, dispatched Codex message has a receipt.
+              // Don't query for a failed upload, a command or a subagent.
+              const entry = r41[14];
+              const checkReceipt = r41[13] && entry && !entry.subagentParentId &&
+                entry.sessionId.startsWith('codex-');
               r42 = r42.p.p;
               r43 = r42[0];
               r42 = r42[1];
@@ -6067,7 +6076,9 @@ module.exports = function(H) {
               r42 = r42.parksInOutbox;
               r41 = r41[21];
               r41 = Reflect.apply(r42, r39, [r41]);
-              if (!r41) { block = 1451; continue; }
+              if (!r41 && !(checkReceipt && r1[10]?.code === 'response-unknown')) {
+                block = 1451; continue;
+              }
               r41 = r1[8];
               r42 = r41[5];
               if (r42) { block = 1451; continue; }
@@ -6081,8 +6092,9 @@ module.exports = function(H) {
               r42 = r42[69];
               r42 = Reflect.apply(r43, r39, [r42]);
               r42 = r42.settleInflightOutboxEntry;
-              r41 = r41[9];
-              r43 = Reflect.apply(r42, r39, [r41, r14]);
+              r43 = checkReceipt
+                ? confirmInterruptedSend(r1[9].p[0], entry, r42)
+                : Reflect.apply(r42, r39, [r41[9], r14]);
               r42 = r43.catch;
               r41 = make38628(r39);
               r42 = Reflect.apply(r42, r43, [r41]);
@@ -6093,6 +6105,7 @@ module.exports = function(H) {
               r41 = {value: null, done: false};
               r41.value = r42;
               return r41;
+            }
             case 1451:
               handler = 4448;
               r41 = r1[8];
