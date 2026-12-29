@@ -140,7 +140,7 @@ def build_bundle(apk, hermesc, build=RELEASE_BUILD):
     check(linker.functions == 39339 and linker.count == 91948, "Unexpected function or string table")
     for filename in ("appearance.js", "drawer.js", "computers.js", "files.js", "images.js", "activity.js", "models.js", "permissions.js", "questions.js",
                      "transfer-native.js", "transfer-task.js", "transfer.js", "workspaces.js", "predictions.js",
-                     "resume.js"):
+                     "resume.js", "notices.js"):
         compile_helpers(linker, hermesc, ROOT / "src" / filename)
     compile_sources(linker, build)
     components = sorted(i for i in linker.changed if i < linker.functions)
