@@ -4,9 +4,9 @@
 
 Pilot（原 Codeex）让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对话。你可以查看项目和历史消息、跟进任务进度、追加指令和下载文件。左侧栏的 **DeepSeek** 与 **Codex** 各自扫码，可以只连一边，也可以同时使用。
 
-[Windows v2.6](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.6) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v2.6/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
+[Windows v2.7](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.7) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v2.7/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
 
-**安卓 v2.10** 点聊天标题打开「对话目录」，可以搜索已加载的消息和文件，点结果跳回原文。自动连接优先使用稳定的局域网。搭配 Windows v2.6，查看长对话时只补齐缺少的进度。
+**安卓 v2.11** 可从对话右上角打开会话看板，查看待回答、运行中和未读的会话。配合 Windows v2.7，手机打开长对话和多图记录更快。
 
 **文件互传** 需要 Windows v1.6 和安卓 v1.5 或更高版本。电脑点「文件互传」，选接收手机，直接拖入文件即可发送。手机在聊天页点右上角「⋯ → 文件互传」，安卓 v1.5 至 v1.8 点右侧「互传」。选好电脑后核对发送按钮上的目标名称。传输时可查看速度，短暂断网会自动重试当前分块。
 
@@ -20,7 +20,7 @@ Pilot（原 Codeex）让你在安卓手机上继续电脑里的 Codex 和 DeepSe
 
 ## 连接手机
 
-新电脑可从 [Windows v2.6 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.6)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v2.6/Pilot-Windows-v2.6-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v2.6/README.md)。已有开发版安装的电脑继续使用原有维护入口。
+新电脑可从 [Windows v2.7 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.7)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v2.7/Pilot-Windows-v2.7-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或适配已有的 DeepSeek Harness 手机插件 0.5.209。见[安装与配对说明](docs/distribution/v2.7/README.md)。已有开发版安装的电脑继续使用原有维护入口。
 
 安装 [Pilot 安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest)。默认简体中文，支持 ARM64，包名为 `app.codeex.mobile`。使用同一签名的旧版可直接覆盖安装，保留配对。请勿卸载旧版或清空数据。首次使用请扫描相应服务的二维码。
 
@@ -50,7 +50,7 @@ Windows v1.10 起会在桌面数据库短暂繁忙时按顺序补写工作区和
 
 安卓 v2.2 的空输入框出现灰色预测文字时，发送键会亮起。点发送键直接发送整条预测，按空格则先填入草稿，方便编辑。自己输入文字后，发送键只发送你的草稿。
 
-使用 Windows v2.6 时，无论哪一端发起任务，手机都优先显示 Codex 桌面端对这一轮的预测。如果桌面端没有建议，打开手机对话时，Pilot 可在电脑上额外请求一次预测，可能消耗模型额度。补出的建议只在手机显示。切到后台再回来，同一轮会复用电脑端缓存。
+使用 Windows v2.7 时，无论哪一端发起任务，手机都优先显示 Codex 桌面端对这一轮的预测。如果桌面端没有建议，打开手机对话时，Pilot 可在电脑上额外请求一次预测，可能消耗模型额度。补出的建议只在手机显示。切到后台再回来，同一轮会复用电脑端缓存。
 
 切回 App 时保留原对话和草稿。连接正常时不按离开时长强制重连，发现漏消息、待答问题或断线时会重新同步。
 
@@ -100,7 +100,7 @@ Windows v1.5 优先读取当前安装的 Codex 桌面版模型列表。如果电
 
 **Windows v1.4 起支持双向追加指令。** 用手机发起任务后，在电脑 Codex 里打开同一个对话就能补充要求。电脑发起任务后，手机也可以接着发。无需新开对话或重新扫码。
 
-从旧版升级时，等手机任务、待答问题和文件传输结束，从托盘退出 Pilot 或 Codeex，运行 v2.6 安装程序并点「更新 Codex 配套」。Codex 可以保持打开，原配对和转发器设置会保留。首次安装请勾选「允许手机和电脑向同一轮 Codex 任务追加指令」，完成后重新打开 Codex。
+从旧版升级时，等手机任务、待答问题和文件传输结束，从托盘退出 Pilot 或 Codeex，运行 v2.7 安装程序并点「更新 Codex 配套」。Codex 可以保持打开，原配对和转发器设置会保留。首次安装请勾选「允许手机和电脑向同一轮 Codex 任务追加指令」，完成后重新打开 Codex。
 
 任务执行时，手机会实时显示进度说明和灰色操作记录。任务完成后，最初的提问和同一轮追加的要求按顺序排在「已完成」上方，用时下方显示最终回复。点「已完成」右侧的箭头可展开或收起过程。失败或中途停止时，过程保持可见。
 
