@@ -183,16 +183,36 @@ test('目录不存在 / 路径是个文件：回「不是仓库」，不抛', as
   assert.equal((await describeProjectGit(null)).isRepo, false);
 });
 
-test('读不动的目录：当没有，不抛', { skip: typeof process.getuid === 'function' && process.getuid() === 0 }, async (t) => {
+test('读不动的目录：当没有，不抛', async (t) => {
   const project = tmpProject(t);
-  makeRepo(path.join(project, 'locked'));
-  fs.chmodSync(path.join(project, 'locked'), 0o000);
-  try {
-    const git = await describeProjectGit(project, { fresh: true });
-    assert.equal(git.isRepo, false);
-  } finally {
-    fs.chmodSync(path.join(project, 'locked'), 0o755);
+  const locked = makeRepo(path.join(project, 'locked'));
+  // chmod 000 does not deny traversal on Windows or when running as root.
+  for (const method of ['stat', 'readdir']) {
+    const original = fs.promises[method];
+    t.mock.method(fs.promises, method, async (file, ...args) => {
+      if (file === locked || file.startsWith(locked + path.sep)) {
+        throw Object.assign(new Error('denied'), { code: 'EACCES' });
+      }
+      return original(file, ...args);
+    });
   }
+  assert.equal((await describeProjectGit(project, { fresh: true })).isRepo, false);
+});
+
+test('sidebar shares concurrent probes without poisoning the full repo list', async t => {
+  const project = makeRepo(tmpProject(t));
+  makeRepo(path.join(project, 'child'));
+  const reads = t.mock.method(fs.promises, 'readdir');
+  const stats = t.mock.method(fs.promises, 'stat');
+  const marker = () => describeProjectGit(project, { fresh: true, markerOnly: true });
+  const [one, two] = await Promise.all([marker(), marker()]);
+  assert.equal(one, two);
+  assert.equal(one.root, project);
+  assert.equal(stats.mock.callCount(), 1);
+  assert.equal(reads.mock.callCount(), 0);
+  const detail = await describeProjectGit(project);
+  assert.equal(detail.repos.length, 2);
+  assert.ok(reads.mock.callCount() > 0);
 });
 
 test('识别按目录缓存：盘上刚建好的仓库要 fresh 才立刻认', async (t) => {

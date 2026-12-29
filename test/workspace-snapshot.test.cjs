@@ -186,7 +186,7 @@ test('已取消的读取不访问 Host 登记服务', async () => {
 // 沿用 session-model-only 的内存变异假体，不改工作树里的实现。
 function mutatedRead(from, to) {
   const file = require.resolve('../lib/mobile/host-bridge/shims.js');
-  const source = fs.readFileSync(file, 'utf8');
+  const source = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   assert.ok(source.includes(from));
   const mod = { exports: {} };
   vm.runInNewContext(source.replace(from, to), { exports: mod.exports, module: mod, require: createRequire(file), AbortSignal });

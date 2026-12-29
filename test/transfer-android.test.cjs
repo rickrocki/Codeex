@@ -360,3 +360,53 @@ test('transfer shows nicknames, disambiguates identical computers and keeps its 
   button('关闭').onPress();
   render();
 });
+
+test('prefetch bounds the download window and writes out-of-order results in sequence', async () => {
+  const chunk = 256 * 1024, data = Buffer.alloc(chunk).toString('base64');
+  const item = { id: 'file', name: 'data.bin', direction: 'toPhone', size: chunk * 8, sha256: 'a'.repeat(64) };
+  const pending = new Map(), written = [];
+  const api = paired(body => {
+    if (body.op === 'saved') return { ok: true };
+    assert.equal(body.op, 'read');
+    return new Promise(resolve => pending.set(body.offset / chunk, () => {
+      pending.delete(body.offset / chunk);
+      resolve({ ok: true, offset: body.offset + chunk, data });
+    }));
+  });
+  const files = { create: async () => 'local', finish: async () => {},
+    write: async (_, offset) => { written.push(offset / chunk); } };
+  const task = client().codeexTransferTask(api, files, { op: 'save', item }, () => {});
+  await tick();
+  assert.equal(pending.size, 2);
+  pending.get(1)();
+  await tick();
+  assert.deepEqual(written, []);
+  pending.get(0)();
+  await tick();
+  assert.equal(pending.size, 4);
+  for (const index of [5, 4, 3, 2, 7, 6]) {
+    pending.get(index)();
+    await tick();
+  }
+  await task.promise;
+  assert.deepEqual(written, [0,1,2,3,4,5,6,7]);
+  assert.equal(api.calls.at(-1).op, 'saved');
+});
+
+test('cancelling simultaneous retries wakes every pending chunk and makes no native write', async () => {
+  const timers = new Set(), signals = [];
+  const app = client({ setTimeout(fn) { timers.add(fn); return fn; }, clearTimeout(fn) { timers.delete(fn); } });
+  const api = paired((body, signal) => { signals.push(signal); throw Error('offline'); });
+  const item = { id: 'file', direction: 'toPhone', size: 1024 * 1024, sha256: 'b'.repeat(64) };
+  let closed = 0;
+  const files = { create: async () => 'local', close: async () => { closed++; }, write: assert.fail };
+  const task = app.codeexTransferTask(api, files, { op: 'save', item }, () => {});
+  await tick();
+  assert.equal(timers.size, 2);
+  task.cancel();
+  await assert.rejects(task.promise, { code: 'cancelled' });
+  assert.equal(closed, 1);
+  assert.equal(timers.size, 0);
+  assert.equal(api.calls.length, 2);
+  assert.ok(signals.every(s => s.aborted));
+});

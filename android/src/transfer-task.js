@@ -8,8 +8,8 @@ function codeexTransferTask(api, files, action, notify) {
   let remote = null;
   let committed = false;
   let selecting = false;
-  let cancelWait = null;
-  let retryTimer;
+  const retries = new Set();
+  let progress = 0;
   let started = 0;
   const maxBytes = 134217728;
   const block = 262144;
@@ -45,16 +45,25 @@ function codeexTransferTask(api, files, action, notify) {
       code === 'ETIMEDOUT' || code === 'offline' || code === 'network-error';
     return !!error && (status === 0 || error.name === 'TypeError' || error.name === 'Error');
   }
-  function codeexRepeatPart(op, data, percent, count) {
+  function codeexStopRequests() {
+    control.abort();
+    for (const wake of retries) wake();
+  }
+  function codeexRepeatPart(op, data, count) {
+    if (control.signal.aborted) return codeexReject('cancelled');
     return codeexPost(op, data).catch(function codeexRetryPart(error) {
       if (control.signal.aborted || count >= 2 || !codeexTransient(error)) return Promise.reject(error);
-      notify('连接中断，正在重试（' + (count + 1) + '/2）', percent, committed);
+      notify('连接中断，正在重试（' + (count + 1) + '/2）', progress, committed);
       return new Promise(function codeexRetryDelay(resolve) {
-        retryTimer = setTimeout(resolve, count ? 1500 : 500);
-        cancelWait = resolve;
+        const wake = () => {
+          retries.delete(wake);
+          clearTimeout(timer);
+          resolve();
+        };
+        const timer = setTimeout(wake, count ? 1500 : 500);
+        retries.add(wake);
       }).then(function codeexResumePart() {
-        cancelWait = null;
-        return codeexRepeatPart(op, data, percent, count + 1);
+        return codeexRepeatPart(op, data, count + 1);
       });
     });
   }
@@ -66,9 +75,8 @@ function codeexTransferTask(api, files, action, notify) {
       const rate = offset * 1000 / elapsed / 1024;
       title = title + ' · ' + (rate >= 1024 ? (rate / 1024).toFixed(1) + ' MB/s' : Math.round(rate) + ' KB/s');
     }
-    const percent = Math.floor(offset / size * 100);
-    notify(title, percent);
-    return percent;
+    progress = Math.floor(offset / size * 100);
+    notify(title, progress);
   }
   function codeexTransferRelease() {
     if (local) files.close(local).catch(codeexTransferIgnore);
@@ -80,11 +88,7 @@ function codeexTransferTask(api, files, action, notify) {
   }
   task.cancel = function codeexTransferAbort() {
     if (committed || control.signal.aborted) return;
-    control.abort();
-    if (cancelWait) {
-      clearTimeout(retryTimer);
-      cancelWait();
-    }
+    codeexStopRequests();
     if (selecting) files.cancel().catch(codeexTransferIgnore);
   };
   function codeexPush(source) {
@@ -98,7 +102,13 @@ function codeexTransferTask(api, files, action, notify) {
       remote = reply.id;
       const chunk = reply.chunkSize;
       if (!remote || !Number.isSafeInteger(chunk) || chunk <= 0 || chunk > block) return codeexReject('transfer-invalid');
-      function codeexPushPart(offset) {
+      // Only the local read can overlap an upload. The host commits in
+      // cursor order and only the immediately preceding write is replayable.
+      function readLocal(offset) {
+        return files.read(local, offset, Math.min(chunk, source.size - offset))
+          .then(data => ({ data }), error => ({ error }));
+      }
+      function codeexPushPart(offset, pending) {
         if (control.signal.aborted) return codeexReject('cancelled');
         if (offset === source.size) {
           const finish = {};
@@ -107,7 +117,8 @@ function codeexTransferTask(api, files, action, notify) {
           // A lost acknowledgement must not cause a completed file to be deleted.
           committed = true;
           notify('正在校验文件…', 100, true);
-          return codeexRepeatPart('finish', finish, 100, 0).catch(function codeexRecoverReceipt(error) {
+          progress = 100;
+          return codeexRepeatPart('finish', finish, 0).catch(function codeexRecoverReceipt(error) {
             if (!codeexTransient(error)) return Promise.reject(error);
             return codeexPost('list', {}).then(function codeexFindReceipt(reply) {
               const items = reply.items || [];
@@ -126,22 +137,31 @@ function codeexTransferTask(api, files, action, notify) {
             return result;
           });
         }
-        const percent = codeexProgress('正在发送 · ' + source.name, offset, source.size);
+        codeexProgress('正在发送 · ' + source.name, offset, source.size);
         const length = Math.min(chunk, source.size - offset);
-        return files.read(local, offset, length).then(function codeexSendPart(base64) {
+        let next;
+        return (pending || readLocal(offset)).then(function codeexSendPart(part) {
+          if (control.signal.aborted) return codeexReject('cancelled');
+          if ('error' in part) throw part.error;
+          if (offset + length < source.size) next = readLocal(offset + length);
           const write = {};
           write.id = remote;
           write.offset = offset;
-          write.data = base64;
-          return codeexRepeatPart('write', write, percent, 0);
+          write.data = part.data;
+          return codeexRepeatPart('write', write, 0);
         }).then(function codeexAdvanceUpload(result) {
           if (result.offset !== offset + length) return codeexReject('transfer-offset');
-          return codeexPushPart(result.offset);
+          return codeexPushPart(result.offset, next);
         });
       }
       return codeexPushPart(0);
     });
   }
+  // Read-only chunks may finish out of order. Keep at most four in
+  // memory and drain them in order through one native writer.
+  const parts = [];
+  let requested = 0;
+  let windowSize = 2;
   function codeexPullPart(offset) {
     if (control.signal.aborted) return codeexReject('cancelled');
     const data = {};
@@ -156,15 +176,24 @@ function codeexTransferTask(api, files, action, notify) {
         });
       });
     }
-    const percent = codeexProgress('正在接收 · ' + item.name, offset, item.size);
-    data.offset = offset;
-    return codeexRepeatPart('read', data, percent, 0).then(function codeexReceivePart(reply) {
+    codeexProgress('正在接收 · ' + item.name, offset, item.size);
+    while (requested < item.size && parts.length < windowSize) {
+      const pos = requested;
+      requested = Math.min(pos + block, item.size);
+      // Observe failures immediately, including replies behind a retry.
+      parts.push(codeexRepeatPart('read', { id: item.id, offset: pos }, 0)
+        .then(reply => ({ reply }), error => ({ error })));
+    }
+    return parts.shift().then(function codeexReceivePart(part) {
       if (control.signal.aborted) return codeexReject('cancelled');
+      if ('error' in part) throw part.error;
+      const reply = part.reply;
       const next = reply.offset;
-      if (!Number.isSafeInteger(next) || next <= offset || next > item.size || next - offset > block ||
+      if (next !== Math.min(offset + block, item.size) ||
           typeof reply.data !== 'string' || reply.data.length !== Math.ceil((next - offset) / 3) * 4) {
         return codeexReject('transfer-offset');
       }
+      if (windowSize < 4) windowSize++;
       return files.write(local, offset, reply.data).then(function codeexAdvanceDownload() {
         return codeexPullPart(next);
       });
@@ -201,8 +230,10 @@ function codeexTransferTask(api, files, action, notify) {
     codeexTransferRelease();
     return value;
   }, function codeexTransferFailed(error) {
+    const cancelled = control.signal.aborted;
+    codeexStopRequests();
     codeexTransferRelease();
-    if (control.signal.aborted) return codeexReject('cancelled');
+    if (cancelled) return codeexReject('cancelled');
     return Promise.reject(error);
   });
   return task;

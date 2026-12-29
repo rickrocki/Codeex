@@ -292,6 +292,7 @@ function blobPusherFixture(sidecar, mutate = source => source, options = {}) {
   // 调度、发送、确认记账和effect cleanup直接来自生产文件；只替换快照与sidecar接口。
   return new Function('deps', `
     const { sidecar, pushed } = deps;
+    const ctx = {}, mirrorHistoryStateOf = () => new Map();
     const getHistoryKey = () => 'history-key';
     const getSidecar = () => sidecar;
     const hasFns = (...fns) => fns.every(fn => typeof fn === 'function');
