@@ -1501,6 +1501,7 @@ module.exports = function(H) {
       r34.stats = r41;
       r34.statsKeyboardStyle = r40;
       r34.onBelowCardHeight = r39;
+      if (arg1.onHomeHeight) r34.placeholder = "想让 Pilot 做什么？";
       r34.onCardTop = r38;
       r34 = Reflect.apply(r37, r2, [r35, r34]);
       r32[1] = r34;
@@ -1840,6 +1841,7 @@ module.exports = function(H) {
       r25.stats = r31;
       r25.statsKeyboardStyle = r30;
       r25.onBelowCardHeight = r29;
+      if (arg1.onHomeHeight) r25.placeholder = "想让 Pilot 做什么？";
       r25.onCardTop = r28;
       r25 = Reflect.apply(r27, r1, [r26, r25]);
       r22.children = r25;
@@ -2238,6 +2240,7 @@ module.exports = function(H) {
       var r0, r1, r2;
       r1 = env;
       r2 = r1[0];
+      if (r2.onHomeHeight) r2.onHomeHeight(arg1.nativeEvent.layout.height);
       r1 = r2.heightShared;
       if (r1) {
         r1 = arg1;
@@ -2463,6 +2466,7 @@ module.exports = function(H) {
       var r0, r1, r2;
       r1 = env;
       r2 = r1[0];
+      if (r2.onHomeHeight) r2.onHomeHeight(arg1.nativeEvent.layout.height);
       r1 = r2.heightShared;
       if (r1) {
         r1 = arg1;

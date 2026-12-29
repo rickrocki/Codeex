@@ -152,6 +152,53 @@ function codeexFlat(flat, devices) {
   return flat;
 }
 
+// Use the same device identity, overrides and timestamp units on both surfaces.
+function codeexSessionRows(groups, devices) {
+  const byId = new Map();
+  function codeexActivityTime(time) {
+    if (!time) return 0;
+    const stamp = typeof time === 'number' ? time : Number(time) || Date.parse(time);
+    if (!Number.isFinite(stamp) || stamp < 1) return 0;
+    // Codex sends epoch milliseconds. Some older snapshots use seconds.
+    return stamp / 1000 < 100000000 ? stamp * 1000 : stamp;
+  }
+  function codeexAddGroups(list, device) {
+    if (!Array.isArray(list)) return;
+    for (let i = 0; i < list.length; i++) {
+      const group = list[i];
+      if (!group || !Array.isArray(group.sessions)) continue;
+      for (let j = 0; j < group.sessions.length; j++) {
+        const session = group.sessions[j];
+        if (!session || !session.sessionId || session.archived) continue;
+        const deviceId = session.deviceId || group.deviceId || (device && device.deviceId);
+        const key = JSON.stringify([deviceId, session.sessionId]);
+        const stamp = codeexActivityTime(session.updatedAt) || codeexActivityTime(session.createdAt);
+        const previous = byId.get(key);
+        // A status-only update can have the same timestamp in two groups.
+        if (previous && (previous.updatedAt > stamp || (previous.updatedAt === stamp &&
+            (previous.session.running || !session.running)))) continue;
+        const item = {};
+        item.session = session;
+        if (deviceId && !session.deviceId) {
+          item.session = Object.assign({}, session);
+          item.session.deviceId = deviceId;
+        }
+        item.updatedAt = stamp;
+        item.workspace = group.name || '';
+        item.workspaceKey = group.nameKey;
+        item.status = session.running ? 'running' : 'recent';
+        byId.set(key, item);
+      }
+    }
+  }
+  if (Array.isArray(devices) && devices.length) {
+    for (let d = 0; d < devices.length; d++) {
+      if (devices[d]) codeexAddGroups(devices[d].groups, devices[d]);
+    }
+  } else codeexAddGroups(groups, null);
+  return Array.from(byId.values());
+}
+
 // Project the selected service's sessions without changing workspace order,
 // manual pins or the full search results.
 function codeexRecentSection(react, props, selecting) {
@@ -163,49 +210,7 @@ function codeexRecentSection(react, props, selecting) {
   const available = !source[2] && !selecting;
   const recent = react.useMemo(function codeexRecentSessions() {
     if (!available) return [[], 5];
-    const byId = new Map();
-    function codeexActivityTime(time) {
-      if (!time) return 0;
-      const stamp = typeof time === 'number' ? time : Number(time) || Date.parse(time);
-      if (!Number.isFinite(stamp) || stamp < 1) return 0;
-      // Codex sends epoch milliseconds. Some older snapshots use seconds.
-      return stamp / 1000 < 100000000 ? stamp * 1000 : stamp;
-    }
-    function codeexAddGroups(list, device) {
-      if (!Array.isArray(list)) return;
-      for (let i = 0; i < list.length; i++) {
-        const group = list[i];
-        if (!group || !Array.isArray(group.sessions)) continue;
-        for (let j = 0; j < group.sessions.length; j++) {
-          const session = group.sessions[j];
-          if (!session || !session.sessionId || session.archived) continue;
-          const deviceId = session.deviceId || group.deviceId || (device && device.deviceId);
-          const key = JSON.stringify([deviceId, session.sessionId]);
-          const stamp = codeexActivityTime(session.updatedAt) || codeexActivityTime(session.createdAt);
-          const previous = byId.get(key);
-          // A status-only update can have the same timestamp in two groups.
-          if (previous && (previous.updatedAt > stamp || (previous.updatedAt === stamp &&
-              (previous.session.running || !session.running)))) continue;
-          const item = {};
-          item.session = session;
-          if (deviceId && !session.deviceId) {
-            item.session = Object.assign({}, session);
-            item.session.deviceId = deviceId;
-          }
-          item.updatedAt = stamp;
-          item.workspace = group.name || '';
-          item.workspaceKey = group.nameKey;
-          item.status = session.running ? 'running' : 'recent';
-          byId.set(key, item);
-        }
-      }
-    }
-    if (Array.isArray(devices) && devices.length) {
-      for (let d = 0; d < devices.length; d++) {
-        if (devices[d]) codeexAddGroups(devices[d].groups, devices[d]);
-      }
-    } else codeexAddGroups(groups, null);
-    const ordered = Array.from(byId.values()).sort(function codeexNewest(a, b) {
+    const ordered = codeexSessionRows(groups, devices).sort(function codeexNewest(a, b) {
       if (!!a.session.running !== !!b.session.running) return a.session.running ? -1 : 1;
       return b.updatedAt - a.updatedAt;
     });
@@ -421,6 +426,7 @@ if (typeof module !== "undefined") module.exports = {
   codeexSelected,
   codeexDrawer,
   codeexFlat,
+  codeexSessionRows,
   codeexRecentSection,
   codeexGroupDisclosure,
   codeexDigestRows,

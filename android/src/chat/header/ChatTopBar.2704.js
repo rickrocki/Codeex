@@ -150,7 +150,10 @@ module.exports = function(H) {
           case 361:
             if (r11) { block = 374; continue; }
             r3 = [];
-            r3[0] = r10;
+            if (arg1.onBackHome && !arg1.subagentChat) {
+              r3.push(H.pilot.codeexBoardButton(arg1.onBackHome));
+            }
+            r3.push(r10);
             block = 378; continue;
           case 374:
             r3 = [];
