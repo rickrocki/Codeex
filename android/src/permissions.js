@@ -27,3 +27,8 @@ function codeexPermissionSource(react, props) {
   if (!session && ready && loaded && loaded[0] === owner) return loaded[1];
   return hosted;
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexPermissionSource
+};

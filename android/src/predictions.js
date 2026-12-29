@@ -158,3 +158,10 @@ function codeexComposerPrediction(react, ui, args) {
   }
   return [codeexPredictionInput, header, '', revision, focus, codeexDraftPreview, codeexSendPrediction];
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexPredictionScope,
+  codeexUseSendGuard,
+  codeexComposerPrediction
+};

@@ -28,14 +28,13 @@ Windows 配套构建及隔离验收见 [Windows 安装包维护](windows-distrib
 
 ## 本地构建安卓版本
 
-在有正式签名的电脑运行。构建依赖见 [安卓手册](../android/README.md)。下例使用 v2.0 构建号。保持同一签名和包名，每次发布递增构建号。每个版本单独建一个输出目录。
+在有正式签名的电脑运行。构建依赖见 [安卓手册](../android/README.md)。下例使用 v2.8 构建号。保持同一签名和包名，每次发布递增构建号。每个版本单独建一个输出目录。
 
 ```powershell
-$next = 623
-$base = Join-Path $env:LOCALAPPDATA 'Codeex\base\AI-HUB-0.5.183-603.apk'
+$next = 631
 $folder = Join-Path $HOME "Documents\Codeex-Release\$next"
-$apk = Join-Path $folder "Codeex-Pilot-v2.0.apk"
-python -B android/build_codeex.py --base $base --build $next --output $apk --fetch-tools
+$apk = Join-Path $folder "Codeex-Pilot-v2.8.apk"
+python -B android/build_codeex.py --build $next --output $apk --fetch-tools
 if ($LASTEXITCODE) { throw 'Build failed' }
 python -B android/release_feed.py $apk --notes '本次更新说明'
 if ($LASTEXITCODE) { throw 'Manifest failed' }
@@ -45,7 +44,7 @@ if ($LASTEXITCODE) { throw 'Manifest failed' }
 
 | 附件 | 作用 |
 | --- | --- |
-| `Codeex-Pilot-v2.0.apk` 或对应版本的正式包 | 安卓安装包 |
+| `Codeex-Pilot-v2.8.apk` 或对应版本的正式包 | 安卓安装包 |
 | `codeex-update.json` | 由脚本生成，包含版本、对应 APK 文件名、文件大小、SHA-256 和发布说明 |
 
 构建器另存的同名 `.json` 是本地验收报告。它不会替代更新清单。原包、签名文件、个人配置、二维码、备份和中继信息均不上传。公开分发前确认客户端及第三方组件的许可。

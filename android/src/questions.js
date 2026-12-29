@@ -90,3 +90,9 @@ function codeexQuestionActions(react, ui, args) {
   }
   return [codeexSubmitAnswers, codeexReleaseSkip, '长按跳过', ui.Pressable, codeexHoldProps];
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexOmitLocalReply,
+  codeexQuestionActions
+};

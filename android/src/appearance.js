@@ -250,3 +250,24 @@ function codeexGuide(props, colors, ui) {
   props.children = [el(view, backdrop)].concat(props.children);
   return props;
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexAppearance,
+  codeexUserBubble,
+  codeexComposerStyle,
+  codeexGlassHost,
+  codeexDrawerSurface,
+  codeexDrawerPage,
+  codeexMenuStyle,
+  codeexGroupStyle,
+  codeexSegmentTrack,
+  codeexSegmentButton,
+  codeexTab,
+  codeexDrawerInsets,
+  codeexRowTitle,
+  codeexMenuMotion,
+  codeexMenuPanel,
+  codeexGuideCard,
+  codeexGuide
+};

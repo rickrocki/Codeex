@@ -81,3 +81,8 @@ function codeexTransferFiles(rn) {
   };
   return bridge;
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexTransferFiles
+};

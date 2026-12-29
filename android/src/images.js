@@ -270,3 +270,10 @@ function codeexOpenTile(resource, context, entry, open) {
     });
   }).then(function codeexShowTile(result) { if (result.uri) open(result.uri); });
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexImages,
+  codeexImageFetch,
+  codeexOpenTile
+};

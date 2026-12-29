@@ -16,7 +16,7 @@ dist/
 # macOS
 .DS_Store
 
-# Codeex ships source, artwork and build recipes only.
+# Pilot includes the ARM64 runtime libraries, never the install or signing files.
 *.apk
 *.apks
 *.aab
@@ -38,6 +38,8 @@ __pycache__/
 *.py[cod]
 android/build/
 android/private/
+android/recovery/
+android/src/build-info.json
 android/local.properties
 /releases/
 *.log

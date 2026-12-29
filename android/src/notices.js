@@ -229,3 +229,9 @@ function codeexNoticeHost(react, ui, args) {
   props.value = args;
   return react.createElement(globalThis[slot], props);
 }
+
+// Exports for Metro and the local JavaScript tests.
+if (typeof module !== "undefined") module.exports = {
+  codeexNoticeQueue,
+  codeexNoticeHost
+};
