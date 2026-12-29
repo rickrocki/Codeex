@@ -14,12 +14,12 @@
 python -m pip install -r android/packaging/requirements.txt
 $base = Join-Path $env:LOCALAPPDATA 'Codeex\base\AI-HUB-0.5.183-603.apk'
 $out = Join-Path $HOME 'Documents\Codeex-Release'
-$next = 629
-$apk = Join-Path $out "Codeex-Pilot-v2.6.apk"
+$next = 630
+$apk = Join-Path $out "Codeex-Pilot-v2.7.apk"
 python -B android/build_codeex.py --base $base --build $next --output $apk --fetch-tools
 ```
 
-`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。构建号 622 对应 `v1.10`，623 对应 `v2.0`，624 对应 `v2.1`。复建 `v2.6` 时使用 629 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
+`--fetch-tools` 负责安装锁定版 Hermes 编译器及 Windows Build Tools。平台资源需另行提供。已有 SDK 可传入 `--build-tools` 与 `--android-jar`。正式构建默认读取当前用户的签名材料。`--test-key` 只适合干净的隔离设备。构建号 612 对应 `v1.0`。构建号 622 对应 `v1.10`，623 对应 `v2.0`，624 对应 `v2.1`。复建 `v2.7` 时使用 630 和一个新输出路径。自动发布会显式传入下一构建号，不依赖 `client_ui.py` 中的本地默认值。`packaging/variant.py` 保留旧版映射，从 612 开始使用独立版本号。
 
 ## 连接多台 Codex 电脑
 
@@ -65,7 +65,7 @@ Codex 任务运行中，点发送或使用已开启的回车发送，会直接�
 
 侧栏顶部只显示「最近会话」。同一设备上的同一会话只列一次。运行中的任务排在前面，每组按最近更新时间排序。收起时默认显示 5 条，若有 7 个任务在运行，就显示这 7 条。点「展开全部」可查看最近 48 小时内更新的所有会话，运行中的任务不受时间限制。工作区和搜索保留完整历史。
 
-`src/questions.js` 在 Codex 提问卡修改跳过状态之前要求确认。直接打开问题卡不会弹窗。点「跳过」后在原处再次确认，4 秒后按钮复原。确认与当前会话、提问和题目绑定。切换后台会使尚未确认的操作失效。Windows 桥接在接收回答时验证每道题的内容与跳过标记。
+`src/questions.js` 用原生触摸事件的时间戳核对长按时长。按住「长按跳过」至少 0.8 秒后松开才会跳过当前问题。切换会话、换题、失去焦点或转入后台都会取消未完成的长按。Windows 桥接在接收回答时验证每道题的内容与跳过标记。
 
 ## 会话文件
 

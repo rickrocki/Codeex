@@ -336,7 +336,7 @@ function codeexActivityScope(env, child) {
         if (!api || !visible || !focus[0] || !messages.length) return;
         const controller = new AbortController();
         const signal = controller.signal;
-        let timer;
+        let timer, repair;
         let version = 0;
         let live = '';
         let attempts = 0;
@@ -361,7 +361,7 @@ function codeexActivityScope(env, child) {
             req.signal = signal;
             const q = '/api/mobile/v1/session/head?activity=1&sessionId=' + encodeURIComponent(session) +
               '&control=1' +
-              (check ? '&resume=1' : '') +
+              (check || (!before && !running && !version) ? '&resume=1' : '') +
               (predict && !running && !before ? '&prediction=1' : '') +
               '&from=' + start + '&before=' + before + '&since=' + version;
             return api.request(api.base(q), req);
@@ -382,6 +382,22 @@ function codeexActivityScope(env, child) {
               }
               if (check && current && current[0] === api && current[1] === session) {
                 check(!body.pending && body.lastSeq === current[2] && !!body.running === !!current[3], api, session);
+              }
+              // A status receipt is not a history receipt. Give the ordinary
+              // stream one render to catch up, then use the existing resync
+              // gate instead of waiting for the stall detector.
+              if (!check && !repair && stream.resync && current && current[6] === stream &&
+                  Number.isSafeInteger(tail) && tail > 0 &&
+                  body.running === false && (running || body.lastSeq > tail)) {
+                repair = setTimeout(function codeexCatchUpFinal() {
+                  repair = null;
+                  const view = globalThis[chatKey];
+                  if (signal.aborted || !view || view[6] !== stream || view[2] !== tail ||
+                      !stream.resync || ui.AppState.currentState !== 'active' ||
+                      (stream.at && Date.now() - stream.at < 3000)) return;
+                  stream.at = Date.now();
+                  Promise.resolve(stream.resync()).catch(function codeexRetryOnNextPoll() {});
+                }, 180);
               }
               const suggestion = !body.running && !running && body.composer;
               waiting = suggestion && suggestion.pending && checks < 14;
@@ -432,9 +448,10 @@ function codeexActivityScope(env, child) {
         codeexNextActivity();
         return function codeexStopActivity() {
           clearTimeout(timer);
+          clearTimeout(repair);
           controller.abort();
         };
-      }, [session, api, visible, focus[0], running, first, tail, lastId, predict]);
+      }, [session, api, visible, focus[0], running, first, tail, lastId, predict, stream]);
       const state = data[0];
       const provider = {};
       const entries = state && state[0] === api && state[1] === session ? state[2] : null;
