@@ -260,6 +260,7 @@ function codeexActivityScope(env, child) {
         if (folds[2] && prev && prev[0] === api && prev[1] === session && prev[2] === open) setOpen(null);
       }, [api, session, folds[1], folds[2], open, setOpen]);
       const first = messages[0] && messages[0].seq || 1;
+      const firstId = messages[0] && messages[0].id;
       const tail = messages.length && messages[messages.length - 1].seq;
       const lastId = messages.length && messages[messages.length - 1].id;
       const chatKey = Symbol.for('app.codeex.currentChat');
@@ -343,13 +344,25 @@ function codeexActivityScope(env, child) {
         let waiting = false;
         let checks = 0;
         const saved = cached.current;
-        const reuse = saved && saved[0] === api && saved[1] === session && saved[2] === first &&
-          saved[3] === tail && saved[4] === lastId && !running;
-        let latest = reuse ? tail : first;
-        const entries = reuse ? new Map(saved[5]) : new Map();
+        // Only a fully received page range can be a new checkpoint. Sequence
+        // numbers can be reused after rollback, so match both message IDs.
+        const same = saved && saved.api === api && saved.session === session;
+        let prepend = 0;
+        if (same && first < saved.first && saved.firstId) {
+          prepend = messages.findIndex(item => item.seq === saved.first && item.id === saved.firstId);
+        }
+        const anchor = same && prepend >= 0 && messages[prepend + saved.length - 1];
+        const reuse = anchor && (prepend || (saved.first === first && saved.firstId === firstId)) &&
+          saved.lastId && anchor.id === saved.lastId && anchor.seq === saved.tail &&
+          tail >= saved.tail;
+        let prefix = reuse && prepend > 0 ? saved.first : 0;
+        let latest = reuse ? saved.cursor : first;
+        let entries = reuse ? saved.entries : new Map();
+        let next, cursor, readingPrefix;
         function codeexReadActivity(before) {
           if (signal.aborted) return;
-          const start = before ? first : latest;
+          if (!before) readingPrefix = false;
+          const start = readingPrefix ? first : latest;
           const check = !before && globalThis[checkKey];
           Promise.resolve().then(function codeexRequestActivity() {
             const req = {};
@@ -369,9 +382,15 @@ function codeexActivityScope(env, child) {
             return api.unwrap(res);
           }).then(function codeexReceiveActivity(body) {
             if (signal.aborted || !body || !Array.isArray(body.items)) return;
-            attempts = 0;
             const items = body.items;
             if (!before) {
+              if (latest > first && ((body.seq && body.seq < latest) ||
+                  (saved && saved.version > body.version && !version))) {
+                latest = first;
+                prefix = 0;
+                entries = new Map();
+                return codeexReadActivity(0);
+              }
               const current = globalThis[chatKey];
               if (body.control && body.control.version === 1 && current && current[0] === api && current[1] === session) {
                 const prior = current[5];
@@ -418,18 +437,29 @@ function codeexActivityScope(env, child) {
               }
               version = body.version;
               live = body.live;
-              entries.delete(latest);
-              latest = body.seq || tail || first;
+              // Repeat the boundary group, which may still change. Never
+              // advance past a message the local stream has not received.
+              next = new Map(entries);
+              next.delete(start);
+              cursor = Math.max(first, Math.min(tail || first, body.seq || tail || first));
             }
             items.forEach(function codeexSetEntry(item) {
               if (item && Number.isSafeInteger(item.seq) && typeof item.text === 'string' && typeof item.live === 'string') {
-                entries.set(item.seq, item);
+                if (item.seq >= start && (!tail || item.seq <= tail)) next.set(item.seq, item);
               }
             });
-            data[1]([api, session, new Map(entries)]);
             const more = body.hasMore && items.length && items[0].seq;
             if (more && (!before || more < before)) return codeexReadActivity(more);
-            cached.current = !running && !body.running ? [api, session, first, tail, lastId, entries] : null;
+            if (prefix && !readingPrefix) {
+              readingPrefix = true;
+              return codeexReadActivity(prefix);
+            }
+            attempts = 0;
+            prefix = 0;
+            entries = next;
+            latest = cursor;
+            data[1]([api, session, entries]);
+            cached.current = { api, session, first, firstId, tail, lastId, length: messages.length, cursor, version, entries };
             if (running || body.running || (body.control && body.control.queued && !body.control.delivery)) {
               timer = setTimeout(codeexNextActivity, 700);
             }
@@ -440,6 +470,7 @@ function codeexActivityScope(env, child) {
           }).catch(function codeexActivityOffline() {
             if (signal.aborted) return;
             if (check) check(false, api, session);
+            version = 0; // Retry an interrupted page range from its original boundary.
             attempts += 1;
             if (running || attempts < 3) timer = setTimeout(codeexNextActivity, 3000);
           });
@@ -451,7 +482,7 @@ function codeexActivityScope(env, child) {
           clearTimeout(repair);
           controller.abort();
         };
-      }, [session, api, visible, focus[0], running, first, tail, lastId, predict, stream]);
+      }, [session, api, visible, focus[0], running, first, firstId, tail, lastId, predict, stream]);
       const state = data[0];
       const provider = {};
       const entries = state && state[0] === api && state[1] === session ? state[2] : null;

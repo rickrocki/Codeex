@@ -162,7 +162,9 @@ async function withPusher(run, options = {}) {
   const pusher = (options.createMirrorPusher || createMirrorPusher)({
     ctx,
     tunnelConnected: () => options.online !== false,
-    getSidecar: () => ({ pushSync: async (payload) => {
+    getHistoryKey: options.getHistoryKey,
+    credentialDigests: options.credentialDigests,
+    getSidecar: () => ({ pushBlob: options.pushBlob, pushSync: async (payload) => {
       if (sidecar.fail) throw new Error('sidecar test failure');
       pushed.push(payload);
       if (sidecar.send) await sidecar.send(payload);
@@ -791,4 +793,35 @@ test('镜像体不带按设备字段，legacy 水位不影响镜像体；HTTP �
     assert.equal('completed' in oldRow, false);
     assert.equal('lastTurnError' in oldRow, false);
   });
+});
+
+test('eviction skips only confirmed, unchanged cold bodies and reconnect invalidates receipts', async () => {
+  const { mirrorHistoryStateOf } = require('../lib/mobile/session-cache.js');
+  const options = {
+    items: [coldItem('session-cold-1', 'first')],
+    getHistoryKey: () => Buffer.alloc(32, 1).toString('base64url'),
+    credentialDigests: () => [{ hash: 'a'.repeat(64) }],
+    pushBlob: async () => ({ ok: true }),
+  };
+  await withPusher(async ({ h, calls, pushed, ctx }) => {
+    const now = Date.now;
+    let offset = 0;
+    Date.now = () => now() + offset;
+    const rotate = async () => { offset += 6000; h.tick(); await flush(); await flush(); };
+    try {
+      const start = pushed.length;
+      await rotate();
+      await waitForColdPush(pushed, start);
+      mirrorHistoryStateOf(ctx).clear();
+      const count = rebuilds(calls);
+      await rotate();
+      assert.equal(rebuilds(calls), count);
+      assert.equal(mirrorHistoryStateOf(ctx).size, 0);
+      options.online = false;
+      await rotate();
+      options.online = true;
+      await rotate();
+      assert.ok(rebuilds(calls) > count);
+    } finally { Date.now = now; }
+  }, options);
 });

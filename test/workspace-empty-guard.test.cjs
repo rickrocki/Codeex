@@ -273,3 +273,20 @@ test('通用守卫：label 决定阻断理由，items 形状异常按空处理',
   assert.match(g.check({ ok: true }), /没有项目/);
   assert.match(g.check(null), /项目 快照不可用/);
 });
+test('nonempty snapshots coalesce writes, preserve restart grace and flush explicit empty', t => {
+  let time = 1000;
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'guard-rate-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'state.json');
+  const create = () => createWorkspaceGuard({ persistPath: file, now: () => time });
+  const guard = create();
+  const writes = t.mock.method(fs, 'writeFileSync');
+  for (let i = 0; i < 120; i++, time += 500) guard.check({ ok: true, items: [{}] });
+  assert.equal(writes.mock.callCount(), 12);
+  assert.equal(guard.peek().lastNonEmptyAt, time - 500);
+  const restarted = create();
+  time += 14000;
+  assert.ok(restarted.check({ ok: true, items: [] }));
+  assert.equal(restarted.check({ ok: true, items: [], emptyConfirmed: true }), null);
+  assert.equal(create().peek().lastNonEmptyAt, 0);
+});
