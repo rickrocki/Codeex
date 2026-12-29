@@ -212,7 +212,7 @@ namespace Codeex {
       else if (allowed.Length == 1) combo.SelectedIndex = 0;
       var hint = Label("TransferHint");
       hint.Text = devices.Length == 0 ? "请先在「扫码配对」连接手机。" :
-        allowed.Length < devices.Length ? "仅完整权限的手机可互传。可在「我的设备」调整权限。" : "";
+        allowed.Length < devices.Length ? "仅拥有完整权限的手机可使用文件互传。可在「我的设备」调整权限。" : "";
       hint.Visibility = hint.Text == "" ? Visibility.Collapsed : Visibility.Visible;
       transferVersion++;
       transferSignature = null;
@@ -229,7 +229,7 @@ namespace Codeex {
       Ui<ItemsControl>("TransferRows").ItemsSource = rows;
       var empty = Label("TransfersEmpty");
       empty.Visibility = rows.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-      empty.Text = "暂无文件\n从手机「互传」发来的文件会显示在这里。";
+      empty.Text = "暂无文件\n从手机「文件互传」发来的文件会显示在这里。";
       transferSignature = signature;
     }
     async void RefreshTransfers() {
@@ -330,7 +330,7 @@ namespace Codeex {
             e is TransferError ? e.Message : "请在收发记录中确认其余文件。";
           return "已发送 " + sent + "/" + files.Length + " 个文件。" + reason;
         }
-        return "已发送 " + sent + " 个文件。请在手机「互传」里保存。";
+        return "已发送 " + sent + " 个文件。请在手机「文件互传」里保存。";
       });
       return true;
     }
@@ -340,11 +340,11 @@ namespace Codeex {
       if (row == null || transfer != null) return;
       var item = row.Item;
       if ((string)action.Tag == "Remove") {
-        if (MessageBox.Show(window,"从两端的互传列表移除「" + row.Name + "」？已保存的副本和原文件会保留。",
+        if (MessageBox.Show(window,"从两端的文件互传列表移除「" + row.Name + "」？已保存的副本和原文件会保留。",
           "Pilot",MessageBoxButton.OKCancel,MessageBoxImage.Question) != MessageBoxResult.OK) return;
         RunTransfer(null,(token,progress) => {
           TransferFiles.Call(new {op="remove",item.id});
-          return "已从互传列表移除。";
+          return "已从文件互传列表移除。";
         });
       } else if (item.direction == "toDesktop" && (string)action.Tag == "Save") {
         var save = new SaveFileDialog {Title="保存手机发来的文件",FileName=row.Name,AddExtension=false,
