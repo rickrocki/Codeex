@@ -89,6 +89,11 @@ module.exports = function(H) {
       exports.pairRequestFromInvite = make10106(scope);
       exports.pairWithProbe = make10117(scope);
       exports.probeLatency = fn_probeLatency;
+      exports.probePairedLan = (session, url) => {
+        const id = metroRequire(dependencies[10]).sessionDeviceId(session);
+        const generation = metroRequire(dependencies[11]).routeFactsGeneration(id);
+        return scope[31](url, session, generation);
+      };
       exports.verifyPairedSession = make10119(scope);
       exports.watchPairProbe = make10114(scope);
       exports.watchPairProgress = make10060(scope);

@@ -1,4 +1,5 @@
 // Metro 1751 · ApiTransport
+const {createAutoRoute} = require('./autoRoute');
 module.exports = function(H) {
   // F1752
   function make1752(env) {
@@ -265,6 +266,15 @@ module.exports = function(H) {
       const value17 = Reflect.construct(get_MuxManager, [value16]);
       const value18 = H.isObject(value17) ? value17 : void 0;
       value.muxManager = value18;
+      const load = slot => value2(value3[slot]);
+      value.autoRoute = createAutoRoute(value, {
+        warmupMs: env[8],
+        network: () => load(11),
+        isLocal: (channel, url) => load(23).isInternalDirectChannel(channel, url),
+        canProbe: () => load(17).localNetworkPermissionReady(),
+        probeLan: (session, url) => load(18).probePairedLan(session, url),
+        connectionInfo: (session, url) => load(18).fetchConnectionInfo(session, url),
+      });
       return value;
     }, env);
   }
@@ -350,6 +360,7 @@ module.exports = function(H) {
   function make12041(env) {
     return H.capture(function notifyChannelPreferenceChanged() {
       "use strict";
+      this.autoRoute.reset();
       const get_muxManager = this.muxManager;
       const get_wake = get_muxManager.wake;
       Reflect.apply(get_wake, get_muxManager, [true]);
@@ -408,6 +419,7 @@ module.exports = function(H) {
   function make12044(env) {
     return H.capture(function resetRouteWindows() {
       "use strict";
+      this.autoRoute.reset();
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16;
       r6 = arguments[0];
@@ -419,7 +431,7 @@ module.exports = function(H) {
       r4 = env;
       r7 = r3.muxManager;
       r5 = r7.wake;
-      r2 = true;
+      r2 = !r3.autoRoute.busy();
       r5 = Reflect.apply(r5, r7, [r2]);
       r7 = r4[0];
       r4 = r4[1];
@@ -484,6 +496,7 @@ module.exports = function(H) {
         r0 = 0;
         r3.lastLanDiscoveryAt = r0;
         r3.lastOutdoorRankAt = r0;
+        if (r5) r3.autoRoute.prepare();
         if (!(r5)) {
           r5 = r3.noteLanUnreachable;
           r5 = Reflect.apply(r5, r3, []);
@@ -652,6 +665,8 @@ module.exports = function(H) {
   function make12051(env) {
     return H.capture(function discoverLan() {
       "use strict";
+      const discovery = this.autoRoute.discover();
+      if (discovery) return discovery;
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14;
       r0 = void 0;
@@ -681,6 +696,7 @@ module.exports = function(H) {
   function make12052(env) {
     return H.capture(function lanExcludedByMode() {
       "use strict";
+      if (this.autoRoute.cellular()) return true;
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12;
       r1 = this;
       r1 = r1.s;
@@ -1594,7 +1610,7 @@ module.exports = function(H) {
             r23 = r23.pinMqttLast;
             r23 = Reflect.apply(r23, r2, [r26]);
             r23 = Reflect.apply(r24, r2, [r23]);
-            return r23;
+            return r5 ? this.autoRoute.order(r23) : r23;
           case 1982:
             r24 = r21;
             if (!r25) { block = 2014; continue; }
@@ -1775,6 +1791,7 @@ module.exports = function(H) {
   function make12070(env) {
     return H.capture(function publishRoute(arg1, arg2) {
       "use strict";
+      if (!this.autoRoute.prefer(arg1)) return;
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18, r19, r20, r21;
       r6 = arguments[2];
@@ -1817,6 +1834,7 @@ module.exports = function(H) {
       r4 = r2.channel;
       r3 = r2.url;
       r3 = Reflect.apply(r5, r6, [r4, r3]);
+      this.autoRoute.failed(arg1);
       r0 = void 0;
       if (!(r3)) {
         return r0;
@@ -1950,6 +1968,13 @@ module.exports = function(H) {
   function make12077(env) {
     return H.capture(function muxWarm() {
       "use strict";
+      const ready = this.autoRoute.prepare();
+      if (ready) {
+        ready.then(() => {
+          if (this.muxManager.retained) this.muxManager.ensureConnected();
+        });
+        return;
+      }
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14;
       r5 = arguments[0];
@@ -1960,7 +1985,7 @@ module.exports = function(H) {
       r2 = this;
       r4 = r2.muxManager;
       r3 = r4.wake;
-      r3 = Reflect.apply(r3, r4, [r5]);
+      r3 = Reflect.apply(r3, r4, [r5 && !this.autoRoute.busy()]);
       r3 = r2.muxManager;
       r2 = r3.ensureConnected;
       r2 = Reflect.apply(r2, r3, []);
@@ -1983,6 +2008,7 @@ module.exports = function(H) {
   function make12079(env) {
     return H.capture(function muxClose() {
       "use strict";
+      this.autoRoute.reset();
       const get_muxManager = this.muxManager;
       const get_close = get_muxManager.close;
       Reflect.apply(get_close, get_muxManager, []);
@@ -1994,6 +2020,7 @@ module.exports = function(H) {
   function make12080(env) {
     return H.capture(function tryMuxRequest(arg1, arg2, arg3, arg4, arg5) {
       "use strict";
+      if (this.autoRoute.bypassMux()) return Promise.resolve();
       const scope = H.scope(env);
       scope[0] = arg1;
       scope[1] = arg2;
@@ -2040,6 +2067,8 @@ module.exports = function(H) {
       r4 = r4.default;
       r2 = make23539(r2);
       r2 = Reflect.apply(r4, r0, [r2]);
+      const ready = this.autoRoute.prepare();
+      if (ready) return ready.then(() => Reflect.apply(r2, this, arguments));
       r4 = r2.apply;
       if (!(r4 === Function.prototype.apply)) {
         r1 = arguments;
