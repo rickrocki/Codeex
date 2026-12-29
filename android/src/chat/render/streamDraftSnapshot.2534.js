@@ -146,7 +146,7 @@ module.exports = function(H) {
             r5 = r3.value;
           case 158:
             r3 = {text: null, reasoning: null, toolCalls: null, drafting: null};
-            r3.text = r5;
+            r3.text = H.pilot.codeexAnswerText(arg1, r5, true);
             r6 = r2.reasoningCache;
             if (!r6) { block = 196; continue; }
             r7 = r6.source;
@@ -605,7 +605,7 @@ module.exports = function(H) {
           case 314:
             r4 = r8.value;
           case 319:
-            r4 = Reflect.apply(r5, r6, [r7, r4]);
+            r4 = Reflect.apply(r5, r6, [r7, H.pilot.codeexAnswerText(r7, r4, true)]);
             r3 = r3[6];
             r1 = Reflect.apply(r3, r0, []);
             return r0;
