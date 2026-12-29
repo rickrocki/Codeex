@@ -466,29 +466,7 @@ module.exports = function(H) {
       r5[20] = r29;
       r11 = make27615(r5);
       r13.current = r11;
-      r11 = r27[26];
-      r11 = Reflect.apply(r28, r1, [r11]);
-      r43 = r11.useLocalChatReading;
-      r11 = "";
-      r38 = r11;
-      if (r4) {
-        r38 = r30;
-      }
-      r89 = r32.listRef;
-      r88 = r56.length;
-      r87 = r44 !== r2;
-      r91 = void 0;
-      r90 = r38;
-      r13 = Reflect.apply(r43, r91, [r90, r89, r88, r87]);
-      r5[21] = r13;
-      r43 = r6.default;
-      r38 = r43.useMemo;
-      r16 = [];
-      r16[0] = r4;
-      r16[1] = r32;
-      r16[2] = r13;
-      r13 = make27616(r5);
-      r52 = Reflect.apply(r38, r43, [r13, r16]);
+      r52 = r32;
       r5[22] = r52;
       r13 = r27[27];
       r13 = Reflect.apply(r28, r1, [r13]);
@@ -1113,44 +1091,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F27616
-  function make27616(env) {
-    return H.capture(function fn27616() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14;
-      r2 = env;
-      r0 = r2[5];
-      r3 = r2[19];
-      if (!(r0)) {
-        return r3;
-      }
-      r1 = {};
-      r6 = r1;
-      r5 = r3;
-      r4 = H.spread(r6, r5);
-      r3 = r3.showBackToBottom;
-      if (!(r3)) {
-        r4 = r2[21];
-        r3 = r4.showJump;
-      }
-      H.own(r1, "showBackToBottom", r3);
-      r3 = r2[21];
-      r3 = r3.scrollToBottom;
-      H.own(r1, "scrollToBottom", r3);
-      r3 = make34372(r2);
-      H.own(r1, "handleListScrollWithHistory", r3);
-      r3 = make34373(r2);
-      H.own(r1, "handleListContentSizeChange", r3);
-      r3 = make34374(r2);
-      H.own(r1, "handleListLayoutWithHistory", r3);
-      r3 = make34375(r2);
-      H.own(r1, "handleListScrollBeginDrag", r3);
-      r2 = make34376(r2);
-      H.own(r1, "handleListEndReached", r2);
-      return r1;
-    }, env);
-  }
-
   // F27617
   function make27617(env) {
     return H.capture(function fn27617(arg1) {
@@ -1320,71 +1260,6 @@ module.exports = function(H) {
         r0 = r3 === r2;
       }
       return r0;
-    }, env);
-  }
-
-  // F34372 · handleListScrollWithHistory
-  function make34372(env) {
-    return H.capture(function handleListScrollWithHistory(arg1) {
-      const value = env[19];
-      const get_handleListScrollWithHistory = value.handleListScrollWithHistory;
-      Reflect.apply(get_handleListScrollWithHistory, value, [arg1]);
-      const value2 = env[21];
-      const get_handleScroll = value2.handleScroll;
-      Reflect.apply(get_handleScroll, value2, [arg1]);
-      return void 0;
-    }, env);
-  }
-
-  // F34373 · handleListContentSizeChange
-  function make34373(env) {
-    return H.capture(function handleListContentSizeChange(arg1, arg2) {
-      const value = env[19];
-      const get_handleListContentSizeChange = value.handleListContentSizeChange;
-      Reflect.apply(get_handleListContentSizeChange, value, [arg1, arg2]);
-      const value2 = env[21];
-      const get_handleContentSizeChange = value2.handleContentSizeChange;
-      Reflect.apply(get_handleContentSizeChange, value2, [arg1, arg2]);
-      return void 0;
-    }, env);
-  }
-
-  // F34374 · handleListLayoutWithHistory
-  function make34374(env) {
-    return H.capture(function handleListLayoutWithHistory(arg1) {
-      const value = env[19];
-      const get_handleListLayoutWithHistory = value.handleListLayoutWithHistory;
-      Reflect.apply(get_handleListLayoutWithHistory, value, [arg1]);
-      const value2 = env[21];
-      const get_handleLayout = value2.handleLayout;
-      Reflect.apply(get_handleLayout, value2, [arg1]);
-      return void 0;
-    }, env);
-  }
-
-  // F34375 · handleListScrollBeginDrag
-  function make34375(env) {
-    return H.capture(function handleListScrollBeginDrag() {
-      const value = env[19];
-      const get_handleListScrollBeginDrag = value.handleListScrollBeginDrag;
-      Reflect.apply(get_handleListScrollBeginDrag, value, []);
-      const value2 = env[21];
-      const get_handleScrollBeginDrag = value2.handleScrollBeginDrag;
-      Reflect.apply(get_handleScrollBeginDrag, value2, []);
-      return void 0;
-    }, env);
-  }
-
-  // F34376 · handleListEndReached
-  function make34376(env) {
-    return H.capture(function handleListEndReached() {
-      const value = env[19];
-      const get_handleListEndReached = value.handleListEndReached;
-      Reflect.apply(get_handleListEndReached, value, []);
-      const value2 = env[21];
-      const get_handleEndReached = value2.handleEndReached;
-      Reflect.apply(get_handleEndReached, value2, []);
-      return void 0;
     }, env);
   }
 

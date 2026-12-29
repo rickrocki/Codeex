@@ -9292,42 +9292,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F38298 · ImageViewerTsx9
-  function make38298(env) {
-    return H.capture(function ImageViewerTsx9(arg1) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11;
-      r1 = arg1;
-      if (r1) {
-        r1 = env;
-        r2 = r1[0];
-        r1 = r1[1];
-        r0 = void 0;
-        r1 = Reflect.apply(r2, r0, [r1]);
-        r1 = Reflect.apply(r1, r0, []);
-      }
-      r0 = void 0;
-      return r0;
-    }, env);
-  }
-
-  // F38299 · ImageViewerTsx10
-  function make38299(env) {
-    return H.capture(function ImageViewerTsx10(arg1) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11;
-      r1 = arg1;
-      if (r1) {
-        r1 = env;
-        r2 = r1[0];
-        r1 = r1[1];
-        r0 = void 0;
-        r1 = Reflect.apply(r2, r0, [r1]);
-        r1 = Reflect.apply(r1, r0, []);
-      }
-      r0 = void 0;
-      return r0;
-    }, env);
-  }
-
   // F38300 · ImageViewerTsx11
   function make38300(env) {
     return H.capture(function ImageViewerTsx11(arg1) {

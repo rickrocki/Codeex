@@ -88,12 +88,5 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F21958
-  function make21958(env) {
-    return H.capture(function fn21958(arg1) {
-      return arg1 !== void 0;
-    }, env);
-  }
-
   return make1222(void 0);
 };

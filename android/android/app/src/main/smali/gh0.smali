@@ -110,14 +110,8 @@
 
     .line 20
     :pswitch_1
-    invoke-static {v1, p0, v2}, Lcom/dsh/mobile/MqttBridgeModule;->b(Lcom/facebook/react/bridge/Promise;Ljava/lang/String;Ljava/lang/String;)V
-
-    .line 21
-    .line 22
-    .line 23
     return-void
 
-    .line 24
     :pswitch_2
     invoke-static {v1, p0, v2}, Lcom/dsh/mobile/DownloaderModule;->a(Lcom/facebook/react/bridge/Promise;Ljava/lang/String;Ljava/lang/String;)V
 

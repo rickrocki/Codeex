@@ -292,56 +292,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F21951
-  function make21951(env) {
-    return H.capture(function fn21951() {
-      return void 0;
-    }, env);
-  }
-
-  // F21952
-  function make21952(env) {
-    return H.capture(function fn21952() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15;
-      r3 = env.p;
-      r4 = r3[4];
-      r6 = r4.delete;
-      r5 = env;
-      r5 = r5[0];
-      r5 = Reflect.apply(r6, r4, [r5]);
-      if (!(r5)) {
-        r2 = void 0;
-        return r2;
-      }
-      r4 = r4.size;
-      r0 = 0;
-      if (!(r4 > r0)) {
-        r4 = r3[8];
-        r2 = null;
-        if (!(r4 == r2)) {
-          r1 = void 0;
-          r4 = Reflect.apply(r4, r1, []);
-        }
-        r3[8] = r2;
-        r4 = r3[7];
-        if (!(r4 === r2)) {
-          r4 = globalThis;
-          r5 = H.globalValue("clearTimeout");
-          r4 = r3[7];
-          r1 = void 0;
-          r4 = Reflect.apply(r5, r1, [r4]);
-          r3[7] = r2;
-        }
-        r3[6] = r2;
-        r2 = void 0;
-        return r2;
-      }
-      r2 = void 0;
-      return r2;
-    }, env);
-  }
-
   // F31396 · ?anon_0_
   function make31396(env) {
     return H.capture(function fn31396() {

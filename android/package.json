@@ -7,7 +7,6 @@
   "scripts": {
     "bundle": "python -B android/build.py --bundle-only",
     "android": "python -B android/build.py",
-    "android:emulator": "python -B android/build.py --test-x86",
     "test": "node --test tests/*.test.cjs"
   },
   "engines": {

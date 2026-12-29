@@ -1842,14 +1842,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F28991 · onOpenSearch
-  function make28991(env) {
-    return H.capture(function onOpenSearch() {
-      const value = env[34];
-      return value(true);
-    }, env);
-  }
-
   // F28992 · onClose
   function make28992(env) {
     return H.capture(function onClose() {

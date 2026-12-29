@@ -1,3 +1,4 @@
+const pilotRoutes = require('./pilotRoutes');
 // Metro 1457 · sessionDeviceId
 module.exports = function(H) {
   // F1458
@@ -2123,7 +2124,7 @@ module.exports = function(H) {
             r6 = H.spread(r20, r19);
             r5 = r5[49];
             r5 = Reflect.apply(r5, r2, [r4]);
-            return r4;
+            return pilotRoutes.normalize(r4);
           case 2874:
             r2 = null;
             return r2;

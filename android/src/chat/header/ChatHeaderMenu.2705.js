@@ -972,66 +972,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F28501 · onPress
-  function make28501(env) {
-    return H.capture(function onPress() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      r2 = env;
-      r3 = r2[14];
-      if (!(typeof r3 === "function")) {
-        r5 = "Trying to call a non-function";
-        r3 = H.invalid(r5);
-      }
-      r3 = r2[13];
-      if (!(typeof r3 === "function")) {
-        r5 = "Trying to call a non-function";
-        r3 = H.invalid(r5);
-      }
-      r3 = r2[8];
-      r1 = false;
-      r0 = void 0;
-      r3 = Reflect.apply(r3, r0, [r1]);
-      r3 = env.p;
-      r4 = r3[0];
-      r3 = r3[1];
-      r3 = r3[11];
-      r3 = Reflect.apply(r4, r0, [r3]);
-      r3 = r3.setChatViewMode;
-      r4 = r2[11];
-      r2 = "web";
-      if (!(!(r4 === r2))) {
-        r2 = "native";
-      }
-      r2 = Reflect.apply(r3, r0, [r2]);
-      return r0;
-    }, env);
-  }
-
-  // F28502 · onPress
-  function make28502(env) {
-    return H.capture(function onPress() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      r3 = env;
-      r4 = r3[14];
-      r2 = r3[1];
-      if (!(typeof r4 === "function")) {
-        r5 = "Trying to call a non-function";
-        r4 = H.invalid(r5);
-      }
-      r4 = r3[13];
-      if (!(typeof r4 === "function")) {
-        r5 = "Trying to call a non-function";
-        r4 = H.invalid(r5);
-      }
-      r3 = r3[8];
-      r1 = false;
-      r0 = void 0;
-      r3 = Reflect.apply(r3, r0, [r1]);
-      r2 = Reflect.apply(r2, r0, []);
-      return r0;
-    }, env);
-  }
-
   // F28503 · onPress
   function make28503(env) {
     return H.capture(function onPress() {

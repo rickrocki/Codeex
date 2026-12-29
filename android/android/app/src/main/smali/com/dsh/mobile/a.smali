@@ -164,42 +164,11 @@
 
     .line 58
     :pswitch_5
-    check-cast p0, Lcom/dsh/mobile/Bridge;
-
-    .line 59
-    .line 60
-    check-cast v1, Ljava/net/ServerSocket;
-
-    .line 61
-    .line 62
-    invoke-static {p0, v1}, Lcom/dsh/mobile/Bridge;->d(Lcom/dsh/mobile/Bridge;Ljava/net/ServerSocket;)V
-
-    .line 63
-    .line 64
-    .line 65
     return-void
 
-    .line 66
     :pswitch_6
-    check-cast p0, Lcom/dsh/mobile/Bridge;
-
-    .line 67
-    .line 68
-    check-cast v1, Ljava/net/Socket;
-
-    .line 69
-    .line 70
-    invoke-static {p0, v1}, Lcom/dsh/mobile/Bridge;->e(Lcom/dsh/mobile/Bridge;Ljava/net/Socket;)V
-
-    .line 71
-    .line 72
-    .line 73
     return-void
 
-    .line 74
-    nop
-
-    .line 75
     :pswitch_data_0
     .packed-switch 0x0
         :pswitch_6

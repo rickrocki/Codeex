@@ -14,9 +14,8 @@ async function build() {
   fs.mkdirSync(work, {recursive:true});
   fs.mkdirSync(path.dirname(output), {recursive:true});
   const config = await metro.loadConfig({cwd:root, config:path.join(root,'metro.config.js')});
-  const testX86 = process.argv.includes('--test-x86');
   const result = await metro.runBuild(config, {
-    entry: testX86 ? 'emulator.js' : 'index.js',
+    entry: 'index.js',
     dev:false, minify:false, platform:'android', sourceMap:false
   });
   const code = result.code;
@@ -31,7 +30,7 @@ async function build() {
   const data = fs.readFileSync(path.join(work, 'client.hbc'));
   if (data.readUInt32LE(8) !== 99 || data.length !== data.readUInt32LE(32)) throw Error('Invalid HBC v99');
   const identity = require('../src/build-info.json');
-  const report = {identity, testX86, source:sha(code), bundle:sha(data), compiledFunctions:data.readUInt32LE(40)};
+  const report = {identity, testX86:false, source:sha(code), bundle:sha(data), compiledFunctions:data.readUInt32LE(40)};
   fs.writeFileSync(output, data);
   fs.writeFileSync(path.join(work, 'bundle.json'), JSON.stringify(report,null,2));
   console.log('Built', output, report);

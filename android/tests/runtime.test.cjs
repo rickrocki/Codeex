@@ -10,24 +10,26 @@ const base = path.resolve(__dirname, '..');
 test('all shipped modules, dependency slots and closure factories are present once', () => {
   const {entry, bootstrap, modules} = graph;
   const ids = bootstrap.slice();
-  const registered = [];
+  const registered = new Map();
   const scope = vm.createContext({module:{}, require:require('node:module').createRequire(path.join(base,'src/register.js')),
     __d:(factory, id, deps) => {
       assert.equal(typeof factory, 'function');
-      assert.equal(id, registered.length);
-      registered.push(Array.from(deps || []));
+      assert(!registered.has(id), "duplicate " + id);
+      registered.set(id, Array.from(deps || []));
     }});
   vm.runInContext(fs.readFileSync(path.join(base, 'src/register.js'), 'utf8'), scope);
   scope.module.exports(H);
   assert.deepEqual(entry, [66,0]);
-  assert.equal(registered.length, 3028);
+  assert.equal(registered.size, modules.length);
   for (const m of modules) {
-    assert.deepEqual(registered[m.id], m.deps, m.path);
+    assert.deepEqual(registered.get(m.id), m.deps, m.path);
     ids.push(...m.functions);
   }
-  assert.equal(registered.flat().length, 15008);
-  assert.deepEqual(registered[1313], [null]);
-  assert.deepEqual(ids.sort((a,b) => a-b), Array.from({length:39339}, (_,i) => i));
+  for (const deps of registered.values()) for (const id of deps) {
+    if (id != null) assert(registered.has(id), 'dangling slot ' + id);
+  }
+  assert.deepEqual(registered.get(1313), [null]);
+  assert.equal(new Set(ids).size, ids.length);
 });
 
 function metroContext() {
@@ -111,7 +113,7 @@ test('pending sends preserve stopped turns without replies and inserts into an a
   assert.equal(rows.at(-1).item, pending);
 });
 
-test('recovered root calls AppRegistry for application, browser and extension', () => {
+test('recovered root calls AppRegistry for application and browser only', () => {
   const entry = require('../src/app/index.0000.js')(H);
   const deps = graph.modules[0].deps;
   for (const dev of [false,true]) {
@@ -123,10 +125,10 @@ test('recovered root calls AppRegistry for application, browser and extension', 
       ...controls.map(name=>({[name]:()=> {flags.push(name); return dev;}})),
       {GestureHandlerRootView:'GestureRoot'}, {name:'DshApp'}];
     entry(globalThis,id=>inputs[deps.indexOf(id)],null,null,{}, {}, deps);
-    assert.deepEqual([...names.keys()], ['DshApp','DshBrowser','DshExtension']);
+    assert.deepEqual([...names.keys()], ['DshApp','DshBrowser']);
     assert.deepEqual(names.get('DshApp')()(), {type:'GestureRoot',props:{style:{flex:1},children:{type:'App',props:{}}}});
     assert.equal(names.get('DshBrowser')(), 'Browser');
-    assert.equal(names.get('DshExtension')(), 'Extension');
+    assert.equal(names.has('DshExtension'), false);
     assert.deepEqual(flags, dev ? controls : controls.filter((_,i)=>i!==3 && i!==4));
   }
 });

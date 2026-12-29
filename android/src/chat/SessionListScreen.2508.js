@@ -4291,39 +4291,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F34340
-  function make34340(env) {
-    return H.capture(function fn34340(arg1) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12;
-      r2 = env;
-      r0 = r2[0];
-      if (!(r0)) {
-        r2 = arg1;
-        if (!(r2)) {
-          r2 = env.p;
-          r3 = r2[52];
-          r3 = r3.current;
-          if (!(r3)) {
-            r2 = r2[51];
-            r1 = true;
-            r0 = void 0;
-            r2 = Reflect.apply(r2, r0, [r1]);
-          }
-        }
-      }
-      r0 = void 0;
-      return r0;
-    }, env);
-  }
-
-  // F34341
-  function make34341(env) {
-    return H.capture(function fn34341() {
-      env[0] = true;
-      return void 0;
-    }, env);
-  }
-
   // F34342 · apply
   function make34342(env) {
     return H.capture(function apply() {

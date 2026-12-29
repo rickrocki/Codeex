@@ -72,57 +72,13 @@
     .line 10
     .line 11
     packed-switch v0, :pswitch_data_0
+    const/4 v0, 0x0
+    return-object v0
 
-    .line 12
-    .line 13
-    .line 14
-    check-cast p0, Lcom/dsh/mobile/VoiceOnDeviceModule;
-
-    .line 15
-    .line 16
-    check-cast v3, Ljava/lang/String;
-
-    .line 17
-    .line 18
-    check-cast v2, Ljava/lang/String;
-
-    .line 19
-    .line 20
-    invoke-static {p0, v3, v2}, Lcom/dsh/mobile/VoiceOnDeviceModule;->m(Lcom/dsh/mobile/VoiceOnDeviceModule;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;
-
-    .line 21
-    .line 22
-    .line 23
-    move-result-object p0
-
-    .line 24
-    return-object p0
-
-    .line 25
     :pswitch_0
-    check-cast p0, Lcom/dsh/mobile/VoiceOnDeviceModule;
+    const/4 v0, 0x0
+    return-object v0
 
-    .line 26
-    .line 27
-    check-cast v3, Lcom/dsh/mobile/VadSession;
-
-    .line 28
-    .line 29
-    check-cast v2, [F
-
-    .line 30
-    .line 31
-    invoke-static {p0, v3, v2}, Lcom/dsh/mobile/VoiceOnDeviceModule;->l(Lcom/dsh/mobile/VoiceOnDeviceModule;Lcom/dsh/mobile/VadSession;[F)Ljava/lang/Object;
-
-    .line 32
-    .line 33
-    .line 34
-    move-result-object p0
-
-    .line 35
-    return-object p0
-
-    .line 36
     :pswitch_1
     check-cast p0, Lok2;
 

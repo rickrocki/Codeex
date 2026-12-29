@@ -68,18 +68,8 @@
     .line 8
     .line 9
     packed-switch v0, :pswitch_data_0
-
-    .line 10
-    .line 11
-    .line 12
-    invoke-static {p0, v2, v1}, Lcom/dsh/mobile/VoiceOnDeviceModule;->o(Lcom/facebook/react/bridge/ReactApplicationContext;Ljava/lang/String;Lcom/facebook/react/bridge/WritableMap;)V
-
-    .line 13
-    .line 14
-    .line 15
     return-void
 
-    .line 16
     :pswitch_0
     invoke-static {p0, v2, v1}, Lcom/dsh/mobile/DownloaderModule;->d(Lcom/facebook/react/bridge/ReactApplicationContext;Ljava/lang/String;Lcom/facebook/react/bridge/WritableMap;)V
 
@@ -99,17 +89,8 @@
 
     .line 24
     :pswitch_2
-    invoke-static {p0, v2, v1}, Lcom/dsh/mobile/AudioRecorderModule;->a(Lcom/facebook/react/bridge/ReactApplicationContext;Ljava/lang/String;Lcom/facebook/react/bridge/WritableMap;)V
-
-    .line 25
-    .line 26
-    .line 27
     return-void
 
-    .line 28
-    nop
-
-    .line 29
     :pswitch_data_0
     .packed-switch 0x0
         :pswitch_2

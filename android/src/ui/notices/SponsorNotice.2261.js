@@ -43,13 +43,5 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F26276
-  function make26276(env) {
-    return H.capture(function fn26276(arg1) {
-      const value = env[0];
-      return value(arg1);
-    }, env);
-  }
-
   return make2262(void 0);
 };

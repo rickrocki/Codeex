@@ -78,12 +78,6 @@ export interface PilotNativeModules {
     "takePendingTarget"(): Promise<unknown>;
   };
 
-  /** ExtensionLauncherModule via ExtensionLauncherPackage */
-  readonly "DSHExtension"?: {
-    "close"(): void;
-    "minimize"(): void;
-    "open"(a1: string): Promise<unknown>;
-  };
 
   /** FilePickerModule via FilePickerPackage */
   readonly "DSHFilePicker"?: {
@@ -194,11 +188,6 @@ export interface PilotNativeModules {
     "discover"(a1: number): Promise<unknown>;
   };
 
-  /** MqttBridgeModule via MqttBridgePackage */
-  readonly "DSHMQTT"?: {
-    "startAsync"(a1: string, a2: string): Promise<unknown>;
-    "stop"(a1: number): number;
-  };
 
   /** MediaPlayerModule via MediaPlayerPackage */
   readonly "DSHMediaPlayer"?: {
@@ -252,18 +241,6 @@ export interface PilotNativeModules {
     "sync"(a1: string): void;
   };
 
-  /** P2PModule via P2PPackage */
-  readonly "DSHP2P"?: {
-    "candidates"(a1: number): string;
-    "diagnose"(a1: number): Promise<unknown>;
-    "newKeyPair"(): string;
-    "path"(a1: number): string;
-    "publicKey"(a1: string): string;
-    "start"(a1: string, a2: string, a3: string, a4: string, a5: number): string;
-    "startAsync"(a1: string, a2: string, a3: string, a4: string, a5: number): Promise<unknown>;
-    "stop"(a1: number): number;
-    "updateCandidates"(a1: number, a2: string, a3: string): Promise<unknown>;
-  };
 
   /** PhotoPrepModule via PhotoPrepPackage */
   readonly "DSHPhotoPrep"?: {
@@ -301,22 +278,6 @@ export interface PilotNativeModules {
     "removeListeners"(a1: number): void;
   };
 
-  /** AudioRecorderModule via AudioRecorderPackage */
-  readonly "DSHRecorder"?: {
-    "addListener"(a1: string): void;
-    "cancel"(): Promise<unknown>;
-    "cancelStream"(): Promise<unknown>;
-    "closeSocket"(): Promise<unknown>;
-    "openSocket"(a1: string, a2: Record<string, unknown>): Promise<unknown>;
-    "removeListeners"(a1: number): void;
-    "requestPermission"(): Promise<unknown>;
-    "sendBinary"(a1: string): Promise<unknown>;
-    "sendText"(a1: string): Promise<unknown>;
-    "start"(a1: string): Promise<unknown>;
-    "startStream"(): Promise<unknown>;
-    "stop"(): Promise<unknown>;
-    "stopStream"(): Promise<unknown>;
-  };
 
   /** RestartModule via RestartPackage */
   readonly "DSHRestart"?: {
@@ -394,15 +355,6 @@ export interface PilotNativeModules {
     "setIntercepting"(a1: boolean): void;
   };
 
-  /** TailcatModule via TailcatPackage */
-  readonly "DSHTailcat"?: {
-    "diagnose"(a1: number): Promise<unknown>;
-    "newClientKey"(): string;
-    "path"(a1: number): Promise<unknown>;
-    "publicKey"(a1: string): string;
-    "start"(a1: string, a2: string, a3: number): string;
-    "stop"(a1: number): number;
-  };
 
   /** DSHTelegramLoginModule via DSHTelegramLoginPackage */
   readonly "DSHTelegramLogin"?: {
@@ -440,27 +392,6 @@ export interface PilotNativeModules {
     "stop"(): void;
   };
 
-  /** VoiceOnDeviceModule via VoiceOnDevicePackage */
-  readonly "DSHVoiceOnDevice"?: {
-    "addListener"(a1: string): void;
-    "cancelStream"(): Promise<unknown>;
-    "detectLanguage"(a1: string): Promise<unknown>;
-    "enrollSpeaker"(a1: string, a2: string): Promise<unknown>;
-    "feedPcm"(a1: string): Promise<unknown>;
-    "feedVad"(a1: string): Promise<unknown>;
-    "getStatus"(): Promise<unknown>;
-    "identifySpeaker"(a1: string, a2: number): Promise<unknown>;
-    "loadModel"(a1: string): Promise<unknown>;
-    "punctuate"(a1: string): Promise<unknown>;
-    "removeListeners"(a1: number): void;
-    "startStream"(a1: string): Promise<unknown>;
-    "startVad"(a1: string): Promise<unknown>;
-    "stopStream"(): Promise<unknown>;
-    "stopVad"(): Promise<unknown>;
-    "transcribeFile"(a1: string): Promise<unknown>;
-    "unloadModel"(a1: string): Promise<unknown>;
-    "verifySpeaker"(a1: string, a2: string, a3: number): Promise<unknown>;
-  };
 
   /** DebugProfilerModule via DebugProfilerPackage */
   readonly "DshDebugProfiler"?: {

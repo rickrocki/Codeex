@@ -132,53 +132,5 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F29105 · t6
-  function make29105(env) {
-    return H.capture(function t6(arg1) {
-      var r0, r1, r2, r3, r4;
-      r3 = env;
-      r0 = arg1;
-      r1 = r0.pressed;
-      r0 = env.p;
-      r0 = r0[12];
-      r2 = r0.iconBtn;
-      r0 = [];
-      r0[0] = r2;
-      r2 = {backgroundColor: null};
-      r4 = r3[1];
-      r4 = r4.border;
-      r2.backgroundColor = r4;
-      r0[1] = r2;
-      if (r1) {
-        r2 = {backgroundColor: null};
-        r3 = r3[3];
-        r3 = r3.hover;
-        r2.backgroundColor = r3;
-        r1 = r2;
-      }
-      r0[2] = r1;
-      return r0;
-    }, env);
-  }
-
-  // F29106
-  function make29106(env) {
-    return H.capture(function fn29106(arg1) {
-      const value = env[0];
-      const get_nativeEvent = arg1.nativeEvent;
-      const get_layout = get_nativeEvent.layout;
-      const get_height = get_layout.height;
-      return value(get_height);
-    }, env);
-  }
-
-  // F29107 · t12
-  function make29107(env) {
-    return H.capture(function t12(arg1) {
-      const value = env[2];
-      return value(arg1);
-    }, env);
-  }
-
   return make2804(void 0);
 };

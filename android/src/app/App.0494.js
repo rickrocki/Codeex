@@ -2689,28 +2689,10 @@ module.exports = function(H) {
             r17 = r17.useDeviceApis;
             r61 = Reflect.apply(r17, r3, [r73, r20]);
             r27[89] = r61;
-            r26 = r11.useEffect;
-            r22 = [];
-            r22[0] = r61;
-            r22[1] = r20;
-            r17 = make20039(r27);
-            r17 = Reflect.apply(r26, r3, [r17, r22]);
             r17 = r11.useRef;
             r17 = Reflect.apply(r17, r3, [r61]);
             r27[90] = r17;
             r17.current = r61;
-            r26 = r11.useEffect;
-            r22 = [];
-            r22[0] = r61;
-            r22[1] = r73;
-            r17 = make20040(r27);
-            r17 = Reflect.apply(r26, r3, [r17, r22]);
-            r26 = r11.useEffect;
-            r22 = [];
-            r22[0] = r69;
-            r22[1] = r61;
-            r17 = make20041(r27);
-            r17 = Reflect.apply(r26, r3, [r17, r22]);
             r26 = r11.useEffect;
             r22 = [];
             r22[0] = r69;
@@ -5886,16 +5868,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F19957 · openInbox
-  function make19957(env) {
-    return H.capture(function openInbox() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14;
-      r0 = null;
-      return r0;
-    }, env);
-  }
-
   // F19958 · showTrialNoticeOnce
   function make19958(env) {
     return H.capture(function showTrialNoticeOnce() {
@@ -7467,223 +7439,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F19993 · handleInboxAction
-  function make19993(env) {
-    return H.capture(function handleInboxAction(arg1, arg2) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24, r25, r26;
-      r7 = env;
-      r13 = arg2;
-      r3 = r7[63];
-      r1 = false;
-      r0 = void 0;
-      r3 = Reflect.apply(r3, r0, [r1]);
-      r3 = "save-inbox";
-      if (!(r13 === r3)) {
-        r5 = arg1;
-        r12 = {mediaType: null};
-        r3 = r5.mediaType;
-        r12.mediaType = r3;
-        r3 = r5.kind;
-        if (!(r3)) {
-          r3 = {};
-        } else {
-          r4 = {kind: null};
-          r6 = r5.kind;
-          r4.kind = r6;
-          r3 = r4;
-        }
-        r18 = r12;
-        r17 = r3;
-        r3 = H.spread(r18, r17);
-        r3 = r5.name;
-        if (!(r3)) {
-          r3 = {};
-        } else {
-          r4 = {name: null};
-          r6 = r5.name;
-          r4.name = r6;
-          r3 = r4;
-        }
-        r18 = r12;
-        r17 = r3;
-        r3 = H.spread(r18, r17);
-        r3 = r5.text;
-        if (!(r3)) {
-          r3 = {};
-        } else {
-          r4 = {text: null};
-          r5 = r5.text;
-          r4.text = r5;
-          r3 = r4;
-        }
-        r18 = r12;
-        r17 = r3;
-        r3 = H.spread(r18, r17);
-        r3 = env.p;
-        r4 = r3[0];
-        r3 = r3[1];
-        r5 = r3[52];
-        r5 = Reflect.apply(r4, r0, [r5]);
-        r5 = r5.getActiveChat;
-        r8 = Reflect.apply(r5, r0, []);
-        r1 = null;
-        r2 = r8 == r1;
-        r10 = void 0;
-        if (!(r2)) {
-          r10 = r8.deviceId;
-        }
-        if (!(r10)) {
-          r10 = r7[7];
-        }
-        if (!(r10)) {
-          r10 = "";
-        }
-        if (!(r10)) {
-          r5 = r7[91];
-        } else {
-          r9 = r7[89];
-          r6 = r9.get;
-          r5 = Reflect.apply(r6, r9, [r10]);
-        }
-        if (!(r5)) {
-          r6 = r3[75];
-          r6 = Reflect.apply(r4, r0, [r6]);
-          r9 = r6.showToast;
-          r6 = {text: null, tone: "warn"};
-          r11 = r7[107];
-          r10 = "misc.share.deviceOffline";
-          r10 = Reflect.apply(r11, r0, [r10]);
-          r6.text = r10;
-          r6 = Reflect.apply(r9, r0, [r6]);
-        } else {
-          r6 = r3[90];
-          r6 = Reflect.apply(r4, r0, [r6]);
-          r6 = r6.sessionDeviceId;
-          r5 = r5.session;
-          r10 = Reflect.apply(r6, r0, [r5]);
-          r11 = "";
-          r5 = r11;
-          if (r8) {
-            r6 = r3[177];
-            r6 = Reflect.apply(r4, r0, [r6]);
-            r9 = r6.draftKeyOf;
-            r6 = r8.chatKey;
-            if (!(r6)) {
-              r6 = r8.sessionId;
-            }
-            r5 = Reflect.apply(r9, r0, [r10, r6]);
-          }
-          if (r5) {
-            r6 = r3[177];
-            r6 = Reflect.apply(r4, r0, [r6]);
-            r9 = r6.initializeDraft;
-            r6 = r3[178];
-            r6 = Reflect.apply(r4, r0, [r6]);
-            r6 = r6.getDrafts;
-            r6 = Reflect.apply(r6, r0, []);
-            r14 = r6[r5];
-            r2 = r14 == r1;
-            r6 = void 0;
-            if (!(r2)) {
-              r6 = r14.text;
-            }
-            if (!(!(r6 == r1))) {
-              r6 = r11;
-            }
-            r6 = Reflect.apply(r9, r0, [r5, r6]);
-          }
-          r6 = r3[179];
-          r6 = Reflect.apply(r4, r0, [r6]);
-          r9 = r6.shareActionDraft;
-          r6 = r7[107];
-          if (r5) {
-            r14 = r3[177];
-            r14 = Reflect.apply(r4, r0, [r14]);
-            r14 = r14.draftTextOf;
-            r11 = Reflect.apply(r14, r0, [r5]);
-          }
-          r19 = void 0;
-          r18 = r13;
-          r17 = r12;
-          r16 = r6;
-          r15 = r11;
-          r6 = Reflect.apply(r9, r19, [r18, r17, r16, r15]);
-          if (r6) {
-            if (!(r8)) {
-              r7 = r7[160];
-              r8 = Reflect.apply(r7, r0, []);
-              r7 = r3[158];
-              r7 = Reflect.apply(r4, r0, [r7]);
-              r9 = r7.seedNewChatDraft;
-              r7 = {text: null, attachments: null};
-              r7.text = r6;
-              r11 = [];
-              r7.attachments = r11;
-              r7 = Reflect.apply(r9, r0, [r8, r7]);
-              r7 = r3[180];
-              r7 = Reflect.apply(r4, r0, [r7]);
-              r9 = r7.requestComposerFocus;
-              r7 = r3[177];
-              r7 = Reflect.apply(r4, r0, [r7]);
-              r7 = r7.draftKeyOf;
-              r8 = Reflect.apply(r7, r0, [r10, r8]);
-              r7 = {start: null, end: null};
-              r10 = r6.length;
-              r7.start = r10;
-              r10 = r6.length;
-              r7.end = r10;
-              r7 = Reflect.apply(r9, r0, [r8, r7]);
-            } else {
-              r7 = r3[177];
-              r7 = Reflect.apply(r4, r0, [r7]);
-              r7 = r7.writeDraft;
-              r7 = Reflect.apply(r7, r0, [r5, r6]);
-              r3 = r3[180];
-              r3 = Reflect.apply(r4, r0, [r3]);
-              r4 = r3.requestComposerFocus;
-              r3 = {start: null, end: null};
-              r7 = r6.length;
-              r3.start = r7;
-              r6 = r6.length;
-              r3.end = r6;
-              r3 = Reflect.apply(r4, r0, [r5, r3]);
-            }
-          }
-        }
-        return r0;
-      }
-      return r0;
-    }, env);
-  }
-
-  // F19994 · saveForwardToInbox
-  function make19994(env) {
-    return H.capture(function saveForwardToInbox() {
-      const value = env[65];
-      value(false);
-      const value2 = env[67];
-      const value3 = [];
-      value2(value3);
-      const value4 = env[69];
-      const value5 = [];
-      value4(value5);
-      const get_p = env.p;
-      const value6 = get_p[0];
-      const value7 = get_p[1];
-      const value8 = value7[74];
-      const value9 = value6(value8);
-      const get_refreshShareInbox = value9.refreshShareInbox;
-      const value10 = get_refreshShareInbox();
-      const get_then = value10.then;
-      const value11 = make30599(env);
-      Reflect.apply(get_then, value10, [value11]);
-      const value12 = env[63];
-      value12(true);
-      return void 0;
-    }, env);
-  }
-
   // F19995 · discardForwardShare
   function make19995(env) {
     return H.capture(function discardForwardShare() {
@@ -7732,55 +7487,6 @@ module.exports = function(H) {
           block = handler;
         }
       }
-    }, env);
-  }
-
-  // F19996 · inboxItemToForwardedFile
-  function make19996(env) {
-    return H.capture(function inboxItemToForwardedFile(arg1) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14;
-      r3 = arg1;
-      r0 = {name: null};
-      r1 = r3.name;
-      r0.name = r1;
-      r1 = r3.kind;
-      if (!(r1)) {
-        r1 = {};
-      } else {
-        r2 = {kind: null};
-        r4 = r3.kind;
-        r2.kind = r4;
-        r1 = r2;
-      }
-      r6 = r0;
-      r5 = r1;
-      r1 = H.spread(r6, r5);
-      r1 = r3.uri;
-      if (!(r1)) {
-        r1 = {};
-      } else {
-        r2 = {uri: null};
-        r4 = r3.uri;
-        r2.uri = r4;
-        r1 = r2;
-      }
-      r6 = r0;
-      r5 = r1;
-      r1 = H.spread(r6, r5);
-      r1 = r3.text;
-      if (!(r1)) {
-        r1 = {};
-      } else {
-        r2 = {text: null};
-        r3 = r3.text;
-        r2.text = r3;
-        r1 = r2;
-      }
-      r6 = r0;
-      r5 = r1;
-      r1 = H.spread(r6, r5);
-      return r0;
     }, env);
   }
 
@@ -7906,134 +7612,6 @@ module.exports = function(H) {
       const value5 = [];
       value4(value5);
       return void 0;
-    }, env);
-  }
-
-  // F19999 · forwardInboxItem
-  function make19999(env) {
-    return H.capture(function forwardInboxItem(arg1) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16, r17, r18;
-      r2 = env;
-      r7 = arg1;
-      r4 = r2[67];
-      r5 = {name: null};
-      r3 = r7.name;
-      r5.name = r3;
-      r3 = r7.kind;
-      if (!(r3)) {
-        r3 = {};
-      } else {
-        r6 = {kind: null};
-        r8 = r7.kind;
-        r6.kind = r8;
-        r3 = r6;
-      }
-      r10 = r5;
-      r9 = r3;
-      r3 = H.spread(r10, r9);
-      r3 = r7.uri;
-      if (!(r3)) {
-        r3 = {};
-      } else {
-        r6 = {uri: null};
-        r8 = r7.uri;
-        r6.uri = r8;
-        r3 = r6;
-      }
-      r10 = r5;
-      r9 = r3;
-      r3 = H.spread(r10, r9);
-      r3 = r7.text;
-      if (!(r3)) {
-        r3 = {};
-      } else {
-        r6 = {text: null};
-        r7 = r7.text;
-        r6.text = r7;
-        r3 = r6;
-      }
-      r10 = r5;
-      r9 = r3;
-      r3 = H.spread(r10, r9);
-      r3 = [];
-      r3[0] = r5;
-      r0 = void 0;
-      r3 = Reflect.apply(r4, r0, [r3]);
-      r4 = r2[69];
-      r3 = [];
-      r3 = Reflect.apply(r4, r0, [r3]);
-      r3 = r2[63];
-      r1 = false;
-      r3 = Reflect.apply(r3, r0, [r1]);
-      r2 = r2[65];
-      r1 = true;
-      r2 = Reflect.apply(r2, r0, [r1]);
-      return r0;
-    }, env);
-  }
-
-  // F20000 · deleteInboxItem
-  function make20000(env) {
-    return H.capture(function deleteInboxItem(arg1) {
-      const value = env[0];
-      const value2 = env[1];
-      const value3 = value2[74];
-      const value4 = value(value3);
-      const get_removeShareInboxItem = value4.removeShareInboxItem;
-      const get_id = arg1.id;
-      get_removeShareInboxItem(get_id);
-      return void 0;
-    }, env);
-  }
-
-  // F20001 · clearInboxItems
-  function make20001(env) {
-    return H.capture(function clearInboxItems() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14;
-      r1 = void 0;
-      r3 = H.thisArg(this);
-      r2 = env;
-      r2 = r2[180];
-      r4 = r2.apply;
-      if (!(r4 === Function.prototype.apply)) {
-        r1 = arguments;
-        r1 = Reflect.apply(r4, r2, [r3, r1]);
-      } else {
-        r6 = r2;
-        r5 = r3;
-        r1 = Reflect.apply(r6, r5, arguments);
-      }
-      return r1;
-    }, env);
-  }
-
-  // F20002 · _clearInboxItems
-  function make20002(env) {
-    return H.capture(function _clearInboxItems() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15;
-      r0 = void 0;
-      r1 = void 0;
-      r3 = H.thisArg(this);
-      r4 = env;
-      r2 = env.p;
-      r2 = r2[2];
-      r5 = r2.default;
-      r2 = make30628(r4);
-      r2 = Reflect.apply(r5, r0, [r2]);
-      r4[180] = r2;
-      r4 = r2.apply;
-      if (!(r4 === Function.prototype.apply)) {
-        r1 = arguments;
-        r1 = Reflect.apply(r4, r2, [r3, r1]);
-      } else {
-        r7 = r2;
-        r6 = r3;
-        r1 = Reflect.apply(r7, r6, arguments);
-      }
-      return r1;
     }, env);
   }
 
@@ -9713,83 +9291,6 @@ module.exports = function(H) {
             return r2;
         }
       }
-    }, env);
-  }
-
-  // F20039
-  function make20039(env) {
-    return H.capture(function fn20039() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14;
-      r2 = env;
-      r3 = env.p;
-      r4 = r3[0];
-      r3 = r3[1];
-      r3 = r3[92];
-      r0 = void 0;
-      r3 = Reflect.apply(r4, r0, [r3]);
-      r4 = r3.rememberExtensionApis;
-      r3 = r2[89];
-      r2 = r2[7];
-      r1 = null;
-      if (!(!(r2 == r1))) {
-        r2 = null;
-      }
-      r2 = Reflect.apply(r4, r0, [r3, r2]);
-      return r0;
-    }, env);
-  }
-
-  // F20040
-  function make20040(env) {
-    return H.capture(function fn20040() {
-      const get_p = env.p;
-      const value = get_p[0];
-      const value2 = get_p[1];
-      const value3 = value2[93];
-      const value4 = value(value3);
-      const get_setDeviceApis = value4.setDeviceApis;
-      const value5 = env[89];
-      get_setDeviceApis(value5);
-      const value6 = value2[93];
-      const value7 = value(value6);
-      const get_setDeviceNames = value7.setDeviceNames;
-      const global_Map = H.globalValue("Map");
-      const value8 = env[2];
-      const get_map = value8.map;
-      const value9 = make30677(get_p);
-      const value10 = Reflect.apply(get_map, value8, [value9]);
-      const value11 = Reflect.construct(global_Map, [value10]);
-      const value12 = H.isObject(value11) ? value11 : void 0;
-      get_setDeviceNames(value12);
-      return make30678(get_p);
-    }, env);
-  }
-
-  // F20041
-  function make20041(env) {
-    return H.capture(function fn20041() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12;
-      r2 = env;
-      r3 = r2[34];
-      if (r3) {
-        r2 = r2[89];
-        r2 = r2.size;
-        r0 = 0;
-        if (!(r2 === r0)) {
-          r2 = env.p;
-          r3 = r2[0];
-          r2 = r2[1];
-          r2 = r2[95];
-          r1 = void 0;
-          r2 = Reflect.apply(r3, r1, [r2]);
-          r2 = r2.resumeLocalAgentRuns;
-          r2 = Reflect.apply(r2, r1, []);
-          return r1;
-        }
-      }
-      r1 = void 0;
-      return r1;
     }, env);
   }
 
@@ -11588,20 +11089,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F20091
-  function make20091(env) {
-    return H.capture(function fn20091() {
-      const get_p = env.p;
-      const value = get_p[0];
-      const value2 = get_p[1];
-      const value3 = value2[145];
-      const value4 = value(value3);
-      const get_subscribeExtensionsChanged = value4.subscribeExtensionsChanged;
-      const value5 = make30728(env);
-      return get_subscribeExtensionsChanged(value5);
-    }, env);
-  }
-
   // F20092
   function make20092(env) {
     return H.capture(function fn20092(arg1) {
@@ -12001,53 +11488,6 @@ module.exports = function(H) {
       const get_subscribeSettingsHome = value4.subscribeSettingsHome;
       const value5 = make30738(env);
       return get_subscribeSettingsHome(value5);
-    }, env);
-  }
-
-  // F20108
-  function make20108(env) {
-    return H.capture(function fn20108(arg1) {
-      const value = env[89];
-      const get_has = value.has;
-      const get_deviceId = arg1.deviceId;
-      return Reflect.apply(get_has, value, [get_deviceId]);
-    }, env);
-  }
-
-  // F20109
-  function make20109(env) {
-    return H.capture(function fn20109(arg1) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var block = 0;
-      for (;;) {
-        switch (block) {
-          case 0:
-            r3 = arg1;
-            r2 = env.p;
-            r2 = r2[4];
-            r4 = r2.Keyboard;
-            r2 = r4.dismiss;
-            r2 = Reflect.apply(r2, r4, []);
-            r2 = "panel";
-            if (r3 === r2) { block = 42; continue; }
-            r2 = "sidebar";
-            if (!(r3 === r2)) { block = 85; continue; }
-          case 42:
-            r2 = env;
-            r3 = r2[17];
-            r1 = null;
-            r0 = void 0;
-            r3 = Reflect.apply(r3, r0, [r1]);
-            r3 = r2[14];
-            r2 = [];
-            r4 = {name: "list"};
-            r2[0] = r4;
-            r2 = Reflect.apply(r3, r0, [r2]);
-          case 85:
-            r0 = void 0;
-            return r0;
-        }
-      }
     }, env);
   }
 
@@ -12609,56 +12049,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F20129
-  function make20129(env) {
-    return H.capture(function fn20129() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11;
-      r1 = env;
-      r1 = r1[34];
-      r0 = void 0;
-      if (!(r1)) {
-        return r0;
-      }
-      r1 = env.p;
-      r2 = r1[0];
-      r1 = r1[1];
-      r1 = r1[184];
-      r1 = Reflect.apply(r2, r0, [r1]);
-      r1 = r1.noteSponsorOpenDay;
-      r1 = Reflect.apply(r1, r0, []);
-      return r0;
-    }, env);
-  }
-
-  // F20130
-  function make20130(env) {
-    return H.capture(function fn20130() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14;
-      r2 = env;
-      r3 = r2[184];
-      if (r3) {
-        r2 = r2[187];
-        r2 = r2.current;
-        if (!(r2)) {
-          r2 = H.scope(env);
-          r3 = globalThis;
-          r4 = H.globalValue("setTimeout");
-          r3 = env.p;
-          r1 = r3[24];
-          r0 = void 0;
-          r3 = make30753(r2);
-          r3 = Reflect.apply(r4, r0, [r3, r1]);
-          r2[0] = r3;
-          r2 = make30754(r2);
-          return r2;
-        }
-      }
-      r0 = void 0;
-      return r0;
-    }, env);
-  }
-
   // F20131 · children
   function make20131(env) {
     return H.capture(function children(arg1) {
@@ -12686,14 +12076,6 @@ module.exports = function(H) {
       const value12 = env[178];
       value6.onForward = value12;
       return get_jsx(get_ShareForwardPicker, value6);
-    }, env);
-  }
-
-  // F20132 · onClose
-  function make20132(env) {
-    return H.capture(function onClose() {
-      const value = env[63];
-      return value(false);
     }, env);
   }
 
@@ -12740,46 +12122,6 @@ module.exports = function(H) {
       const value7 = env[14];
       const value8 = make30607(scope);
       value7(value8);
-      return void 0;
-    }, env);
-  }
-
-  // F20136 · onClose
-  function make20136(env) {
-    return H.capture(function onClose() {
-      const value = env[122];
-      return value(false);
-    }, env);
-  }
-
-  // F20137 · onSponsor
-  function make20137(env) {
-    return H.capture(function onSponsor() {
-      const value = env[122];
-      value(false);
-      const get_p = env.p;
-      const value2 = get_p[0];
-      const value3 = get_p[1];
-      const value4 = value3[184];
-      const value5 = value2(value4);
-      const get_markSponsorEngaged = value5.markSponsorEngaged;
-      get_markSponsorEngaged();
-      const value6 = env[31];
-      value6(null);
-      const value7 = env[29];
-      value7("sponsor");
-      const scope = H.scope(null);
-      const value8 = {name: "settings"};
-      scope[0] = value8;
-      const value9 = env[129];
-      value9();
-      const value10 = get_p[4];
-      const get_Keyboard = value10.Keyboard;
-      const get_dismiss = get_Keyboard.dismiss;
-      Reflect.apply(get_dismiss, get_Keyboard, []);
-      const value11 = env[14];
-      const value12 = make30607(scope);
-      value11(value12);
       return void 0;
     }, env);
   }
@@ -12861,30 +12203,6 @@ module.exports = function(H) {
       const value8 = arg2 === value6;
       const value9 = arg2 === value5;
       return value(arg1, value3, value9, value8, value7);
-    }, env);
-  }
-
-  // F20142 · onOpenSettings
-  function make20142(env) {
-    return H.capture(function onOpenSettings() {
-      const value = env[31];
-      value(null);
-      const value2 = env[29];
-      value2("edge-rail");
-      const scope = H.scope(null);
-      const value3 = {name: "settings"};
-      scope[0] = value3;
-      const value4 = env[129];
-      value4();
-      const get_p = env.p;
-      const value5 = get_p[4];
-      const get_Keyboard = value5.Keyboard;
-      const get_dismiss = get_Keyboard.dismiss;
-      Reflect.apply(get_dismiss, get_Keyboard, []);
-      const value6 = env[14];
-      const value7 = make30607(scope);
-      value6(value7);
-      return void 0;
     }, env);
   }
 
@@ -13420,14 +12738,6 @@ module.exports = function(H) {
         r2 = Reflect.apply(r3, r0, [r2]);
       }
       return r0;
-    }, env);
-  }
-
-  // F30599
-  function make30599(env) {
-    return H.capture(function fn30599(arg1) {
-      const value = env[62];
-      return value(arg1);
     }, env);
   }
 
@@ -14005,16 +13315,6 @@ module.exports = function(H) {
             return r1;
         }
       }
-    }, env);
-  }
-
-  // F30628
-  function make30628(env) {
-    return H.capture(function fn30628() {
-      const scope = H.scope(env);
-      scope[2] = 0;
-      scope[3] = 0;
-      return H.generator(make35955(scope));
     }, env);
   }
 
@@ -15195,40 +14495,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F30677
-  function make30677(env) {
-    return H.capture(function fn30677(arg1) {
-      const get_deviceId = arg1.deviceId;
-      const value = [];
-      value[0] = get_deviceId;
-      const value2 = env[0];
-      const value3 = env[1];
-      const value4 = value3[94];
-      const value5 = value2(value4);
-      const get_deviceDisplayName = value5.deviceDisplayName;
-      const value6 = get_deviceDisplayName(arg1);
-      value[1] = value6;
-      return value;
-    }, env);
-  }
-
-  // F30678
-  function make30678(env) {
-    return H.capture(function fn30678() {
-      const value = env[0];
-      const value2 = env[1];
-      const value3 = value2[93];
-      const value4 = value(value3);
-      const get_setDeviceApis = value4.setDeviceApis;
-      get_setDeviceApis(null);
-      const value5 = value2[93];
-      const value6 = value(value5);
-      const get_setDeviceNames = value6.setDeviceNames;
-      get_setDeviceNames(null);
-      return void 0;
-    }, env);
-  }
-
   // F30679
   function make30679(env) {
     return H.capture(function fn30679(arg1) {
@@ -16345,19 +15611,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F30728
-  function make30728(env) {
-    return H.capture(function fn30728() {
-      const get_p = env.p;
-      const value = get_p[2];
-      const get_default = value.default;
-      const value2 = make35982(env);
-      const value3 = get_default(value2);
-      value3();
-      return void 0;
-    }, env);
-  }
-
   // F30729 · onNavigate
   function make30729(env) {
     return H.capture(function onNavigate() {
@@ -17442,50 +16695,6 @@ module.exports = function(H) {
   // F30752
   function make30752(env) {
     return H.capture(function fn30752() {
-      const global_clearTimeout = H.globalValue("clearTimeout");
-      const value = env[0];
-      return global_clearTimeout(value);
-    }, env);
-  }
-
-  // F30753
-  function make30753(env) {
-    return H.capture(function fn30753() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12;
-      r1 = env.p;
-      r2 = r1[187];
-      r3 = r2.current;
-      if (!(r3)) {
-        r3 = r1[185];
-        r3 = r3.current;
-        if (r3) {
-          r1 = r1[123];
-          r1 = r1.current;
-          if (!(r1)) {
-            r1 = env;
-            r0 = true;
-            r2.current = r0;
-            r2 = env.p.p;
-            r2 = r2[2];
-            r2 = r2.default;
-            r0 = void 0;
-            r1 = make35991(r1);
-            r1 = Reflect.apply(r2, r0, [r1]);
-            r1 = Reflect.apply(r1, r0, []);
-            return r0;
-          }
-          r0 = void 0;
-          return r0;
-        }
-      }
-      r0 = void 0;
-      return r0;
-    }, env);
-  }
-
-  // F30754
-  function make30754(env) {
-    return H.capture(function fn30754() {
       const global_clearTimeout = H.globalValue("clearTimeout");
       const value = env[0];
       return global_clearTimeout(value);
@@ -21714,188 +20923,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F35955 · ?anon_0_
-  function make35955(env) {
-    return H.capture(function fn35955() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16, r17, r18, r19, r20, r21, r22;
-      var block = 0, caught, handler = -1;
-      for (;;) {
-        try {
-          switch (block) {
-            case 0:
-              handler = -1;
-              r1 = env;
-              r0 = r1[3];
-              r2 = r0;
-              r4 = 2;
-              if (r0 === r4) { block = 533; continue; }
-              r0 = arguments[1];
-              r3 = arguments[0];
-              r5 = r2;
-              r6 = 3;
-              if (r5 === r6) { block = 496; continue; }
-              handler = 485;
-              r2 = r4;
-              r1[3] = r4;
-              r7 = r1[2];
-              r5 = 0;
-              if (r5 === r7) { block = 314; continue; }
-              r5 = 1;
-              if (r3 === r5) { block = 305; continue; }
-              if (r3 === r4) { block = 286; continue; }
-              r5 = r1[0];
-              r5[0] = r0;
-              r5 = r5[0];
-              if (r5) { block = 110; continue; }
-              r2 = r6;
-              r1[3] = r6;
-              handler = -1;
-              r5 = {value: void 0, done: true};
-              return r5;
-            case 110:
-              handler = 485;
-              r5 = r1[1];
-              r5 = r5.p;
-              r7 = r5[0];
-              r5 = r5[1];
-              r5 = r5[74];
-              r8 = void 0;
-              r5 = Reflect.apply(r7, r8, [r5]);
-              r5 = r5.clearShareInbox;
-              r9 = Reflect.apply(r5, r8, []);
-              r7 = r1[1];
-              r5 = r7.p;
-              if (r9) { block = 231; continue; }
-              r10 = r5[0];
-              r9 = r5[1];
-              r9 = r9[75];
-              r9 = Reflect.apply(r10, r8, [r9]);
-              r10 = r9.showToast;
-              r9 = {text: null, tone: "warn"};
-              r12 = r7[107];
-              r11 = "misc.share.inbox.clear.failed";
-              r11 = Reflect.apply(r12, r8, [r11]);
-              r9.text = r11;
-              r9 = Reflect.apply(r10, r8, [r9]);
-              r2 = r6;
-              r1[3] = r6;
-              handler = -1;
-              r9 = {value: void 0, done: true};
-              return r9;
-            case 231:
-              handler = 485;
-              r7 = r7[62];
-              r9 = r5[0];
-              r5 = r5[1];
-              r5 = r5[74];
-              r5 = Reflect.apply(r9, r8, [r5]);
-              r5 = r5.shareInboxSnapshot;
-              r5 = Reflect.apply(r5, r8, []);
-              r5 = Reflect.apply(r7, r8, [r5]);
-              r2 = r6;
-              r1[3] = r6;
-              handler = -1;
-              r5 = {value: void 0, done: true};
-              return r5;
-            case 286:
-              handler = 485;
-              r2 = r6;
-              r1[3] = r6;
-              handler = -1;
-              r5 = {value: null, done: true};
-              r5.value = r0;
-              return r5;
-            case 305:
-              handler = 485;
-              r2 = r6;
-              r1[3] = r6;
-              throw r0;
-            case 314:
-              handler = 485;
-              r5 = 1;
-              if (r3 === r5) { block = 476; continue; }
-              if (r3 === r4) { block = 457; continue; }
-              r10 = env.p;
-              r1[1] = r10;
-              r7 = H.scope(null);
-              r1[0] = r7;
-              r12 = void 0;
-              r7[0] = r12;
-              r9 = r10[106];
-              r8 = r9.confirm;
-              r7 = {title: null, message: null, confirmText: null, destructive: true};
-              r13 = r10[107];
-              r11 = "misc.share.inbox.clear.title";
-              r11 = Reflect.apply(r13, r12, [r11]);
-              r7.title = r11;
-              r13 = r10[107];
-              r11 = "misc.share.inbox.clear.message";
-              r11 = Reflect.apply(r13, r12, [r11]);
-              r7.message = r11;
-              r11 = r10[107];
-              r10 = "misc.share.inbox.clear.confirm";
-              r10 = Reflect.apply(r11, r12, [r10]);
-              r7.confirmText = r10;
-              r7 = Reflect.apply(r8, r9, [r7]);
-              r1[2] = r5;
-              r2 = r5;
-              r1[3] = r5;
-              handler = -1;
-              r5 = {value: null, done: false};
-              r5.value = r7;
-              return r5;
-            case 457:
-              handler = 485;
-              r2 = r6;
-              r1[3] = r6;
-              handler = -1;
-              r5 = {value: null, done: true};
-              r5.value = r0;
-              return r5;
-            case 476:
-              handler = 485;
-              r2 = r6;
-              r1[3] = r6;
-              throw r0;
-            case 485:
-              handler = -1;
-              r5 = caught;
-              r2 = r6;
-              r1[3] = r6;
-              throw r5;
-            case 496:
-              handler = -1;
-              r5 = 1;
-              if (r3 === r5) { block = 531; continue; }
-              if (r3 === r4) { block = 519; continue; }
-              r3 = {value: void 0, done: true};
-              return r3;
-            case 519:
-              handler = -1;
-              r3 = {value: null, done: true};
-              r3.value = r0;
-              return r3;
-            case 531:
-              handler = -1;
-              throw r0;
-            case 533:
-              handler = -1;
-              r0 = 3;
-              r2 = r0;
-              r1[3] = r0;
-              r14 = "Generator functions may not be called on executing generators";
-              r0 = H.invalid(r14);
-          }
-        } catch (error) {
-          if (handler < 0) throw error;
-          caught = error;
-          block = handler;
-        }
-      }
-    }, env);
-  }
-
   // F35956 · ?anon_0_
   function make35956(env) {
     return H.capture(function fn35956(arg1, arg2) {
@@ -22839,16 +21866,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F35982
-  function make35982(env) {
-    return H.capture(function fn35982() {
-      const scope = H.scope(env);
-      scope[2] = 0;
-      scope[3] = 0;
-      return H.generator(make38099(scope));
-    }, env);
-  }
-
   // F35983
   function make35983(env) {
     return H.capture(function fn35983() {
@@ -22998,16 +22015,6 @@ module.exports = function(H) {
       scope[3] = 0;
       scope[4] = 0;
       return H.generator(make38104(scope));
-    }, env);
-  }
-
-  // F35991
-  function make35991(env) {
-    return H.capture(function fn35991() {
-      const scope = H.scope(env);
-      scope[1] = 0;
-      scope[2] = 0;
-      return H.generator(make38105(scope));
     }, env);
   }
 
@@ -24521,187 +23528,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F38099 · ?anon_0_
-  function make38099(env) {
-    return H.capture(function fn38099() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16, r17, r18, r19, r20, r21, r22;
-      var block = 0, caught, handler = -1;
-      for (;;) {
-        try {
-          switch (block) {
-            case 0:
-              handler = -1;
-              r1 = env;
-              r0 = r1[3];
-              r2 = r0;
-              r4 = 2;
-              if (r0 === r4) { block = 522; continue; }
-              r0 = arguments[1];
-              r3 = arguments[0];
-              r5 = r2;
-              r6 = 3;
-              if (r5 === r6) { block = 485; continue; }
-              handler = 474;
-              r2 = r4;
-              r1[3] = r4;
-              r7 = r1[2];
-              r5 = 0;
-              if (r5 === r7) { block = 328; continue; }
-              r5 = 1;
-              if (r3 === r5) { block = 319; continue; }
-              if (r3 === r4) { block = 300; continue; }
-              r5 = r1[0];
-              r5[0] = r0;
-              r7 = r5[0];
-              if (r7) { block = 110; continue; }
-              r2 = r6;
-              r1[3] = r6;
-              handler = -1;
-              r7 = {value: void 0, done: true};
-              return r7;
-            case 110:
-              handler = 474;
-              r7 = r1[1];
-              r7 = r7.p;
-              r10 = r7[0];
-              r8 = r7[1];
-              r9 = r8[147];
-              r8 = void 0;
-              r9 = Reflect.apply(r10, r8, [r9]);
-              r9 = r9.edgeRailState;
-              r9 = Reflect.apply(r9, r8, []);
-              r9 = r9.items;
-              r5[1] = r9;
-              r9 = r7[0];
-              r7 = r7[1];
-              r7 = r7[147];
-              r7 = Reflect.apply(r9, r8, [r7]);
-              r10 = r7.pruneMissingExtensions;
-              r9 = r5[1];
-              r7 = globalThis;
-              r12 = H.globalValue("Object");
-              r11 = r12.keys;
-              r7 = r5[0];
-              r7 = Reflect.apply(r11, r12, [r7]);
-              r7 = Reflect.apply(r10, r8, [r9, r7]);
-              r5[2] = r7;
-              r7 = r5[2];
-              r7 = r7.length;
-              r5 = r5[1];
-              r5 = r5.length;
-              if (r7 === r5) { block = 281; continue; }
-              r5 = r1[0];
-              r7 = r1[1];
-              r7 = r7.p;
-              r9 = r7[0];
-              r7 = r7[1];
-              r7 = r7[147];
-              r7 = Reflect.apply(r9, r8, [r7]);
-              r7 = r7.setEdgeRailItems;
-              r5 = r5[2];
-              r5 = Reflect.apply(r7, r8, [r5]);
-            case 281:
-              handler = 474;
-              r2 = r6;
-              r1[3] = r6;
-              handler = -1;
-              r5 = {value: void 0, done: true};
-              return r5;
-            case 300:
-              handler = 474;
-              r2 = r6;
-              r1[3] = r6;
-              handler = -1;
-              r5 = {value: null, done: true};
-              r5.value = r0;
-              return r5;
-            case 319:
-              handler = 474;
-              r2 = r6;
-              r1[3] = r6;
-              throw r0;
-            case 328:
-              handler = 474;
-              r5 = 1;
-              if (r3 === r5) { block = 465; continue; }
-              if (r3 === r4) { block = 446; continue; }
-              r8 = env.p;
-              r1[1] = r8;
-              r9 = H.scope(null);
-              r1[0] = r9;
-              r7 = void 0;
-              r9[0] = r7;
-              r9[1] = r7;
-              r9[2] = r7;
-              r8 = r8.p;
-              r9 = r8[0];
-              r8 = r8[1];
-              r8 = r8[146];
-              r8 = Reflect.apply(r9, r7, [r8]);
-              r8 = r8.readInstalled;
-              r9 = Reflect.apply(r8, r7, []);
-              r8 = r9.catch;
-              r7 = make38825(r7);
-              r7 = Reflect.apply(r8, r9, [r7]);
-              r1[2] = r5;
-              r2 = r5;
-              r1[3] = r5;
-              handler = -1;
-              r5 = {value: null, done: false};
-              r5.value = r7;
-              return r5;
-            case 446:
-              handler = 474;
-              r2 = r6;
-              r1[3] = r6;
-              handler = -1;
-              r5 = {value: null, done: true};
-              r5.value = r0;
-              return r5;
-            case 465:
-              handler = 474;
-              r2 = r6;
-              r1[3] = r6;
-              throw r0;
-            case 474:
-              handler = -1;
-              r5 = caught;
-              r2 = r6;
-              r1[3] = r6;
-              throw r5;
-            case 485:
-              handler = -1;
-              r5 = 1;
-              if (r3 === r5) { block = 520; continue; }
-              if (r3 === r4) { block = 508; continue; }
-              r3 = {value: void 0, done: true};
-              return r3;
-            case 508:
-              handler = -1;
-              r3 = {value: null, done: true};
-              r3.value = r0;
-              return r3;
-            case 520:
-              handler = -1;
-              throw r0;
-            case 522:
-              handler = -1;
-              r0 = 3;
-              r2 = r0;
-              r1[3] = r0;
-              r14 = "Generator functions may not be called on executing generators";
-              r0 = H.invalid(r14);
-          }
-        } catch (error) {
-          if (handler < 0) throw error;
-          caught = error;
-          block = handler;
-        }
-      }
-    }, env);
-  }
-
   // F38100 · ?anon_0_
   function make38100(env) {
     return H.capture(function fn38100() {
@@ -25316,183 +24142,6 @@ module.exports = function(H) {
               r0 = 3;
               r2 = r0;
               r1[4] = r0;
-              r11 = "Generator functions may not be called on executing generators";
-              r0 = H.invalid(r11);
-          }
-        } catch (error) {
-          if (handler < 0) throw error;
-          caught = error;
-          block = handler;
-        }
-      }
-    }, env);
-  }
-
-  // F38105 · ?anon_0_
-  function make38105(env) {
-    return H.capture(function fn38105() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16, r17, r18, r19;
-      var block = 0, caught, handler = -1;
-      for (;;) {
-        try {
-          switch (block) {
-            case 0:
-              handler = -1;
-              r1 = env;
-              r0 = r1[2];
-              r2 = r0;
-              r4 = 2;
-              if (r0 === r4) { block = 445; continue; }
-              r0 = arguments[1];
-              r3 = arguments[0];
-              r5 = r2;
-              r6 = 3;
-              if (r5 === r6) { block = 408; continue; }
-              handler = 397;
-              r2 = r4;
-              r1[2] = r4;
-              r7 = r1[1];
-              r5 = 0;
-              if (r5 === r7) { block = 261; continue; }
-              r5 = 1;
-              if (r5 === r7) { block = 121; continue; }
-              if (r3 === r5) { block = 112; continue; }
-              if (r3 === r4) { block = 93; continue; }
-              r2 = r6;
-              r1[2] = r6;
-              handler = -1;
-              r7 = {value: void 0, done: true};
-              return r7;
-            case 93:
-              handler = 397;
-              r2 = r6;
-              r1[2] = r6;
-              handler = -1;
-              r7 = {value: null, done: true};
-              r7.value = r0;
-              return r7;
-            case 112:
-              handler = 397;
-              r2 = r6;
-              r1[2] = r6;
-              throw r0;
-            case 121:
-              handler = 397;
-              if (r3 === r5) { block = 252; continue; }
-              if (r3 === r4) { block = 233; continue; }
-              if (r0) { block = 154; continue; }
-              r2 = r6;
-              r1[2] = r6;
-              handler = -1;
-              r7 = {value: void 0, done: true};
-              return r7;
-            case 154:
-              handler = 397;
-              r7 = r1[0];
-              r8 = r7.p;
-              r10 = r8[122];
-              r9 = true;
-              r8 = void 0;
-              r9 = Reflect.apply(r10, r8, [r9]);
-              r7 = r7.p.p;
-              r9 = r7[0];
-              r7 = r7[1];
-              r7 = r7[184];
-              r7 = Reflect.apply(r9, r8, [r7]);
-              r7 = r7.markSponsorNoticeShown;
-              r7 = Reflect.apply(r7, r8, []);
-              r1[1] = r4;
-              r2 = r5;
-              r1[2] = r5;
-              handler = -1;
-              r5 = {value: null, done: false};
-              r5.value = r7;
-              return r5;
-            case 233:
-              handler = 397;
-              r2 = r6;
-              r1[2] = r6;
-              handler = -1;
-              r5 = {value: null, done: true};
-              r5.value = r0;
-              return r5;
-            case 252:
-              handler = 397;
-              r2 = r6;
-              r1[2] = r6;
-              throw r0;
-            case 261:
-              handler = 397;
-              r5 = 1;
-              if (r3 === r5) { block = 388; continue; }
-              if (r3 === r4) { block = 369; continue; }
-              r7 = env.p;
-              r1[0] = r7;
-              r8 = r7.p;
-              r8 = r8[119];
-              if (r8) { block = 350; continue; }
-              r7 = r7.p.p;
-              r9 = r7[0];
-              r7 = r7[1];
-              r7 = r7[184];
-              r8 = void 0;
-              r7 = Reflect.apply(r9, r8, [r7]);
-              r7 = r7.sponsorNoticeDue;
-              r7 = Reflect.apply(r7, r8, []);
-              r1[1] = r5;
-              r2 = r5;
-              r1[2] = r5;
-              handler = -1;
-              r5 = {value: null, done: false};
-              r5.value = r7;
-              return r5;
-            case 350:
-              handler = 397;
-              r2 = r6;
-              r1[2] = r6;
-              handler = -1;
-              r5 = {value: void 0, done: true};
-              return r5;
-            case 369:
-              handler = 397;
-              r2 = r6;
-              r1[2] = r6;
-              handler = -1;
-              r5 = {value: null, done: true};
-              r5.value = r0;
-              return r5;
-            case 388:
-              handler = 397;
-              r2 = r6;
-              r1[2] = r6;
-              throw r0;
-            case 397:
-              handler = -1;
-              r5 = caught;
-              r2 = r6;
-              r1[2] = r6;
-              throw r5;
-            case 408:
-              handler = -1;
-              r5 = 1;
-              if (r3 === r5) { block = 443; continue; }
-              if (r3 === r4) { block = 431; continue; }
-              r3 = {value: void 0, done: true};
-              return r3;
-            case 431:
-              handler = -1;
-              r3 = {value: null, done: true};
-              r3.value = r0;
-              return r3;
-            case 443:
-              handler = -1;
-              throw r0;
-            case 445:
-              handler = -1;
-              r0 = 3;
-              r2 = r0;
-              r1[2] = r0;
               r11 = "Generator functions may not be called on executing generators";
               r0 = H.invalid(r11);
           }
@@ -26433,13 +25082,6 @@ module.exports = function(H) {
   // F38824
   function make38824(env) {
     return H.capture(function fn38824() {
-      return null;
-    }, env);
-  }
-
-  // F38825
-  function make38825(env) {
-    return H.capture(function fn38825() {
       return null;
     }, env);
   }

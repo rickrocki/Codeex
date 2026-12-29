@@ -125,53 +125,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F27883 · disarm
-  function make27883(env) {
-    return H.capture(function disarm() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      r2 = env;
-      r3 = r2[1];
-      r1 = null;
-      if (!(r3 === r1)) {
-        r3 = globalThis;
-        r4 = H.globalValue("clearTimeout");
-        r3 = r2[1];
-        r0 = void 0;
-        r3 = Reflect.apply(r4, r0, [r3]);
-      }
-      r2[1] = r1;
-      r1 = void 0;
-      return r1;
-    }, env);
-  }
-
-  // F27884 · arm
-  function make27884(env) {
-    return H.capture(function arm(arg1) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15;
-      r3 = env;
-      r2 = r3[1];
-      r0 = null;
-      if (!(r2 === r0)) {
-        r2 = globalThis;
-        r4 = H.globalValue("clearTimeout");
-        r2 = r3[1];
-        r1 = void 0;
-        r2 = Reflect.apply(r4, r1, [r2]);
-      }
-      r5 = arg1;
-      r3[1] = r0;
-      r2 = globalThis;
-      r4 = H.globalValue("setTimeout");
-      r0 = void 0;
-      r2 = make34513(r3);
-      r2 = Reflect.apply(r4, r0, [r2, r5]);
-      r3[1] = r2;
-      return r0;
-    }, env);
-  }
-
   // F27885 · releaseResyncGate
   function make27885(env) {
     return H.capture(function releaseResyncGate() {
@@ -418,25 +371,6 @@ module.exports = function(H) {
       r3 = Reflect.apply(r3, r0, []);
       r2 = r2[25];
       r2 = Reflect.apply(r2, r0, []);
-      return r0;
-    }, env);
-  }
-
-  // F34513
-  function make34513(env) {
-    return H.capture(function fn34513() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10;
-      r1 = env;
-      r0 = null;
-      r1[1] = r0;
-      r2 = r1[0];
-      r1 = r2.isLive;
-      r1 = Reflect.apply(r1, r2, []);
-      if (r1) {
-        r1 = r2.onStable;
-        r1 = Reflect.apply(r1, r2, []);
-      }
-      r0 = void 0;
       return r0;
     }, env);
   }

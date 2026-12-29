@@ -296,29 +296,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F35077 · style
-  function make35077(env) {
-    return H.capture(function style(arg1) {
-      var r0, r1, r2, r3;
-      r0 = arg1;
-      r1 = r0.pressed;
-      r0 = env.p;
-      r0 = r0[8];
-      r2 = r0.item;
-      r0 = [];
-      r0[0] = r2;
-      if (r1) {
-        r3 = env;
-        r2 = {backgroundColor: null};
-        r3 = r3[3];
-        r2.backgroundColor = r3;
-        r1 = r2;
-      }
-      r0[1] = r1;
-      return r0;
-    }, env);
-  }
-
   // F35078 · onPress
   function make35078(env) {
     return H.capture(function onPress() {

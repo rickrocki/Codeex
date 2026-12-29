@@ -36,7 +36,6 @@ public final class MainApplication extends ApplicationRuntime {
         packages.add(new ScrollAnchorPackage());
         packages.add(new PreviewPackage());
         packages.add(new BrowserLauncherPackage());
-        packages.add(new ExtensionLauncherPackage());
         packages.add(new ShareReceiverPackage());
         packages.add(new EntryPackage());
         packages.add(new FilePickerPackage());
@@ -45,8 +44,6 @@ public final class MainApplication extends ApplicationRuntime {
         packages.add(new ImageSavePackage());
         packages.add(new RecentPhotoPackage());
         packages.add(new PhotoPrepPackage());
-        packages.add(new AudioRecorderPackage());
-        packages.add(new VoiceOnDevicePackage());
         packages.add(new MediaPlayerPackage());
         packages.add(new SpeakPackage());
         packages.add(new DSHVoiceNotePackage());
@@ -57,9 +54,6 @@ public final class MainApplication extends ApplicationRuntime {
         packages.add(new LanDiscoveryPackage());
         packages.add(new NetSchedulerPackage());
         packages.add(new CadencePackage());
-        packages.add(new TailcatPackage());
-        packages.add(new P2PPackage());
-        packages.add(new MqttBridgePackage());
         packages.add(new DevMetroPackage());
         packages.add(new SystemBackPackage());
         packages.add(new ThemeRevealPackage());

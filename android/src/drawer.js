@@ -3,7 +3,7 @@
 
 // Ignore an old deep link before SettingsScreen initializes its navigation stack.
 function codeexSettingsTarget(page) {
-  return page === 'sponsor' ? undefined : page;
+  return /^(?:sponsor|extensions?|extension-market(?:-.*)?|local-agent(?:-.*)?|voice-input|edge-rail|network-setup)$/.test(page) ? undefined : page;
 }
 
 // SettingsScreen's existing "App update" row. No URL or credentials from JS.
@@ -48,17 +48,6 @@ function codeexFooter(env, props) {
     codeexFooterButton(t(dark ? 'drawer.logo.themeToLight' : 'drawer.logo.themeToDark'),
       dark ? icons.IconSunOutline16 : icons.IconMoonOutline16, theme.toggle),
     codeexFooterButton(t('drawer.logo.settings'), icons.IconSettingsOutline16, env[6]));
-}
-
-// Android 15's Google x86_64 simulator can load the ARM64 client, but the
-// optional Go tunnel's CPU probe uses an unsupported ARM system register.
-// Never load that native module on the affected image. LAN and relay continue
-// through the usual transports. No change on physical ARM64 devices.
-function codeexTunnel(rn, peer) {
-  const platform = rn.Platform;
-  const constants = platform && platform.constants;
-  if (constants && constants.Model === 'sdk_gphone64_x86_64') return undefined;
-  return peer ? rn.NativeModules.DSHP2P : rn.NativeModules.DSHTailcat;
 }
 
 // Group by the host's workspace identity before the original path de-duplication.
@@ -427,7 +416,6 @@ if (typeof module !== "undefined") module.exports = {
   codeexSettingsTarget,
   codeexOpenUpdates,
   codeexFooter,
-  codeexTunnel,
   codeexGroupKey,
   codeexImmediate,
   codeexSelected,

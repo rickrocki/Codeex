@@ -214,25 +214,8 @@
 
     .line 46
     :pswitch_3
-    check-cast p0, Lcom/dsh/mobile/AudioRecorderModule;
-
-    .line 47
-    .line 48
-    check-cast v3, Landroid/media/AudioRecord;
-
-    .line 49
-    .line 50
-    invoke-static {p0, v3, v2, v1}, Lcom/dsh/mobile/AudioRecorderModule;->b(Lcom/dsh/mobile/AudioRecorderModule;Landroid/media/AudioRecord;II)V
-
-    .line 51
-    .line 52
-    .line 53
     return-void
 
-    .line 54
-    nop
-
-    .line 55
     :pswitch_data_0
     .packed-switch 0x0
         :pswitch_3

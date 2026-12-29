@@ -1150,15 +1150,11 @@ test('public metadata survives projection and a new status clears outdated route
   assert.equal(note({ deviceId: 'A' }, null, { kind: 'lan' }), '局域网直连');
 });
 
-test('only the incompatible x86_64 Google emulator omits the optional Go transports', () => {
-  const { codeexTunnel: tunnel } = ui();
-  const rn = { NativeModules: { DSHP2P: { id: 'p2p' }, DSHTailcat: { id: 'tailcat' } },
-    Platform: { constants: { Model: 'Phone' } } };
-  assert.equal(tunnel(rn, true), rn.NativeModules.DSHP2P);
-  assert.equal(tunnel(rn, false), rn.NativeModules.DSHTailcat);
-  rn.Platform.constants.Model = 'sdk_gphone64_x86_64';
-  assert.equal(tunnel(rn, true), undefined);
-  assert.equal(tunnel(rn, false), undefined);
+test('old deep links cannot reopen retired screens', () => {
+  const {codeexSettingsTarget} = ui();
+  for (const page of ['extension-market', 'extensions', 'local-agent', 'voice-input']) {
+    assert.equal(codeexSettingsTarget(page), undefined);
+  }
 });
 
 test('retired sponsor links no longer open a page, other settings routes survive', () => {

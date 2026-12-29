@@ -39,7 +39,7 @@ function fixture() {
   ]);
   function load(id) {
     if (cache.has(id)) return cache.get(id);
-    const info = modules[id];
+    const info = modules.find(m => m.id === id);
     const module = {exports: {}};
     cache.set(id, module.exports);
     const factory = require('../' + info.path)(H);
@@ -139,7 +139,7 @@ test('cellular skips LAN and a stale Wi-Fi probe cannot change the network choic
   assert.equal(api.connectionBases()[0], lan);
 });
 
-test('cellular preserves explicit channel choices and public direct addresses', () => {
+test('cellular preserves explicit choices and excludes public direct addresses', () => {
   const {api, network, session, calls} = fixture();
   network('cellular');
   assert.equal(api.autoRoute.prepare(), undefined);
@@ -150,7 +150,7 @@ test('cellular preserves explicit channel choices and public direct addresses', 
   assert.deepEqual(api.connectionBases(), [relay]);
   session.channelMode = 'auto';
   session.lanBaseUrl = 'https://public.invalid';
-  assert.ok(api.connectionBases().includes(session.lanBaseUrl));
+  assert.deepEqual(api.connectionBases(), [relay]);
 });
 
 test('relay edge or wrong computer cannot win, and a late probe respects manual mode', async () => {
@@ -187,7 +187,7 @@ test('real transport sends one POST while startup races two read-only probes', a
 
 test('cached LAN probe runs the paired-host verifier with the current generation', async () => {
   const {load, session} = fixture();
-  const info = modules[1447];
+  const info = modules.find(m => m.id === 1447);
   const pair = {};
   const observed = [];
   const probeRoundTripDetail = async (url, options) => {
