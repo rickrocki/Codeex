@@ -12,7 +12,6 @@ module.exports = function(H) {
       const ReactNative = metroRequire(deps[1]);
       scope[2] = metroRequire(deps[2]).default(metroRequire(deps[3])); // App
       scope[3] = metroRequire(deps[2]).default(metroRequire(deps[4])); // Browser
-      scope[4] = metroRequire(deps[2]).default(metroRequire(deps[5])); // Extension
       metroRequire(deps[6]);
       scope[5] = metroRequire(deps[7]); // JSX runtime
       scope[6] = { flex: 1 };
@@ -35,7 +34,6 @@ module.exports = function(H) {
 
       ReactNative.AppRegistry.registerComponent(metroRequire(deps[16]).name, make3062(scope));
       ReactNative.AppRegistry.registerComponent('DshBrowser', make3063(scope));
-      ReactNative.AppRegistry.registerComponent('DshExtension', make3064(scope));
     }, env);
   }
 
@@ -64,13 +62,6 @@ module.exports = function(H) {
   function make3063(env) {
     return H.capture(function () {
       return env[3].default; // Standalone browser
-    }, env);
-  }
-
-  // F3064
-  function make3064(env) {
-    return H.capture(function () {
-      return env[4].default; // Standalone extension
     }, env);
   }
 

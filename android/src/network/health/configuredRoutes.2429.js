@@ -292,172 +292,17 @@ module.exports = function(H) {
   // F16788 · configuredRoutes
   function make16788(env) {
     return H.capture(function configuredRoutes(arg1) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16, r17, r18, r19, r20, r21;
-      r5 = arg1;
-      r6 = globalThis;
-      r8 = H.globalValue("Array");
-      r7 = r8.isArray;
-      r4 = r5.lanCandidates;
-      r4 = Reflect.apply(r7, r8, [r4]);
-      if (!(r4)) {
-        r4 = [];
-      } else {
-        r4 = r5.lanCandidates;
-      }
-      r8 = [];
-      r0 = 0;
-      r13 = r8;
-      r12 = r4;
-      r11 = 0;
-      r1 = H.append(r13, r12, r11);
-      r4 = r5.lanBaseUrl;
-      if (!(r4)) {
-        r4 = [];
-      } else {
-        r9 = r5.lanBaseUrl;
-        r7 = [];
-        r7[0] = r9;
-        r4 = r7;
-      }
-      r13 = r8;
-      r12 = r4;
-      r11 = r1;
-      r1 = H.append(r13, r12, r11);
-      r7 = r8.some;
-      r2 = void 0;
-      r4 = make27268(r2);
-      r7 = Reflect.apply(r7, r8, [r4]);
-      r4 = {lan: null, ipv6: null, direct: null, tcp: null, relay: null, tunnel: null, p2p: null, cloudflare: null, custom: null};
-      r4.lan = r7;
-      r9 = H.globalValue("Array");
-      r8 = r9.isArray;
-      r7 = r5.ipv6Candidates;
-      r7 = Reflect.apply(r8, r9, [r7]);
-      if (r7) {
-        r8 = r5.ipv6Candidates;
-        r8 = r8.length;
-        r7 = r8 > r0;
-      }
-      if (!(r7)) {
-        r9 = H.globalValue("Boolean");
-        r8 = r5.ipv6BaseUrl;
-        r7 = Reflect.apply(r9, r2, [r8]);
-      }
-      r4.ipv6 = r7;
-      r8 = H.globalValue("Boolean");
-      r7 = r5.lanManualBaseUrl;
-      r7 = Reflect.apply(r8, r2, [r7]);
-      r4.direct = r7;
-      r8 = H.globalValue("Boolean");
-      r7 = r5.tcpBaseUrl;
-      r7 = Reflect.apply(r8, r2, [r7]);
-      r4.tcp = r7;
-      r8 = H.globalValue("Boolean");
-      r7 = r5.relayBaseUrl;
-      r7 = Reflect.apply(r8, r2, [r7]);
-      if (!(r7)) {
-        r10 = H.globalValue("Array");
-        r9 = r10.isArray;
-        r8 = r5.relayUrls;
-        r8 = Reflect.apply(r9, r10, [r8]);
-        if (r8) {
-          r9 = r5.relayUrls;
-          r9 = r9.length;
-          r8 = r9 > r0;
-        }
-        r7 = r8;
-      }
-      r4.relay = r7;
-      r8 = H.globalValue("Boolean");
-      r7 = r5.tunnelBaseUrl;
-      r7 = Reflect.apply(r8, r2, [r7]);
-      r4.tunnel = r7;
-      r8 = H.globalValue("Boolean");
-      r7 = r5.p2pBaseUrl;
-      r7 = Reflect.apply(r8, r2, [r7]);
-      if (!(r7)) {
-        r9 = r5.hostP2P;
-        r3 = null;
-        r3 = r9 == r3;
-        r8 = void 0;
-        if (!(r3)) {
-          r8 = r9.available;
-        }
-        r3 = true;
-        r7 = r8 === r3;
-      }
-      r4.p2p = r7;
-      r8 = H.globalValue("Boolean");
-      r7 = r5.cloudflareBaseUrl;
-      r7 = Reflect.apply(r8, r2, [r7]);
-      if (!(r7)) {
-        r8 = H.globalValue("Boolean");
-        r9 = r5.hostCloudflare;
-        r3 = null;
-        r3 = r9 == r3;
-        r6 = void 0;
-        if (!(r3)) {
-          r6 = r9.url;
-        }
-        r7 = Reflect.apply(r8, r2, [r6]);
-      }
-      r6 = env;
-      r4.cloudflare = r7;
-      r7 = r6[0];
-      r6 = r6[1];
-      r6 = r6[2];
-      r6 = Reflect.apply(r7, r2, [r6]);
-      r6 = r6.visibleCustomRoutes;
-      r5 = r5.customRoutes;
-      r5 = Reflect.apply(r6, r2, [r5]);
-      r5 = r5.length;
-      r2 = r5 > r0;
-      r4.custom = r2;
-      return r4;
+      return {
+        lan: !!arg1.lanBaseUrl || !!arg1.lanCandidates?.length,
+        relay: !!arg1.relayBaseUrl || !!arg1.relayUrls?.length,
+      };
     }, env);
   }
 
   // F16789 · reportConfiguredRoutes
   function make16789(env) {
     return H.capture(function reportConfiguredRoutes(arg1) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16;
-      r3 = arg1;
-      r1 = globalThis;
-      r5 = H.globalValue("Set");
-      r4 = H.globalValue("Array");
-      r2 = r4.isArray;
-      r1 = r3.customRoutes;
-      r1 = Reflect.apply(r2, r4, [r1]);
-      if (!(r1)) {
-        r6 = [];
-      } else {
-        r6 = r3.customRoutes;
-      }
-      r2 = env;
-      r4 = r6.map;
-      r0 = void 0;
-      r1 = make27269(r0);
-      r8 = Reflect.apply(r4, r6, [r1]);
-      r4 = void 0;
-      r9 = r4;
-      r1 = Reflect.construct(r5, [r8]);
-      r4 = H.isObject(r1) ? r1 : r4;
-      r1 = {};
-      r2 = r2[2];
-      r7 = Reflect.apply(r2, r0, [r3]);
-      r8 = r1;
-      r2 = H.spread(r8, r7);
-      r3 = r4.has;
-      r2 = "mqtt";
-      r2 = Reflect.apply(r3, r4, [r2]);
-      H.own(r1, "mqtt", r2);
-      r3 = r4.has;
-      r2 = "public";
-      r2 = Reflect.apply(r3, r4, [r2]);
-      H.own(r1, "public", r2);
-      return r1;
+      return env[2](arg1);
     }, env);
   }
 
@@ -604,36 +449,6 @@ module.exports = function(H) {
             return r1;
         }
       }
-    }, env);
-  }
-
-  // F27268
-  function make27268(env) {
-    return H.capture(function fn27268(arg1) {
-      var r0, r1, r2, r3;
-      r3 = arg1;
-      r1 = typeof r3 === "string";
-      if (!(!(typeof r3 === "string"))) {
-        r3 = r3.length;
-        r0 = 0;
-        r1 = r3 > r0;
-      }
-      return r1;
-    }, env);
-  }
-
-  // F27269
-  function make27269(env) {
-    return H.capture(function fn27269(arg1) {
-      var r0, r1, r2;
-      r2 = arg1;
-      r0 = null;
-      r0 = r2 == r0;
-      r1 = void 0;
-      if (!(r0)) {
-        r1 = r2.transport;
-      }
-      return r1;
     }, env);
   }
 

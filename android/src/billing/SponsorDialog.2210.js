@@ -106,15 +106,5 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F26084 · t17
-  function make26084(env) {
-    return H.capture(function t17() {
-      const value = env[0];
-      const get_p = env.p;
-      const value2 = get_p[6];
-      return value(value2);
-    }, env);
-  }
-
   return make2211(void 0);
 };

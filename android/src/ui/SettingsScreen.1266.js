@@ -3405,23 +3405,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F22154
-  function make22154(env) {
-    return H.capture(function fn22154() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12;
-      r1 = env;
-      r3 = r1[9];
-      r0 = null;
-      if (!(r3 == r0)) {
-        r2 = r1[21];
-        r0 = void 0;
-        r2 = Reflect.apply(r3, r0, [r2]);
-      }
-      r1 = make31539(r1);
-      return r1;
-    }, env);
-  }
-
   // F22155
   function make22155(env) {
     return H.capture(function fn22155() {
@@ -3669,75 +3652,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F22164
-  function make22164(env) {
-    return H.capture(function fn22164() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16, step;
-      var block = 0, caught, handler = -1;
-      for (;;) {
-        try {
-          switch (block) {
-            case 0:
-              handler = -1;
-              r4 = H.scope(null);
-              r0 = globalThis;
-              r0 = H.globalValue("Set");
-              r1 = void 0;
-              r9 = r1;
-              r0 = Reflect.construct(r0, []);
-              r0 = H.isObject(r0) ? r0 : r1;
-              r4[0] = r0;
-              r1 = env;
-              r1 = r1[51];
-              r1 = r1.channels;
-              r3 = r1;
-              r2 = H.begin(r3);
-              r1 = void 0;
-            case 54:
-              handler = -1;
-              r5 = r3;
-              step = H.next(r2); if (step) { r5 = step.value; } else { r2 = r5 = void 0; };
-              r6 = r2;
-              if (r6 === r1) { block = 98; continue; }
-              handler = 91;
-              r7 = r5.models;
-              r6 = r7.forEach;
-              r5 = make31548(r4);
-              r5 = Reflect.apply(r6, r7, [r5]);
-              block = 54; continue;
-            case 91:
-              handler = -1;
-              r1 = caught;
-              H.close(r2, true);
-              throw r1;
-            case 98:
-              handler = -1;
-              r0 = r0.size;
-              return r0;
-          }
-        } catch (error) {
-          if (handler < 0) throw error;
-          caught = error;
-          block = handler;
-        }
-      }
-    }, env);
-  }
-
-  // F22165
-  function make22165(env) {
-    return H.capture(function fn22165() {
-      const value = env[0];
-      const value2 = env[1];
-      const value3 = value2[71];
-      const value4 = value(value3);
-      const get_ensureLocalAgentConfigLoaded = value4.ensureLocalAgentConfigLoaded;
-      get_ensureLocalAgentConfigLoaded();
-      return void 0;
-    }, env);
-  }
-
   // F22166 · leaveSubPage
   function make22166(env) {
     return H.capture(function leaveSubPage(arg1) {
@@ -3853,15 +3767,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F22168 · onPress
-  function make22168(env) {
-    return H.capture(function onPress() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11;
-      r0 = null;
-      return r0;
-    }, env);
-  }
-
   // F22169 · onPress
   function make22169(env) {
     return H.capture(function onPress() {
@@ -3913,15 +3818,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F22175 · onPress
-  function make22175(env) {
-    return H.capture(function onPress() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11;
-      r0 = null;
-      return r0;
-    }, env);
-  }
-
   // F22176 · onPress
   function make22176(env) {
     return H.capture(function onPress() {
@@ -3935,44 +3831,11 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F22177 · onPress
-  function make22177(env) {
-    return H.capture(function onPress() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11;
-      r0 = null;
-      return r0;
-    }, env);
-  }
-
   // F22178 · onPress
   function make22178(env) {
     return H.capture(function onPress() {
       const value = env[14];
       return value("cleanup");
-    }, env);
-  }
-
-  // F22179 · onPress
-  function make22179(env) {
-    return H.capture(function onPress() {
-      const value = env[14];
-      return value("privacy");
-    }, env);
-  }
-
-  // F22180 · onPress
-  function make22180(env) {
-    return H.capture(function onPress() {
-      const value = env[14];
-      return value("sponsor");
-    }, env);
-  }
-
-  // F22181 · onPress
-  function make22181(env) {
-    return H.capture(function onPress() {
-      const value = env[14];
-      return value("about");
     }, env);
   }
 
@@ -4819,32 +4682,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F31539
-  function make31539(env) {
-    return H.capture(function fn31539() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12;
-      r2 = env;
-      r3 = r2[9];
-      r0 = null;
-      r1 = r3 == r0;
-      r0 = void 0;
-      r2 = void 0;
-      if (!(r1)) {
-        r2 = Reflect.apply(r3, r0, [r0]);
-      }
-      return r2;
-    }, env);
-  }
-
-  // F31540
-  function make31540(env) {
-    return H.capture(function fn31540(arg1) {
-      const get_deviceId = arg1.deviceId;
-      const value = env[40];
-      return get_deviceId === value;
-    }, env);
-  }
-
   // F31541
   function make31541(env) {
     return H.capture(function fn31541() {
@@ -4941,15 +4778,6 @@ module.exports = function(H) {
         r1 = Reflect.apply(r6, r5, arguments);
       }
       return r1;
-    }, env);
-  }
-
-  // F31548
-  function make31548(env) {
-    return H.capture(function fn31548(arg1) {
-      const value = env[0];
-      const get_add = value.add;
-      return Reflect.apply(get_add, value, [arg1]);
     }, env);
   }
 

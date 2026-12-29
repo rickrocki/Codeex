@@ -33,11 +33,15 @@ public final class UpdateJob extends JobService {
             return jobs.schedule(info) == JobScheduler.RESULT_SUCCESS;
         } catch (RuntimeException ignored) { return false; }
     }
+    // Foreground and scheduled checks share IO. Recheck the timestamp inside
+    // the queue so a just-finished manual check can satisfy both triggers.
+    private static boolean due(Context app) {
+        long age = System.currentTimeMillis() - prefs(app).getLong("checked", 0L);
+        return enabled(app) && (age < 0 || age >= TimeUnit.MINUTES.toMillis(10));
+    }
+
     static void foreground(Context app) {
-        if (!enabled(app)) return;
-        long age = System.currentTimeMillis() - prefs(app).getLong("checked",0L);
-        if (age >= 0 && age < TimeUnit.MINUTES.toMillis(10)) return;
-        if (busy.compareAndSet(false,true)) {
+        if (due(app) && busy.compareAndSet(false,true)) {
             IO.execute(() -> {
                 try { schedule(app); inspect(app); }
                 finally { busy.set(false); }
@@ -46,7 +50,7 @@ public final class UpdateJob extends JobService {
     }
     static void inspect(Context app) {
         try {
-            if (!enabled(app)) return;
+            if (Thread.currentThread().isInterrupted() || !due(app)) return;
             String repo = source(app);
             Release latest = Release.check(repo);
             if (Thread.currentThread().isInterrupted() || !enabled(app) || !repo.equals(source(app))) return;

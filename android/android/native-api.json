@@ -15,7 +15,6 @@
     "lib/arm64-v8a/libfbjni.so": "1c053463132748945d7cee2451f8f0b7003f3aaac29d7c37964c947aa14eaa48",
     "lib/arm64-v8a/libgesturehandler.so": "87611aaecd1a38b9ec5605e2e69e6591b6b2c0f58751ff25953d766ac985cc8e",
     "lib/arm64-v8a/libgifimage.so": "22105046f9e55d3c9b00c997ec522d58cccaa227dea91ea66aec05cea97d0a71",
-    "lib/arm64-v8a/libgojni.so": "7db8675accd9381eada3db8143c18cd4b5ef8239793335d8a197d9bf65c9f250",
     "lib/arm64-v8a/libhermestooling.so": "1e6858ca658e695bebaaa07d66e4efae39847d16abf4b6ce3fca435cb1380f85",
     "lib/arm64-v8a/libhermesvm.so": "a7a2998a6d0836d1ab3fd9a2337dade0049dddc718af055cba8ec570343d2076",
     "lib/arm64-v8a/libimage_processing_util_jni.so": "90e98f71d13a746edc1f12e9810d55061f77d2095d220239ec9ec6917dabffed",
@@ -23,7 +22,6 @@
     "lib/arm64-v8a/libjsi.so": "be8266cc8cd7f5c19f9be9ca2b378c5c693489ecfeaea3a795c5636f88555b83",
     "lib/arm64-v8a/libnative-filters.so": "cffd920a1b45dd838a7169c98c8cb76982066408e9174cc468f31a61cf091389",
     "lib/arm64-v8a/libnative-imagetranscoder.so": "7d5b092b60a33d565f9c113ae21c952efeb6d3fe89abb0a2d272c2d9a244d682",
-    "lib/arm64-v8a/libonnxruntime.so": "7a2fb92eb67037837c3f0e428bd732fd0d05ced0546d9e740090c07573d8249a",
     "lib/arm64-v8a/libop-sqlite.so": "62d6f05febd75fd3ad6bb8c015568b2e77efabda178730162d55745604f0148a",
     "lib/arm64-v8a/libratex_ffi.so": "07bcbe723bc7da257ad1d67ba8bc511c362a2b6691e57d0b550355849828130a",
     "lib/arm64-v8a/libreact_codegen_EnrichedMarkdownTextSpec.so": "7b7150627f33781053402b939d1e61617526321c26eb3ae243a333a8924a4d9d",
@@ -32,9 +30,6 @@
     "lib/arm64-v8a/libreact_codegen_safeareacontext.so": "0fb6b99b00d221ad69db90c97cb5101bdd9961e2b99ea3fe170fc0f9b3a4afa6",
     "lib/arm64-v8a/libreactnative.so": "be69268f9919edaa409a15079a961c33d70510a78d08ad72328a7ad84c552391",
     "lib/arm64-v8a/libreanimated.so": "96ccad3ca8890c8b4ca237733492a60e7c1944bc12dd824cce511f23734bf4ef",
-    "lib/arm64-v8a/libsherpa-onnx-c-api.so": "cbc14c8dd88737cffd4abd37391a74967162d8ceee234778ab223f1bda186821",
-    "lib/arm64-v8a/libsherpa-onnx-cxx-api.so": "3b8bf549d0eb37d88c0569bc6d88215414e58ba9c8cfd6511226c1c5e6ad852f",
-    "lib/arm64-v8a/libsherpa-onnx-jni.so": "089fd48ee0218cdb6be0a533e775c80e90c6ae935f5082630695276ad5898084",
     "lib/arm64-v8a/libsqliteJni.so": "5c4aa613a0bc34878ddc87d1bd02c3b0d10dee56473e3e34781d21db55346372",
     "lib/arm64-v8a/libsurface_util_jni.so": "afc5380aa70fd952f414750e95638ebe370325583319f551d9b1ac33252f217f",
     "lib/arm64-v8a/libworklets.so": "791e69aea836f3dbcbf37a25d9e631555adc0e37ba03dd96a554a0d034fc8d71"
@@ -48,26 +43,6 @@
         "getBuildMetadata()Ljava/lang/String;": true,
         "getDeviceProfile()Ljava/lang/String;": true,
         "getLastExitReason()Ljava/lang/String;": true
-      }
-    },
-    "DSHRecorder": {
-      "package": "AudioRecorderPackage",
-      "implementation": "AudioRecorderModule",
-      "declaredBy": "AudioRecorderModule",
-      "methods": {
-        "addListener(Ljava/lang/String;)V": false,
-        "cancel(Lcom/facebook/react/bridge/Promise;)V": false,
-        "cancelStream(Lcom/facebook/react/bridge/Promise;)V": false,
-        "closeSocket(Lcom/facebook/react/bridge/Promise;)V": false,
-        "openSocket(Ljava/lang/String;Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false,
-        "removeListeners(I)V": false,
-        "requestPermission(Lcom/facebook/react/bridge/Promise;)V": false,
-        "sendBinary(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "sendText(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "start(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "startStream(Lcom/facebook/react/bridge/Promise;)V": false,
-        "stop(Lcom/facebook/react/bridge/Promise;)V": false,
-        "stopStream(Lcom/facebook/react/bridge/Promise;)V": false
       }
     },
     "DSHBrowser": {
@@ -221,16 +196,6 @@
         "takePendingTarget(Lcom/facebook/react/bridge/Promise;)V": false
       }
     },
-    "DSHExtension": {
-      "package": "ExtensionLauncherPackage",
-      "implementation": "ExtensionLauncherModule",
-      "declaredBy": "ExtensionLauncherModule",
-      "methods": {
-        "close()V": false,
-        "minimize()V": false,
-        "open(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false
-      }
-    },
     "DSHFilePicker": {
       "package": "FilePickerPackage",
       "implementation": "FilePickerModule",
@@ -373,15 +338,6 @@
         "supplyRange(Lcom/facebook/react/bridge/ReadableMap;Lcom/facebook/react/bridge/Promise;)V": false
       }
     },
-    "DSHMQTT": {
-      "package": "MqttBridgePackage",
-      "implementation": "MqttBridgeModule",
-      "declaredBy": "MqttBridgeModule",
-      "methods": {
-        "startAsync(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "stop(D)I": true
-      }
-    },
     "DSHNetProbe": {
       "package": "NetProbePackage",
       "implementation": "NetProbeModule",
@@ -438,22 +394,6 @@
         "retryNow(Ljava/lang/String;)V": false,
         "settleLease(Ljava/lang/String;)V": false,
         "sync(Ljava/lang/String;)V": false
-      }
-    },
-    "DSHP2P": {
-      "package": "P2PPackage",
-      "implementation": "P2PModule",
-      "declaredBy": "P2PModule",
-      "methods": {
-        "candidates(D)Ljava/lang/String;": true,
-        "diagnose(DLcom/facebook/react/bridge/Promise;)V": false,
-        "newKeyPair()Ljava/lang/String;": true,
-        "path(D)Ljava/lang/String;": true,
-        "publicKey(Ljava/lang/String;)Ljava/lang/String;": true,
-        "start(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;D)Ljava/lang/String;": true,
-        "startAsync(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;DLcom/facebook/react/bridge/Promise;)V": false,
-        "stop(D)D": true,
-        "updateCandidates(DLjava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false
       }
     },
     "DSHPhotoPrep": {
@@ -613,19 +553,6 @@
         "setIntercepting(Z)V": false
       }
     },
-    "DSHTailcat": {
-      "package": "TailcatPackage",
-      "implementation": "TailcatModule",
-      "declaredBy": "TailcatModule",
-      "methods": {
-        "diagnose(DLcom/facebook/react/bridge/Promise;)V": false,
-        "newClientKey()Ljava/lang/String;": true,
-        "path(DLcom/facebook/react/bridge/Promise;)V": false,
-        "publicKey(Ljava/lang/String;)Ljava/lang/String;": true,
-        "start(Ljava/lang/String;Ljava/lang/String;D)Ljava/lang/String;": true,
-        "stop(D)D": true
-      }
-    },
     "DSHTextSelectionClear": {
       "package": "TextSelectionClearPackage",
       "implementation": "TextSelectionClearModule",
@@ -642,31 +569,6 @@
         "cancel()V": false,
         "prepare(DDLcom/facebook/react/bridge/Promise;)V": false,
         "reveal(DLcom/facebook/react/bridge/Promise;)V": false
-      }
-    },
-    "DSHVoiceOnDevice": {
-      "package": "VoiceOnDevicePackage",
-      "implementation": "VoiceOnDeviceModule",
-      "declaredBy": "VoiceOnDeviceModule",
-      "methods": {
-        "addListener(Ljava/lang/String;)V": false,
-        "cancelStream(Lcom/facebook/react/bridge/Promise;)V": false,
-        "detectLanguage(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "enrollSpeaker(Ljava/lang/String;Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "feedPcm(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "feedVad(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "getStatus(Lcom/facebook/react/bridge/Promise;)V": false,
-        "identifySpeaker(Ljava/lang/String;DLcom/facebook/react/bridge/Promise;)V": false,
-        "loadModel(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "punctuate(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "removeListeners(I)V": false,
-        "startStream(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "startVad(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "stopStream(Lcom/facebook/react/bridge/Promise;)V": false,
-        "stopVad(Lcom/facebook/react/bridge/Promise;)V": false,
-        "transcribeFile(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "unloadModel(Ljava/lang/String;Lcom/facebook/react/bridge/Promise;)V": false,
-        "verifySpeaker(Ljava/lang/String;Ljava/lang/String;DLcom/facebook/react/bridge/Promise;)V": false
       }
     }
   }

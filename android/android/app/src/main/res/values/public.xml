@@ -564,7 +564,6 @@
     <public type="drawable" name="assets_infistar" id="0x7f080051" />
     <public type="drawable" name="assets_modelgo" id="0x7f080052" />
     <public type="drawable" name="assets_onboardingphoneicon" id="0x7f080053" />
-    <public type="drawable" name="assets_trialnotice" id="0x7f080055" />
     <public type="drawable" name="btn_checkbox_checked_mtrl" id="0x7f080057" />
     <public type="drawable" name="btn_checkbox_checked_to_unchecked_mtrl_animation" id="0x7f080058" />
     <public type="drawable" name="btn_checkbox_unchecked_mtrl" id="0x7f080059" />
@@ -607,11 +606,6 @@
     <public type="drawable" name="redbox_top_border_background" id="0x7f080092" />
     <public type="drawable" name="rn_edit_text_material" id="0x7f080094" />
     <public type="drawable" name="splash_icon" id="0x7f080095" />
-    <public type="drawable" name="src_assets_networksetup_aliyunflow" id="0x7f080096" />
-    <public type="drawable" name="src_assets_networksetup_billingplans" id="0x7f080097" />
-    <public type="drawable" name="src_assets_networksetup_networkplans" id="0x7f080098" />
-    <public type="drawable" name="src_assets_networksetup_serverpitch" id="0x7f080099" />
-    <public type="drawable" name="src_assets_networksetup_serverspec" id="0x7f08009a" />
     <public type="drawable" name="tooltip_frame_dark" id="0x7f08009c" />
     <public type="drawable" name="tooltip_frame_light" id="0x7f08009d" />
     <public type="drawable" name="codeex_mono" id="0x7f08009e" />

@@ -20,10 +20,9 @@ npm run android
 | --- | --- |
 | 只编译 JS 和 JSX | `npm run bundle` |
 | 测试构建号 632 对应的 v2.9 | `npm run android -- --build 632` |
-| 在支持 ARM64 转译的 x86_64 模拟器上测试 | `npm run android:emulator` |
 | 在仓库根目录构建未签名包 | `python -B android/build_codeex.py --unsigned --build 632 --output Pilot-632.apk --fetch-tools` |
 
-模拟器选项跳过 P2P 和 Tailcat 的 Go 隧道初始化。普通构建保留这两项。调试包只在未安装正式版的独立设备上测试。
+支持 ARM64 转译的模拟器和手机使用同一套构建入口。调试包只在未安装正式版的独立设备上测试。
 
 ## 源码位置
 
@@ -35,7 +34,13 @@ npm run android
 | Pilot 界面回调 | [pilot.js](src/pilot.js) 及其引用的模块 |
 | 安卓组件、图标和动态库 | [安卓宿主](android/README.md)、[桥接接口](android/native-modules.d.ts) |
 
-现有模块来自还原后的代码，部分函数保留寄存器名和数字作用域。文件名末尾的四位数字对应 [模块依赖表](src/graph.json)。新增页面可直接用 JSX 编写。Metro 将 React 和 React Native 指向工程内的运行库，避免同时加载多个 React 实例。
+现有模块来自还原后的代码，部分函数保留寄存器名和数字作用域。文件名末尾的四位数字对应 [模块依赖表](src/graph.json) 的 id。删除模块后保留原编号以及其他模块的依赖槽位，查询时按 id 匹配。新增页面可直接用 JSX 编写。Metro 将 React 和 React Native 指向工程内的运行库，避免同时加载多个 React 实例。
+
+## 选择连接方式
+
+点「设置 → 设备管理 → 网络」，可选择自动、只走局域网或只走公网中继。自动模式优先连接局域网，离开 Wi-Fi 后使用配对电脑配置的中继。旧的其他线路偏好会恢复为自动。只配置了旧隧道的电脑需要先开启局域网或设置中继。
+
+手机端使用系统输入法提供语音输入。内置浏览器工具、图表、3D 场景、Office 和 PDF 预览继续随应用提供。应用更新由安卓的「设置 → 应用更新」统一管理，电脑插件仍在「插件管理」中更新。
 
 ## 连接多台 Codex 电脑
 

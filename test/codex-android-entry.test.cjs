@@ -25,7 +25,7 @@ function metro(stubs = {}) {
   };
   const cache = new Map();
   return function resolve(id) {
-    const info = modules[id];
+    const info = modules.find(m => m.id === id);
     if (Object.hasOwn(stubs, info.label)) return stubs[info.label];
     if (!cache.has(id)) {
       const record = { exports: {} };

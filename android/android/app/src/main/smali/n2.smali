@@ -66,17 +66,9 @@
 
     .line 16
     :pswitch_1
-    invoke-static {p1}, Lcom/dsh/mobile/VoiceOnDeviceModule;->g(Ljava/lang/Runnable;)Ljava/lang/Thread;
+    const/4 v0, 0x0
+    return-object v0
 
-    .line 17
-    .line 18
-    .line 19
-    move-result-object p0
-
-    .line 20
-    return-object p0
-
-    .line 21
     :pswitch_2
     invoke-static {p1}, Lcom/dsh/mobile/SettledLogStore;->c(Ljava/lang/Runnable;)Ljava/lang/Thread;
 
@@ -90,17 +82,9 @@
 
     .line 26
     :pswitch_3
-    invoke-static {p1}, Lcom/dsh/mobile/P2PModule;->b(Ljava/lang/Runnable;)Ljava/lang/Thread;
+    const/4 v0, 0x0
+    return-object v0
 
-    .line 27
-    .line 28
-    .line 29
-    move-result-object p0
-
-    .line 30
-    return-object p0
-
-    .line 31
     :pswitch_4
     invoke-static {p1}, Lcom/dsh/mobile/NetSchedulerModule;->g(Ljava/lang/Runnable;)Ljava/lang/Thread;
 
@@ -126,17 +110,9 @@
 
     .line 41
     :pswitch_6
-    invoke-static {p1}, Lcom/dsh/mobile/MqttBridgeModule;->a(Ljava/lang/Runnable;)Ljava/lang/Thread;
+    const/4 v0, 0x0
+    return-object v0
 
-    .line 42
-    .line 43
-    .line 44
-    move-result-object p0
-
-    .line 45
-    return-object p0
-
-    .line 46
     :pswitch_7
     invoke-static {p1}, Lcom/dsh/mobile/KeepAliveConfigStore;->e(Ljava/lang/Runnable;)Ljava/lang/Thread;
 

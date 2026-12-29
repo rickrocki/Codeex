@@ -68,51 +68,11 @@
     .line 8
     .line 9
     packed-switch v0, :pswitch_data_0
-
-    .line 10
-    .line 11
-    .line 12
-    check-cast p0, Lcom/dsh/mobile/VoiceOnDeviceModule;
-
-    .line 13
-    .line 14
-    check-cast v2, Lcom/dsh/mobile/VoiceStreamSession;
-
-    .line 15
-    .line 16
-    check-cast v1, [F
-
-    .line 17
-    .line 18
-    invoke-static {p0, v2, v1}, Lcom/dsh/mobile/VoiceOnDeviceModule;->d(Lcom/dsh/mobile/VoiceOnDeviceModule;Lcom/dsh/mobile/VoiceStreamSession;[F)V
-
-    .line 19
-    .line 20
-    .line 21
     return-void
 
-    .line 22
     :pswitch_0
-    check-cast p0, Lcom/facebook/react/bridge/Promise;
-
-    .line 23
-    .line 24
-    check-cast v2, Lcom/dsh/mobile/VoiceOnDeviceModule;
-
-    .line 25
-    .line 26
-    check-cast v1, Lsy0;
-
-    .line 27
-    .line 28
-    invoke-static {p0, v2, v1}, Lcom/dsh/mobile/VoiceOnDeviceModule;->i(Lcom/facebook/react/bridge/Promise;Lcom/dsh/mobile/VoiceOnDeviceModule;Lsy0;)V
-
-    .line 29
-    .line 30
-    .line 31
     return-void
 
-    .line 32
     :pswitch_1
     check-cast p0, Ljava/util/concurrent/atomic/AtomicBoolean;
 

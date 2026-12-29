@@ -908,21 +908,5 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F22817
-  function make22817(env) {
-    return H.capture(function fn22817(arg1) {
-      const get_dataReady = arg1.dataReady;
-      return get_dataReady === true;
-    }, env);
-  }
-
-  // F22818
-  function make22818(env) {
-    return H.capture(function fn22818(arg1) {
-      const get_drawerSyncState = arg1.drawerSyncState;
-      return get_drawerSyncState === "waiting";
-    }, env);
-  }
-
   return make1501(void 0);
 };

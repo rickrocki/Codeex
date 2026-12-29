@@ -211,17 +211,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F29609
-  function make29609(env) {
-    return H.capture(function fn29609() {
-      const value = env[4];
-      const get_setErrorHandler = value.setErrorHandler;
-      const value2 = make35394(env);
-      Reflect.apply(get_setErrorHandler, value, [value2]);
-      return make35395(env);
-    }, env);
-  }
-
   // F29610
   function make29610(env) {
     return H.capture(function fn29610() {
@@ -319,36 +308,6 @@ module.exports = function(H) {
             return r0;
         }
       }
-    }, env);
-  }
-
-  // F35394
-  function make35394(env) {
-    return H.capture(function fn35394(arg1) {
-      const value = env[2];
-      const value2 = {title: null, message: null};
-      const value3 = env[3];
-      const value4 = value3("chat.header.narrationFailed");
-      value2.title = value4;
-      const get_p = env.p;
-      const value5 = get_p[0];
-      const value6 = get_p[1];
-      const value7 = value6[2];
-      const value8 = value5(value7);
-      const get_errMsg = value8.errMsg;
-      const value9 = get_errMsg(arg1, value3);
-      value2.message = value9;
-      value(value2);
-      return void 0;
-    }, env);
-  }
-
-  // F35395
-  function make35395(env) {
-    return H.capture(function fn35395() {
-      const value = env[4];
-      const get_setErrorHandler = value.setErrorHandler;
-      return Reflect.apply(get_setErrorHandler, value, [null]);
     }, env);
   }
 

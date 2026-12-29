@@ -53,13 +53,13 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def compile_js(code, test_x86=False):
+def compile_js(code):
     """Compile from the same build number used for AndroidManifest and BuildConfig."""
     info = {"code": code, "version": version_name(code)}
     (PILOT / "build-info.json").write_text(json.dumps(info) + "\n", encoding="utf-8")
-    run("node", "scripts/build.cjs", *(["--test-x86"] if test_x86 else []), cwd=ROOT.parent)
+    run("node", "scripts/build.cjs", cwd=ROOT.parent)
     report = json.loads((BUILD / "js/bundle.json").read_text(encoding="utf-8"))
-    require(report["identity"] == info and report["testX86"] is test_x86 and
+    require(report["identity"] == info and report["testX86"] is False and
             report["bundle"] == digest(MAIN / BUNDLE), "Stale JS bundle")
     return report
 
@@ -188,7 +188,7 @@ def build_host(cache, bt, sdkjar, code, force):
         compiled = source / "build/apk"
         dex3 = compile_java(tmp, bt, sdkjar, compiled/"classes3.dex")
         out = tmp / "native.zip"
-        with zipfile.ZipFile(out, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=5) as z:
+        with zipfile.ZipFile(out, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
             packed_entries(z, compiled)
             z.write(dex3, "classes3.dex")
             packed_entries(z, MAIN / "jniLibs", "lib/")
@@ -288,7 +288,7 @@ def build(bundle, output, force=False, *, build=DEFAULT_BUILD, unsigned=False, b
         tmp = Path(d)
         raw, aligned, signed = (tmp/n for n in ("compiled.apk","aligned.apk","signed.apk"))
         shutil.copyfile(host, raw)
-        with zipfile.ZipFile(raw,"a",compression=zipfile.ZIP_DEFLATED,compresslevel=3) as z:
+        with zipfile.ZipFile(raw,"a",compression=zipfile.ZIP_DEFLATED,compresslevel=9) as z:
             z.write(bundle,BUNDLE)
             z.writestr(META,json.dumps(metadata,separators=(",",":"))+"\n")
         run(bt/("zipalign.exe" if os.name=="nt" else "zipalign"), "-P","16","4",raw.name,aligned.name,cwd=tmp)
@@ -314,7 +314,6 @@ def build(bundle, output, force=False, *, build=DEFAULT_BUILD, unsigned=False, b
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle-only",action="store_true")
-    parser.add_argument("--test-x86",action="store_true")
     parser.add_argument("--build",type=int,default=DEFAULT_BUILD)
     parser.add_argument("--unsigned",action="store_true")
     parser.add_argument("--build-tools",type=Path)
@@ -324,8 +323,7 @@ def main():
     parser.add_argument("--rebuild-native",action="store_true")
     opts = parser.parse_args()
     output = opts.output or BUILD/("outputs/apk/unsigned/app-unsigned.apk" if opts.unsigned else "outputs/apk/debug/app-debug.apk")
-    require(not (opts.test_x86 and opts.unsigned), "Emulator builds are for local testing only")
-    ui = compile_js(opts.build, opts.test_x86)
+    ui = compile_js(opts.build)
     if opts.bundle_only:
         return
     if opts.report:

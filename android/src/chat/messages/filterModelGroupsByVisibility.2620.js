@@ -422,16 +422,6 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F28132
-  function make28132(env) {
-    return H.capture(function fn28132(arg1) {
-      const value = env[0];
-      const get_has = value.has;
-      const get_id = arg1.id;
-      return Reflect.apply(get_has, value, [get_id]);
-    }, env);
-  }
-
   // F28133
   function make28133(env) {
     return H.capture(function fn28133(arg1) {
