@@ -21,7 +21,7 @@ def check(root: Path, name: str, content: bytes) -> None:
     if name.startswith(("lib/", "desktop/", "scripts/", "dsh-mobile-credentials/")):
         if len(content) > 300 or b"module" not in content and b"from " not in content:
             raise ValueError("Unexpected raw implementation " + name)
-    if name.startswith("deepseek/") and name.endswith(".js") and content.count(b"\n") > 300:
+    if name.startswith("deepseek/") and name.endswith((".js", ".cjs")) and content.count(b"\n") > 300:
         raise ValueError("Uncompiled DSH module")
     if name == "runtime/node.exe":
         if hashlib.sha256(content).hexdigest() != "9a4eb5f1c29c6a2e93852ead46b999e284a6a5ca8bab4d4e241d587d025a52de":

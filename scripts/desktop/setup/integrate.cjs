@@ -89,7 +89,7 @@ function deepseek(action) {
   check(json(join(live,'package.json')).version==='0.5.209',31);
   const rels=[...Object.keys(delta),'package.json','icon.png'];
   for (const rel of rels) {
-    check(/^(?:lib\/[a-z0-9./-]+\.js|lib\/panel\/index\.html|package\.json|icon\.png)$/.test(rel) && !rel.includes('..'),32);
+    check(/^(?:lib\/[a-z0-9./-]+\.js|lib\/panel\/index\.html|lib\/mirror\/pusher\.cjs|package\.json|icon\.png)$/.test(rel) && !rel.includes('..'),32);
   }
   function guard(base,p) {
     check(inFolder(base,p),32);

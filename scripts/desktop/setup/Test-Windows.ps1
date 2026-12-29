@@ -283,6 +283,10 @@ foreach($file in (Get-ChildItem -LiteralPath $profile -File -Recurse)){ $origina
 Invoke-CodeexTestStep DeepSeek @($false)
 if(!(Get-Content -LiteralPath "$live\package.json" -Encoding utf8 -Raw|ConvertFrom-Json).aihubLocal){throw 'Missing DSH marker.'}
 if(!(Test-Path -LiteralPath "$profile\vendor\codeex-mobile\lib\index.js")){throw 'Missing DSH pin.'}
+$pusher='lib\mirror\pusher.cjs'
+if((Get-FileHash -LiteralPath "$live\$pusher").Hash -ne (Get-FileHash -LiteralPath "$Build\payload\deepseek\$pusher").Hash){
+  throw 'Unexpected DSH mirror module.'
+}
 $env:NODE_PATH=(Join-Path $Build 'payload\node_modules')
 & "$Build\payload\runtime\node.exe" -e "import(require('url').pathToFileURL(process.argv[1]).href).then(m=>{if(typeof m.apply!=='function')process.exit(1)})" "$live\lib\impl.js"
 if($LASTEXITCODE){throw 'Failed DSH module load.'}
