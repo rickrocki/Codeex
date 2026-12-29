@@ -15,7 +15,7 @@ $env:GIT_TERMINAL_PROMPT='0'
 $env:CODEX_CLI_PATH=$null
 [void][IO.Directory]::CreateDirectory($env:CODEX_HOME)
 $before=[Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')
-$setup="$Build\Pilot-Windows-v2.5-x64.exe"
+$setup="$Build\Pilot-Windows-v2.6-x64.exe"
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Drawing
 $assembly=[Reflection.Assembly]::LoadFile($setup)
 $mode=[Reflection.BindingFlags]'Instance,NonPublic,Public'
@@ -164,7 +164,7 @@ foreach ($previous in $PreviousSetup) {
   if (!(Invoke-CodeexTestStep get_CanUpdate)) {throw 'Upgrade not offered.'}
   Invoke-CodeexTestStep Update
   $after=Get-Content -LiteralPath "$homeRoot\installed.json" -Raw -Encoding UTF8|ConvertFrom-Json
-  if ($after.package -ne 'Pilot-Windows-v2.5' -or $after.service -eq $record.service -or
+  if ($after.package -ne 'Pilot-Windows-v2.6' -or $after.service -eq $record.service -or
       !$after.steering -or $env:CODEX_CLI_PATH -ne "$homeRoot\core-v1\Pilot.Bridge.exe" -or
       !(Test-Path -LiteralPath $override) -or (Test-Path -LiteralPath "$Sandbox\Menu\Codeex.lnk") -or
       (Test-Path -LiteralPath "$Sandbox\Startup\Codeex.lnk") -or !(Test-Path -LiteralPath "$Sandbox\Menu\Pilot.lnk") -or
@@ -283,6 +283,10 @@ foreach($file in (Get-ChildItem -LiteralPath $profile -File -Recurse)){ $origina
 Invoke-CodeexTestStep DeepSeek @($false)
 if(!(Get-Content -LiteralPath "$live\package.json" -Encoding utf8 -Raw|ConvertFrom-Json).aihubLocal){throw 'Missing DSH marker.'}
 if(!(Test-Path -LiteralPath "$profile\vendor\codeex-mobile\lib\index.js")){throw 'Missing DSH pin.'}
+$pusher='lib\mirror\pusher.cjs'
+if((Get-FileHash -LiteralPath "$live\$pusher").Hash -ne (Get-FileHash -LiteralPath "$Build\payload\deepseek\$pusher").Hash){
+  throw 'Unexpected DSH mirror module.'
+}
 $env:NODE_PATH=(Join-Path $Build 'payload\node_modules')
 & "$Build\payload\runtime\node.exe" -e "import(require('url').pathToFileURL(process.argv[1]).href).then(m=>{if(typeof m.apply!=='function')process.exit(1)})" "$live\lib\impl.js"
 if($LASTEXITCODE){throw 'Failed DSH module load.'}

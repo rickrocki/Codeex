@@ -21,8 +21,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const fs = require('node:fs');
-const path = require('node:path');
 const { handleSessionSearch } = require('../lib/mobile/sessions.js');
 const { readWiring } = require('./lib/wiring.cjs')
 
@@ -248,14 +246,12 @@ test('代理把取消信号交给宿主，手机端断开后宿主能据此收�
 });
 
 test('接线：lib/index.js 注册了路由，sessions.js 导出了 handler', () => {
-  const root = path.join(__dirname, '..');
   const index = readWiring();
   assert.match(
     index,
     /route\('\/api\/mobile\/v1\/session\/search',\s*sessions\.handleSessionSearch\)/,
     'lib/index.js 必须注册 /session/search',
   );
-  const sessions = fs.readFileSync(path.join(root, 'lib', 'mobile', 'sessions.js'), 'utf8');
-  assert.match(sessions, /handleSessionSearch,\n/, 'sessions.js 的 module.exports 必须导出 handleSessionSearch');
+  assert.equal(handleSessionSearch, require('../lib/mobile/session-search.js').handleSessionSearch);
   assert.equal(typeof handleSessionSearch, 'function');
 });

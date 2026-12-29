@@ -10,6 +10,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const path = require('node:path');
 const {
   registerWorkspaceTool,
   installWorkspaceTools,
@@ -182,7 +183,7 @@ test('新建会话：按 cwd 建时，目录必须落在已登记的工作区里
   const inside = makeCtx();
   const created = await createSession(inside, { cwd: '/ws/a' });
   assert.equal(created.sessionId, 'session-new');
-  assert.equal(inside.calls.find((c) => c.method === 'create').request.payload.cwd, '/ws/a');
+  assert.equal(inside.calls.find((c) => c.method === 'create').request.payload.cwd, path.resolve('/ws/a'));
 
   // 爬出工作区、或干脆在别处，一律不放行 —— 会话的 cwd 就是手机侧按路径读写文件的根。
   const outside = makeCtx();
