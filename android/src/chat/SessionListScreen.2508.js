@@ -995,6 +995,9 @@ module.exports = function(H) {
             r29 = make27510(r31);
             r12.onAfterClear = r29;
             r55 = Reflect.apply(r27, r4, [r12]);
+            // Keep the drawer's per-device read handler for the home board.
+            var markHomeRead = r55.doMarkRead;
+            var homeSearch = r2.useRef(null);
             r12 = r2.useState;
             r27 = Reflect.apply(r12, r4, [r54]);
             r34 = r27;
@@ -2039,6 +2042,10 @@ module.exports = function(H) {
             r44 = Reflect.apply(r47, r4, [r46, r45]);
           case 6522:
             r41.right = r44;
+            if (r31[13] && !r8 && r28 !== "chat") {
+              r41.title = "Pilot";
+              r41.right = H.pilot.codeexHomeSearch(homeSearch, r44);
+            }
             r41 = Reflect.apply(r43, r4, [r42, r41]);
             r27.children = r41;
             r27 = Reflect.apply(r40, r4, [r29, r27]);
@@ -2059,6 +2066,13 @@ module.exports = function(H) {
             r27.composer = r30;
             r27.heroMetrics = r38;
             r27.topBarHeight = r37;
+            if (r31[13] && r40) {
+              r27.board = {
+                project: H.pilot.codeexSessionRows, groups: r31[61], devices: r31[62], deviceId: r31[8],
+                actions: r31[101], markRead: markHomeRead, search: homeSearch,
+                refreshing: r31[43], refresh: r31[42]
+              };
+            }
             r27 = Reflect.apply(r29, r4, [r28, r27]);
             block = 6682; continue;
           case 6619:
