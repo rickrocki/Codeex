@@ -2214,7 +2214,7 @@ module.exports = function(H) {
             r5[2] = r6;
             r0.children = r5;
             r0 = Reflect.apply(r3, r4, [r2, r0]);
-            return H.pilot.codeexSessionProvider(React, sessionSwitch, r0);
+            return H.pilot.codeexSessionProvider(React, sessionSwitch, r0, arg1.activeChat);
             r0 = caught;
             H.close(r1, true);
             throw r0;
@@ -3986,6 +3986,10 @@ module.exports = function(H) {
       r4.onNewInWorkspace = r11;
       r11 = r8.onGoHome;
       r4.onGoHome = r11;
+      r4.onBoard = () => {
+        env.p[0](env.p[1][27]).setHomeMode("work");
+        env[5]?.();
+      };
       r11 = r8.onRenameSession;
       r4.onRenameSession = r11;
       r11 = r8.onForkSession;

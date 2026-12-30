@@ -20,14 +20,23 @@ module.exports = Object.assign({},
   require('./notices'),
   {
     // Resolve React and the restored UI modules only after Metro registers them.
+    codeexSettingsMenu(props) {
+      return require('./settings/SettingsMenu.jsx').menu(props);
+    },
     codeexSessionHome(props, top, bottom, empty) {
       return require('./app/home/SessionHome.jsx').board(props, top, bottom, empty);
     },
     codeexHomeSearch(trigger, right) {
       return require('./app/home/SessionHome.jsx').searchButton(trigger, right);
     },
-    codeexBoardButton(back) {
-      return require('./app/home/SessionHome.jsx').boardButton(back);
+    codeexBoardOrb(props, scrollRef) {
+      return require('./drawer/BoardOrb.jsx').orb(props, scrollRef);
+    },
+    codeexOrbScroll(handler, scrollRef, moving) {
+      return function onDrawerScroll(event) {
+        scrollRef.current?.(moving);
+        return handler?.(event);
+      };
     },
     codeexOutlineTitle(trigger, title, colors) {
       return require('./chat/ChatOutline.jsx').title(trigger, title, colors);

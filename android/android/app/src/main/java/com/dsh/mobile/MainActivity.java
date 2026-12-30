@@ -25,6 +25,7 @@ public final class MainActivity extends ReactActivity {
         ShareReceiverModule.Companion.receiveIntent(this, getIntent());
         EntryBridge.INSTANCE.receive(getIntent());
         super.onCreate(state);
+        new NoticeGlass(getWindow().getDecorView());
         StartupSurface surface = StartupSurface.INSTANCE;
         surface.show(this);
         SystemBars.apply(this, surface);
