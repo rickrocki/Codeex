@@ -178,15 +178,20 @@ test('Phone project, first-message visibility and exact desktop prediction share
   const threadId = sessionId.slice(6);
   assert.equal(setting('thread-project-assignments'), null, 'Do not publish an empty draft');
   await send(sessionId, '检查工作区同步', 'phone');
-  await until(() => titles.some(p => p.threadId === threadId && p.threadName === '检查工作区同步'), 'missing desktop title');
   const row = await until(async () => (await pc.call('thread/list', { useStateDbOnly: true, modelProviders: [] }))
-    .data.find(r => r.id === threadId), 'mobile thread missing before first answer');
+    .data.find(r => r.id === threadId && r.preview === '检查工作区同步'), 'mobile preview missing before first answer');
+  assert.ok(!row.name, 'the first message must not become a saved title');
+  assert.equal(titles.some(p => p.threadId === threadId), false);
+  assert.equal(runtime.catalog.rows.get(threadId).title, row.preview);
+  await until(() => setting('thread-project-assignments')?.[threadId], 'missing desktop project assignment');
   assert.equal(row.projectId, project.id);
   assert.deepEqual(setting('thread-project-assignments')[threadId], { projectKind: 'local', projectId: project.id });
   assert.deepEqual(setting('sidebar-project-thread-orders')[project.id].threadIds, [threadId]);
   assert.equal(row.cwd, workspace.path);
   await until(() => finish.length, 'no phone request');
   const turn = runtime.active.get(threadId).turnId;
+  await pc.call('thread/name/set', { threadId, name: '工作区同步' });
+  await until(() => runtime.catalog.rows.get(threadId)?.title === '工作区同步', 'desktop title did not replace preview');
   finish[0]();
   await until(() => !runtime.active.size, 'mobile turn did not finish');
   await pc.call('thread/resume', { threadId, excludeTurns: true });
@@ -204,6 +209,38 @@ test('Phone project, first-message visibility and exact desktop prediction share
   assert.equal(page.pending, false);
   assert.equal(JSON.stringify(page).includes('not on the phone'), false);
   assert.equal(requests.length, 2);
+});
+
+test('Android title generation runs beside the first answer without adding a turn', windows, async t => {
+  const { ctx, open, runtime, requests, finish } = await fixture(t);
+  const pc = open(false);
+  await pc.connect();
+  const { sessionId } = await runtime.create(WORKSPACE);
+  const threadId = sessionId.slice(6);
+  const send = async (id, text) => {
+    const { result } = await callSessions(ctx, 'prompt', {
+      sessionId, content: [{ type: 'text', text }], autoTitle: true,
+    }, 'mobile:' + id);
+    assert.equal(result.ok, true, result.error?.code);
+  };
+  await send('one', '帮我确认为什么工作区的对话没有同步到手机');
+  await until(() => finish.length === 2, 'missing title sample');
+  const sample = requests.findIndex(body => body.includes('sidebar title'));
+  assert.notEqual(sample, -1);
+  finish[sample]('{"title":"排查工作区同步"}');
+  await until(async () => (await pc.call('thread/read', { threadId, includeTurns: false }))
+    .thread.name === '排查工作区同步', 'title was not saved');
+  assert.ok(runtime.active.has(threadId));
+  finish[1 - sample]('正在检查');
+  await until(() => !runtime.active.size, 'first turn did not finish');
+  await send('two', '再查一下');
+  await until(() => finish.length === 3, 'missing second turn');
+  finish[2]('已检查');
+  await until(() => !runtime.active.size, 'second turn did not finish');
+  assert.equal(requests.length, 3);
+  const { data } = await pc.call('thread/turns/list', { threadId, limit: 5, itemsView: 'full' });
+  assert.equal(data.length, 2);
+  assert.doesNotMatch(JSON.stringify(data), /sidebar title|排查工作区同步/);
 });
 
 test('the PC samples once for either origin when the desktop composer has no suggestion', windows, async t => {
