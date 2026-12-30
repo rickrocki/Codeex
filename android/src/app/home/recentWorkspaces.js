@@ -11,7 +11,7 @@ function historyFor(modules, deviceId) {
   if (histories.has(deviceId)) return histories.get(deviceId);
   const key = '@pilot/recent-workspaces/v1/' + deviceId;
   const listeners = new Set();
-  let ranks = new Map(), loading, writes = Promise.resolve();
+  let ranks = new Map(), initial, loading, writes = Promise.resolve();
   function publish(next) {
     ranks = next;
     for (const notify of listeners) notify();
@@ -21,12 +21,14 @@ function historyFor(modules, deviceId) {
     const ids = JSON.parse(await modules(500).default.getItem(key));
     if (Array.isArray(ids)) {
       const saved = ids.filter(id => typeof id === 'string').slice(0, LIMIT);
+      initial = saved[0];
       publish(new Map(saved.map((id, i) => [id, LIMIT - i])));
     }
   }
   const load = () => loading ||= restore().catch(() => {});
   const history = {
     snapshot: () => ranks,
+    initial: () => initial,
     subscribe(notify) {
       listeners.add(notify);
       load();
@@ -65,15 +67,14 @@ function sessionWorkspace({workspaces, items}, sessionId) {
 }
 
 // Observe the original request without making send or retry depend on storage.
-async function observe(modules, api, sessionId, messageId, request, receipt) {
+async function observe(modules, api, sessionId, messageId, request, receipt, target) {
   const deviceId = modules(1457).sessionDeviceId(api.session);
   if (!deviceId) return;
   const key = messageId && JSON.stringify([deviceId, sessionId, messageId]);
   let send = pending.get(key);
   if (!send) {
     if (receipt) return;
-    const snapshot = modules(2156).getSessionStore(api).getSnapshot();
-    const id = sessionWorkspace(snapshot, sessionId);
+    const id = target ? workspaceKey(target) : sessionWorkspace(modules(2156).getSessionStore(api).getSnapshot(), sessionId);
     if (!id) return;
     send = {id, order: ++nextSend};
   }
@@ -90,19 +91,36 @@ async function observe(modules, api, sessionId, messageId, request, receipt) {
   }
 }
 
-function trackSend(modules, api, sessionId, messageId, request, receipt = false) {
-  observe(modules, api, sessionId, messageId, request, receipt).catch(() => {});
+function trackSend(modules, api, sessionId, messageId, request, receipt = false, target) {
+  observe(modules, api, sessionId, messageId, request, receipt, target).catch(() => {});
   return request;
+}
+
+function defaultTarget(modules, targets) {
+  return targets.find(t => t.workspaceId === 'aihub-local-codex') ||
+    targets.find(t => t.fallback || modules(1813).isDefaultWorkspace({title:t.name, path:t.cwd}));
+}
+
+// Only restore the previous launch's choice. Late sends and receipts may
+// reorder the menu but must never move an in-progress draft to another folder.
+function useInitialWorkspace(React, modules, deviceId, targets, fallback) {
+  const host = deviceId || fallback?.deviceId;
+  const history = historyFor(modules, host);
+  const id = React.useSyncExternalStore(history.subscribe, history.initial);
+  if (!id) return fallback;
+  const available = targets.filter(t => t.deviceId === host);
+  return available.find(t => workspaceKey(t) === id) || defaultTarget(modules, available) || fallback;
 }
 
 function useRecentWorkspaces(React, modules, deviceId, rows) {
   const history = historyFor(modules, deviceId);
   const ranks = React.useSyncExternalStore(history.subscribe, history.snapshot);
   return React.useMemo(() => {
-    if (!ranks.size || rows.length < 2) return rows;
-    const rank = row => ranks.get(workspaceKey(row.target)) || 0;
+    if (rows.length < 2) return rows;
+    const pinned = defaultTarget(modules, rows.map(row => row.target));
+    const rank = row => row.target === pinned ? Infinity : ranks.get(workspaceKey(row.target)) || 0;
     return rows.slice().sort((a, b) => rank(b) - rank(a));
   }, [rows, ranks]);
 }
 
-module.exports = {trackSend, useRecentWorkspaces};
+module.exports = {trackSend, useInitialWorkspace, useRecentWorkspaces};

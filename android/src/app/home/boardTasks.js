@@ -51,7 +51,7 @@ async function submitBoardTask(composer, task, created, read = globalThis.__r) {
   const {beginInflightOutboxEntry, settleInflightOutboxEntry:settle} = read(507);
   if (entry) await beginInflightOutboxEntry(entry, Date.now());
   try {
-    await api.sendContent(sessionId, content, clientMessageId, undefined, modelSelection);
+    await api.sendContent(sessionId, content, clientMessageId, undefined, modelSelection, target);
   } catch (error) {
     if (!entry) throw error;
     if (delivery.parksInOutbox(error) || error?.code === 'response-unknown') {

@@ -1187,8 +1187,6 @@ module.exports = function(H) {
             r31.onUnarchiveSession = r75;
             r31.onNewInWorkspace = r74;
             r31.onGoHome = r73;
-            r31.onBoard = arg1.onBoard;
-            r31.boardActive = r34[13] === "left" && r12;
             r31.onArchiveSession = r72;
             r31.onRenameSession = r71;
             r31.onForkSession = r70;

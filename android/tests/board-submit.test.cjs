@@ -123,7 +123,7 @@ test('send runs without opening a chat and duplicate taps do not resubmit the cl
   await sent;
   assert.equal(state.text, 'next draft');
   assert.deepEqual(state.options, {cwd:'/work', workspaceId:'pilot', agentPreset:'preset'});
-  assert.deepEqual(state.sends, [['codex-real', [{type:'text', text:'new task'}], state.arrival, undefined, model]]);
+  assert.deepEqual(state.sends, [['codex-real', [{type:'text', text:'new task'}], state.arrival, undefined, model, {deviceId:'pc', cwd:'/work', workspaceId:'pilot'}]]);
   assert.deepEqual(state.refresh, ['pc']);
   assert.equal(state.jobs[0].sessionId, 'codex-real');
   assert.deepEqual(state.settled, [[state.arrival, 'delivered']]);

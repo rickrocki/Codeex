@@ -165,6 +165,7 @@ module.exports = function(H) {
               r10 = r1;
             case 438:
               handler = -1;
+              r10 = require('./recentWorkspaces').useInitialWorkspace(env[2], env[0], r25, r19, r10);
               r1 = r3[6];
               if (!(r1 === r10)) { block = 468; continue; }
               r1 = r3[7];

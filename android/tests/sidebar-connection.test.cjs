@@ -48,9 +48,44 @@ test('only a matching relay health response is healthy', async t => {
     return {ok: true, url, json: async () => reply, ...reply};
   });
   reply = {ok: true, service: 'dsh-mobile-relay'};
-  assert.equal(await checkRelay(url, signal), true);
+  assert.deepEqual(await checkRelay(url, signal), {relay:true});
   for (reply of [{ok: true, service: 'dsh-mobile-plugin'}, {ok: false, service: 'dsh-mobile-relay'},
     {ok: true, service: 'dsh-mobile-relay', redirected: true}, new Error('offline')]) {
-    assert.equal(await checkRelay(url, signal), false);
+    assert.deepEqual(await checkRelay(url, signal), {relay:false});
+  }
+});
+
+test('startup and drawer share a single health request before any sessions arrive', async t => {
+  const {useStartupHealth, readHealth} = require('../src/drawer/connectionState');
+  const url = primary + path;
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (address, init) => {
+    assert.equal(address, url);
+    const id = init.headers['X-Dsh-Instance'];
+    calls.push(id);
+    assert.deepEqual(init.headers, {'Cache-Control':'no-cache', 'X-Dsh-Instance':id});
+    return {ok:true, url, json:async () => ({ok:true, service:'dsh-mobile-relay',
+      instanceId:id, hostConnected:id === 'pc'})};
+  });
+  const device = {connectionChannel:'relay', relayHealthUrl:url, relayInstance:'pc'};
+  useStartupHealth({useEffect:effect => effect()}, device);
+  assert.deepEqual(calls, ['pc']);
+  const report = await readHealth(url, 'pc');
+  assert.deepEqual(connectionState(device, report.relay, report.computer),
+    {mode:'中继模式', relay:true, computer:true});
+  assert.deepEqual(await readHealth(url, 'other'), {relay:true, computer:false});
+  assert.deepEqual(calls, ['pc', 'other']);
+  assert.equal(connectionState(device, true, false).computer, false);
+  assert.equal(connectionState({...device, credentialState:'revoked'}, true, true).computer, undefined);
+  assert.equal(connectionState(lan, true, false).mode, '局域网模式');
+});
+
+test('legacy, unscoped and mismatched health results never report another computer', async t => {
+  let body;
+  t.mock.method(globalThis, 'fetch', async () => ({ok:true, json:async () =>
+    ({ok:true, service:'dsh-mobile-relay', ...body})}));
+  for (body of [{}, {hostConnected:true}, {instanceId:'another', hostConnected:true},
+    {instanceId:'pc', hostConnected:'false'}]) {
+    assert.deepEqual(await checkRelay(primary + path, undefined, 'pc'), {relay:true});
   }
 });

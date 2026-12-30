@@ -94,7 +94,7 @@ function sessionTime(row, now, streamStart) {
     const seconds = Math.max(0, Math.floor((now - (start || row.observedAt || now)) / 1000));
     const pad = n => String(n).padStart(2, '0');
     const hours = Math.floor(seconds / 3600);
-    return (start ? '' : '≥') + (hours ? hours + ':' : '') + pad(Math.floor(seconds / 60) % 60) + ':' + pad(seconds % 60);
+    return (hours ? hours + ':' : '') + pad(Math.floor(seconds / 60) % 60) + ':' + pad(seconds % 60);
   }
   if (!row.updatedAt) return '';
   const minutes = Math.floor((now - row.updatedAt) / 60000);

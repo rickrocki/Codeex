@@ -58,7 +58,6 @@ module.exports = function(H) {
   // F18298 · DrawerBody
   function make18298(env) {
     return H.capture(function DrawerBody(arg1) {
-      const orbScroll = env[2].default.useRef(null);
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24, r25, r26, r27;
       var r28, r29, r30, r31, r32, r33, r34, r35, r36, r37, r38, r39, r40, r41;
@@ -633,11 +632,11 @@ module.exports = function(H) {
             r50 = make28980(r7);
             r43.onContentSizeChange = r50;
             r50 = r49.onScrollBeginDrag;
-            r43.onScrollBeginDrag = H.pilot.codeexOrbScroll(r50, orbScroll, true);
+            r43.onScrollBeginDrag = r50;
             r50 = make28981(r7);
-            r43.onScrollEndDrag = H.pilot.codeexOrbScroll(r50, orbScroll, false);
+            r43.onScrollEndDrag = r50;
             r50 = make28982(r7);
-            r43.onMomentumScrollEnd = H.pilot.codeexOrbScroll(r50, orbScroll, false);
+            r43.onMomentumScrollEnd = r50;
             r50 = make28983(r7);
             r43.onScroll = r50;
             r49 = r49.scrollEventThrottle;
@@ -1252,7 +1251,6 @@ module.exports = function(H) {
             r11.api = r14;
             r11 = Reflect.apply(r13, r2, [r12, r11]);
             r10[7] = r11;
-            if (arg1.boardActive) r10.push(H.pilot.codeexBoardOrb(arg1, orbScroll));
             r7.children = r10;
             r11 = [];
             r11[0] = r13;

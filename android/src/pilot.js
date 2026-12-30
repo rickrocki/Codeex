@@ -33,15 +33,6 @@ module.exports = Object.assign({},
     codeexWorkspaceHeader(props) {
       return require('./drawer/WorkspaceHeader.jsx').header(props);
     },
-    codeexBoardOrb(props, scrollRef) {
-      return require('./drawer/BoardOrb.jsx').orb(props, scrollRef);
-    },
-    codeexOrbScroll(handler, scrollRef, moving) {
-      return function onDrawerScroll(event) {
-        scrollRef.current?.(moving);
-        return handler?.(event);
-      };
-    },
     codeexOutlineTitle(trigger, title, colors) {
       return require('./chat/ChatOutline.jsx').title(trigger, title, colors);
     },
