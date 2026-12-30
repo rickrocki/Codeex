@@ -1722,7 +1722,7 @@ module.exports = function(H) {
             r21.motionEnabled = r12;
             r21.panelWidth = r29;
             r21.dismissSwipeHint = r50;
-            r21.onBoard = r31[63] ? () => showBoard(r31) : undefined;
+            r21.onBoard = r31[63] ? showBoard.bind(null, r31) : undefined;
             r26 = Reflect.apply(r26, r4, [r21]);
             r21 = r26.progress;
             r31[90] = r21;

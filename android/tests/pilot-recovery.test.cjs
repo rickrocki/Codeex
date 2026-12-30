@@ -115,3 +115,16 @@ test('left swipe opens the board only from a closed drawer, right swipe still op
   assert.deepEqual(swipe(-90,-500,{dy:100}),[0,0,false]);
   for(const option of [{success:false},{selected:true},{held:true}]) assert.equal(swipe(-130,-500,option),undefined);
 });
+
+test('a chat swipe opens work mode and closes the original chat after the render reuses its temporary variable',()=>{
+  const screen=fs.readFileSync(require.resolve('../src/chat/SessionListScreen.2508'),'utf8');
+  const helper=screen.slice(screen.indexOf('function showBoard'),screen.indexOf('module.exports ='));
+  const attach=screen.split('\n').find(line=>line.includes('r21.onBoard ='));
+  const events=[];
+  const scope={63:'conversation',5:()=>events.push('close'),p:[()=>({setHomeMode:mode=>events.push(mode)}),[]]};
+  const render=vm.runInNewContext(helper+'\n(function(r31){const r21={};'+attach+' r31=[];return r21.onBoard;})');
+  const action=render(scope);
+  action();
+  assert.deepEqual(events,['work','close']);
+  assert.equal(render({...scope,63:undefined}),undefined);
+});
