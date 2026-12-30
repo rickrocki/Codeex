@@ -101,7 +101,6 @@ module.exports = function(H) {
       r5.headerHeight = r12;
       r21 = Reflect.apply(r6, r1, [r5]);
       r6 = r9[2];
-      const [dockHeight, setDockHeight] = r6.useState(150);
       r5 = r6.useState;
       r3 = null;
       r5 = Reflect.apply(r5, r1, [r3]);
@@ -222,7 +221,7 @@ module.exports = function(H) {
       r11.children = r18;
       r11 = Reflect.apply(r17, r1, [r16, r11]);
       r8[1] = arg1.board
-        ? H.pilot.codeexSessionHome(arg1.board, r23, dockHeight, r11)
+        ? H.pilot.codeexSessionHome(arg1.board, r23, arg1.heroMetrics, r11)
         : r11;
       r11 = r10.jsx;
       r10 = r9[6];
@@ -231,7 +230,7 @@ module.exports = function(H) {
       r30 = r15;
       r15 = H.spread(r31, r30);
       H.own(r9, "heightShared", r14);
-      if (arg1.board) H.own(r9, "onHomeHeight", setDockHeight);
+      if (arg1.board) H.own(r9, "isBoard", true);
       H.own(r9, "liftShared", r13);
       H.own(r9, "cardTopShared", r12);
       r9 = Reflect.apply(r11, r1, [r10, r9]);

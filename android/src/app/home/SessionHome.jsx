@@ -4,7 +4,7 @@ const {codeexAppearance} = require('../../appearance');
 const {homeSessions, splitSessions, sessionTime} = require('./homeSessions');
 const {useTheme} = globalThis.__r(1079);
 const {useReduceMotionPreference} = globalThis.__r(958);
-const {useSafeAreaInsets} = globalThis.__r(594);
+const {default: Reanimated} = globalThis.__r(615);
 const {IconSearchOutline14: Search} = globalThis.__r(960);
 const {BoardLight, useBoardLight} = require('./BoardLight');
 const RunningBorder = require('./RunningBorder');
@@ -29,8 +29,8 @@ function searchButton(search, right) {
   return <View style={styles.horizontal}>{right}<SearchAction search={search} /></View>;
 }
 
-function board(props, top, bottom, empty) {
-  return <SessionHome {...props} top={top} bottom={bottom} empty={empty} />;
+function board(props, top, dock, empty) {
+  return <SessionHome {...props} top={top} dock={dock} empty={empty} />;
 }
 
 function FocusCard({row, colors, dark, motion, onPress, label}) {
@@ -108,12 +108,10 @@ function BoardContent({children, style}) {
   }]}>{children}</Animated.View>;
 }
 
-function SessionHome({project, groups, devices, deviceId, actions, markRead, refresh, refreshing, top, bottom, empty, search}) {
+function SessionHome({project, groups, devices, deviceId, actions, markRead, refresh, refreshing, top, dock, empty, search}) {
   const colors = codeexAppearance(useTheme().colors);
-  const insets = useSafeAreaInsets();
   const dark = colors.background === '#000000';
   const [query, setQuery] = React.useState(null);
-  const [keyboard, setKeyboard] = React.useState(0);
   const [expanded, setExpanded] = React.useState(false);
   const list = React.useRef(null);
   const rows = React.useMemo(() => homeSessions(project(groups, devices), devices, deviceId),
@@ -121,11 +119,6 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
   const sections = React.useMemo(() => splitSessions(rows, query || ''), [rows, query]);
   const {working, unread, recent} = sections;
   const motion = useBoardLight(rows.length > 0);
-  React.useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', e => setKeyboard(e.endCoordinates.height));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboard(0));
-    return () => { show.remove(); hide.remove(); };
-  }, []);
   const limit = Math.max(2, Math.min(5, 8 - working.length));
   const searching = query !== null;
   React.useImperativeHandle(search, () => () => {
@@ -192,7 +185,7 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
   return (
     <View style={styles.page} pointerEvents="box-none">
       <BoardLight motion={motion} dark={dark} />
-      <BoardContent style={{flex:1, marginTop:top, marginBottom:bottom + Math.max(insets.bottom, keyboard)}}>
+      <BoardContent style={{flex:1, marginTop:top}}>
       {searching && <BoardContent style={styles.search}>
         <TextInput autoFocus placeholder="搜索会话或工作区" placeholderTextColor={colors.textMuted} value={query}
           onChangeText={setQuery} style={[styles.field, {backgroundColor: colors.cardBg, color: colors.text}]} />
@@ -206,6 +199,8 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
         ListHeaderComponent={!searching ? <Text accessibilityRole="header" style={[styles.pageTitle, {color:colors.text}]}>会话看板</Text> : null}
         ListEmptyComponent={<Text style={[styles.empty, {color: colors.textMuted}]}>没有匹配的会话</Text>} />
       </BoardContent>
+      {/* Follow the dock's measured height and lift, which already includes the navigation inset. */}
+      <Reanimated.View pointerEvents="none" style={{height:dock.composerHeight, marginBottom:dock.composerLift}} />
     </View>
   );
 }
@@ -227,7 +222,7 @@ const styles = StyleSheet.create({
   wave: {flexDirection:'row', alignItems:'center', gap:2, marginRight:11},
   horizontal: {flexDirection: 'row', alignItems: 'center'},
   action: {minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center'},
-  list: {paddingHorizontal: 16, paddingBottom: 16},
+  list: {paddingHorizontal: 16, paddingBottom: 6},
   search: {flexDirection: 'row', paddingHorizontal: 14, marginTop: 8, gap: 6},
   field: {flex: 1, fontSize: 15, paddingHorizontal: 12, borderRadius: 10},
   empty: {textAlign: 'center', marginTop: 30, fontSize: 14},

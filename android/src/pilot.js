@@ -23,8 +23,8 @@ module.exports = Object.assign({},
     codeexSettingsMenu(props) {
       return require('./settings/SettingsMenu.jsx').menu(props);
     },
-    codeexSessionHome(props, top, bottom, empty) {
-      return require('./app/home/SessionHome.jsx').board(props, top, bottom, empty);
+    codeexSessionHome(props, top, dock, empty) {
+      return require('./app/home/SessionHome.jsx').board(props, top, dock, empty);
     },
     codeexHomeSearch(trigger, right) {
       return require('./app/home/SessionHome.jsx').searchButton(trigger, right);
