@@ -19,7 +19,7 @@ using System.Windows.Media.Imaging;
 [assembly: AssemblyTitle("Pilot 安装程序")]
 [assembly: AssemblyProduct("Pilot")]
 #endif
-[assembly: AssemblyVersion("2.8.0.0")]
+[assembly: AssemblyVersion("2.9.0.0")]
 
 namespace Codeex {
   internal sealed class Setup {
@@ -82,7 +82,7 @@ namespace Codeex {
       Ui<Button>("Primary").Content=(engine.CanUpdate || engine.CanRepair)?"更新 Codex 配套":installed?"打开扫码配对":"安装 Codex 配套";
       Ui<Button>("Remove").Visibility=engine.CanRemove?Visibility.Visible:Visibility.Collapsed;
       Ui<StackPanel>("Options").Visibility=installed?Visibility.Collapsed:Visibility.Visible;
-      Ui<TextBlock>("CodexHint").Text=(engine.CanUpdate || engine.CanRepair)?"更新至 Pilot v2.8。手动安装前请退出旧版托盘服务，Codex 可以保持运行。":
+      Ui<TextBlock>("CodexHint").Text=(engine.CanUpdate || engine.CanRepair)?"更新至 Pilot v2.9。手动安装前请退出旧版托盘服务，Codex 可以保持运行。":
         installed?"检测到本机已安装 Pilot。原有设备和连接设置将保留。":
         engine.HasDesktop?"安装本地插件和连接服务。手机和电脑在同一网络时可以直接扫码。":
         "请先安装并登录 Windows 版 Codex，再重新打开本安装程序。";
