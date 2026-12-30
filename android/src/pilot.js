@@ -29,6 +29,10 @@ module.exports = Object.assign({},
     codeexHomeSearch(trigger, right) {
       return require('./app/home/SessionHome.jsx').searchButton(trigger, right);
     },
+    codeexRelayHealthUrl: require('./drawer/connectionState').relayHealthUrl,
+    codeexWorkspaceHeader(props) {
+      return require('./drawer/WorkspaceHeader.jsx').header(props);
+    },
     codeexBoardOrb(props, scrollRef) {
       return require('./drawer/BoardOrb.jsx').orb(props, scrollRef);
     },

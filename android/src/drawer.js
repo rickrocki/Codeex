@@ -44,7 +44,10 @@ function codeexFooter(env, props) {
     glyph.size = 19;
     return el(ui.Pressable, button, el(icon, glyph));
   }
-  return el(ui.View, row, el(ui.Text, title, 'Pilot'),
+  const identity = props.connectionDevice
+    ? require('./drawer/ConnectionSummary.jsx').summary(props, colors, dark)
+    : el(ui.Text, title, 'Pilot');
+  return el(ui.View, row, identity,
     codeexFooterButton(t(dark ? 'drawer.logo.themeToLight' : 'drawer.logo.themeToDark'),
       dark ? icons.IconSunOutline16 : icons.IconMoonOutline16, theme.toggle),
     codeexFooterButton(t('drawer.logo.settings'), icons.IconSettingsOutline16, env[6]));

@@ -1,0 +1,95 @@
+const React = require('react');
+const {AppState, Pressable, StyleSheet, Text, View} = require('react-native');
+const {checkRelay, connectionState} = require('./connectionState');
+
+function useRelayHealth(url, visible) {
+  const [online, setOnline] = React.useState();
+  React.useEffect(() => {
+    if (!visible || !url) return;
+    let request, timer;
+    function stop() {
+      clearTimeout(timer);
+      request?.abort();
+      request = null;
+    }
+    async function refresh() {
+      const current = new AbortController();
+      request = current;
+      timer = setTimeout(() => current.abort(), 4000);
+      const ok = await checkRelay(url, current.signal);
+      if (current !== request) return;
+      clearTimeout(timer);
+      setOnline(ok);
+      timer = setTimeout(refresh, 15000);
+    }
+    function resume(state) {
+      stop();
+      if (state === 'active') refresh();
+    }
+    const listener = AppState.addEventListener('change', resume);
+    resume(AppState.currentState);
+    return () => { stop(); listener.remove(); };
+  }, [url, visible]);
+  return online;
+}
+
+function statusName(value) {
+  return value == null ? '未知' : value ? '在线' : '离线';
+}
+
+function Indicator({label, online, colors, dark}) {
+  const fill = online == null ? colors.textMuted : online
+    ? (dark ? '#43DF83' : '#14AB62') : (dark ? '#FF857C' : '#C63733');
+  return (
+    <View style={styles.indicator}>
+      {online ? <View style={[styles.dot, {backgroundColor: fill}]} /> :
+        <View style={[styles.ring, {borderColor: fill}]}>
+          {online === false && <View style={[styles.minus, {backgroundColor: fill}]} />}
+        </View>}
+      <Text style={[styles.label, {color: online ? colors.textSecondary : fill}]}>{label}</Text>
+    </View>
+  );
+}
+
+function ConnectionSummary({device, visible, onOpen, colors, dark}) {
+  const health = useRelayHealth(device.relayHealthUrl, visible);
+  const {mode, relay, computer} = connectionState(device, health);
+  const description = 'Pilot，' + mode + '，中继' + statusName(relay) + '，电脑' + statusName(computer);
+  return (
+    <Pressable style={styles.summary} accessibilityRole="button" accessibilityLabel={description}
+      onPress={() => onOpen({deviceId: device.deviceId, name: device.remark || device.name,
+        channel: mode, online: computer === true, credentialState: device.credentialState})}>
+      <View style={styles.line}>
+        <Text style={[styles.title, {color: colors.text}]}>Pilot</Text>
+        <View style={[styles.badge, {backgroundColor: dark ? '#253F5C' : '#DDECFD'}]}>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.mode, {color: dark ? '#81C3FF' : '#075FB8'}]}>{mode}</Text>
+        </View>
+      </View>
+      <View style={styles.status}>
+        <Indicator label="中继" online={relay} colors={colors} dark={dark} />
+        <Indicator label="电脑" online={computer} colors={colors} dark={dark} />
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  summary: {flex: 1, minWidth: 0, paddingVertical: 3, paddingLeft: 11, gap: 6},
+  line: {flexDirection: 'row', alignItems: 'center', gap: 8},
+  title: {fontSize: 17, lineHeight: 21, fontWeight: '600', includeFontPadding: false},
+  badge: {flexShrink: 1, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5},
+  mode: {fontSize: 11.5, lineHeight: 15, fontWeight: '500', includeFontPadding: false},
+  status: {flexDirection: 'row', alignItems: 'center', columnGap: 12, flexWrap: 'wrap'},
+  indicator: {flexDirection: 'row', alignItems: 'center', gap: 4},
+  dot: {width: 7, height: 7, borderRadius: 4, marginHorizontal: 1},
+  ring: {width: 9, height: 9, borderRadius: 5, borderWidth: 1.4, alignItems: 'center', justifyContent: 'center'},
+  minus: {width: 4.5, height: 1.3},
+  label: {fontSize: 12.5, lineHeight: 16, fontWeight: '500', includeFontPadding: false},
+});
+
+function summary({connectionDevice: device, drawerVisible, onOpenConnection}, colors, dark) {
+  return <ConnectionSummary key={JSON.stringify([device.deviceId, device.relayHealthUrl])}
+    device={device} visible={drawerVisible} onOpen={onOpenConnection} colors={colors} dark={dark} />;
+}
+
+module.exports = {summary};
