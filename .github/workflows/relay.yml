@@ -1,0 +1,52 @@
+name: Pilot relay
+on:
+  workflow_dispatch:
+  push:
+    paths: ['relay/**', '.github/workflows/relay.yml']
+    branches-ignore: [main]
+permissions:
+  contents: read
+jobs:
+  relay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_BUILD_TARGET: x86_64-unknown-linux-musl
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: WNLUO/dsh-mobile-server
+          ref: 65e30b51beb0bcb7465b9017a92560f9d8da1f7d # rust-v0.1.31
+          path: upstream
+          persist-credentials: false
+      - name: Build and test the relay with per-instance health
+        working-directory: upstream
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y musl-tools
+          rustup target add "$CARGO_BUILD_TARGET"
+          root=server/relay/rust
+          mkdir -p "$root/src/http"
+          cp ../relay/presence.rs "$root/src/http/"
+          file="$root/src/http.rs"
+          test "$(grep -Fc 'respond_json(reader, 200, HEALTH_BODY).await?;' "$file")" = 1
+          echo 'mod presence;' >> "$file"
+          sed -i 's/respond_json(reader, 200, HEALTH_BODY)/presence::respond(reader, head, slot)/' "$file"
+          cargo test --locked --release --manifest-path server/relay-core/rust/Cargo.toml
+          cargo test --locked --release --manifest-path "$root/Cargo.toml"
+          cargo build --locked --release --manifest-path "$root/Cargo.toml"
+          cp "$root/target/$CARGO_BUILD_TARGET/release/dsh-relay" .
+          strip dsh-relay
+          file dsh-relay | grep 'statically linked'
+          ./dsh-relay --version
+          sha256sum dsh-relay
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: pilot-relay-linux-x86_64
+          path: |
+            upstream/dsh-relay
+            upstream/LICENSE
+          retention-days: 7
