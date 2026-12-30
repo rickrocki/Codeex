@@ -1,36 +1,33 @@
 const React = require('react');
 const {AppState, Pressable, StyleSheet, Text, View} = require('react-native');
-const {checkRelay, connectionState} = require('./connectionState');
+const {readHealth, connectionState} = require('./connectionState');
 
-function useRelayHealth(url, visible) {
-  const [online, setOnline] = React.useState();
+function useRelayHealth(url, instance, visible) {
+  const [health, setHealth] = React.useState();
   React.useEffect(() => {
     if (!visible || !url) return;
-    let request, timer;
-    function stop() {
-      clearTimeout(timer);
-      request?.abort();
-      request = null;
-    }
+    let generation = 0, timer;
     async function refresh() {
-      const current = new AbortController();
-      request = current;
-      timer = setTimeout(() => current.abort(), 4000);
-      const ok = await checkRelay(url, current.signal);
-      if (current !== request) return;
+      const current = ++generation;
+      const result = await readHealth(url, instance);
+      if (current !== generation) return;
+      setHealth(result);
+      timer = setTimeout(refresh, result.relay && result.computer !== false ? 15000 : 3000);
+    }
+    function stop() {
+      ++generation;
       clearTimeout(timer);
-      setOnline(ok);
-      timer = setTimeout(refresh, 15000);
     }
     function resume(state) {
       stop();
-      if (state === 'active') refresh();
+      setHealth(undefined);
+      if (!state || state === 'active') refresh();
     }
     const listener = AppState.addEventListener('change', resume);
     resume(AppState.currentState);
     return () => { stop(); listener.remove(); };
-  }, [url, visible]);
-  return online;
+  }, [url, instance, visible]);
+  return health;
 }
 
 function statusName(value) {
@@ -52,8 +49,8 @@ function Indicator({label, online, colors, dark}) {
 }
 
 function ConnectionSummary({device, visible, onOpen, colors, dark}) {
-  const health = useRelayHealth(device.relayHealthUrl, visible);
-  const {mode, relay, computer} = connectionState(device, health);
+  const health = useRelayHealth(device.relayHealthUrl, device.relayInstance, visible);
+  const {mode, relay, computer} = connectionState(device, health?.relay, health?.computer);
   const description = 'Pilot，' + mode + '，中继' + statusName(relay) + '，电脑' + statusName(computer);
   return (
     <Pressable style={styles.summary} accessibilityRole="button" accessibilityLabel={description}
@@ -88,7 +85,7 @@ const styles = StyleSheet.create({
 });
 
 function summary({connectionDevice: device, drawerVisible, onOpenConnection}, colors, dark) {
-  return <ConnectionSummary key={JSON.stringify([device.deviceId, device.relayHealthUrl])}
+  return <ConnectionSummary key={JSON.stringify([device.deviceId, device.relayHealthUrl, device.relayInstance])}
     device={device} visible={drawerVisible} onOpen={onOpenConnection} colors={colors} dark={dark} />;
 }
 

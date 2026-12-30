@@ -784,6 +784,7 @@ module.exports = function(H) {
       r5 = r4.session;
       r5 = r5.connectionChannel;
       r2.connectionChannel = r5;
+      r2.relayInstance = r3 ? undefined : r4.session.instanceId;
       r2.relayHealthUrl = H.pilot.codeexRelayHealthUrl(r4.session);
       r5 = r4.session;
       r5 = r5.connectionLatencyMs;

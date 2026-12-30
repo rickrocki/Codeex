@@ -102,7 +102,7 @@ module.exports = function(H) {
 
   // F12438 · sendContent
   function make12438(env) {
-    return H.capture(function sendContent(arg1, arg2, arg3, arg4, arg5) {
+    return H.capture(function sendContent(arg1, arg2, arg3, arg4, arg5, target) {
       const scope = H.scope(env);
       scope[0] = arg1;
       scope[1] = arg2;
@@ -115,7 +115,7 @@ module.exports = function(H) {
       const get_default = value2.default;
       const value3 = make23720(scope);
       const value4 = get_default(value3);
-      return require('../../app/home/recentWorkspaces').trackSend(env[0], value, arg1, arg3, value4());
+      return require('../../app/home/recentWorkspaces').trackSend(env[0], value, arg1, arg3, value4(), false, target);
     }, env);
   }
 

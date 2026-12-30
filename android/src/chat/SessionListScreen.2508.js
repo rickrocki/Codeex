@@ -1551,6 +1551,8 @@ module.exports = function(H) {
             r52 = Reflect.apply(r15, r4, [r52]);
             r52 = r52.useChatHandover;
             r34 = r52(r8, r34, r88, r65, r31[13] && !r17);
+            require('../drawer/connectionState').useStartupHealth(React,
+              r58?.find(device => device.deviceId === r59) || (r58?.length === 1 ? r58[0] : undefined));
             swipeOrigin = useBoardBack(React, r15(1538).useHardwareBack, arg1, r34,
               r31[13] && r28 === 'work');
             r77 = r2.useCallback;
@@ -4028,7 +4030,6 @@ module.exports = function(H) {
       r4.onNewInWorkspace = r11;
       r11 = r8.onGoHome;
       r4.onGoHome = r11;
-      r4.onBoard = () => showBoard(env);
       r11 = r8.onRenameSession;
       r4.onRenameSession = r11;
       r11 = r8.onForkSession;

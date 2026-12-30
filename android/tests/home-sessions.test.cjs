@@ -107,12 +107,12 @@ test('missing turn timestamps show the time observed on this device until the tr
     prepare(codeexSessionRows([group(row('task', 900, {...running, ...props}))]), [], device, previous, at)[0];
   const first = load(now, {});
   const previous = new Map([[first.key, first]]);
-  assert.equal(sessionTime(first, now), '≥00:00');
+  assert.equal(sessionTime(first, now), '00:00');
   const refresh = load(now + 10000, {updatedAt:now + 10000}, previous);
-  assert.equal(sessionTime(refresh, now + 15000, now + 17000), '≥00:15');
+  assert.equal(sessionTime(refresh, now + 15000, now + 17000), '00:15');
   const synced = load(now + 10000, {runningSince:now - 60000}, previous);
   assert.equal(sessionTime(synced, now + 15000), '01:15');
-  assert.equal(sessionTime(load(now + 10000, {}, previous, 'laptop'), now + 15000), '≥00:05');
+  assert.equal(sessionTime(load(now + 10000, {}, previous, 'laptop'), now + 15000), '00:05');
   const next = load(now + 10000, {lastTurn:{endedAt:now + 7000}}, previous);
-  assert.equal(sessionTime(next, now + 15000), '≥00:05');
+  assert.equal(sessionTime(next, now + 15000), '00:05');
 });
