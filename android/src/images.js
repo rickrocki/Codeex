@@ -239,6 +239,10 @@ function codeexImageFetch(fetch, fs, pathOf) {
           if (stop.aborted) throw new Error('图片加载已取消');
           return {...result,data:parts.join('')};
         };
+        if (fs?.dirs?.CacheDir && typeof module !== 'undefined') {
+          return require('./pilotThumbnails').originalFile(fs,source,api,stop)
+            .then(local => local || fetch(scope, source, client, stop));
+        }
         return fetch(scope, source, client, stop);
       }
       function codeexFetchOriginal() { return fetch(scope, source, api, stop); }

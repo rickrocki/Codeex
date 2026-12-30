@@ -32,8 +32,8 @@ module.exports = function(H) {
       scope[1] = value7;
       exports.CLOSE_DRAWER_ON_SESSION_KEY = "dsh.ui.closeDrawerOnSession.v1";
       scope[2] = "dsh.ui.closeDrawerOnSession.v1";
-      exports.CLOSE_DRAWER_ON_SESSION_DEFAULT = false;
-      scope[3] = false;
+      exports.CLOSE_DRAWER_ON_SESSION_DEFAULT = true;
+      scope[3] = true;
       const global_Set = H.globalValue("Set");
       const value8 = Reflect.construct(global_Set, []);
       const value9 = H.isObject(value8) ? value8 : void 0;
@@ -172,7 +172,7 @@ module.exports = function(H) {
   // F15736 · parseCloseDrawerOnSession
   function make15736(env) {
     return H.capture(function parseCloseDrawerOnSession(arg1) {
-      return arg1 === "true";
+      return arg1 == null || arg1 === "true";
     }, env);
   }
 
@@ -194,7 +194,7 @@ module.exports = function(H) {
       r2 = env;
       r4 = "true";
       r3 = arg1;
-      r0 = r3 === r4;
+      r0 = r3 == null || r3 === r4;
       r3 = r2[3];
       if (!(r0 === r3)) {
         r2[3] = r0;

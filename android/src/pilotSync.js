@@ -5,6 +5,8 @@
 const queues = new Map();
 const onDemand = new Set();
 const previews = new Set();
+const streaming = new Set();
+const supportsStreaming = session => streaming.has(keyOf(session));
 const supportsThumbnails = session => previews.has(keyOf(session));
 const keyOf = session => session?.instanceId && session.deviceId
   ? encodeURIComponent(session.deviceId.trim()) + '/' + encodeURIComponent(session.instanceId.trim()) : null;
@@ -71,10 +73,11 @@ async function request(api, url, init, kind, modules) {
   const target = add(url, 'pilotSync=1');
   return serial(key, async () => {
     aborted(init.signal);
-    const previous = await read(storage, key);
+    // The initial page is authoritative and needs no persisted sequence token.
+    const after = id && /[?&]afterSeq=/.test(url);
+    const previous = id && !after ? null : await read(storage, key);
     aborted(init.signal);
     if (id) {
-      const after = /[?&]afterSeq=/.test(url);
       const path = after && previous?.generation
         ? add(target, 'pilotGeneration=' + encodeURIComponent(previous.generation)) : target;
       const body = await send(path);
@@ -109,6 +112,8 @@ async function request(api, url, init, kind, modules) {
     }
     aborted(init.signal);
     onDemand.add(owner);
+    if (body.pilot.imageStream) streaming.add(owner);
+    else streaming.delete(owner);
     if (body.pilot.thumbnails) previews.add(owner);
     else previews.delete(owner);
     if (body.pilot.cursor !== previous?.cursor || body.pilot.reset) {
@@ -117,4 +122,4 @@ async function request(api, url, init, kind, modules) {
     return { ...body, items };
   });
 }
-module.exports = { merge, request, head, enabled, supportsThumbnails };
+module.exports = { merge, request, head, enabled, supportsThumbnails, supportsStreaming };

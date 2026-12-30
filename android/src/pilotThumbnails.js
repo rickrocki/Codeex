@@ -1,6 +1,6 @@
 'use strict';
 
-const { supportsThumbnails } = require('./pilotSync');
+const { supportsThumbnails, supportsStreaming } = require('./pilotSync');
 const resources = new WeakMap();
 
 // Keep preview jobs and cache files separate from the viewer and album saver.
@@ -24,6 +24,28 @@ function previewFor(full, api, source) {
   return byDevice.get(api);
 }
 
+// Reuse the native attachment downloader and its existing authentication,
+// route selection, cancellation and verified file writer. Keep the JSON
+// fallback for older hosts and devices without the native transfer module.
+async function nativeFile(api, scope, image, folder, file, signal, thumbnail, load = globalThis.__r) {
+  if (!supportsStreaming(api.session) || typeof load !== 'function' || !api.sessionAttachmentTarget) return;
+  const transfer = load(1247);
+  if (!transfer.canFetchAttachmentFile(api)) return;
+  const client = Object.create(api);
+  client.sessionAttachmentTarget = (sessionId, attachmentId) => {
+    const target = api.sessionAttachmentTarget(sessionId,attachmentId);
+    return thumbnail ? {...target,body:JSON.stringify({...JSON.parse(target.body),thumbnail:true})} : target;
+  };
+  const sessionId = image.id ? 'pilot-inline' : scope.sessionId;
+  const attachmentId = image.id ? 'pilot:' + image.id : image.attachmentId;
+  try {
+    const result = await transfer.fetchAttachmentToFile(client,sessionId,attachmentId,folder,()=>file,signal);
+    if (result?.path === file) return {uri:'file://' + file};
+  } catch (error) {
+    if (signal?.aborted) throw error;
+  }
+}
+
 async function fetchPreview(fs, scope, image, api, signal) {
   const local = !!image.id;
   const payload = local ? {id:image.id} : {sessionId:scope.sessionId,attachmentId:image.attachmentId};
@@ -36,6 +58,10 @@ async function fetchPreview(fs, scope, image, api, signal) {
   if (cacheable && await fs.exists(file).catch(()=>false)) {
     const images = globalThis[Symbol.for('app.codeex.images')];
     if (!images || await images.check(uri)) return {uri};
+  }
+  if (cacheable) {
+    const localFile = await nativeFile(api,scope,image,folder,file,signal,true);
+    if (localFile) return localFile;
   }
   const path = '/api/mobile/v1/session/' + (local ? 'local-image' : 'attachment');
   const response = await api.request(api.base(path), {
@@ -69,4 +95,17 @@ function openOriginal(full, scope, source, api, open) {
   const task = images ? images.show(load) : load().catch(()=>null);
   return task.then(result=>{ if (result?.uri) open(result.uri); });
 }
-module.exports = { register, previewFor, fetchPreview, openOriginal };
+async function originalFile(fs, image, api, signal) {
+  if (!fs?.dirs?.CacheDir || !image?.id || !/^[a-f0-9]{16}$/i.test(image.id) ||
+      !supportsStreaming(api.session)) return;
+  const folder = fs.dirs.CacheDir + '/dsh-local-images';
+  const name = [api.session.deviceId, api.session.instanceId, image.id].map(encodeURIComponent).join('_');
+  if (name.length > 220) return;
+  const file = folder + '/original-' + name + '.img';
+  const uri = 'file://' + file;
+  const viewer = globalThis[Symbol.for('app.codeex.images')];
+  if (await fs.exists(file).catch(()=>false) && await viewer?.check?.(uri)) return {uri};
+  return nativeFile(api,null,image,folder,file,signal,false);
+}
+
+module.exports = { register, previewFor, fetchPreview, openOriginal, nativeFile, originalFile };

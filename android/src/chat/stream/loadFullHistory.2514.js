@@ -714,9 +714,7 @@ module.exports = function(H) {
         if (!(r21)) {
           r26 = r9[7];
           r26 = Reflect.apply(r13, r3, [r26]);
-          r27 = r26.loadConversationWindow;
-          r26 = r19.session;
-          r24 = Reflect.apply(r27, r3, [r26, r12, r22]);
+          r24 = require('../openHistory').takeWindow(r19,r12,r26,r22);
         }
         r10[35] = r1;
         r10[36] = r4;
@@ -1442,7 +1440,8 @@ module.exports = function(H) {
               r21 = void 0;
               r20 = void 0;
               r19 = void 0;
-              r13 = Reflect.apply(r12, r28, [r27, r26, r25, r24, r23, r22, r21, r20, r19, r18]);
+              r13 = require('../openHistory').firstPage(r28,
+                [r27, r26, r25, r24, r23, r22, r21, r20, r19, r18]);
               r1[9] = r4;
               r2 = r5;
               r1[10] = r5;
@@ -1701,7 +1700,8 @@ module.exports = function(H) {
               r28 = false;
               r27 = true;
               r26 = void 0;
-              r19 = Reflect.apply(r23, r35, [r34, r33, r32, r31, r30, r29, r28, r27, r26, r25]);
+              r19 = require('../openHistory').firstPage(r35,
+                [r34, r33, r32, r31, r30, r29, r28, r27, r26, r25]);
               r1[14] = r8;
               r2 = r5;
               r1[15] = r5;
