@@ -90,14 +90,6 @@ function codeexMenuStyle(base) {
   return [base, style];
 }
 
-function codeexGroupStyle(base) {
-  const style = {};
-  style.borderRadius = 17;
-  style.borderWidth = 0;
-  style.overflow = 'hidden';
-  return [base, style];
-}
-
 // Keep the whole 44dp row tappable. Draw the selected face inside it, so
 // the menu and the long-press computer switcher share the same hit target.
 function codeexSegmentTrack(base, colors) {
@@ -260,7 +252,6 @@ if (typeof module !== "undefined") module.exports = {
   codeexDrawerSurface,
   codeexDrawerPage,
   codeexMenuStyle,
-  codeexGroupStyle,
   codeexSegmentTrack,
   codeexSegmentButton,
   codeexTab,

@@ -54,8 +54,9 @@ function useSessionSwitch(React, active) {
   return store;
 }
 
-function sessionProvider(React, store, child) {
-  return React.createElement(sessionContext(React).Provider, {value: store}, child);
+function sessionProvider(React, store, child, activeChat) {
+  return React.createElement(sessionContext(React).Provider, {value: store},
+    require('../app/home/BoardZoom.jsx').host(child, activeChat));
 }
 
 const noop = () => () => {};
