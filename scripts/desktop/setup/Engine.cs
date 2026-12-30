@@ -20,7 +20,7 @@ namespace Codeex {
   internal class Engine {
     const string CliKey="CODEX_CLI_PATH";
     const string Tool=@"scripts\desktop\setup\integrate.cjs ";
-    const string Format="Pilot-Windows-v2.9";
+    const string Format="Pilot-Windows-v2.10";
     // Keep the existing data directory, installation receipt and mutex. Never
     // choose an executable just because another file exists beside the receipt.
     static bool Legacy(InstallRecord r) { return r.package==null || r.package.StartsWith("Codeex-Windows-v",StringComparison.Ordinal); }

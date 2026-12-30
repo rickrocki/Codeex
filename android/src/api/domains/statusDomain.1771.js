@@ -296,7 +296,7 @@ module.exports = function(H) {
               r8 = r7[1];
               r7 = r8.unwrap;
               r5 = r5[0];
-              r7 = Reflect.apply(r7, r8, [r5]);
+              r7 = Reflect.apply(r7, r8, [r5, false, r1[1][0]?.signal]);
               r2 = r6;
               r1[3] = r6;
               handler = -1;
@@ -353,6 +353,7 @@ module.exports = function(H) {
               r13 = Reflect.apply(r13, r14, []);
               r7.headers = r13;
               r12 = r12[0];
+              if (r12?.signal) r7.signal = r12.signal;
               r13 = null;
               r13 = r12 == r13;
               if (r13) { block = 317; continue; }

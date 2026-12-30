@@ -1,4 +1,5 @@
 // Metro 2452 · useDeviceProbe
+const recovery = require('../network/deviceRecovery');
 module.exports = function(H) {
   // F2453
   function make2453(env) {
@@ -908,6 +909,8 @@ module.exports = function(H) {
       r6 = Reflect.apply(r6, r0, []);
       r7 = r3[9];
       r1 = Reflect.apply(r7, r0, []);
+      // Start a gap-limited check even if Android does not deliver its recovery tick.
+      if (r6) r3[6]();
       if (!(r6)) {
         r6 = r2[30];
         r6 = Reflect.apply(r4, r0, [r6]);
@@ -3456,7 +3459,7 @@ module.exports = function(H) {
               r39 = r38[3];
               r38 = r38[3];
               r38 = r38.session;
-              r39 = Reflect.apply(r40, r33, [r39, r38]);
+              r39 = recovery.bounded(r40.bind(r33, r39, r38));
               r1[7] = r12;
               r2 = r5;
               r1[8] = r5;
@@ -3528,7 +3531,7 @@ module.exports = function(H) {
               r40 = Reflect.apply(r43, r33, [r42, r41, r40]);
               r39 = r39[7];
               r38 = r38[3];
-              r39 = Reflect.apply(r39, r33, [r38]);
+              r39 = recovery.bounded(r39.bind(r33, r38));
               r1[7] = r14;
               r2 = r5;
               r1[8] = r5;
@@ -3608,11 +3611,7 @@ module.exports = function(H) {
               r38 = r38 !== r16;
               r41[7] = r38;
               r40 = r41[3];
-              r39 = r40.status;
-              r38 = {suppressCloudflareFallback: null};
-              r41 = r41[7];
-              r38.suppressCloudflareFallback = r41;
-              r39 = Reflect.apply(r39, r40, [r38]);
+              r39 = recovery.status(r40, {suppressCloudflareFallback: r41[7]});
               r1[7] = r15;
               r2 = r5;
               r1[8] = r5;
@@ -3734,6 +3733,12 @@ module.exports = function(H) {
               r6 = r40;
               r1[6] = r5;
               r38[36] = r40;
+              // A live chat can outlast a failed status request. Never mask
+              // revocation, expiry or an authentication error with prior traffic.
+              if (recovery.canIgnoreMiss(r38[3], r40)) {
+                r39.p.p.p[6].current[r38[0].deviceId] = 0;
+                block = 3586; continue;
+              }
               r39 = r39.p.p.p;
               r39 = r39[6];
               r39 = r39.current;
@@ -3775,6 +3780,9 @@ module.exports = function(H) {
             case 4096:
               handler = 7453;
               r38[28] = r39;
+              if (!r39 && r1[4].p.p.p.p[4].AppState.currentState === 'active') {
+                recovery.recover(r38[3], r38[26]);
+              }
               r39 = r38[28];
               if (!r39) { block = 4263; continue; }
               r38 = r38[0];
@@ -4074,8 +4082,7 @@ module.exports = function(H) {
               if (!r38) { block = 5477; continue; }
               r38 = r1[3];
               r39 = r38[3];
-              r38 = r39.discoverLan;
-              r39 = Reflect.apply(r38, r39, [r31]);
+              r39 = recovery.bounded(r39.discoverLan.bind(r39, r31));
               r1[7] = r22;
               r2 = r5;
               r1[8] = r5;
@@ -4105,8 +4112,7 @@ module.exports = function(H) {
               if (r38) { block = 5477; continue; }
               r38 = r1[3];
               r39 = r38[3];
-              r38 = r39.discoverLan;
-              r39 = Reflect.apply(r38, r39, [r31]);
+              r39 = recovery.bounded(r39.discoverLan.bind(r39, r31));
               r1[7] = r23;
               r2 = r5;
               r1[8] = r5;
@@ -4127,8 +4133,7 @@ module.exports = function(H) {
               if (!(r38 === r28)) { block = 5561; continue; }
               r38 = r1[3];
               r39 = r38[3];
-              r38 = r39.refreshRelayInfo;
-              r39 = Reflect.apply(r38, r39, []);
+              r39 = recovery.bounded(r39.refreshRelayInfo.bind(r39));
               r1[7] = r24;
               r2 = r5;
               r1[8] = r5;
