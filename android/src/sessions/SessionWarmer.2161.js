@@ -124,6 +124,7 @@ module.exports = function(H) {
   function make15241(env) {
     return H.capture(function prefetchRecent(arg1) {
       "use strict";
+      if (require('../pilotSync').enabled(this.api.session)) return Promise.resolve();
       const scope = H.scope(null);
       scope[0] = arg1;
       scope[1] = this;
@@ -287,6 +288,7 @@ module.exports = function(H) {
   function make15246(env) {
     return H.capture(function noteSessionActivity(arg1, arg2) {
       "use strict";
+      if (require('../pilotSync').enabled(this.api.session)) return;
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18;
       var block = 0;

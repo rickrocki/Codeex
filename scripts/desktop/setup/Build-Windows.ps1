@@ -13,13 +13,11 @@ $setup=Join-Path $work 'Pilot-Windows-v2.8-x64.exe'
 if(Test-Path -LiteralPath $work){throw 'Use an empty new working directory.'}
 $sig=Get-AuthenticodeSignature -FilePath (Get-Command node.exe).Source
 if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=OpenJS Foundation,') {throw 'Use official Node.js for Windows.'}
-if((Get-FileHash -LiteralPath "$inputs\dsh-baseline.tgz" -Algorithm SHA512).Hash -ne [BitConverter]::ToString([Convert]::FromBase64String('AwH80rq6PaFfvuhmx5nPFI/p8RZWUncRXP+vJDHUNcsVJ4m7BWE1OkviI3ovhresh06IKE1dX9AWt2xQdF2L1A==')).Replace('-','')){throw 'Wrong plugin baseline.'}
 [void][IO.Directory]::CreateDirectory($work)
-$ref=Join-Path $work 'upstream'
-[void][IO.Directory]::CreateDirectory($ref)
-& tar.exe -xzf "$inputs\dsh-baseline.tgz" -C $ref --strip-components 1
-if($LASTEXITCODE){throw 'Cannot read reference archive.'}
-& node.exe "$PSScriptRoot\pack.cjs" $package "$inputs\tools" "$inputs\Node-LICENSE.txt" $ref
+$thumbnail=Join-Path $work 'Pilot.Thumbnail.exe'
+& $csc '/nologo' '/optimize+' '/platform:x64' '/target:exe' "/out:$thumbnail" "/r:$wpf\WindowsBase.dll" "/r:$wpf\PresentationCore.dll" "/r:System.Xaml.dll" "$root\desktop\Thumbnail.cs"
+if($LASTEXITCODE){throw 'Thumbnail build failed.'}
+& node.exe "$PSScriptRoot\pack.cjs" $package "$inputs\tools" "$inputs\Node-LICENSE.txt" $thumbnail
 if($LASTEXITCODE){throw 'Runtime build failed.'}
 $exe=Join-Path $package 'Pilot.exe'
 & "$root\scripts\desktop\Build-Codeex.ps1" -Output $exe | Out-Null

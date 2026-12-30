@@ -570,6 +570,10 @@ module.exports = function(H) {
         r13 = r10;
       }
       r10 = make24598(r11);
+      if (r11[6]?.openOriginal) {
+        const open = r10, image = r11[6];
+        r10 = () => image.openOriginal(() => open());
+      }
       r7.accessibilityLabel = r13;
       r7.onPress = r10;
       r10 = void 0;

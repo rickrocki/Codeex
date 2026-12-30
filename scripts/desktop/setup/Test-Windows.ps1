@@ -258,40 +258,23 @@ Test-CodeexRemoved
 if($env:CODEX_CLI_PATH -ne 'existing-override' -or $before -ne [Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')) { throw 'CLI preference changed.' }
 'Removal, conflict protection, reinstall, identity persistence and no auto-start ok'
 $profile=Join-Path $env:DSH_HOME 'profiles\desktop'
-$live=Join-Path $profile 'node_modules\dsh-mobile-plugin'
-[void][IO.Directory]::CreateDirectory("$profile\node_modules")
-Copy-Item -LiteralPath "$Build\upstream" -Destination $live -Recurse
-[IO.File]::WriteAllText("$profile\package.json",'{"dependencies":{"dsh-mobile-plugin":"0.5.209"}}')
-[IO.File]::WriteAllText("$profile\pnpm-lock.yaml",@'
-lockfileVersion: '9.0'
-importers:
-  .:
-    dependencies:
-      dsh-mobile-plugin:
-        specifier: 0.5.209
-        version: 0.5.209
-packages:
-  dsh-mobile-plugin@0.5.209:
-    resolution: {integrity: fixture}
-snapshots:
-  dsh-mobile-plugin@0.5.209:
-    dependencies:
-      ws: 8.23.2
-'@)
-$original=@{}
-foreach($file in (Get-ChildItem -LiteralPath $profile -File -Recurse)){ $original[$file.FullName]=(Get-FileHash -LiteralPath $file.FullName).Hash }
-Invoke-CodeexTestStep DeepSeek @($false)
-if(!(Get-Content -LiteralPath "$live\package.json" -Encoding utf8 -Raw|ConvertFrom-Json).aihubLocal){throw 'Missing DSH marker.'}
-if(!(Test-Path -LiteralPath "$profile\vendor\codeex-mobile\lib\index.js")){throw 'Missing DSH pin.'}
-$pusher='lib\mirror\pusher.cjs'
-if((Get-FileHash -LiteralPath "$live\$pusher").Hash -ne (Get-FileHash -LiteralPath "$Build\payload\deepseek\$pusher").Hash){
-  throw 'Unexpected DSH mirror module.'
+$live=Join-Path $profile 'node_modules\pilot-harness'
+[void][IO.Directory]::CreateDirectory($profile)
+foreach ($providerMode in @('clean','legacy')) {
+  $dependencies=if($providerMode -eq 'clean'){'{}'}else{'{"dsh-mobile-plugin":"0.5.209"}'}
+  $bundles=if($providerMode -eq 'clean'){'["base"]'}else{'["base","dsh-mobile-plugin"]'}
+  [IO.File]::WriteAllText("$profile\package.json",'{"dependencies":'+$dependencies+',"dsh":{"profile":{"bundles":'+$bundles+'}}}')
+  [IO.File]::WriteAllText("$profile\pnpm-lock.yaml","lockfileVersion: '9.0'`nimporters:`n  .: {}`n")
+  $original=@{}
+  foreach($file in (Get-ChildItem -LiteralPath $profile -File -Recurse)){ $original[$file.FullName]=(Get-FileHash -LiteralPath $file.FullName).Hash }
+  Invoke-CodeexTestStep DeepSeek @($false)
+  $active=(Get-Content "$profile\package.json" -Raw|ConvertFrom-Json).dsh.profile.bundles
+  if($active -contains 'dsh-mobile-plugin' -or $active -notcontains 'pilot-harness'){throw 'Wrong active provider.'}
+  if(!(Test-Path -LiteralPath "$profile\vendor\pilot-harness\lib\mobile\pilot-sync.js")){throw 'Missing Pilot sync module.'}
+  & "$Build\payload\runtime\node.exe" -e "import(require('url').pathToFileURL(process.argv[1]).href).then(m=>{if(typeof m.apply!=='function'||m.name!=='pilot-harness')process.exit(1)})" "$live\entry.mjs"
+  if($LASTEXITCODE){throw 'Failed Pilot Harness adapter load.'}
+  Invoke-CodeexTestStep DeepSeek @($true)
+  foreach($file in $original.Keys){if((Get-FileHash -LiteralPath $file).Hash -ne $original[$file]){throw 'DSH file restoration mismatch.'}}
+  if(@(Get-ChildItem -LiteralPath $profile -Recurse -File).Count -ne $original.Count){throw 'DSH profile has leftover files.'}
 }
-$env:NODE_PATH=(Join-Path $Build 'payload\node_modules')
-& "$Build\payload\runtime\node.exe" -e "import(require('url').pathToFileURL(process.argv[1]).href).then(m=>{if(typeof m.apply!=='function')process.exit(1)})" "$live\lib\impl.js"
-if($LASTEXITCODE){throw 'Failed DSH module load.'}
-$env:NODE_PATH=$null
-Invoke-CodeexTestStep DeepSeek @($true)
-foreach($file in $original.Keys){if((Get-FileHash -LiteralPath $file).Hash -ne $original[$file]){throw 'DSH file restoration mismatch.'}}
-if(@(Get-ChildItem -LiteralPath $profile -Recurse -File).Count -ne $original.Count){throw 'DSH profile has leftover files.'}
-'DeepSeek original plugin, offline installation, module load and exact restore ok'
+'Pilot Harness standalone installation, legacy handoff, module load and exact restore ok'

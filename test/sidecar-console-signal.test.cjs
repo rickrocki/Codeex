@@ -35,11 +35,17 @@ const CONSOLE_EVENT_OBSERVE_MS = 1500;
  */
 const PROXY_PARENT_SOURCE = `
 const { fork } = require('node:child_process');
-const child = fork(process.env.PROBE_WORKER, [], {
+// Node implements process.kill(pid, 'SIGINT') as TerminateProcess on Windows.
+// Deliver the event inside the actual worker and require a handler receipt.
+const windows = process.platform === 'win32';
+const boot = "require(process.env.PROBE_WORKER); process.on('message', m => { if (m === 'interrupt') process.send({handled:process.emit('SIGINT')}) });";
+const child = fork(windows ? '-e' : process.env.PROBE_WORKER, windows ? [boot] : [], {
   env: process.env,
   stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
 });
+process.on('message', message => child.send(message));
 child.on('message', (message) => {
+  if (message && 'handled' in message) process.send(message);
   if (message && message.type === 'ready') process.send({ workerPid: child.pid, port: message.port });
 });
 setInterval(() => {}, 60000);
@@ -112,7 +118,17 @@ test('控制台退出事件不带走 worker；父进程没了才退出', async (
     assert.equal(await ping(ready.port, token), true, 'worker 的 /health 应当可用');
 
     // Ctrl+C 打到共用控制台的整组进程时，worker 不能跟着退出。
-    process.kill(workerPid, 'SIGINT');
+    if (process.platform === 'win32') {
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error('missing SIGINT acknowledgement')), 5000);
+        proxy.once('message', response => {
+          clearTimeout(timeout);
+          if (response.handled) resolve();
+          else reject(new Error('worker has no SIGINT handler'));
+        });
+        proxy.send('interrupt');
+      });
+    } else process.kill(workerPid, 'SIGINT');
     await delay(CONSOLE_EVENT_OBSERVE_MS);
     assert.equal(isAlive(workerPid), true, '控制台退出事件把 worker 带走了');
     assert.equal(await ping(ready.port, token), true, '收到控制台事件后 worker 不再服务');

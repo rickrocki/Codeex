@@ -121,11 +121,17 @@ module.exports = function(H) {
       };
       const device = deviceId ?? drawer.currentDeviceId;
       if (!sessionId || H.pilot.codeexMatchSession(activeChat, sessionId, device)) {
+        require('../../chat/openHistory').cancel(sessionSwitch);
         sessionSwitch.reset();
         open();
         return;
       }
-      sessionSwitch.select({sessionId, title, deviceId: device}, open);
+      const api = device ? drawer.apiFor?.(device) : drawer.api;
+      let job;
+      if (api && !drawer.archivedView) {
+        job = require('../../chat/openHistory').begin(sessionSwitch,api,sessionId,env.p[0](1466));
+      }
+      sessionSwitch.select({sessionId, title, deviceId: device}, open, job?.ready);
     }, env);
   }
 

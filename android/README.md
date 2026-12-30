@@ -36,6 +36,14 @@ npm run android
 
 现有模块来自还原后的代码，部分函数保留寄存器名和数字作用域。文件名末尾的四位数字对应 [模块依赖表](src/graph.json) 的 id。删除模块后保留原编号以及其他模块的依赖槽位，查询时按 id 匹配。新增页面可直接用 JSX 编写。Metro 将 React 和 React Native 指向工程内的运行库，避免同时加载多个 React 实例。
 
+## 会话打开与渲染
+
+点击会话后，Pilot 并行读取手机缓存和当前会话的最新一页。切换到其他会话时，旧请求不能覆盖新页面。侧栏默认在选中会话后收起，设置中已保存的选择继续生效。
+
+构建时使用 Hermes 优化编译，Metro 从 `runtime/production` 加载与原生宿主匹配的 React、Fabric 和 Scheduler。构建脚本会核对文件摘要和模块入口。第三方源码保留各自的 MIT 许可。
+
+更新运行库时，在独立目录装好 `runtime/production/versions.json` 指定版本的 npm 包和 `flow-remove-types@2.354.0`，运行 `node scripts/import-production.cjs <node_modules目录>`。复核文件摘要、模块入口与原生宿主版本，再运行测试和构建。
+
 ## 选择连接方式
 
 点「设置 → 设备管理 → 网络」，可选择自动、只走局域网或只走公网中继。自动模式优先连接局域网，离开 Wi-Fi 后使用配对电脑配置的中继。旧的其他线路偏好会恢复为自动。只配置了旧隧道的电脑需要先开启局域网或设置中继。

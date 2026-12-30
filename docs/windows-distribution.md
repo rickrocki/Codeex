@@ -1,6 +1,6 @@
 # Windows 配套发布与维护
 
-安装与配对请看 [Windows 使用说明](distribution/v2.8/README.md)。Windows 安装程序包含独立 Codex 服务、本地插件、可选的同账户转发器，以及对已安装的 DeepSeek Harness 手机插件 0.5.209 的适配。手机端不包含在 Windows EXE 内。
+安装与配对请看 [Windows 使用说明](distribution/v2.8/README.md)。Windows 安装程序包含独立 Codex 服务、本地插件、可选的同账户转发器，以及独立的 DeepSeek Harness 接入模块。手机端不包含在 Windows EXE 内。
 
 ## 使用 Windows v2.8 更新电脑端
 
@@ -22,7 +22,6 @@ $tools = Join-Path $kit 'tools'
 npm install --prefix $tools --ignore-scripts --no-audit --no-fund --no-save esbuild@0.25.10
 if ($LASTEXITCODE) { throw 'Cannot prepare esbuild' }
 Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/nodejs/node/v24.18.0/LICENSE' -OutFile "$kit\Node-LICENSE.txt"
-Invoke-WebRequest -UseBasicParsing -Uri 'https://registry.npmjs.org/dsh-mobile-plugin/-/dsh-mobile-plugin-0.5.209.tgz' -OutFile "$kit\dsh-baseline.tgz"
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/desktop/setup/Build-Windows.ps1 -Inputs $kit -Work "$kit\build"
 if ($LASTEXITCODE) { throw 'Build failed' }
 powershell.exe -NoProfile -ExecutionPolicy Bypass -STA -File scripts/desktop/setup/Test-Windows.ps1 -Build "$kit\build" -Sandbox "$kit\sandbox"
@@ -51,7 +50,8 @@ Windows v1.10 起会把手机创建的项目登记到本机 Codex 的项目列�
 
 - Codex 运行时使用随附 Node 和已编译的程序模块。调用当前用户已安装的 Codex CLI 注册本地市场并复核插件状态，保留实际市场目录。转发器只在用户勾选且未检测到已有覆盖设置时设置当前账户的 `CODEX_CLI_PATH`。旧版源代码安装不会被本安装程序就地覆盖。
 - 新安装只开启局域网，程序在目标电脑生成本机身份。卸载只移除本安装程序登记的插件、快捷方式、启动设置和匹配的程序文件，保留本地数据目录。卸载前请从托盘退出服务并正常退出 Codex。保留对应版本的安装程序供移除时核对。
-- DeepSeek 适配在现有 0.5.209 桌面 profile 上核验模块摘要，重用既有依赖，安装编译后的适配模块和本地依赖引用。原文件及更新偏好备份在该用户 DSH 主目录的 `backups/codeex-mobile`。恢复前再核对本地文件和备份摘要。非匹配的版本、已有本地适配或外部改动需要另行核实。
+- 退出 DeepSeek Harness，点击安装器的「安装 DeepSeek 配套」。Pilot 会将 `pilot-harness` 注册到桌面配置中，替换旧手机连接入口并保留配对。重开 Harness 后在手机面板配对。原始配置备份在 `~/.dsh/backups/pilot-harness`，退出 Harness 后可用安装器还原。
+- Windows 在各服务的数据目录内维护 `pilot-*.sqlite`，记录目录、变更和近期消息。每个会话最多缓存最近 2,000 条文字或附件消息。SQLite 保存文字、工具名称与次数、文件路径或附件编号，历史指纹用于识别编辑和回退。原始图片、文件内容和工具参数、输出不写入该消息表。更早的历史按需从原服务读取。手机端沿用现有 SQLite 缓存。
 - Windows 应用没有发布者签名，不应要求下载者关闭安全功能。第三方模块、运行时和上游电脑插件的许可随程序保留。二进制和编译后的插件可被分析，必须从输入中排除签名材料、账号、中继、身份和会话。不要依赖代码编译来保护秘密。
 
 ## 发布核验

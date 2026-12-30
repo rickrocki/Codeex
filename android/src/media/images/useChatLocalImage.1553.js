@@ -82,6 +82,8 @@ module.exports = function(H) {
   // F11308 · useChatLocalImage
   function make11308(env) {
     return H.capture(function useChatLocalImage(arg1, arg2, arg3) {
+      const thumbnails = require('../../pilotThumbnails');
+      let resource;
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24, r25, r26;
       var block = 0;
@@ -146,7 +148,8 @@ module.exports = function(H) {
             r17 = r2;
             r16 = r8;
             r15 = r9;
-            r5 = Reflect.apply(r6, r19, [r18, r17, r16, r15]);
+            resource = thumbnails.previewFor(r18, r15, r16);
+            r5 = Reflect.apply(r6, r19, [resource, r17, r16, r15]);
             r8 = r5.view;
             r11 = r5.retry;
             r10 = r5.retrying;
@@ -212,6 +215,10 @@ module.exports = function(H) {
             r7[r0] = r6;
             r5 = r6;
           case 439:
+            if (r16 && resource !== r18) {
+              const full = r18, src = r16, client = r15;
+              return {...r5, openOriginal: open => thumbnails.openOriginal(full,null,src,client,open)};
+            }
             return r5;
         }
       }

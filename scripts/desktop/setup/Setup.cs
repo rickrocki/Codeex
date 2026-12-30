@@ -72,9 +72,9 @@ namespace Codeex {
         MessageBoxResult.Cancel)==MessageBoxResult.OK;
     }
     void Deep(bool restore) {
-      if(!Confirm(restore?"请先退出 DeepSeek Harness。还原手机插件和原来的更新设置吗？":
-        "请确认已退出 DeepSeek Harness。将备份并切换本机手机插件，关闭该插件的上游自动更新。继续吗？")) return;
-      Work(()=>engine.DeepSeek(restore),restore?"已还原插件。请重开 DeepSeek Harness。":
+      if(!Confirm(restore?"请先退出 DeepSeek Harness。还原接入 Pilot 前的桌面配置吗？":
+        "请先退出 DeepSeek Harness。备份桌面配置并改用 Pilot 连接手机吗？")) return;
+      Work(()=>engine.DeepSeek(restore),restore?"已还原桌面配置。请重开 DeepSeek Harness。":
         "已安装 DeepSeek 配套。重开 DeepSeek Harness，在手机面板中单独扫码。");
     }
     void Refresh() {

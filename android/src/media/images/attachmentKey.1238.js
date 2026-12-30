@@ -77,7 +77,7 @@ module.exports = function(H) {
       r4 = make9551(r4);
       r4 = Reflect.apply(r10, r0, [r4, r8, r9]);
       r1.fetch = r4;
-      r1 = Reflect.apply(r3, r0, [r1]);
+      r1 = require('../../pilotThumbnails').register(r3, r1, r8);
       r2.attachmentResource = r1;
       return r0;
     }, env);

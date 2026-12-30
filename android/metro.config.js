@@ -1,4 +1,5 @@
 const path = require('node:path');
+const production = require('./runtime/production/resolve.cjs');
 const {getDefaultConfig, mergeConfig} = require('metro-config');
 
 // Use the exact JS implementations that match the native runtime. Loading a
@@ -18,6 +19,8 @@ module.exports = (async () => mergeConfig(await getDefaultConfig(__dirname), {
     blockList: [/[\\/](?:private|recovery|\.gradle|\.local)[\\/]/, /[\\/]android[\\/]app[\\/](?:build|src)[\\/]/],
     useWatchman: false,
     resolveRequest(context, name, platform) {
+      const filePath = production(context, name);
+      if (filePath) return {type:'sourceFile', filePath};
       if (Object.prototype.hasOwnProperty.call(aliases, name)) {
         return {type:'sourceFile', filePath:path.join(__dirname, 'runtime', 'libraries', aliases[name] + '.js')};
       }
