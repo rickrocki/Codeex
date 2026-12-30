@@ -22,8 +22,8 @@ public final class QuestionIsland implements Runnable {
 
     public static long finishedWindow(boolean failed) { return failed ? 300000L : LiveTasks.DONE_MS; }
 
-    // The native long poll sleeps while the app is in front. Reconcile from
-    // the host while a question is outstanding, including after a failed POST.
+    // Keep the periodic reconciliation for outstanding questions even when
+    // the long poll is connected, including after a failed answer POST.
     public static long foregroundInterval() {
         TaskKeepAliveService service = TaskKeepAliveService.access$getLiveInstance$cp();
         return service != null && TaskKeepAliveService.access$getLastPendingCount$p(service) > 0 ? 2000L : 60000L;

@@ -11939,97 +11939,7 @@
     .line 142
     move-result v1
 
-    .line 143
-    if-eqz v1, :cond_3
-
-    .line 144
-    .line 145
-    invoke-virtual {p1}, Lcom/dsh/mobile/TaskKeepAliveService$MonitorEvent;->getKind()Lcom/dsh/mobile/TaskKeepAliveService$EventKind;
-
-    .line 146
-    .line 147
-    .line 148
-    move-result-object v4
-
-    .line 149
-    invoke-virtual {p1}, Lcom/dsh/mobile/TaskKeepAliveService$MonitorEvent;->getSessionId()Ljava/lang/String;
-
-    .line 150
-    .line 151
-    .line 152
-    move-result-object v5
-
-    .line 153
-    invoke-static {v3, v5}, Lrq2;->Q(ILjava/lang/String;)Ljava/lang/String;
-
-    .line 154
-    .line 155
-    .line 156
-    move-result-object v5
-
-    .line 157
-    new-instance v6, Ljava/lang/StringBuilder;
-
-    .line 158
-    .line 159
-    invoke-direct {v6, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    .line 160
-    .line 161
-    .line 162
-    invoke-virtual {v6, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
-
-    .line 163
-    .line 164
-    .line 165
-    invoke-virtual {v6, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 166
-    .line 167
-    .line 168
-    invoke-virtual {v6, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 169
-    .line 170
-    .line 171
-    const-string v4, " \u6b63\u5728\u770b\uff0c\u53ea\u54cd\u4e00\u58f0"
-
-    .line 172
-    .line 173
-    invoke-virtual {v6, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 174
-    .line 175
-    .line 176
-    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    .line 177
-    .line 178
-    .line 179
-    move-result-object v4
-
-    .line 180
-    invoke-static {v4}, Lcom/dsh/mobile/TaskKeepAliveServiceKt;->access$notifyDebugNote(Ljava/lang/String;)V
-
-    .line 181
-    .line 182
-    .line 183
-    sget-object v4, Lcom/dsh/mobile/TaskKeepAliveService;->Companion:Lcom/dsh/mobile/TaskKeepAliveService$Companion;
-
-    .line 184
-    .line 185
-    invoke-static {v4, p0}, Lcom/dsh/mobile/TaskKeepAliveService$Companion;->access$playWatchingChime(Lcom/dsh/mobile/TaskKeepAliveService$Companion;Landroid/content/Context;)V
-
-    .line 186
-    .line 187
-    .line 188
-    const/4 p0, 0x1
-
-    .line 189
-    goto :goto_1
-
-    .line 190
-    :cond_3
+    # The system channel handles sound even for the chat being viewed.
     sget-object v4, Lcom/dsh/mobile/TaskKeepAliveService;->Companion:Lcom/dsh/mobile/TaskKeepAliveService$Companion;
 
     .line 191
@@ -12042,7 +11952,6 @@
     move-result p0
 
     .line 196
-    :goto_1
     invoke-virtual {p1}, Lcom/dsh/mobile/TaskKeepAliveService$MonitorEvent;->getKind()Lcom/dsh/mobile/TaskKeepAliveService$EventKind;
 
     .line 197
@@ -17928,18 +17837,7 @@
 
     .line 12
     .line 13
-    invoke-direct {p0}, Lcom/dsh/mobile/TaskKeepAliveService;->foregroundResting()Z
-
-    .line 14
-    .line 15
-    .line 16
-    move-result p0
-
-    .line 17
-    if-nez p0, :cond_0
-
-    .line 18
-    .line 19
+    # The existing per-device long poll also drives foreground notifications.
     const/4 p0, 0x1
 
     .line 20
@@ -20668,6 +20566,19 @@
 
     if-ltz v3, :cond_13
 
+    # The open chat can mark a newly finished turn read before the monitor sees it.
+    # Still suppress read history on the first snapshot and on other devices.
+    if-eqz v10, :record_read
+
+    sget-boolean v3, Lcom/dsh/mobile/TaskKeepAliveService;->foregroundState:Z
+    if-eqz v3, :record_read
+
+    sget-object v3, Lcom/dsh/mobile/TaskKeepAliveService;->activeSessionKey:Ljava/lang/String;
+    invoke-virtual {v8, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v3
+    if-nez v3, :cond_13
+
+    :record_read
     move-object/from16 v3, p11
 
     .line 35
@@ -21590,9 +21501,20 @@
 
     move-result v1
 
-    if-nez v1, :cond_39
+    if-eqz v1, :post_pending
 
-    .line 87
+    # Consecutive questions may replace one another between two monitor responses.
+    move-object/from16 v1, p1
+    invoke-virtual {v1, v11}, Lcom/dsh/mobile/TaskKeepAliveService$TargetConfig;->key(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v1
+    move-object/from16 v2, p0
+    iget-object v2, v2, Lcom/dsh/mobile/TaskKeepAliveService;->pendingCards:Ljava/util/Map;
+    move-object/from16 v3, p9
+    invoke-static {v7, v1, v2, v3}, Lcom/dsh/mobile/TaskNotifications;->questionChanged(Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Ljava/util/Map;)Z
+    move-result v1
+    if-eqz v1, :cond_39
+
+    :post_pending
     new-instance v8, Lcom/dsh/mobile/TaskKeepAliveService$MonitorEvent;
 
     invoke-virtual/range {p1 .. p1}, Lcom/dsh/mobile/TaskKeepAliveService$TargetConfig;->getScope()Ljava/lang/String;

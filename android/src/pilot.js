@@ -18,7 +18,6 @@ module.exports = Object.assign({},
   require('./transfer'),
   require('./workspaces'),
   require('./resume'),
-  require('./notices'),
   {
     // Resolve React and the restored UI modules only after Metro registers them.
     codeexSettingsMenu(props) {
