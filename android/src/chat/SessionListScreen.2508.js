@@ -5492,6 +5492,7 @@ module.exports = function(H) {
               r39 = r37[7];
               r35.title = r39;
               r39 = r37[2];
+              r35.workspaceId = r39.workspaceId;
               r39 = r39.cwd;
               r35.cwd = r39;
               r39 = r37[4];

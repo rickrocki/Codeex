@@ -115,7 +115,7 @@ module.exports = function(H) {
       const get_default = value2.default;
       const value3 = make23720(scope);
       const value4 = get_default(value3);
-      return value4();
+      return require('../../app/home/recentWorkspaces').trackSend(env[0], value, arg1, arg3, value4());
     }, env);
   }
 
@@ -131,7 +131,7 @@ module.exports = function(H) {
       const get_default = value2.default;
       const value3 = make23721(scope);
       const value4 = get_default(value3);
-      return value4();
+      return require('../../app/home/recentWorkspaces').trackSend(env[0], value, arg1, arg2, value4(), true);
     }, env);
   }
 
