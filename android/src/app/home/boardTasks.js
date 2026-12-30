@@ -90,7 +90,7 @@ function useBoardTasks(React, composer, refresh) {
     const startedAt = Date.now();
     const id = 'mobile-' + startedAt + '-' + Math.random().toString(36).slice(2, 10);
     const title = text.trim().replace(/\s+/g, ' ').slice(0, 100) || files[0]?.name || '图片';
-    const job = {id, startedAt, title, deviceId:target.deviceId, workspace:workspaceLabel};
+    const job = {id, startedAt, title, deviceId:target.deviceId, workspace:workspaceLabel, workspaceId:target.workspaceId};
     setSubmissions(list => [...list, job]);
     setArrival(id);
     drafts.writeDraft(draftKey, '');

@@ -21,7 +21,7 @@ test('pending questions outrank running and recent rows keep their update order 
   assert.deepEqual(ids(unread), ['failed', 'unread']);
   assert.deepEqual(ids(recent), ['new', 'failed', 'unread', 'old']);
   assert.deepEqual(recent.filter(item => item.unread), unread);
-  assert.equal(working[1].detail, 'Pilot · 选择目录');
+  assert.equal(working[1].detail, 'DSH · Pilot · 选择目录');
   assert.equal(working[1].waiting, '等你回答');
   assert.equal(working[1].deviceId, 'pc');
   assert.deepEqual(ids(splitSessions(rows, '目录').working), ['ask']);
@@ -115,4 +115,41 @@ test('missing turn timestamps show the time observed on this device until the tr
   assert.equal(sessionTime(load(now + 10000, {}, previous, 'laptop'), now + 15000), '00:05');
   const next = load(now + 10000, {lastTurn:{endedAt:now + 7000}}, previous);
   assert.equal(sessionTime(next, now + 15000), '00:05');
+});
+
+test('chat, swipe preview and remounted board keep 01:20 until a new turn', t => {
+  const {useChatStart, rememberBoard} = require('../src/chat/turnClock');
+  t.mock.method(Date, 'now', () => now);
+  const react = {useLayoutEffect: fn => fn()};
+  const chat = {deviceId:'desk', sessionId:'codex-42', running:true, startMs:now-80000};
+  const load = (extra={}, id='desk') => prepare([{session:{...chat, deviceId:id, startMs:undefined, ...extra}}],
+    [], id, null, now)[0];
+  assert.equal(useChatStart(react, chat), now-80000);
+  assert.equal(sessionTime(load(), now), '01:20');
+  rememberBoard([load()], () => ({turnWallTime:now}), now);
+  rememberBoard([], () => null, now);
+  assert.equal(sessionTime(load({runningSince:now}), now+1000), '01:21');
+  assert.equal(sessionTime(load({}, 'other'), now), '00:00');
+  assert.equal(useChatStart(react, {...chat, startMs:undefined}), now-80000);
+  assert.equal(sessionTime(load({lastTurn:{endedAt:now-1000}}), now), '00:00');
+  rememberBoard([load({running:false})], () => null, now);
+  assert.equal(sessionTime(load(), now), '00:00');
+});
+
+test('board holds the last known stream start when a snapshot drops timestamps', () => {
+  const {rememberBoard} = require('../src/chat/turnClock');
+  const [task] = homeSessions([group(row('stream-42', 1, {running:true}))], [], 'pc');
+  rememberBoard([task], () => ({turnWallTime:now-80000}), now);
+  rememberBoard([task], () => undefined, now);
+  assert.equal(sessionTime(task, now+2000, now), '01:22');
+});
+
+test('board details include service, single host and workspace without repeating Codex', () => {
+  const devices = [{deviceId:'desk', name:'Office', groups:[
+    group(row('dsh-1', 2)), {...group(row('other', 3)), workspaceId:'aihub-local-codex-app'},
+    group(row('codex-2', 1))]}];
+  assert.deepEqual(homeSessions([], devices).map(r => r.detail),
+    ['Codex · Office · Pilot', 'DSH · Office · Pilot', 'Codex · Office · Pilot']);
+  devices[0].name = 'Codex · Office';
+  assert.equal(homeSessions([], devices)[0].detail, 'Codex · Office · Pilot');
 });

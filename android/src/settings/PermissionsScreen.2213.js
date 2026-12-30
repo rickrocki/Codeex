@@ -563,6 +563,7 @@ module.exports = function(H) {
             r36.scope = r41;
             r36 = Reflect.apply(r38, r1, [r37, r36]);
             r35[1] = r36;
+            r35[2] = require('../notifications/headsUp').shortcuts(r56, r20);
             r24.children = r35;
             r24 = Reflect.apply(r34, r1, [r33, r24]);
             r0 = 42;

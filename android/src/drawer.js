@@ -189,6 +189,7 @@ function codeexSessionRows(groups, devices) {
         item.updatedAt = stamp;
         item.workspace = group.name || '';
         item.workspaceKey = group.nameKey;
+        item.workspaceId = group.workspaceId;
         item.status = session.running ? 'running' : 'recent';
         byId.set(key, item);
       }

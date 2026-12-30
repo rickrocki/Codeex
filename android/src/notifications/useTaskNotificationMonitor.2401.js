@@ -743,6 +743,7 @@ module.exports = function(H) {
             r9 = Reflect.apply(r8, r1, [r9]);
             r9 = r9.requestNotificationPermission;
             r9 = Reflect.apply(r9, r1, []);
+            require('./headsUp').offerOnce(r8, r9);
             r9 = globalThis;
             r10 = H.globalValue("JSON");
             r9 = r10.stringify;

@@ -1,16 +1,21 @@
+const {boardClock} = require('../../chat/turnClock');
+
 function homeSessions(rows, devices, fallbackId, previous, now = Date.now()) {
   const names = new Map();
   for (const device of devices || []) {
     if (device) names.set(device.deviceId, device.hostName || device.name || device.device?.name);
   }
-  return rows.map(({session, workspace, updatedAt}) => {
+  return rows.map(({session, workspace, workspaceId, updatedAt}) => {
     const deviceId = session.deviceId || fallbackId;
     const pending = session.pendingInteraction;
     const waiting = pending === 'question' ? '等你回答' : pending === 'approval' ? '等你审批' : '';
     const question = session.pendingCard?.questions?.[0]?.question;
     const progress = waiting ? question : session.running ? session.progressText : '';
-    const source = names.size > 1 ? names.get(deviceId) : '';
-    const detail = [source, workspace, typeof progress === 'string' && progress.trim()].filter(Boolean).join(' · ');
+    const name = names.get(deviceId) || (names.size === 1 && !deviceId ? names.values().next().value : '');
+    const source = (name || '').replace(/^(Codex|DSH|DeepSeek) · /, '');
+    const engine = session.sessionId?.startsWith('codex-') || /^aihub-local-codex(?:-|$)/.test(workspaceId || session.workspaceId) ||
+      name?.startsWith('Codex · ') ? 'Codex' : 'DSH';
+    const detail = [engine, source, workspace, typeof progress === 'string' && progress.trim()].filter(Boolean).join(' · ');
     const key = JSON.stringify([deviceId, session.sessionId]);
     const prior = previous?.get(key);
     const observedAt = session.running && prior?.session.lastTurn?.endedAt === session.lastTurn?.endedAt
@@ -46,7 +51,7 @@ function boardRows(rows, submissions, devices) {
       if (job.seen) continue;
       const session = {deviceId:job.deviceId, sessionId:job.sessionId || job.id, title:job.title,
         running:true, runningSince:job.startedAt};
-      const [local] = homeSessions([{session, workspace:job.workspace, updatedAt:job.startedAt}], devices);
+      const [local] = homeSessions([{session, workspace:job.workspace, workspaceId:job.workspaceId, updatedAt:job.startedAt}], devices);
       tail.push({...local, key:job.id, submitting:!job.sessionId});
     }
     byKey.delete(key);
@@ -87,11 +92,7 @@ function sessionTime(row, now, streamStart) {
   if (row.waiting) return row.waiting;
   const s = row.session;
   if (s.running) {
-    // Older hosts can omit the start. Show only the observed lower bound
-    // until the turn timestamp arrives. Activity updates must not reset it.
-    const start = [s.runningSince, s.turnStartedAt, streamStart].map(Number)
-      .map(t => t < 1e11 ? t * 1000 : t).find(t => t > 0 && t <= now);
-    const seconds = Math.max(0, Math.floor((now - (start || row.observedAt || now)) / 1000));
+    const seconds = Math.max(0, Math.floor((now - boardClock(row, now, streamStart).at) / 1000));
     const pad = n => String(n).padStart(2, '0');
     const hours = Math.floor(seconds / 3600);
     return (hours ? hours + ':' : '') + pad(Math.floor(seconds / 60) % 60) + ':' + pad(seconds % 60);
