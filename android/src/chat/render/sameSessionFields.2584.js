@@ -77,7 +77,16 @@ module.exports = function(H) {
       const value3 = {getSnapshot: null, stage: null, publish: null, subscribe: null};
       value3.getSnapshot = make27923(scope);
       value3.stage = make27924(scope);
-      value3.publish = make27925(scope);
+      const publish = make27925(scope);
+      // Keep the last published snapshot stable for parked consumers.
+      // The runtime can stage any number of frames while off screen.
+      let visible = true;
+      value3.publish = () => { if (visible) publish(); };
+      value3.setVisible = next => {
+        if (visible === next) return;
+        visible = next;
+        if (visible) publish();
+      };
       value3.subscribe = make27926(scope);
       return value3;
     }, env);

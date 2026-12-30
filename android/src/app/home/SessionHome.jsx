@@ -89,8 +89,7 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
     const {session, deviceId} = row;
     requestSessionOpen((deviceId || '') + '|' + session.sessionId, () => {
       Keyboard.dismiss();
-      actions.onOpenSession(session.sessionId, row.title, deviceId);
-      actions.onSessionRead(session.sessionId, deviceId);
+      actions.onOpenSession(session.sessionId, row.title, deviceId, actions.onSessionRead);
     });
   }
 
