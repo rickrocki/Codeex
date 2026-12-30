@@ -37,9 +37,14 @@ function codeexControlRequest(url, request) {
   if (stop && (!view || !view[3] || !turnId)) {
     return Promise.reject(new Error('电脑尚未确认当前任务，请刷新后再停止。'));
   }
+  // A new chat can send before its first activity snapshot arrives. The
+  // paired computer checks the actual draft and first user item on receipt.
+  if (!stop && !view?.[3] && Array.isArray(body.content) && body.content.length) {
+    body.autoTitle = true;
+  }
   if (!control || control.version !== 1) {
     if (view && view[3]) return Promise.reject(new Error('正在同步本轮任务，请稍后再试。'));
-    return api.request(url, request);
+    return api.request(url, body.autoTitle ? {...request, body: JSON.stringify(body)} : request);
   }
   body.control = 1;
   if (view[3] || stop) {

@@ -80,8 +80,8 @@ class Fixture extends EventEmitter {
       })) };
       case 'turn/start': {
         const turn = { id: 'current', status: 'inProgress', startedAt: 100 };
-        this.notify('turn/started', { turn });
-        this.notify('item/completed', { item: { type: 'userMessage', id: 'live-u', content: p.input } });
+        this.notify('turn/started', { threadId: p.threadId, turn });
+        this.notify('item/completed', { threadId: p.threadId, item: { type: 'userMessage', id: 'live-u', content: p.input } });
         return { turn };
       }
       case 'turn/interrupt':
@@ -903,6 +903,82 @@ test('same mobile list and workspace, safe lazy history, paging, head, DSH remai
   assert.equal((await request('archive', { sessionId })).error.code, 'codex-unsupported');
   assert.equal((await request('update', {})).error.code, 'local-fork');
   assert.equal((await request('auto', { enabled: true })).error.code, 'local-fork');
+});
+
+test('a new mobile chat only previews its first message and accepts the desktop title', async t => {
+  const { ctx, client, request } = await fixture(t);
+  const { sessionId } = await request('new', { workspaceId: WORKSPACE, requestId: 'native-title' });
+  const text = '核对  本周的项目进度';
+  const names = () => client.calls.filter(c => c.method === 'thread/name/set');
+  assert.equal((await request('send', { sessionId, content: [txt(text)] })).accepted, true);
+  const row = runtimeOf(ctx).catalog.rows.get(next);
+  assert.equal(row.title, '核对 本周的项目进度');
+  assert.deepEqual(names(), []);
+  client.notify('thread/name/updated', { threadId: next, threadName: '本周进度' });
+  assert.equal(row.title, '本周进度');
+  assert.deepEqual(names(), []);
+  assert.equal((await request('rename', { sessionId, title: '我的进度' })).ok, true);
+  assert.deepEqual(names().map(c => c.p), [{ threadId: next, name: '我的进度' }]);
+});
+
+test('Android requests one short title per new Codex thread, even when a send is retried', async t => {
+  const { ctx, client, request } = await fixture(t);
+  const { codeexControlRequest } = require('../android/src/activity.js');
+  const { sessionId } = await request('new', { workspaceId: WORKSPACE, requestId: 'auto-title' });
+  const samples = [];
+  const title = Promise.withResolvers();
+  const call = client.call.bind(client);
+  client.call = async (method, params) => {
+    if (method === 'thread/sample') {
+      samples.push(params);
+      return title.promise;
+    }
+    if (method === 'thread/read') return { thread: { id: next, name: null } };
+    return call(method, params);
+  };
+  const api = { request: (url, options) => request('send', JSON.parse(options.body)) };
+  const send = () => codeexControlRequest.call(api, '/session/send', {
+    body: JSON.stringify({ sessionId, clientMessageId: 'same-input', content: [txt('确认项目的最新进度')] }),
+  });
+  assert.equal((await send()).accepted, true);
+  assert.equal((await send()).accepted, true);
+  assert.equal(samples.length, 1);
+  assert.equal(samples[0].expectedTurnId, 'current');
+  assert.equal(samples[0].disableMcp, true);
+  assert.equal(samples[0].allowInProgressTurn, true);
+  assert.equal(runtimeOf(ctx).catalog.rows.get(next).title, '确认项目的最新进度');
+  title.resolve({ sourceTurnId: 'current', text: '{"title":"项目进度。"}' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(client.calls.filter(c => c.method === 'thread/name/set').map(c => c.p),
+    [{ threadId: next, name: '项目进度' }]);
+  assert.equal(runtimeOf(ctx).catalog.rows.get(next).title, '项目进度');
+});
+
+test('a late generated title cannot replace a manual or desktop rename', async t => {
+  for (const origin of ['mobile', 'desktop', 'already named', 'failed', 'invalid', 'stale turn']) {
+    await t.test(origin, async t => {
+      const { ctx, client, request } = await fixture(t);
+      const { sessionId } = await request('new', { workspaceId: WORKSPACE, requestId: 'title-race' });
+      const title = Promise.withResolvers();
+      const call = client.call.bind(client);
+      client.call = async (method, params) => {
+        if (method === 'thread/sample') return title.promise;
+        if (method === 'thread/read') return { thread: { id: next, name: origin === 'already named' ? '已有标题' : null } };
+        return call(method, params);
+      };
+      assert.equal((await request('send', { sessionId, autoTitle: true, content: [txt('一条首发消息')] })).accepted, true);
+      assert.equal(runtimeOf(ctx).titles.pending.size, 1);
+      if (origin === 'mobile') await request('rename', { sessionId, title: '手动标题' });
+      if (origin === 'desktop') client.notify('thread/name/updated', { threadId: next, threadName: '桌面标题' });
+      if (origin === 'failed') title.reject(new Error('unavailable'));
+      else title.resolve({ sourceTurnId: origin === 'stale turn' ? 'other' : 'current',
+        text: origin === 'invalid' ? 'unexpected output' : '{"title":"迟到的标题"}' });
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(runtimeOf(ctx).titles.pending.size, 0);
+      assert.deepEqual(client.calls.filter(c => c.method === 'thread/name/set').map(c => c.p.name),
+        origin === 'mobile' ? ['手动标题'] : []);
+    });
+  }
 });
 
 test('existing Codex permission choices never reach the model as text, and stay scoped to the thread', async t => {
