@@ -21,6 +21,11 @@ function homeSessions(rows, devices, fallbackId) {
 
 const RECENT_LIMIT = 8;
 
+function recentDisplay(recent, expanded, searching) {
+  const canExpand = !searching && recent.length > RECENT_LIMIT;
+  return {canExpand, visible: canExpand && !expanded ? recent.slice(0, RECENT_LIMIT) : recent};
+}
+
 function splitSessions(rows, query = '') {
   const waiting = [], running = [], unread = [], recent = [];
   const needle = query.trim().toLowerCase();
@@ -35,11 +40,6 @@ function splitSessions(rows, query = '') {
     }
   }
   return {working: waiting.concat(running), unread, recent};
-}
-
-function recentDisplay(recent, expanded, searching) {
-  const canExpand = !searching && recent.length > RECENT_LIMIT;
-  return {canExpand, visible: canExpand && !expanded ? recent.slice(0, RECENT_LIMIT) : recent};
 }
 
 function sessionTime(row, now, startedAt) {
