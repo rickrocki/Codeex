@@ -4,7 +4,8 @@ const {codeexAppearance} = require('../../appearance');
 const {homeSessions, splitSessions, sessionTime} = require('./homeSessions');
 const {useTheme} = globalThis.__r(1079);
 const {useReduceMotionPreference} = globalThis.__r(958);
-const {default: Reanimated} = globalThis.__r(615);
+const {useSafeAreaInsets} = globalThis.__r(594);
+const {subscribeAnchorLayoutLift, anchorLayoutLiftSnapshot} = globalThis.__r(1939);
 const {IconSearchOutline14: Search} = globalThis.__r(960);
 const {BoardLight, useBoardLight} = require('./BoardLight');
 const RunningBorder = require('./RunningBorder');
@@ -29,8 +30,8 @@ function searchButton(search, right) {
   return <View style={styles.horizontal}>{right}<SearchAction search={search} /></View>;
 }
 
-function board(props, top, dock, empty) {
-  return <SessionHome {...props} top={top} dock={dock} empty={empty} />;
+function board(props, top, bottom, empty) {
+  return <SessionHome {...props} top={top} bottom={bottom} empty={empty} />;
 }
 
 function FocusCard({row, colors, dark, motion, onPress, label}) {
@@ -108,8 +109,11 @@ function BoardContent({children, style}) {
   }]}>{children}</Animated.View>;
 }
 
-function SessionHome({project, groups, devices, deviceId, actions, markRead, refresh, refreshing, top, dock, empty, search}) {
+function SessionHome({project, groups, devices, deviceId, actions, markRead, refresh, refreshing, top, bottom, empty, search}) {
   const colors = codeexAppearance(useTheme().colors);
+  const insets = useSafeAreaInsets();
+  // NativeKeyboardDock reports its settled lift from the screen edge, including the inset.
+  const lift = React.useSyncExternalStore(subscribeAnchorLayoutLift, anchorLayoutLiftSnapshot, anchorLayoutLiftSnapshot);
   const dark = colors.background === '#000000';
   const [query, setQuery] = React.useState(null);
   const [expanded, setExpanded] = React.useState(false);
@@ -185,7 +189,7 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
   return (
     <View style={styles.page} pointerEvents="box-none">
       <BoardLight motion={motion} dark={dark} />
-      <BoardContent style={{flex:1, marginTop:top}}>
+      <BoardContent style={{flex:1, marginTop:top, marginBottom:bottom + Math.max(insets.bottom, lift)}}>
       {searching && <BoardContent style={styles.search}>
         <TextInput autoFocus placeholder="搜索会话或工作区" placeholderTextColor={colors.textMuted} value={query}
           onChangeText={setQuery} style={[styles.field, {backgroundColor: colors.cardBg, color: colors.text}]} />
@@ -199,8 +203,6 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
         ListHeaderComponent={!searching ? <Text accessibilityRole="header" style={[styles.pageTitle, {color:colors.text}]}>会话看板</Text> : null}
         ListEmptyComponent={<Text style={[styles.empty, {color: colors.textMuted}]}>没有匹配的会话</Text>} />
       </BoardContent>
-      {/* Follow the dock's measured height and lift, which already includes the navigation inset. */}
-      <Reanimated.View pointerEvents="none" style={{height:dock.composerHeight, marginBottom:dock.composerLift}} />
     </View>
   );
 }
