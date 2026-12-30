@@ -567,7 +567,6 @@ module.exports = function(H) {
             r31[71] = r4;
             r31[72] = r4;
             r31[73] = r4;
-            r31[76] = r4;
             r31[77] = r4;
             r31[78] = r4;
             r31[79] = r4;
@@ -1525,12 +1524,7 @@ module.exports = function(H) {
             r52 = r14[47];
             r52 = Reflect.apply(r15, r4, [r52]);
             r52 = r52.useChatHandover;
-            r52 = Reflect.apply(r52, r4, [r8, r34]);
-            r31[76] = r52;
-            r72 = r2.useMemo;
-            r52 = [r88, r8, r52, r34];
-            r34 = make27530(r31);
-            r34 = Reflect.apply(r72, r4, [r34, r52]);
+            r34 = r52(r8, r34, r88, r65, r31[13] && !r17);
             r77 = r2.useCallback;
             r72 = [];
             r72[0] = r75;
@@ -1911,8 +1905,7 @@ module.exports = function(H) {
             r29.onSelect = r42;
             r42 = make27553(r31);
             r29.onCancel = r42;
-            r29 = Reflect.apply(r41, r4, [r40, r29]);
-            r27[1] = r29;
+            r27[1] = r29.visible ? r41(r40, r29) : null;
             r41 = r16.jsx;
             r29 = r23[11];
             r40 = r29.default;
@@ -1940,8 +1933,7 @@ module.exports = function(H) {
           case 6077:
             r6 = {children: null};
             r29.onSave = r42;
-            r29 = Reflect.apply(r41, r4, [r40, r29]);
-            r27[2] = r29;
+            r27[2] = r29.visible ? r41(r40, r29) : null;
             r6.children = r27;
             r6 = Reflect.apply(r26, r4, [r10, r6]);
             r0.after = r6;
@@ -2096,7 +2088,7 @@ module.exports = function(H) {
             r5 = [];
             r5[0] = r6;
             r6 = null;
-            if (!r8) { block = 6983; continue; }
+            if (!r8 && !r31[13] && !r34.length) { block = 6983; continue; }
             r10 = r16.jsx;
             r8 = r14[77];
             r8 = Reflect.apply(r15, r4, [r8]);
@@ -2106,7 +2098,7 @@ module.exports = function(H) {
             r28 = r16.jsx;
             r25 = r11.default;
             r27 = r25.View;
-            r26 = {style: null, pointerEvents: "auto", entering: null, children: null};
+            r26 = {style: null, pointerEvents: arg1.activeChat ? "auto" : "none", entering: null, children: null};
             r25 = r14[68];
             r25 = Reflect.apply(r15, r4, [r25]);
             r25 = r25.styles;
@@ -2129,6 +2121,8 @@ module.exports = function(H) {
             r33 = r33.styles;
             r33 = r33.flex;
             r25.style = r33;
+            // Keep the keyed layers mounted over the board, without
+            // intercepting touches on the board or its composer.
             slots = r34;
             r33 = r34.map;
             r31 = make27557(r31);
@@ -2147,7 +2141,7 @@ module.exports = function(H) {
             r32.sessionId = r36;
             r32.visible = r35;
             r32 = Reflect.apply(r34, r4, [r33, r32]);
-            r31[1] = r32;
+            r31[1] = arg1.activeChat ? r32 : null;
             r31[2] = React.createElement(H.pilot.codeexOpeningSession, {
               React, ui: env[4], slots, bar: openingBar,
             });
@@ -3300,21 +3294,6 @@ module.exports = function(H) {
       r1 = "";
       r1 = Reflect.apply(r3, r1, [r5, r2, r4]);
       return r1;
-    }, env);
-  }
-
-  // F27530
-  function make27530(env) {
-    return H.capture(function fn27530() {
-      const active = env[9];
-      if (!active) return env.p[19];
-      const parents = env[4];
-      const keyOf = env[73];
-      const retained = env[76];
-      if (retained && !parents.some(parent => keyOf(parent) === keyOf(retained))) {
-        return [retained, ...parents, active];
-      }
-      return [...parents, active];
     }, env);
   }
 

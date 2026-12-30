@@ -109,15 +109,18 @@ module.exports = function(H) {
 
   // F35617 · onOpenSession
   function make35617(env) {
-    return H.capture(function onOpenSession(sessionId, title, deviceId) {
+    return H.capture(function onOpenSession(sessionId, title, deviceId, markRead) {
       const drawer = env[0].current;
       const {setHomeMode} = env.p[0](env.p[1][3]);
-      setHomeMode("work");
       if (drawer.closeDrawerOnSession) drawer.closeDrawer();
       const {sessionSwitch, activeChat} = drawer;
-      const open = () => drawer.openChatFromList(sessionId, title, deviceId);
+      const open = () => {
+        setHomeMode("work");
+        drawer.openChatFromList(sessionId, title, deviceId);
+        if (typeof markRead === "function") markRead(sessionId, deviceId);
+      };
       const device = deviceId ?? drawer.currentDeviceId;
-      if (!sessionId || !activeChat || H.pilot.codeexMatchSession(activeChat, sessionId, device)) {
+      if (!sessionId || H.pilot.codeexMatchSession(activeChat, sessionId, device)) {
         sessionSwitch.reset();
         open();
         return;

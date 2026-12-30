@@ -178,6 +178,7 @@ module.exports = function(H) {
   // F17186 · ChatScreenBody
   function make17186(env) {
     return H.capture(function ChatScreenBody(arg1) {
+      const pageVisible = env[0](1280).usePageVisible();
       let outlineRef;
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24, r25, r26, r27;
@@ -2288,7 +2289,7 @@ module.exports = function(H) {
             r9.children = r13;
             r9 = Reflect.apply(r12, r2, [r11, r9]);
             r10 = Reflect.apply(r10, r2, []);
-            return r9;
+            return H.pilot.codeexUseVisibleTree(env[5].default, pageVisible, r9);
         }
       }
     }, env);

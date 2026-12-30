@@ -57,7 +57,7 @@ class TestPackage(unittest.TestCase):
         reference = json.loads((build.ROOT / "native-api.json").read_text(encoding="utf-8"))
         libs = build.MAIN / "jniLibs"
         actual = {"lib/" + path.relative_to(libs).as_posix(): build.digest(path) for path in libs.rglob("*.so")}
-        self.assertEqual(len(actual), 34)
+        self.assertEqual(len(actual), 29)
         self.assertEqual(actual, reference["libraries"])
         self.assertEqual(build.digest(build.TOOLS / "apktool.jar"), build.APKTOOL_SHA256)
 

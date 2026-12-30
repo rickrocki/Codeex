@@ -72,6 +72,16 @@ function useSessionTarget(React) {
   return React.useSyncExternalStore(store?.subscribe || noop, store?.read || (() => null));
 }
 
+// Visibility still reaches the stream, timers and effects. Reuse the last
+// committed children while hidden so those updates do not rebuild the UI.
+function useVisibleTree(React, visible, tree) {
+  const committed = React.useRef(tree);
+  React.useLayoutEffect(() => {
+    if (visible) committed.current = tree;
+  }, [visible, tree]);
+  return visible ? tree : committed.current;
+}
+
 function OpeningSession({React, ui, slots, bar}) {
   const target = useSessionTarget(React);
   if (!target || slots.some(chat => matches(chat, target.sessionId, target.deviceId))) return null;
@@ -87,6 +97,7 @@ function OpeningSession({React, ui, slots, bar}) {
 }
 
 module.exports = {
+  codeexUseVisibleTree: useVisibleTree,
   codeexMatchSession: matches,
   codeexUseSessionSwitch: useSessionSwitch,
   codeexSessionProvider: sessionProvider,

@@ -26,10 +26,7 @@ module.exports = function(H) {
       const value5 = dependencies[2];
       const imported3 = metroRequire(value5);
       const get_default2 = imported3.default;
-      const value6 = dependencies[3];
-      const imported4 = metroRequire(value6);
-      const value7 = Reflect.apply(get_default2, imported3, [imported4]);
-      scope[3] = value7;
+      scope[3] = () => get_default2(metroRequire(dependencies[3])).default;
       const value8 = dependencies[4];
       const imported5 = metroRequire(value8);
       scope[4] = imported5;
@@ -183,69 +180,14 @@ module.exports = function(H) {
       r11 = Reflect.apply(r15, r1, [r11, r8]);
       r8 = [];
       r8[0] = r11;
-      r11 = r10.jsx;
-      r9 = r9[3];
-      r10 = r9.default;
-      r3 = r16 == r2;
-      r15 = void 0;
-      if (!(r3)) {
-        r15 = r16.uri;
-      }
-      if (!(!(r15 == r2))) {
-        r15 = "";
-      }
-      r9 = {uri: null, uris: null, index: null, origin: null, requestId: null, visible: null, accessibilityLabel: null, bookmarkSource: null, bookmarkSourceForUri: null, bookmarkApi: null, onClose: null};
-      r9.uri = r15;
-      r3 = r16 == r2;
-      r15 = void 0;
-      if (!(r3)) {
-        r15 = r16.uris;
-      }
-      r9.uris = r15;
-      r3 = r16 == r2;
-      r15 = void 0;
-      if (!(r3)) {
-        r15 = r16.index;
-      }
-      if (!(!(r15 == r2))) {
-        r15 = 0;
-      }
-      r9.index = r15;
-      r3 = r16 == r2;
-      r15 = void 0;
-      if (!(r3)) {
-        r15 = r16.origin;
-      }
-      r9.origin = r15;
-      r3 = r16 == r2;
-      r15 = void 0;
-      if (!(r3)) {
-        r15 = r16.requestId;
-      }
-      if (!(!(r15 == r2))) {
-        r15 = 0;
-      }
-      r9.requestId = r15;
-      r3 = r16 !== r2;
-      r9.visible = r3;
-      r3 = r16 == r2;
-      r15 = void 0;
-      if (!(r3)) {
-        r15 = r16.accessibilityLabel;
-      }
-      r9.accessibilityLabel = r15;
-      r2 = r16 == r2;
-      r15 = void 0;
-      if (!(r2)) {
-        r15 = r16.source;
-      }
-      r9.bookmarkSource = r15;
-      r14 = make24587(r14);
-      r9.bookmarkSourceForUri = r14;
-      r9.bookmarkApi = r13;
-      r9.onClose = r12;
-      r9 = Reflect.apply(r11, r1, [r10, r9]);
-      r8[1] = r9;
+      // Opening a text conversation needs neither the viewer nor its
+      // gesture and animation hooks. The provider still owns the target.
+      r8[1] = r16 ? r10.jsx(r9[3](), {
+        uri: r16.uri ?? "", uris: r16.uris, index: r16.index ?? 0,
+        origin: r16.origin, requestId: r16.requestId ?? 0, visible: true,
+        accessibilityLabel: r16.accessibilityLabel, bookmarkSource: r16.source,
+        bookmarkSourceForUri: make24587(r14), bookmarkApi: r13, onClose: r12,
+      }) : null;
       r5.children = r8;
       r5 = Reflect.apply(r7, r1, [r6, r5]);
       return r5;

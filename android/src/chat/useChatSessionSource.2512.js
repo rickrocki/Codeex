@@ -218,148 +218,24 @@ module.exports = function(H) {
 
   // F17195 · ChatSessionProvider
   function make17195(env) {
-    return H.capture(function ChatSessionProvider(arg1) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24, r25, step;
-      var block = 0;
-      for (;;) {
-        switch (block) {
-          case 0:
-            r6 = env;
-            r8 = arg1;
-            r10 = r6[0];
-            r5 = r6[1];
-            r7 = r5[8];
-            r2 = void 0;
-            r7 = Reflect.apply(r10, r2, [r7]);
-            r7 = r7.c;
-            r0 = 9;
-            r7 = Reflect.apply(r7, r2, [r0]);
-            r12 = r8.params;
-            r11 = r8.source;
-            r9 = r8.children;
-            r8 = r6[2];
-            r14 = r8.default;
-            r13 = r14.useState;
-            r8 = r5[9];
-            r8 = Reflect.apply(r10, r2, [r8]);
-            r8 = r8.createChatSessionSource;
-            r14 = Reflect.apply(r13, r14, [r8]);
-            r8 = r14;
-            r13 = H.begin(r8);
-            step = H.next(r13); if (step) { r14 = step.value; } else { r13 = r14 = void 0; };
-            r8 = r13;
-            r1 = r8 === r2;
-            r8 = void 0;
-            if (r1) { block = 113; continue; }
-            r8 = r14;
-          case 113:
-            if (r1) { block = 119; continue; }
-            H.close(r13, false);
-          case 119:
-            r5 = r5[10];
-            r5 = Reflect.apply(r10, r2, [r5]);
-            r13 = r5.usePromoChatSource;
-            r3 = null;
-            r1 = r12 == r3;
-            r10 = void 0;
-            if (r1) { block = 150; continue; }
-            r10 = r12.sessionId;
-          case 150:
-            if (!(r10 == r3)) { block = 158; continue; }
-            r10 = "";
-          case 158:
-            r1 = r12 == r3;
-            r5 = void 0;
-            if (r1) { block = 173; continue; }
-            r5 = r12.initialTitle;
-          case 173:
-            if (!(r5 == r3)) { block = 181; continue; }
-            r5 = "";
-          case 181:
-            r5 = Reflect.apply(r13, r2, [r10, r5]);
-            r10 = r11;
-            if (!(r10 == r3)) { block = 197; continue; }
-            r10 = r5;
-          case 197:
-            if (!(r10 == r3)) { block = 204; continue; }
-            r10 = r8;
-          case 204:
-            r1 = !r11;
-            if (r11) { block = 216; continue; }
-            r4 = !r5;
-            r1 = !r4;
-          case 216:
-            r5 = r7[0];
-            if (!(r5 === r10)) { block = 254; continue; }
-            r5 = r7[1];
-            if (!(r5 === r1)) { block = 254; continue; }
-            r5 = r7[2];
-            if (!(r5 === r12)) { block = 254; continue; }
-            r5 = r7[3];
-            if (!(r5 === r11)) { block = 254; continue; }
-            r8 = r7[4];
-            block = 339; continue;
-          case 254:
-            r5 = null;
-            if (r11) { block = 302; continue; }
-            r5 = null;
-            if (r1) { block = 302; continue; }
-            r5 = null;
-            if (!r12) { block = 302; continue; }
-            r13 = r6[3];
-            r15 = r13.jsx;
-            r14 = r6[5];
-            r13 = {source: null, params: null};
-            r13.source = r10;
-            r13.params = r12;
-            r5 = Reflect.apply(r15, r2, [r14, r13]);
-          case 302:
-            r0 = 0;
-            r7[r0] = r10;
-            r0 = 1;
-            r7[r0] = r1;
-            r0 = 2;
-            r7[r0] = r12;
-            r0 = 3;
-            r7[r0] = r11;
-            r0 = 4;
-            r7[r0] = r5;
-            r8 = r5;
-          case 339:
-            r5 = r7[5];
-            if (!(r5 === r10)) { block = 369; continue; }
-            r5 = r7[6];
-            if (!(r5 === r9)) { block = 369; continue; }
-            r5 = r7[7];
-            if (!(r5 === r8)) { block = 369; continue; }
-            r5 = r7[8];
-            block = 451; continue;
-          case 369:
-            r11 = r6[3];
-            r12 = r11.jsxs;
-            r6 = r6[4];
-            r11 = r6.Provider;
-            r6 = {value: null, children: null};
-            r6.value = r10;
-            r13 = [];
-            r13[0] = r8;
-            r13[1] = r9;
-            r6.children = r13;
-            r6 = Reflect.apply(r12, r2, [r11, r6]);
-            r0 = 5;
-            r7[r0] = r10;
-            r0 = 6;
-            r7[r0] = r9;
-            r0 = 7;
-            r7[r0] = r8;
-            r0 = 8;
-            r7[r0] = r6;
-            r5 = r6;
-          case 451:
-            return r5;
-        }
-      }
+    return H.capture(function ChatSessionProvider({params, source, children}) {
+      const React = env[2].default;
+      const {jsx, jsxs} = env[3];
+      const {createChatSessionSource} = env[0](env[1][9]);
+      const {usePromoChatSource} = env[0](env[1][10]);
+      const [owned] = React.useState(createChatSessionSource);
+      const promo = usePromoChatSource(params?.sessionId ?? "", params?.initialTitle ?? "");
+      const visible = env[0](1280).usePageVisible();
+      React.useLayoutEffect(() => {
+        owned.setVisible(visible);
+      }, [owned, visible]);
+      // The runtime stays connected and stages data independently of the UI.
+      const runtime = React.useMemo(() => !source && !promo && params
+        ? jsx(env[5], {source: owned, params}) : null, [source, promo, params, owned]);
+      return jsxs(env[4].Provider, {
+        value: source ?? promo ?? owned,
+        children: [runtime, children],
+      });
     }, env);
   }
 

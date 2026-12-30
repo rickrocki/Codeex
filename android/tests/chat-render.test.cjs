@@ -116,31 +116,66 @@ test('only the last drawer selection opens and navigating away cancels a pending
   assert.deepEqual(events.at(-1), ['a','A','home']);
 });
 
-test('a single commit retains one chat and cancels only evicted histories', () => {
+test('home preserves three chat surfaces and only evicts the least recently opened chat', () => {
   let ref, commit;
   const aborts = [];
   const react = {useRef:current => ref ??= {current}, useLayoutEffect:fn => { commit = fn; }};
   const {useChatHandover} = load(require('../src/app/home/useChatHandover.2961.js'),
     [react, {abortSessionHistory:id => aborts.push(id)}]);
   const key = chat => chat.deviceId + ':' + (chat.chatKey || chat.sessionId);
-  const render = chat => {
-    const retained = useChatHandover(chat, key);
+  const devices = new Map([['home', {}], ['office', {}]]);
+  const render = (chat, parents = [], keep = true) => {
+    const slots = useChatHandover(chat, key, parents, id => devices.get(id), keep);
     commit();
-    return retained;
+    return slots.map(key);
   };
   const a = {deviceId:'home', sessionId:'1'};
   const b = {deviceId:'office', sessionId:'1'};
-  const draft = {deviceId:'home', chatKey:'draft'};
-  assert.equal(render(a), null);
-  assert.equal(render(b), a);
-  assert.equal(render(a), b);
-  useChatHandover(draft, key); // discarded render
+  const c = {deviceId:'home', sessionId:'3'};
+  const d = {deviceId:'home', sessionId:'4'};
+  assert.deepEqual(render(a), ['home:1']);
+  assert.deepEqual(render(null), ['home:1']);
+  assert.deepEqual(render(b), ['home:1','office:1']);
+  assert.deepEqual(render(c), ['home:1','office:1','home:3']);
+  useChatHandover(d, key, [], id => devices.get(id), true); // discarded render
+  assert.deepEqual(render(a), ['office:1','home:3','home:1']);
   assert.deepEqual(aborts, []);
-  assert.equal(render(draft), a);
-  assert.equal(render({...draft, sessionId:'2'}), a);
+  assert.deepEqual(render(d), ['home:3','home:1','home:4']);
   assert.deepEqual(aborts, ['office:1']);
-  assert.equal(render(null), null);
-  assert.deepEqual(aborts, ['office:1','home:draft','home:1']);
+  assert.deepEqual(render(c, [a, d]), ['home:4','home:1','home:3']);
+  assert.deepEqual(render(null, [], false), []);
+  assert.deepEqual(aborts.sort(), ['home:1','home:3','home:4','office:1']);
+  render(a);
+  devices.set('home', {});
+  assert.deepEqual(render(null), []);
+  render(b);
+  devices.delete('office');
+  assert.deepEqual(render(null), []);
+  assert.deepEqual(render({deviceId:'home',chatKey:'draft'}), ['home:draft']);
+  assert.deepEqual(render(null), []);
+  render({...a, pending:true});
+  assert.deepEqual(render(null), []);
+});
+
+test('a hidden source stages all frames but only wakes the UI once with the latest snapshot', () => {
+  const {createChatSessionSource} = load(require('../src/chat/render/sameSessionFields.2584.js'), []);
+  const source = createChatSessionSource();
+  const seen = [];
+  const off = source.subscribe(() => seen.push(source.getSnapshot().text));
+  source.stage({text:'a'});
+  source.publish();
+  source.setVisible(false);
+  for (let i=0; i<50; i++) {
+    source.stage({text:String(i)});
+    source.publish();
+  }
+  assert.deepEqual(seen, ['a']);
+  assert.equal(source.getSnapshot().text, 'a');
+  source.setVisible(true);
+  source.setVisible(true);
+  source.publish();
+  assert.deepEqual(seen, ['a','49']);
+  off();
 });
 
 test('the first response keeps the user bubble live while the visible range catches up', () => {
@@ -193,4 +228,72 @@ test('a pending send reaches subscribers before paint and the passive effect doe
   assert.equal(updates.length, 1);
   afterPaint();
   assert.equal(updates.length, 2);
+});
+
+test('board clicks preview first and only the winning choice is marked read', t => {
+  const frames = [];
+  global.requestAnimationFrame = fn => frames.push(fn);
+  global.cancelAnimationFrame = () => {};
+  t.after(() => { delete global.requestAnimationFrame; delete global.cancelAnimationFrame; });
+  const react = {useRef:current => ({current}), useMemo:fn => fn(), useLayoutEffect() {}};
+  const sessionSwitchStore = sessionSwitch.codeexUseSessionSwitch(react, null);
+  const events = [];
+  const {useDrawerCallbacks} = load(require('../src/app/home/useDrawerCallbacks.2966.js'),
+    [react, {}, {}, {setHomeMode() {}}]);
+  const {onOpenSession} = useDrawerCallbacks({
+    activeChat: null, currentDeviceId:'home', sessionSwitch:sessionSwitchStore,
+    openChatFromList:(id, name, device) => events.push(['open',id,device]),
+  });
+  const read = (id, device) => events.push(['read',id,device]);
+  onOpenSession('a','A','home',read);
+  onOpenSession('b','B','office',read);
+  assert.deepEqual(events, []);
+  assert.equal(sessionSwitchStore.read().sessionId,'b');
+  frames.forEach(fn => fn());
+  assert.deepEqual(events, [['open','b','office'],['read','b','office']]);
+  const screen = fs.readFileSync(path.join(__dirname,'../src/chat/SessionListScreen.2508.js'),'utf8');
+  assert.match(screen, /pointerEvents: arg1\.activeChat \? "auto" : "none"/);
+});
+
+test('parked children retain the last committed frame until the page is visible', () => {
+  let ref, effect;
+  const react = {useRef:current => ref ??= {current}, useLayoutEffect:fn => { effect = fn; }};
+  const render = (visible, tree) => sessionSwitch.codeexUseVisibleTree(react, visible, tree);
+  assert.equal(render(true,'first'),'first');
+  effect();
+  render(true,'abandoned');
+  assert.equal(render(false,'background'),'first');
+  effect();
+  assert.equal(render(true,'latest'),'latest');
+  effect();
+  assert.equal(render(false,'background'),'latest');
+});
+
+test('the chat provider owns visibility and external sources keep their own lifecycle', () => {
+  const updates = [];
+  const owned = {setVisible: v => updates.push(v)};
+  let visible = true;
+  let layout;
+  const react = {createContext: () => ({Provider:'source'}), useState:init => [init()],
+    useMemo:fn => fn(), useLayoutEffect:fn => { layout = fn; }};
+  const jsx = (type, props) => ({type, props});
+  const deps = [{default:value => ({...value, default:value})}, react, {jsx,jsxs:jsx}];
+  deps[9] = {createChatSessionSource: () => owned};
+  deps[10] = {usePromoChatSource: () => null};
+  deps[1280] = {usePageVisible: () => visible};
+  const {ChatSessionProvider} = load(require('../src/chat/useChatSessionSource.2512.js'), deps);
+  const params = {sessionId:'test'};
+  const page = ChatSessionProvider({params,children:'body'});
+  layout();
+  assert.equal(page.props.value, owned);
+  assert.equal(page.props.children[0].props.source, owned);
+  visible = false;
+  const parked = ChatSessionProvider({params,children:'body'});
+  layout();
+  assert.equal(parked.props.children[0].type,page.props.children[0].type);
+  assert.deepEqual(updates,[true,false]);
+  const source = {};
+  const external = ChatSessionProvider({params,source,children:'body'});
+  assert.equal(external.props.value,source);
+  assert.deepEqual(external.props.children,[null,'body']);
 });

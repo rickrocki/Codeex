@@ -735,6 +735,7 @@ module.exports = function(H) {
       r8 = Reflect.apply(r10, r1, [r9, r8]);
       r5.children = r8;
       r5 = Reflect.apply(r7, r1, [r6, r5]);
+      r5 = H.pilot.codeexUseVisibleTree(r86[0], r86[6], r5);
       r6 = H.pilot.codeexActivityScope;
       r5 = Reflect.apply(r6, r1, [r86, r5]);
       return r5;
