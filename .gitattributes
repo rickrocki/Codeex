@@ -16,4 +16,6 @@ android/android/gradlew.bat text eol=crlf
 *.gif binary
 android/android/app/src/main/smali*/** linguist-vendored
 android/src/vendor/** linguist-vendored
+android/runtime/production/react*/** linguist-vendored
+android/runtime/production/scheduler/** linguist-vendored
 android/src/embedded/** linguist-generated

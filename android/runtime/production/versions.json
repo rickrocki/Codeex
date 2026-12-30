@@ -1,0 +1,61 @@
+{
+  "react": {
+    "version": "19.3.1",
+    "files": {
+      "LICENSE": {
+        "source": "LICENSE",
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "react.production.js": {
+        "source": "cjs/react.production.js",
+        "sha256": "0b5529981841afa1b58c76ba85c29bb681ff5f07cd8cde6a10b967d3915b8e1c"
+      },
+      "react-jsx-runtime.production.js": {
+        "source": "cjs/react-jsx-runtime.production.js",
+        "sha256": "1e46f15002696985e80c61d47aaa30dabb03c954270a690f5f7dfbbacfa9002b"
+      },
+      "react-compiler-runtime.production.js": {
+        "source": "cjs/react-compiler-runtime.production.js",
+        "sha256": "f7d518f5c043cd008514b4fd8c665a9d2fa5686bd36c6e7d44d78187c0438700"
+      }
+    }
+  },
+  "scheduler": {
+    "version": "0.28.0",
+    "files": {
+      "LICENSE": {
+        "source": "LICENSE",
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "scheduler.native.production.js": {
+        "source": "cjs/scheduler.native.production.js",
+        "sha256": "f6e15b1a0f7912a8dbae536f037b9c059026742f3dfe740b37bd03fc7d816d65"
+      }
+    }
+  },
+  "react-native": {
+    "version": "0.89.0",
+    "files": {
+      "LICENSE": {
+        "source": "LICENSE",
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "ReactFabric-prod.js": {
+        "source": "Libraries/Renderer/implementations/ReactFabric-prod.js",
+        "sha256": "acea16f570697b8a1c271b3e523b008938989f4925c4b0d13b2b468001b82fea"
+      },
+      "flattenStyle.js": {
+        "source": "Libraries/StyleSheet/flattenStyle.js",
+        "sha256": "9d6d4201a7d776d8c681510f0c4489f7ca4420a699051a31759a0896b921d035"
+      },
+      "deepDiffer.js": {
+        "source": "Libraries/Utilities/differ/deepDiffer.js",
+        "sha256": "421d9df3028670c5f085919888bd627bfcae81abfab36280d265e92dc7477d31"
+      },
+      "ReactNativeAttributePayload.js": {
+        "source": "Libraries/ReactNative/ReactFabricPublicInstance/ReactNativeAttributePayload.js",
+        "sha256": "304fd58f91a9052947ac804b20fc5d7ec65097124673fa49c19556d196a165de"
+      }
+    }
+  }
+}
