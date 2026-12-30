@@ -1267,6 +1267,7 @@ module.exports = function(H) {
             r9 = r7.title;
             r10.title = r9;
             r10.running = r6;
+            r10.workspaceId = r7.workspaceId;
             r6 = r7.cwd;
             r10.cwd = r6;
             r6 = r7.createdAt;
@@ -5136,6 +5137,7 @@ module.exports = function(H) {
       r2.sessionId = r9;
       r9 = r8.title;
       r2.title = r9;
+      r2.workspaceId = r8.workspaceId;
       r9 = r8.cwd;
       r1 = null;
       if (!(!(r9 == r1))) {

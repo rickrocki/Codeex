@@ -745,6 +745,7 @@ module.exports = function(H) {
               r4 = r6;
             case 2135:
               handler = -1;
+              r4 = require('./recentWorkspaces').useRecentWorkspaces(env[2], env[0], r8, r4);
               r6 = r3[74];
               r11 = H.globalValue("Symbol");
               r2 = r11.for;
