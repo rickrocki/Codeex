@@ -3,6 +3,34 @@ const assert = require('node:assert/strict');
 const {homeSessions, boardRows, splitSessions, reconcileSubmissions} = require('../src/app/home/homeSessions');
 const {useBoardTasks} = require('../src/app/home/boardTasks');
 
+test('the real home hook passes the selected target and settings to the board', t => {
+  const H = require('../runtime/hermes');
+  const previous = globalThis.HermesInternal;
+  globalThis.HermesInternal = {concat:String.prototype.concat};
+  t.after(() => { globalThis.HermesInternal = previous; });
+  const factory = require('../src/app/home/useHomeComposer.2953')(H);
+  const target = {deviceId:'pc', key:'work', workspaceId:'pilot', cwd:'/work', name:'Pilot'};
+  const api = {session:{}};
+  const deps = require('../src/graph.json').modules.find(m => m.id === 2953).deps;
+  const mocks = {
+    52:{useState:initial => [initial, () => {}], useEffect() {}, useRef:current => ({current})},
+    496:{c:size => Array(size).fill(Symbol.for('react.memo_cache_sentinel'))},
+    498:{useT:() => key => key},
+    1813:{normalizePath:path => path},
+    2416:{draftKeyOf:() => 'home'},
+    2954:{newSessionTargets:() => [target]},
+    2478:{useProjectedRows:rows => rows},
+    2955:{defaultHomeTarget:rows => rows[0], homeDeviceName:() => 'PC', homeProjectName:() => 'Pilot'},
+  };
+  const exports = {};
+  factory(globalThis, id => mocks[id], null, null, {exports}, exports, deps);
+  const composer = exports.useHomeComposer({phoneId:'phone', currentDeviceId:'pc',
+    devices:[{deviceId:'pc', name:'PC', groups:[]}], apiFor:id => id === 'pc' ? api : null});
+  assert.equal(composer.api, api);
+  assert.equal(composer.target, target);
+  assert.equal(typeof composer.copySettings, 'function');
+});
+
 const job = (id, extra) => ({id, deviceId:'pc', title:id, startedAt:1000, workspace:'Pilot', ...extra});
 const row = (sessionId, extra) => ({session:{sessionId, title:sessionId, deviceId:'pc', ...extra}, updatedAt:1000});
 const display = (rows, jobs) => splitSessions(boardRows(homeSessions(rows, []), jobs, []));
