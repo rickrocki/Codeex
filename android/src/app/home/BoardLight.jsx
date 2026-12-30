@@ -39,7 +39,7 @@ function useBoardLight(enabled, fixedWidth) {
   }, [phase, width]);
 }
 
-function BoardLight({motion, dark, edge = false, radius = 21}) {
+function BoardLight({motion, dark, edge = false, radius = 18}) {
   const spectrum = edge === 'rose'
     ? 'linear-gradient(105deg, #fff8fc 0%, #ffaccb 14%, #ffe8f2 29%, #fffafd 42%, #ffaccb 56%, #fff4fa 70%, #ffb9d3 84%, #fff8fc 100%)'
     : edge

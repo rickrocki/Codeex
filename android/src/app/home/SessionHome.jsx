@@ -1,7 +1,7 @@
 const React = require('react');
 const {Animated, Easing, FlatList, Keyboard, Pressable, StyleSheet, Text, TextInput, View} = require('react-native');
 const {codeexAppearance} = require('../../appearance');
-const {homeSessions, splitSessions, sessionTime} = require('./homeSessions');
+const {homeSessions, splitSessions, recentDisplay, sessionTime} = require('./homeSessions');
 const {useTheme} = globalThis.__r(1079);
 const {useReduceMotionPreference} = globalThis.__r(958);
 const {PageVisibleProvider, usePageVisible} = globalThis.__r(1280);
@@ -76,7 +76,7 @@ function RunningCard({row, label, motion, dark, colors, open, children}) {
 }
 
 function ActivityWave({color}) {
-  return <View style={styles.wave}>{[5, 11, 18, 9, 5, 14, 8].map((height, i) =>
+  return <View style={styles.wave}>{[4, 10, 16, 8, 4, 12, 7].map((height, i) =>
     <View key={i} style={{height, width:2, borderRadius:1, backgroundColor:color}} />)}</View>;
 }
 
@@ -136,7 +136,6 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
     const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboard(0));
     return () => { show.remove(); hide.remove(); };
   }, [preview]);
-  const limit = Math.max(2, Math.min(5, 8 - working.length));
   const searching = query !== null;
   React.useImperativeHandle(search, () => () => {
     setQuery(searching ? null : '');
@@ -154,11 +153,10 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
   if (!rows.length && !searching) return empty;
   const data = [];
   for (const row of working) data.push({key: row.key, row, kind: 'working'});
-  const visibleRecent = expanded || searching ? recent : recent.slice(0, Math.max(1, limit - unread.length));
-  if (unread.length || recent.length) {
+  const {visible, canExpand} = recentDisplay(recent, expanded, searching);
+  if (visible.length) {
     data.push({key:'recent', title:'最近会话'});
-    const all = unread.concat(visibleRecent);
-    all.forEach((row, i) => data.push({key:row.key, row, kind: i < unread.length ? 'unread' : 'recent', divider:i + 1 < all.length}));
+    visible.forEach((row, i) => data.push({key:row.key, row, kind:row.unread ? 'unread' : 'recent', divider:i + 1 < visible.length}));
   }
 
   function renderItem({item}) {
@@ -170,7 +168,7 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
           {!searching && unread.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="全部标为已读" style={styles.more} onPress={() => markRead(unread)}>
             <Text style={[styles.link, {color: colors.accent}]}>全部已读</Text>
           </Pressable>}
-          {!searching && (recent.length > visibleRecent.length || expanded) && <Pressable accessibilityRole="button" style={styles.more} onPress={() => setExpanded(value => !value)}>
+          {canExpand && <Pressable accessibilityRole="button" accessibilityState={{expanded}} style={styles.more} onPress={() => setExpanded(value => !value)}>
             <Text style={[styles.link, {color: colors.accent}]}>{expanded ? '收起' : '展开全部'}</Text>
           </Pressable>}
         </View>
@@ -224,37 +222,37 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
 
 const styles = StyleSheet.create({
   page: {flex:1},
-  pageTitle: {fontSize:28, fontWeight:'700', lineHeight:38, marginTop:6, marginBottom:16, paddingLeft:5},
+  pageTitle: {fontSize:24, fontWeight:'700', lineHeight:32, marginTop:4, marginBottom:10, paddingLeft:4},
   pressed: {opacity:0.74},
-  focus: {marginBottom:11, borderRadius:21, padding:1.6, boxShadow:'0px 6px 15px rgba(42,81,136,0.13)'},
-  inner: {borderRadius:20, flexDirection:'row', alignItems:'center', overflow:'hidden', minHeight:106, paddingHorizontal:17, paddingVertical:14},
-  focusBody: {flex:1, minWidth:0, marginRight:12},
-  ring: {borderRadius:5, width:10, height:10, borderWidth:2.2, marginRight:7},
-  label: {fontSize:13, fontWeight:'600', lineHeight:18},
-  focusTitle: {fontSize:19, fontWeight:'700', lineHeight:26, marginTop:7, marginBottom:2},
-  arrow: {width:34, height:34, borderRadius:17, alignItems:'center', justifyContent:'center'},
+  focus: {marginBottom:7, borderRadius:18, padding:1.6, boxShadow:'0px 4px 12px rgba(42,81,136,0.13)'},
+  inner: {borderRadius:16, flexDirection:'row', alignItems:'center', overflow:'hidden', minHeight:84, paddingHorizontal:13, paddingVertical:10},
+  focusBody: {flex:1, minWidth:0, marginRight:10},
+  ring: {borderRadius:4, width:8, height:8, borderWidth:2, marginRight:6},
+  label: {fontSize:12, fontWeight:'600', lineHeight:16},
+  focusTitle: {fontSize:17, fontWeight:'700', lineHeight:23, marginTop:4, marginBottom:1},
+  arrow: {width:30, height:30, borderRadius:15, alignItems:'center', justifyContent:'center'},
   shaft: {height:2, width:15, backgroundColor:'white', borderRadius:1},
   tip: {width:10, height:10, position:'absolute', borderRightWidth:2, borderTopWidth:2, borderColor:'white', transform:[{translateX:2.5},{rotate:'45deg'}]},
-  running: {borderRadius:16, marginBottom:9, boxShadow:'0px 3px 10px rgba(45,91,171,0.09)'},
-  wave: {flexDirection:'row', alignItems:'center', gap:2, marginRight:11},
+  running: {borderRadius:14, marginBottom:6, boxShadow:'0px 3px 10px rgba(45,91,171,0.09)'},
+  wave: {flexDirection:'row', alignItems:'center', gap:1.5, marginRight:8},
   horizontal: {flexDirection: 'row', alignItems: 'center'},
   action: {minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center'},
-  list: {paddingHorizontal: 16, paddingBottom: 16},
-  search: {flexDirection: 'row', paddingHorizontal: 14, marginTop: 8, gap: 6},
-  field: {flex: 1, fontSize: 15, paddingHorizontal: 12, borderRadius: 10},
+  list: {paddingHorizontal: 14, paddingBottom: 12},
+  search: {flexDirection: 'row', paddingHorizontal: 14, marginTop: 4, gap: 6},
+  field: {flex: 1, fontSize: 14, paddingHorizontal: 10, borderRadius: 10},
   empty: {textAlign: 'center', marginTop: 30, fontSize: 14},
-  heading: {flexDirection: 'row', alignItems: 'center', minHeight: 40, paddingHorizontal: 4, marginTop: 6, flexWrap:'wrap'},
-  headingText: {fontSize: 18, lineHeight: 25, fontWeight: '700'},
-  links: {marginLeft:'auto', flexDirection:'row', gap:14},
+  heading: {flexDirection: 'row', alignItems: 'center', minHeight: 36, paddingHorizontal: 4, flexWrap:'wrap'},
+  headingText: {fontSize: 16, lineHeight: 22, fontWeight: '700'},
+  links: {marginLeft:'auto', flexDirection:'row', gap:12},
   more: {justifyContent:'center', minHeight:44},
-  link: {fontSize: 13.5, fontWeight: '500'},
-  row: {flexDirection: 'row', alignItems: 'center', paddingRight: 9, borderRadius: 10},
-  status: {width: 26, alignItems: 'center', justifyContent: 'center'},
-  dot: {width: 8, height: 8, borderRadius: 4},
-  line: {flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 58, paddingVertical: 8},
-  info: {flex: 1, paddingRight: 8},
-  title: {fontWeight: '600', fontSize: 15, lineHeight: 20},
-  detail: {fontSize: 12.5, lineHeight: 18, marginTop:2},
+  link: {fontSize: 13, fontWeight: '500'},
+  row: {flexDirection: 'row', alignItems: 'center', paddingRight: 8, borderRadius: 10},
+  status: {width: 20, alignItems: 'center', justifyContent: 'center'},
+  dot: {width: 7, height: 7, borderRadius: 3.5},
+  line: {flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingVertical: 5},
+  info: {flex: 1, paddingRight: 6},
+  title: {fontWeight: '600', fontSize: 14, lineHeight: 19},
+  detail: {fontSize: 12, lineHeight: 16, marginTop:1},
   time: {fontSize: 12.5, fontVariant: ['tabular-nums']},
   elapsed: {fontSize: 14, fontWeight: '600'},
 });

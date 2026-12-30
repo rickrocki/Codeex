@@ -113,11 +113,11 @@ function Expansion({item, inset, finish, ready}) {
       transform:[{translateX:from(x+(width-w)/2)},{translateY:from(y+(height-h)/2)},
         {scaleX:scale(width/w)},{scaleY:scale(height/h)}],
     }]}/>
-    <Animated.View style={[styles.icon, {opacity:content, left:x+16,
+    <Animated.View style={[styles.icon, {opacity:content, left:x+13,
       transform:[{translateY:progress.interpolate({inputRange:[0,1],outputRange:[y+height/2-9,inset+19]})}]}]}>
       {item.wave}
     </Animated.View>
-    <Animated.View style={[styles.label, {width:Math.max(1,width-128),left:x+54,
+    <Animated.View style={[styles.label, {width:Math.max(1,width-112),left:x+44,
       transform:[{translateY:progress.interpolate({inputRange:[0,1],outputRange:[y+height/2-22,inset+6]})}]}]}>
       <Text numberOfLines={1} style={[styles.title,{color:colors.text}]}>{title}</Text>
       {!!detail && <Animated.Text numberOfLines={1} style={[styles.detail,{color:colors.textSecondary,opacity:from(1)}]}>{detail}</Animated.Text>}
@@ -131,8 +131,8 @@ const styles = StyleSheet.create({
     experimental_backgroundImage:'linear-gradient(140deg, rgba(115,201,255,0.23) 0%, rgba(192,176,255,0.14) 55%, rgba(255,176,209,0.17) 100%)'},
   icon:{position:'absolute',top:0,height:18,flexDirection:'row',alignItems:'center',gap:2},
   label:{position:'absolute',top:0,height:44,justifyContent:'center'},
-  title:{fontSize:15,fontWeight:'600',lineHeight:20},
-  detail:{fontSize:12.5,lineHeight:18,marginTop:2},
+  title:{fontSize:14,fontWeight:'600',lineHeight:19},
+  detail:{fontSize:12,lineHeight:16,marginTop:1},
 });
 module.exports = {host:(child, activeChat) => <ZoomHost activeChat={activeChat}>{child}</ZoomHost>, useBoardZoom:() => React.useContext(Zoom)};
 

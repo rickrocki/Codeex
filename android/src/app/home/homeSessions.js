@@ -18,8 +18,16 @@ function homeSessions(rows, devices, fallbackId, previous, now = Date.now()) {
     return {
       key, deviceId, session, updatedAt, waiting, observedAt,
       title: session.title || '未命名会话', detail,
+      unread: !waiting && !session.running && !!(session.completed || session.lastTurnError),
     };
   }).sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+const RECENT_LIMIT = 8;
+
+function recentDisplay(recent, expanded, searching) {
+  const canExpand = !searching && recent.length > RECENT_LIMIT;
+  return {canExpand, visible: canExpand && !expanded ? recent.slice(0, RECENT_LIMIT) : recent};
 }
 
 function splitSessions(rows, query = '') {
@@ -29,8 +37,11 @@ function splitSessions(rows, query = '') {
     if (needle && ![row.title, row.detail].some(value => value.toLowerCase().includes(needle))) continue;
     if (row.waiting) waiting.push(row);
     else if (row.session.running) running.push(row);
-    else if (row.session.completed || row.session.lastTurnError) unread.push(row);
-    else recent.push(row);
+    else {
+      // Keep the newest-first order and collect all unread rows for "全部已读".
+      recent.push(row);
+      if (row.unread) unread.push(row);
+    }
   }
   return {working: waiting.concat(running), unread, recent};
 }
@@ -56,4 +67,4 @@ function sessionTime(row, now, streamStart) {
   return Math.floor(minutes / 1440) + ' 天前';
 }
 
-module.exports = {homeSessions, splitSessions, sessionTime};
+module.exports = {homeSessions, splitSessions, recentDisplay, sessionTime};
