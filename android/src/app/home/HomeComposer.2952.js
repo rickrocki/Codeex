@@ -1298,6 +1298,7 @@ module.exports = function(H) {
       r14 = make29829(r16);
       r11.getAttachments = r14;
       r11.limitsRef = r13;
+      r16.imageLimits = r13;
       r13 = make29830(r9);
       r11.setError = r13;
       r13 = make29831(r16);
@@ -2340,6 +2341,7 @@ module.exports = function(H) {
             return r1;
           case 39:
             r5 = r2[17];
+            if (r2[0].onBoardSend) return r2[0].onBoardSend(r5, r2[18], r2.imageLimits.current);
             r3 = r5.length;
             r0 = 0;
             if (!(r3 > r0)) { block = 92; continue; }

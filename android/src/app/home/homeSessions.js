@@ -30,6 +30,43 @@ function recentDisplay(recent, expanded, searching) {
   return {canExpand, visible: canExpand && !expanded ? recent.slice(0, RECENT_LIMIT) : recent};
 }
 
+// Keep board submissions in tap order, including when create replies arrive out
+// of order. Only replace the matching computer's row, never a same-id peer.
+function boardRows(rows, submissions, devices) {
+  if (!submissions.length) return rows;
+  const byKey = new Map(rows.map(row => [row.key, row]));
+  const tail = [];
+  for (const job of submissions) {
+    const key = JSON.stringify([job.deviceId, job.sessionId]);
+    const row = byKey.get(key);
+    if (row?.waiting || row?.session.completed || row?.session.lastTurnError) continue;
+    if (row?.session.running) {
+      tail.push({...row, key:job.id});
+    } else {
+      if (job.seen) continue;
+      const session = {deviceId:job.deviceId, sessionId:job.sessionId || job.id, title:job.title,
+        running:true, runningSince:job.startedAt};
+      const [local] = homeSessions([{session, workspace:job.workspace, updatedAt:job.startedAt}], devices);
+      tail.push({...local, key:job.id, submitting:!job.sessionId});
+    }
+    byKey.delete(key);
+  }
+  return [...byKey.values(), ...tail];
+}
+
+function reconcileSubmissions(jobs, rows, now) {
+  const byKey = new Map(rows.map(row => [row.key, row]));
+  const next = [];
+  for (const job of jobs) {
+    const row = byKey.get(JSON.stringify([job.deviceId, job.sessionId]));
+    if (row?.waiting || row?.session.completed || row?.session.lastTurnError) continue;
+    if (row?.session.running) next.push(job.seen ? job : {...job, seen:true});
+    // A create-only snapshot can precede the first running update.
+    else if (!job.seen && (!job.sentAt || now - job.sentAt < 15000)) next.push(job);
+  }
+  return next.length === jobs.length && next.every((job, i) => job === jobs[i]) ? jobs : next;
+}
+
 function splitSessions(rows, query = '') {
   const waiting = [], running = [], unread = [], recent = [];
   const needle = query.trim().toLowerCase();
@@ -67,4 +104,4 @@ function sessionTime(row, now, streamStart) {
   return Math.floor(minutes / 1440) + ' 天前';
 }
 
-module.exports = {homeSessions, splitSessions, recentDisplay, sessionTime};
+module.exports = {homeSessions, boardRows, reconcileSubmissions, splitSessions, recentDisplay, sessionTime};

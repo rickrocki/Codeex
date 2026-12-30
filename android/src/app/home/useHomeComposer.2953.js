@@ -198,6 +198,8 @@ module.exports = function(H) {
             case 526:
               handler = -1;
               r0[14] = r1;
+              // r0 is reused for memo comparisons before the return object is built.
+              var composerScope = r0;
               r7 = r2.useRef;
               r7 = Reflect.apply(r7, r20, [r21]);
               r0[15] = r7;
@@ -851,6 +853,8 @@ module.exports = function(H) {
               r1 = {draftKey: null, api: null, catalogSessionId: null, deviceLabel: null, workspaceLabel: null, sending: null, onChangeInput: null, onSend: null, openWithPhoto: null, complete: null, titleOf: null, deviceOptions: null, selectedDeviceId: null, workspaceRows: null, onPickDevice: null, onPickTarget: null};
               r1.draftKey = r13;
               r1.api = r17;
+              r1.target = composerScope[14];
+              r1.copySettings = composerScope[17];
               r1.catalogSessionId = r16;
               r1.deviceLabel = r15;
               r1.workspaceLabel = r5;
