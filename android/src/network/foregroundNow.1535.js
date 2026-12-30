@@ -412,6 +412,8 @@ module.exports = function(H) {
       r11 = r9;
       r9 = H.spread(r12, r11);
       H.own(r5, "turnStartedAt", r8);
+      // The board counts time spent in the background too.
+      H.own(r5, "turnWallTime", r8 + r3[9]);
       H.own(r5, "lastFrameAt", r8);
       r5 = Reflect.apply(r6, r7, [r4, r5]);
       r3 = r3[10];

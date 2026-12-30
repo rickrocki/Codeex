@@ -13,6 +13,10 @@ abstract class TaskKeepAliveService extends android.app.Service {
     static native android.os.Handler access$getHandler$p(TaskKeepAliveService service);
     static native void access$repostForegroundNotification(TaskKeepAliveService service);
 
+    static final class PendingCard {
+        native String getFrame();
+    }
+
     static final class SessionState {
         native String getPending();
         native boolean getRunning();

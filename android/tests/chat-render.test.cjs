@@ -59,6 +59,12 @@ test('a retained chat paints before activation without waking its stream or enab
   const hidden = Slot({chat:b, visible:false, children:null});
   assert.equal(hidden.children.visible, false);
   assert.equal(hidden.importantForAccessibility, 'no-hide-descendants');
+  const returning = Slot({chat:b, visible:false, preview:true, children:null});
+  assert.equal(returning.children.children, child);
+  assert.equal(returning.style[1].opacity, 1);
+  assert.equal(returning.children.visible, false);
+  assert.equal(returning.pointerEvents, 'none');
+  assert.equal(returning.importantForAccessibility, 'no-hide-descendants');
   pending = {...b, title:'Destination'};
   const preview = Slot({chat:b, visible:false, children:null});
   assert.equal(preview.children.children, child);

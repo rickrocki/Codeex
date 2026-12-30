@@ -7,6 +7,7 @@ module.exports = Object.assign({},
   require('./images'),
   require('./chat/answerText'),
   require('./chat/sessionSwitch'),
+  require('./app/home/boardSlide'),
   require('./activity'),
   require('./models'),
   require('./permissions'),
@@ -17,7 +18,6 @@ module.exports = Object.assign({},
   require('./transfer'),
   require('./workspaces'),
   require('./resume'),
-  require('./notices'),
   {
     // Resolve React and the restored UI modules only after Metro registers them.
     codeexSettingsMenu(props) {
@@ -28,6 +28,10 @@ module.exports = Object.assign({},
     },
     codeexHomeSearch(trigger, right) {
       return require('./app/home/SessionHome.jsx').searchButton(trigger, right);
+    },
+    codeexRelayHealthUrl: require('./drawer/connectionState').relayHealthUrl,
+    codeexWorkspaceHeader(props) {
+      return require('./drawer/WorkspaceHeader.jsx').header(props);
     },
     codeexBoardOrb(props, scrollRef) {
       return require('./drawer/BoardOrb.jsx').orb(props, scrollRef);

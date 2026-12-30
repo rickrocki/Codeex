@@ -1,7 +1,27 @@
 // Metro 2508 · SessionListScreen
-function showBoard(scope) {
+const {useBoardTasks} = require('../app/home/boardTasks');
+
+function showBoard(scope, swipeOrigin) {
+  if (swipeOrigin) swipeOrigin.current = scope[9];
   scope.p[0](scope.p[1][27]).setHomeMode('work');
   scope[5]?.();
+}
+
+function useBoardBack(React, useHardwareBack, {activeChat, onOpenChat}, slots, boardMode) {
+  const origin = React.useRef(null);
+  const chat = origin.current;
+  // The handover keeps ordinary chats mounted, but drops drafts and removed devices.
+  const canReturn = boardMode && !activeChat && !!chat && slots.includes(chat);
+  React.useLayoutEffect(() => {
+    // Closing a child chat can reveal its parent instead of the board.
+    if (!canReturn) origin.current = null;
+  }, [canReturn, activeChat, boardMode]);
+  useHardwareBack(canReturn ? () => {
+    if (origin.current !== chat) return;
+    origin.current = null;
+    onOpenChat(chat.sessionId, chat.title, chat.deviceId);
+  } : undefined);
+  return origin;
 }
 
 module.exports = function(H) {
@@ -424,7 +444,7 @@ module.exports = function(H) {
     return H.capture(function SessionListScreenInner(arg1) {
       const React = env[3];
       const sessionSwitch = H.pilot.codeexUseSessionSwitch(React, arg1.activeChat);
-      let openingBar, slots;
+      let openingBar, slots, swipeOrigin;
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24, r25, r26, r27;
       var r28, r29, r30, r31, r32, r33, r34, r35, r36, r37, r38, r39, r40, r41;
@@ -1004,6 +1024,7 @@ module.exports = function(H) {
             // Keep the drawer's per-device read handler for the home board.
             var markHomeRead = r55.doMarkRead;
             var homeSearch = r2.useRef(null);
+            var boardRuns = r2.useRef(null);
             r12 = r2.useState;
             r27 = Reflect.apply(r12, r4, [r54]);
             r34 = r27;
@@ -1530,6 +1551,8 @@ module.exports = function(H) {
             r52 = Reflect.apply(r15, r4, [r52]);
             r52 = r52.useChatHandover;
             r34 = r52(r8, r34, r88, r65, r31[13] && !r17);
+            swipeOrigin = useBoardBack(React, r15(1538).useHardwareBack, arg1, r34,
+              r31[13] && r28 === 'work');
             r77 = r2.useCallback;
             r72 = [];
             r72[0] = r75;
@@ -1598,6 +1621,7 @@ module.exports = function(H) {
             r26.createSession = r72;
             r26.onError = r63;
             r63 = Reflect.apply(r30, r4, [r26]);
+            var boardTasks = useBoardTasks(r2, r63, r31[30]);
             r26 = r63.complete;
             r31[79] = r26;
             r26 = r63.titleOf;
@@ -1713,16 +1737,21 @@ module.exports = function(H) {
             r21 = Reflect.apply(r15, r4, [r21]);
             r21 = r21.homeDrawerPanelWidth;
             r29 = Reflect.apply(r21, r4, [r26]);
+            var slide = H.pilot.codeexUseBoardSlide(React, r11, {
+              width: r26, active: r41 ? r8 : null, slots: r34, onOpenChat: arg1.onOpenChat,
+              atHome: r41 && !r8 && !r17 && r28 === 'work',
+            });
             r31[89] = r29;
             r21 = r14[53];
             r21 = Reflect.apply(r15, r4, [r21]);
             r26 = r21.useHomeDrawerGesture;
             r21 = {wideWindow: null, motionEnabled: null, panelWidth: null, dismissSwipeHint: null};
             r21.wideWindow = r54;
+            r21.board = slide;
             r21.motionEnabled = r12;
             r21.panelWidth = r29;
             r21.dismissSwipeHint = r50;
-            r21.onBoard = r31[63] ? showBoard.bind(null, r31) : undefined;
+            r21.onBoard = r31[63] ? showBoard.bind(null, r31, swipeOrigin) : undefined;
             r26 = Reflect.apply(r26, r4, [r21]);
             r21 = r26.progress;
             r31[90] = r21;
@@ -1944,7 +1973,7 @@ module.exports = function(H) {
             r6 = Reflect.apply(r26, r4, [r10, r6]);
             r0.after = r6;
             r6 = null;
-            if (!r5) { block = 6703; continue; }
+            if (!r5 && !slide.preview) { block = 6703; continue; }
             r26 = r16.jsxs;
             r5 = r11.default;
             r10 = r5.View;
@@ -1963,7 +1992,9 @@ module.exports = function(H) {
             r27 = {backgroundColor: null};
             r27.backgroundColor = r29;
             r5[1] = r27;
+            if (slide.enabled) r5.push(slide.boardStyle);
             r9.style = r5;
+            r9.importantForAccessibility = r8 ? "no-hide-descendants" : "auto";
             r5 = "auto";
             if (!r8) { block = 6216; continue; }
             r5 = "none";
@@ -2034,7 +2065,7 @@ module.exports = function(H) {
             r44 = Reflect.apply(r47, r4, [r46, r45]);
           case 6522:
             r41.right = r44;
-            if (r31[13] && !r8 && r28 !== "chat") {
+            if (slide.preview || (r31[13] && !r8 && r28 !== "chat")) {
               r41.title = "Pilot";
               r41.right = H.pilot.codeexHomeSearch(homeSearch, r44);
             }
@@ -2043,7 +2074,7 @@ module.exports = function(H) {
             r27 = Reflect.apply(r40, r4, [r29, r27]);
             r5[2] = r27;
             r27 = "chat";
-            if (r28 === r27) { block = 6619; continue; }
+            if (!slide.preview && r28 === r27) { block = 6619; continue; }
             r29 = r16.jsx;
             r27 = r23[12];
             r28 = r27.default;
@@ -2058,12 +2089,17 @@ module.exports = function(H) {
             r27.composer = r30;
             r27.heroMetrics = r38;
             r27.topBarHeight = r37;
-            if (r31[13] && r40) {
+            if (r31[13] && (r40 || slide.preview)) {
+              if (r40) r30.onBoardSend = boardTasks.send;
               r27.board = {
+                preview: slide.preview,
+                tasks: boardTasks,
                 project: H.pilot.codeexSessionRows, groups: r31[61], devices: r31[62], deviceId: r31[8],
-                actions: r31[101], markRead: markHomeRead, search: homeSearch,
-                refreshing: r31[43], refresh: r31[42]
+                actions: r31[101], markRead: markHomeRead, search: homeSearch, header: r5[2], boardRuns,
+                refreshing: r31[43], refresh: r31[42].bind(null, {successText: '已同步'})
               };
+              // The board transitions this same header into its search field.
+              r5[2] = null;
             }
             r27 = Reflect.apply(r29, r4, [r28, r27]);
             block = 6682; continue;
@@ -2109,7 +2145,7 @@ module.exports = function(H) {
             r25 = Reflect.apply(r15, r4, [r25]);
             r25 = r25.styles;
             r25 = r25.middleLayer;
-            r26.style = r25;
+            r26.style = slide.enabled ? [r25, slide.chatStyle] : r25;
             r25 = void 0;
             if (!r12) { block = 6822; continue; }
             r33 = r11.FadeIn;
@@ -2131,7 +2167,7 @@ module.exports = function(H) {
             // intercepting touches on the board or its composer.
             slots = r34;
             r33 = r34.map;
-            r31 = make27557(r31);
+            r31 = make27557(r31, slide.chat);
             r33 = Reflect.apply(r33, r34, [r31]);
             r31 = [];
             r31[0] = r33;
@@ -2641,7 +2677,7 @@ module.exports = function(H) {
 
   // F27504
   function make27504(env) {
-    return H.capture(function fn27504() {
+    return H.capture(function fn27504(options) {
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18, r19;
       r2 = env;
@@ -2668,7 +2704,7 @@ module.exports = function(H) {
       r5 = H.globalValue("Promise");
       r4 = r5.all;
       r3 = r2[22];
-      r7 = Reflect.apply(r3, r0, []);
+      r7 = Reflect.apply(r3, r0, [options]);
       r3 = [];
       r3[0] = r7;
       r3[1] = r6;
@@ -4189,14 +4225,14 @@ module.exports = function(H) {
   }
 
   // F27557
-  function make27557(env) {
+  function make27557(env, preview) {
     return H.capture(function fn27557(chat) {
       const {jsx} = env.p[15];
       const ChatSlot = env.p[8].default;
       const visible = chat === env[9];
       const renderChat = env[106];
       return jsx(ChatSlot, {
-        chat, visible, children: visible ? renderChat(chat) : null,
+        chat, visible, preview: chat === preview, children: visible ? renderChat(chat) : null,
       }, env[73](chat));
     }, env);
   }
@@ -5458,6 +5494,7 @@ module.exports = function(H) {
               r39 = r37[7];
               r35.title = r39;
               r39 = r37[2];
+              r35.workspaceId = r39.workspaceId;
               r39 = r39.cwd;
               r35.cwd = r39;
               r39 = r37[4];

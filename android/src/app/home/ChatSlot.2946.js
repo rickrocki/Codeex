@@ -31,7 +31,7 @@ module.exports = function(H) {
 
   // F18982 · ChatSlot
   function make18982(env) {
-    return H.capture(function ChatSlot({chat, visible = true, children}) {
+    return H.capture(function ChatSlot({chat, visible = true, preview, children}) {
       const React = env[2].default;
       const {View} = env[3];
       const {jsx} = env[4];
@@ -43,7 +43,7 @@ module.exports = function(H) {
       // Preview only the surface. Do not wake its subscriptions or allow
       // touches on either composer until the active chat changes.
       const target = H.pilot.codeexSessionTarget(React);
-      const shown = target ? H.pilot.codeexMatchSession(chat, target.sessionId, target.deviceId) : visible;
+      const shown = target ? H.pilot.codeexMatchSession(chat, target.sessionId, target.deviceId) : visible || preview;
       const interactive = visible && !target;
       return jsx(View, {
         style: [env[5], {opacity: shown ? 1 : 0}],

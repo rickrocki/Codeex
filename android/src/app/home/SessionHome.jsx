@@ -1,15 +1,17 @@
 const React = require('react');
-const {Animated, Easing, FlatList, Keyboard, Pressable, StyleSheet, Text, TextInput, View} = require('react-native');
+const {Animated, BackHandler, Dimensions, Easing, FlatList, Keyboard, Pressable, StyleSheet, Text, TextInput, View} = require('react-native');
 const {codeexAppearance} = require('../../appearance');
-const {homeSessions, splitSessions, sessionTime} = require('./homeSessions');
+const {homeSessions, boardRows, reconcileSubmissions, splitSessions, recentDisplay, sessionTime} = require('./homeSessions');
 const {useTheme} = globalThis.__r(1079);
 const {useReduceMotionPreference} = globalThis.__r(958);
+const {PageVisibleProvider, usePageVisible} = globalThis.__r(1280);
 const {useSafeAreaInsets} = globalThis.__r(594);
+const {subscribeAnchorLayoutLift, anchorLayoutLiftSnapshot} = globalThis.__r(1939);
 const {IconSearchOutline14: Search} = globalThis.__r(960);
 const {BoardLight, useBoardLight} = require('./BoardLight');
 const RunningBorder = require('./RunningBorder');
 const {useBoardZoom} = require('./BoardZoom');
-const {streamStatusOf, foregroundNow} = globalThis.__r(1535);
+const {streamStatusOf} = globalThis.__r(1535);
 const {requestSessionOpen} = globalThis.__r(2769);
 
 function SearchAction({search}) {
@@ -30,7 +32,9 @@ function searchButton(search, right) {
 }
 
 function board(props, top, bottom, empty) {
-  return <SessionHome {...props} top={top} bottom={bottom} empty={empty} />;
+  return <PageVisibleProvider visible={!props.preview}>
+    <SessionHome {...props} top={top} bottom={bottom} empty={empty} />
+  </PageVisibleProvider>;
 }
 
 function FocusCard({row, colors, dark, motion, onPress, label}) {
@@ -66,14 +70,14 @@ function RunningCard({row, label, motion, dark, colors, open, children}) {
     }, () => open(row));
     else open(row);
   };
-  return <Pressable ref={card} onPress={visit} accessibilityRole="button" accessibilityLabel={label}
+  return <Pressable ref={card} disabled={row.submitting} onPress={visit} accessibilityRole="button" accessibilityLabel={label}
     style={({pressed}) => [styles.running, pressed && {opacity:0.92}]}>
     <RunningBorder {...{motion, dark}}>{children}</RunningBorder>
   </Pressable>;
 }
 
 function ActivityWave({color}) {
-  return <View style={styles.wave}>{[5, 11, 18, 9, 5, 14, 8].map((height, i) =>
+  return <View style={styles.wave}>{[4, 10, 16, 8, 4, 12, 7].map((height, i) =>
     <View key={i} style={{height, width:2, borderRadius:1, backgroundColor:color}} />)}</View>;
 }
 
@@ -81,14 +85,13 @@ function Time({row, colors}) {
   const [, tick] = React.useReducer(n => n + 1, 0);
   const running = row.session.running;
   const stream = running && !row.waiting && streamStatusOf(row.deviceId, row.session.sessionId);
-  const start = stream?.turnStartedAt || row.session.runningSince || row.session.turnStartedAt;
-  const interval = row.waiting ? 0 : !running ? 60000 : start ? 1000 : 0;
+  const interval = running ? 1000 : 60000;
   React.useEffect(() => {
-    if (!interval) return;
     const timer = setInterval(tick, interval);
     return () => clearInterval(timer);
   }, [interval]);
-  return <Text style={[styles.time, {color: running ? colors.accent : colors.textSecondary}]}>{sessionTime(row, stream?.turnStartedAt ? foregroundNow() : Date.now(), start)}</Text>;
+  return <Text numberOfLines={1} style={[styles.time, running && styles.elapsed,
+    {color: running ? colors.accent : colors.textSecondary}]}>{sessionTime(row, Date.now(), stream?.turnWallTime)}</Text>;
 }
 
 function BoardContent({children, style}) {
@@ -108,30 +111,136 @@ function BoardContent({children, style}) {
   }]}>{children}</Animated.View>;
 }
 
-function SessionHome({project, groups, devices, deviceId, actions, markRead, refresh, refreshing, top, bottom, empty, search}) {
+// Move the real cell above the recent rows, keeping its final space in the list.
+function BoardCell({item, children, ...props}) {
+  const node = React.useRef(null);
+  const [entry] = React.useState(() => item.fromComposer == null ? null :
+    {bottom:item.fromComposer, offset:new Animated.Value(0), opacity:new Animated.Value(0)});
+  React.useLayoutEffect(() => {
+    if (!entry) return;
+    let animation;
+    const frame = requestAnimationFrame(() => {
+      node.current?.measureInWindow((x, y, width, height) => {
+        if (!node.current) return;
+        entry.offset.setValue(Math.max(36, Dimensions.get('window').height - entry.bottom - height - y));
+        entry.opacity.setValue(1);
+        animation = Animated.timing(entry.offset, {toValue:0, duration:360,
+          easing:Easing.out(Easing.cubic), useNativeDriver:true, isInteraction:false});
+        animation.start();
+      });
+    });
+    return () => { cancelAnimationFrame(frame); animation?.stop(); };
+  }, [entry]);
+  if (!entry) return <View {...props}>{children}</View>;
+  return <View {...props} collapsable={false} ref={node} style={[props.style, {zIndex:1}]}>
+    <Animated.View style={{opacity:entry.opacity, transform:[{translateY:entry.offset}]}}>{children}</Animated.View>
+  </View>;
+}
+
+function useSearchTransition(searching) {
+  const reduce = useReduceMotionPreference();
+  const [progress] = React.useState(() => new Animated.Value(0));
+  React.useLayoutEffect(() => {
+    const toValue = searching ? 1 : 0;
+    if (reduce) { progress.setValue(toValue); return; }
+    const transition = Animated.timing(progress, {
+      toValue, duration: searching ? 240 : 200, easing: Easing.out(Easing.cubic),
+      useNativeDriver: true, isInteraction: false,
+    });
+    transition.start();
+    return () => transition.stop();
+  }, [progress, reduce, searching]);
+  return progress;
+}
+
+function SearchBar({query, setQuery, cancel, progress, colors, dark, top}) {
+  const input = React.useRef(null);
+  const active = query !== null;
+  React.useEffect(() => {
+    if (!active) return;
+    input.current?.focus();
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      cancel();
+      return true;
+    });
+    return () => back.remove();
+  }, [active, cancel]);
+  return (
+    <Animated.View pointerEvents={active ? 'auto' : 'none'}
+      importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
+      style={[styles.search, {top:top - 44, opacity:progress, transform:[
+        {translateX:progress.interpolate({inputRange:[0,1], outputRange:[22,0]})},
+        {scale:progress.interpolate({inputRange:[0,1], outputRange:[0.94,1]})},
+      ]}]}>
+      <View style={[styles.capsule, dark && styles.darkCapsule]}>
+        <Search size={18} color={dark ? '#abbedd' : '#7089ae'} />
+        <TextInput ref={input} editable={active} placeholder="搜索会话或工作区" accessibilityLabel="搜索会话或工作区"
+          placeholderTextColor={dark ? '#c0cde1' : '#4a5a74'} value={query ?? ''} returnKeyType="search"
+          onChangeText={text => setQuery(current => current === null ? null : text)}
+          style={[styles.field, {color:colors.text}]} />
+      </View>
+      <Pressable accessibilityRole="button" style={styles.cancel} onPress={cancel}>
+        <Text style={[styles.cancelLabel, {color:colors.accent}]}>取消</Text>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+function SessionHome({project, groups, devices, deviceId, actions, markRead, refresh, refreshing, top, bottom, empty, search, header, boardRuns, tasks}) {
   const colors = codeexAppearance(useTheme().colors);
   const insets = useSafeAreaInsets();
+  const preview = !usePageVisible();
+  // NativeKeyboardDock reports its settled lift from the screen edge, including the inset.
+  const lift = React.useSyncExternalStore(subscribeAnchorLayoutLift, anchorLayoutLiftSnapshot, anchorLayoutLiftSnapshot);
   const dark = colors.background === '#000000';
   const [query, setQuery] = React.useState(null);
-  const [keyboard, setKeyboard] = React.useState(0);
   const [expanded, setExpanded] = React.useState(false);
   const list = React.useRef(null);
-  const rows = React.useMemo(() => homeSessions(project(groups, devices), devices, deviceId),
-    [project, groups, devices, deviceId]);
+  const {submissions, setSubmissions, arrival} = tasks;
+  const reduce = useReduceMotionPreference();
+  const synced = React.useMemo(() => homeSessions(project(groups, devices), devices, deviceId, boardRuns.current),
+    [project, groups, devices, deviceId, boardRuns]);
+  React.useLayoutEffect(() => {
+    boardRuns.current = new Map(synced.filter(row => row.session.running).map(row => [row.key, row]));
+  }, [synced, boardRuns]);
+  const rows = React.useMemo(() => boardRows(synced, submissions, devices), [synced, submissions, devices]);
+  React.useEffect(() => {
+    if (!submissions.length) return;
+    const reconcile = () => setSubmissions(jobs => reconcileSubmissions(jobs, synced, Date.now()));
+    reconcile();
+    const due = submissions.filter(job => job.sentAt && !job.seen).map(job => job.sentAt + 15000);
+    if (!due.length) return;
+    const timer = setTimeout(reconcile, Math.max(0, Math.min(...due) - Date.now()));
+    return () => clearTimeout(timer);
+  }, [submissions, setSubmissions, synced]);
   const sections = React.useMemo(() => splitSessions(rows, query || ''), [rows, query]);
   const {working, unread, recent} = sections;
-  const motion = useBoardLight(rows.length > 0);
-  React.useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', e => setKeyboard(e.endCoordinates.height));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboard(0));
-    return () => { show.remove(); hide.remove(); };
-  }, []);
-  const limit = Math.max(2, Math.min(5, 8 - working.length));
+  const motion = useBoardLight(!preview && rows.length > 0);
+  React.useLayoutEffect(() => {
+    if (preview) setQuery(null);
+  }, [preview]);
   const searching = query !== null;
+  const destination = arrival ? working.findIndex(row => row.key === arrival) : -1;
+  React.useLayoutEffect(() => {
+    if (arrival) setQuery(null);
+  }, [arrival]);
+  React.useLayoutEffect(() => {
+    if (destination < 0 || searching) return;
+    const frame = requestAnimationFrame(() => list.current?.scrollToIndex({
+      index:destination, viewPosition:0.8, animated:false,
+    }));
+    return () => cancelAnimationFrame(frame);
+  }, [arrival, destination, searching]);
+  const progress = useSearchTransition(searching);
   React.useImperativeHandle(search, () => () => {
-    setQuery(searching ? null : '');
+    setQuery('');
     list.current?.scrollToOffset({offset: 0, animated: false});
-  }, [searching]);
+  }, []);
+  const cancel = React.useCallback(() => {
+    Keyboard.dismiss();
+    setQuery(null);
+    list.current?.scrollToOffset({offset: 0, animated: false});
+  }, []);
 
   function open(row) {
     const {session, deviceId} = row;
@@ -141,14 +250,15 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
     });
   }
 
-  if (!rows.length && !searching) return empty;
+  if (!rows.length && !searching) return <>{header}{empty}</>;
   const data = [];
-  for (const row of working) data.push({key: row.key, row, kind: 'working'});
-  const visibleRecent = expanded || searching ? recent : recent.slice(0, Math.max(1, limit - unread.length));
-  if (unread.length || recent.length) {
+  const dock = bottom + Math.max(insets.bottom, lift);
+  for (const row of working) data.push({key: row.key, row, kind: 'working',
+    fromComposer:!reduce && row.key === arrival ? dock : null});
+  const {visible, canExpand} = recentDisplay(recent, expanded, searching);
+  if (visible.length) {
     data.push({key:'recent', title:'最近会话'});
-    const all = unread.concat(visibleRecent);
-    all.forEach((row, i) => data.push({key:row.key, row, kind: i < unread.length ? 'unread' : 'recent', divider:i + 1 < all.length}));
+    visible.forEach((row, i) => data.push({key:row.key, row, kind:row.unread ? 'unread' : 'recent', divider:i + 1 < visible.length}));
   }
 
   function renderItem({item}) {
@@ -160,7 +270,7 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
           {!searching && unread.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="全部标为已读" style={styles.more} onPress={() => markRead(unread)}>
             <Text style={[styles.link, {color: colors.accent}]}>全部已读</Text>
           </Pressable>}
-          {!searching && (recent.length > visibleRecent.length || expanded) && <Pressable accessibilityRole="button" style={styles.more} onPress={() => setExpanded(value => !value)}>
+          {canExpand && <Pressable accessibilityRole="button" accessibilityState={{expanded}} style={styles.more} onPress={() => setExpanded(value => !value)}>
             <Text style={[styles.link, {color: colors.accent}]}>{expanded ? '收起' : '展开全部'}</Text>
           </Pressable>}
         </View>
@@ -177,7 +287,9 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
             <Text numberOfLines={1} style={[styles.title, {color: colors.text}]}>{row.title}</Text>
             {!!row.detail && <Text numberOfLines={1} style={[styles.detail, {color: colors.textSecondary}]}>{row.detail}</Text>}
           </View>
-          <Time row={row} colors={colors} />
+          {preview
+            ? <Text style={[styles.time, {color:running ? colors.accent : colors.textSecondary}]}>{sessionTime(row, Date.now())}</Text>
+            : <Time row={row} colors={colors} />}
         </View>
     </>;
     if (running) return <RunningCard {...{row, label, motion, dark, colors, open}}>{content}</RunningCard>;
@@ -189,22 +301,31 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
     );
   }
 
+  // Offset the list by the title space that changes at the start of the transition.
+  // This keeps the movement on the native driver without resizing rows on each frame.
+  const translateY = progress.interpolate({inputRange:[0,1], outputRange:searching ? [36,0] : [0,-36]});
   return (
     <View style={styles.page} pointerEvents="box-none">
+      <Animated.View pointerEvents={searching ? 'none' : 'box-none'}
+        importantForAccessibility={searching ? 'no-hide-descendants' : 'auto'}
+        style={[styles.header, {height:top, opacity:progress.interpolate({inputRange:[0,0.5,1], outputRange:[1,0,0]})}]}>
+        {header}
+      </Animated.View>
       <BoardLight motion={motion} dark={dark} />
-      <BoardContent style={{flex:1, marginTop:top, marginBottom:bottom + Math.max(insets.bottom, keyboard)}}>
-      {searching && <BoardContent style={styles.search}>
-        <TextInput autoFocus placeholder="搜索会话或工作区" placeholderTextColor={colors.textMuted} value={query}
-          onChangeText={setQuery} style={[styles.field, {backgroundColor: colors.cardBg, color: colors.text}]} />
-        <Pressable accessibilityRole="button" style={styles.action} onPress={() => setQuery(null)}>
-          <Text style={[styles.link, {color: colors.accent}]}>取消</Text>
-        </Pressable>
-      </BoardContent>}
+      <SearchBar {...{query, setQuery, cancel, progress, colors, dark, top}} />
+      <BoardContent style={{flex:1, marginTop:top, marginBottom:dock}}>
+      <Animated.View style={[styles.page, {transform:[{translateY}]}]}>
       <FlatList ref={list} data={data} renderItem={renderItem} keyboardShouldPersistTaps="handled"
+        CellRendererComponent={BoardCell}
+        onScrollToIndexFailed={({index, averageItemLength}) => {
+          list.current?.scrollToOffset({offset:Math.max(0, index - 2) * averageItemLength, animated:false});
+        }}
         keyboardDismissMode="on-drag" contentContainerStyle={styles.list}
         onRefresh={refresh} refreshing={!!refreshing}
-        ListHeaderComponent={!searching ? <Text accessibilityRole="header" style={[styles.pageTitle, {color:colors.text}]}>会话看板</Text> : null}
+        ListHeaderComponent={searching ? <View style={styles.searchGap}/> :
+          <Text accessibilityRole="header" style={[styles.pageTitle, {color:colors.text}]}>会话看板</Text>}
         ListEmptyComponent={<Text style={[styles.empty, {color: colors.textMuted}]}>没有匹配的会话</Text>} />
+      </Animated.View>
       </BoardContent>
     </View>
   );
@@ -212,38 +333,46 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
 
 const styles = StyleSheet.create({
   page: {flex:1},
-  pageTitle: {fontSize:28, fontWeight:'700', lineHeight:38, marginTop:6, marginBottom:16, paddingLeft:5},
+  pageTitle: {fontSize:24, fontWeight:'700', lineHeight:32, marginTop:4, marginBottom:10, paddingLeft:4},
   pressed: {opacity:0.74},
-  focus: {marginBottom:11, borderRadius:21, padding:1.6, boxShadow:'0px 6px 15px rgba(42,81,136,0.13)'},
-  inner: {borderRadius:20, flexDirection:'row', alignItems:'center', overflow:'hidden', minHeight:106, paddingHorizontal:17, paddingVertical:14},
-  focusBody: {flex:1, minWidth:0, marginRight:12},
-  ring: {borderRadius:5, width:10, height:10, borderWidth:2.2, marginRight:7},
-  label: {fontSize:13, fontWeight:'600', lineHeight:18},
-  focusTitle: {fontSize:19, fontWeight:'700', lineHeight:26, marginTop:7, marginBottom:2},
-  arrow: {width:34, height:34, borderRadius:17, alignItems:'center', justifyContent:'center'},
+  focus: {marginBottom:7, borderRadius:18, padding:1.6, boxShadow:'0px 4px 12px rgba(42,81,136,0.13)'},
+  inner: {borderRadius:16, flexDirection:'row', alignItems:'center', overflow:'hidden', minHeight:84, paddingHorizontal:13, paddingVertical:10},
+  focusBody: {flex:1, minWidth:0, marginRight:10},
+  ring: {borderRadius:4, width:8, height:8, borderWidth:2, marginRight:6},
+  label: {fontSize:12, fontWeight:'600', lineHeight:16},
+  focusTitle: {fontSize:17, fontWeight:'700', lineHeight:23, marginTop:4, marginBottom:1},
+  arrow: {width:30, height:30, borderRadius:15, alignItems:'center', justifyContent:'center'},
   shaft: {height:2, width:15, backgroundColor:'white', borderRadius:1},
   tip: {width:10, height:10, position:'absolute', borderRightWidth:2, borderTopWidth:2, borderColor:'white', transform:[{translateX:2.5},{rotate:'45deg'}]},
-  running: {borderRadius:16, marginBottom:9, boxShadow:'0px 3px 10px rgba(45,91,171,0.09)'},
-  wave: {flexDirection:'row', alignItems:'center', gap:2, marginRight:11},
+  running: {borderRadius:14, marginBottom:6, boxShadow:'0px 3px 10px rgba(45,91,171,0.09)'},
+  wave: {flexDirection:'row', alignItems:'center', gap:1.5, marginRight:8},
   horizontal: {flexDirection: 'row', alignItems: 'center'},
   action: {minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center'},
-  list: {paddingHorizontal: 16, paddingBottom: 16},
-  search: {flexDirection: 'row', paddingHorizontal: 14, marginTop: 8, gap: 6},
-  field: {flex: 1, fontSize: 15, paddingHorizontal: 12, borderRadius: 10},
+  list: {paddingHorizontal: 14, paddingBottom: 6},
+  header: {position:'absolute', left:0, right:0, top:0},
+  search: {position:'absolute', left:16, right:10, height:44, flexDirection:'row', alignItems:'center', gap:6},
+  capsule: {flex:1, flexDirection:'row', alignItems:'center', height:36, borderRadius:18, paddingHorizontal:14,
+    gap:7, borderWidth:1, borderColor:'rgba(255,255,255,0.72)', backgroundColor:'rgba(255,255,255,0.42)'},
+  darkCapsule: {backgroundColor:'rgba(40,55,82,0.68)', borderColor:'rgba(219,232,255,0.28)'},
+  field: {flex:1, minWidth:0, height:36, padding:0, fontSize:14, textAlignVertical:'center'},
+  cancel: {minWidth:44, minHeight:44, alignItems:'center', justifyContent:'center'},
+  cancelLabel: {fontSize:14, fontWeight:'500'},
+  searchGap: {height:10},
   empty: {textAlign: 'center', marginTop: 30, fontSize: 14},
-  heading: {flexDirection: 'row', alignItems: 'center', minHeight: 40, paddingHorizontal: 4, marginTop: 6, flexWrap:'wrap'},
-  headingText: {fontSize: 18, lineHeight: 25, fontWeight: '700'},
-  links: {marginLeft:'auto', flexDirection:'row', gap:14},
+  heading: {flexDirection: 'row', alignItems: 'center', minHeight: 36, paddingHorizontal: 4, flexWrap:'wrap'},
+  headingText: {fontSize: 16, lineHeight: 22, fontWeight: '700'},
+  links: {marginLeft:'auto', flexDirection:'row', gap:12},
   more: {justifyContent:'center', minHeight:44},
-  link: {fontSize: 13.5, fontWeight: '500'},
-  row: {flexDirection: 'row', alignItems: 'center', paddingRight: 9, borderRadius: 10},
-  status: {width: 26, alignItems: 'center', justifyContent: 'center'},
-  dot: {width: 8, height: 8, borderRadius: 4},
-  line: {flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 58, paddingVertical: 8},
-  info: {flex: 1, paddingRight: 8},
-  title: {fontWeight: '600', fontSize: 15, lineHeight: 20},
-  detail: {fontSize: 12.5, lineHeight: 18, marginTop:2},
+  link: {fontSize: 13, fontWeight: '500'},
+  row: {flexDirection: 'row', alignItems: 'center', paddingRight: 8, borderRadius: 10},
+  status: {width: 20, alignItems: 'center', justifyContent: 'center'},
+  dot: {width: 7, height: 7, borderRadius: 3.5},
+  line: {flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingVertical: 5},
+  info: {flex: 1, paddingRight: 6},
+  title: {fontWeight: '600', fontSize: 14, lineHeight: 19},
+  detail: {fontSize: 12, lineHeight: 16, marginTop:1},
   time: {fontSize: 12.5, fontVariant: ['tabular-nums']},
+  elapsed: {fontSize: 14, fontWeight: '600'},
 });
 
 module.exports = {board, searchButton};

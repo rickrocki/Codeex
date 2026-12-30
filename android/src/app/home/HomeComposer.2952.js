@@ -1298,6 +1298,7 @@ module.exports = function(H) {
       r14 = make29829(r16);
       r11.getAttachments = r14;
       r11.limitsRef = r13;
+      r16.imageLimits = r13;
       r13 = make29830(r9);
       r11.setError = r13;
       r13 = make29831(r16);
@@ -2186,7 +2187,9 @@ module.exports = function(H) {
 
   // F29832
   function make29832(env) {
-    return H.capture(function fn29832() {
+    return H.capture(function fn29832(files) {
+      // The media picker already supplies local videos. Only "File" needs a picker.
+      if (Array.isArray(files)) return make35560(env)(files);
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       r1 = env.p;
       r3 = r1[0];
@@ -2340,6 +2343,7 @@ module.exports = function(H) {
             return r1;
           case 39:
             r5 = r2[17];
+            if (r2[0].onBoardSend) return r2[0].onBoardSend(r5, r2[18], r2.imageLimits.current);
             r3 = r5.length;
             r0 = 0;
             if (!(r3 > r0)) { block = 92; continue; }

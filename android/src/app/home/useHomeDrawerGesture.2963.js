@@ -75,11 +75,11 @@ module.exports = function(H) {
       r5[6] = r4;
       r4 = {code: "(function useHomeDrawerGestureTs4(){let[longPressed,textSelectionPresent,IS_HARMONY,drawerSwipeLocked,gestureAccepted,gestureSettled,traceTouching,gestureStartProgress,progress,gestureStartRight,rightProgress,runOnJS,openFreeze,busyOn,suppressSelection]=this.__closure;if(longPressed.value||textSelectionPresent.value||IS_HARMONY&&drawerSwipeLocked.value){gestureAccepted.value=false;gestureSettled.value=true;return;}traceTouching.value=true;gestureStartProgress.value=progress.value;gestureStartRight.value=rightProgress.value;gestureSettled.value=false;runOnJS(openFreeze)();runOnJS(busyOn)();runOnJS(suppressSelection)();})"};
       r5[7] = r4;
-      r4 = {code: "(function useHomeDrawerGestureTs5(event){let[gestureAccepted,activePane,progress,gestureStartProgress,panelWidth,rightProgress,gestureStartRight]=this.__closure;if(!gestureAccepted.value)return;const dx=event.translationX;if(dx>0)activePane.value=1;progress.value=Math.max(0,Math.min(1,gestureStartProgress.value+dx/panelWidth));})"};
+      r4 = {code: "(function useHomeDrawerGestureTs5(event){const [accepted,pane,progress,start,width,position,boardStart,board]=this.__closure;if (!accepted.value) return;const dx=event.translationX;if (!pane.value) { if (board.width && (dx < 0 || board.target.value)) pane.value=2;else if (dx > 0) pane.value=1;} if (pane.value === 2 && board.width) { position.value=Math.max(0, Math.min(1, boardStart.value - dx / board.width));} else { progress.value=Math.max(0, Math.min(1, start.value + dx / width));}})"};
       r5[8] = r4;
-      r4 = {code: "(function useHomeDrawerGestureTs6(event,success){let[accepted,settled,width,pane,progress,rightProgress,land,runOnJS,apply]=this.__closure;if(!accepted.value||success===false)return;settled.value=true;const vx=event.velocityX,dx=event.translationX;const left=vx>420||(vx>=-420&&progress.value>=0.35)?1:0;const board=pane.value===0&&!left&&dx<=-36&&vx<420&&-dx>Math.abs(event.translationY||0)*1.5&&(vx< -420||-dx>=width*0.28);land(left,0,vx/width,0);runOnJS(apply)(left,0,board);})"};
+      r4 = {code: "(function useHomeDrawerGestureTs6(event, success){const [accepted,settled,width,pane,progress,position,land,runOnJS,apply,board]=this.__closure;if (!accepted.value || success === false) return;settled.value=true;const vx=event.velocityX, dx=event.translationX;if (pane.value === 2 && board.width) { const from=board.target.value;const distance=from ? dx : -dx;const velocity=from ? vx : -vx;const commit=distance >= 36 && velocity > -420 && distance > Math.abs(event.translationY || 0) * 1.5 && (velocity > 420 || distance >= width * 0.28);const to=commit ? 1 - from : from;board.target.value=to;if (board.spring) board.spring(position, to, -vx / board.width);else position.value=to;runOnJS(apply)(0, 0, commit && (from ? 'back' : true));return;} const left=vx > 420 || (vx >= -420 && progress.value >= 0.35) ? 1 : 0;land(left, 0, vx / width, 0);runOnJS(apply)(left, 0, false);})"};
       r5[9] = r4;
-      r4 = {code: "(function useHomeDrawerGestureTs7(){let[traceTouching,runOnJS,busyOff,scheduleRelease,restoreSelection,gestureSettled,progress,rightProgress,leftOpenSV,rightOpenSV,landDrawers,applyDrawerState]=this.__closure;traceTouching.value=false;runOnJS(busyOff)();runOnJS(scheduleRelease)();runOnJS(restoreSelection)();if(gestureSettled.value)return;const left_2=progress.value>=0.5?1:0;const right_2=rightProgress.value>=0.5?1:0;if(progress.value===leftOpenSV.value&&rightProgress.value===rightOpenSV.value)return;landDrawers(left_2,right_2,0,0);runOnJS(applyDrawerState)(left_2,right_2);})"};
+      r4 = {code: "(function useHomeDrawerGestureTs7(){const [touching,runOnJS,busyOff,release,restore,settled,progress,position,leftOpen,board,land,apply]=this.__closure;touching.value=false;runOnJS(busyOff)();runOnJS(release)();runOnJS(restore)();if (settled.value) return;if (position.value !== board.target.value) { if (board.spring) board.spring(position, board.target.value, 0);else position.value=board.target.value;} if (progress.value === leftOpen.value) return;const left=progress.value >= 0.5 ? 1 : 0;land(left, 0, 0, 0);runOnJS(apply)(left, 0);})"};
       r5[10] = r4;
       return r2;
     }, env);
@@ -138,8 +138,12 @@ module.exports = function(H) {
       r4[34] = r1;
       r10 = r18[2];
       // Keep the stable gesture callback wired to the currently open conversation.
-      r4[35] = r10.useRef(arg1.onBoard);
-      r4[35].current = arg1.onBoard;
+      r4[35] = r10.useRef(null);
+      r4[35].current = {open: arg1.board.open, back: arg1.board.back, show: arg1.onBoard};
+      // Board navigation shares the pan, but has its own full-width travel.
+      // It must not activate the drawer dim layer or the drawer back handler.
+      r4[36] = r10.useMemo(() => ({...arg1.board.gesture, spring: arg1.motionEnabled ? env[4] : null}),
+        [arg1.board.gesture, arg1.motionEnabled]);
       r6 = r10.useRef;
       r2 = false;
       r6 = Reflect.apply(r6, r1, [r2]);
@@ -528,6 +532,7 @@ module.exports = function(H) {
       r16[18] = r20;
       r16[19] = r19;
       r16[20] = r11;
+      r16[21] = r4[36];
       r11 = make29939(r4);
       r11 = Reflect.apply(r18, r1, [r11, r16]);
       r4[34] = r11;
@@ -652,7 +657,11 @@ module.exports = function(H) {
   // F29924
   function make29924(env) {
     return H.capture(function fn29924(arg1, arg2, board) {
-      if (board && !arg1 && !arg2) env[35].current?.();
+      if (board && !arg1 && !arg2) {
+        const {open, back, show} = env[35].current;
+        if (board === 'back') back?.();
+        else if (show) open?.(show);
+      }
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18, r19, r20;
       var block = 0;
@@ -1049,7 +1058,7 @@ module.exports = function(H) {
       r18[3] = r11;
       r6 = r9[10];
       r18[4] = r6;
-      r10 = r9[8];
+      r10 = r9[36].progress;
       r18[5] = r10;
       r8 = r9[11];
       r18[6] = r8;
@@ -1613,6 +1622,7 @@ module.exports = function(H) {
       if (!(r1)) {
         H.close(r19, false);
       }
+      r6[7] = env[36];
       r6 = make37967(r6);
       r19 = [];
       r19[0] = r26;
@@ -1622,8 +1632,9 @@ module.exports = function(H) {
       r19[4] = r22;
       r19[5] = r21;
       r19[6] = r20;
+      r19[7] = env[36];
       r6.__closure = r19;
-      r0 = 13349710760720.0;
+      r0 = 13349710760721.0;
       r6.__workletHash = r0;
       r6.__initData = r18;
       r16 = Reflect.apply(r16, r17, [r6]);
@@ -1793,6 +1804,7 @@ module.exports = function(H) {
       if (!(r1)) {
         H.close(r18, false);
       }
+      r5[9] = env[36];
       r5 = make37968(r5);
       r18 = [];
       r18[0] = r27;
@@ -1804,8 +1816,9 @@ module.exports = function(H) {
       r18[6] = r21;
       r18[7] = r20;
       r18[8] = r19;
+      r18[9] = env[36];
       r5.__closure = r18;
-      r0 = 9875705251433.0;
+      r0 = 9875705251434.0;
       r5.__workletHash = r0;
       r5.__initData = r17;
       r6 = Reflect.apply(r6, r16, [r5]);
@@ -1829,7 +1842,7 @@ module.exports = function(H) {
       r7[8] = r10;
       r10 = r9[12];
       r7[9] = r10;
-      r9 = r9[13];
+      r9 = r9[36];
       r7[10] = r9;
       r7[11] = r8;
       r7[12] = r4;
@@ -2041,7 +2054,7 @@ module.exports = function(H) {
       r8[10] = r10;
       r8[11] = r9;
       r4.__closure = r8;
-      r0 = 1539209584972.0;
+      r0 = 1539209584973.0;
       r4.__workletHash = r0;
       r4.__initData = r7;
       r4 = Reflect.apply(r5, r6, [r4]);
@@ -2394,100 +2407,75 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F37967 · Keep the JS fallback in sync with the UI-thread worklet.
+  // JS fallbacks for the UI worklets above. The first horizontal movement
+  // owns the entire pan so a reversal can only undo the current gesture.
+  // F37967
   function make37967(env) {
     return H.capture(function useHomeDrawerGestureTs5(event) {
-      if (!env[0].value) return;
+      const accepted = env[0], pane = env[1], progress = env[2], start = env[3];
+      const width = env[4], position = env[5], boardStart = env[6], board = env[7];
+      if (!accepted.value) return;
       const dx = event.translationX;
-      if (dx > 0) env[1].value = 1;
-      env[2].value = Math.max(0, Math.min(1, env[3].value + dx / env[4]));
+      if (!pane.value) {
+        if (board.width && (dx < 0 || board.target.value)) pane.value = 2;
+        else if (dx > 0) pane.value = 1;
+      }
+      if (pane.value === 2 && board.width) {
+        position.value = Math.max(0, Math.min(1, boardStart.value - dx / board.width));
+      } else {
+        progress.value = Math.max(0, Math.min(1, start.value + dx / width));
+      }
     }, env);
   }
 
-  // F37968 · JS equivalent of the UI-thread end handler above.
+  // F37968
   function make37968(env) {
     return H.capture(function useHomeDrawerGestureTs6(event, success) {
-      const accepted = env[0], settled = env[1], width = env[2], pane = env[3], progress = env[4];
-      const land = env[6], runOnJS = env[7], apply = env[8];
+      const accepted = env[0], settled = env[1], width = env[2], pane = env[3];
+      const progress = env[4], position = env[5], land = env[6], runOnJS = env[7];
+      const apply = env[8], board = env[9];
       if (!accepted.value || success === false) return;
       settled.value = true;
       const vx = event.velocityX, dx = event.translationX;
+      if (pane.value === 2 && board.width) {
+        const from = board.target.value;
+        const distance = from ? dx : -dx;
+        const velocity = from ? vx : -vx;
+        const commit = distance >= 36 && velocity > -420 &&
+          distance > Math.abs(event.translationY || 0) * 1.5 &&
+          (velocity > 420 || distance >= width * 0.28);
+        const to = commit ? 1 - from : from;
+        board.target.value = to;
+        if (board.spring) board.spring(position, to, -vx / board.width);
+        else position.value = to;
+        runOnJS(apply)(0, 0, commit && (from ? 'back' : true));
+        return;
+      }
       const left = vx > 420 || (vx >= -420 && progress.value >= 0.35) ? 1 : 0;
-      const board = pane.value === 0 && !left && dx <= -36 && vx < 420 &&
-        -dx > Math.abs(event.translationY || 0) * 1.5 && (vx < -420 || -dx >= width * 0.28);
       land(left, 0, vx / width, 0);
-      runOnJS(apply)(left, 0, board);
+      runOnJS(apply)(left, 0, false);
     }, env);
   }
 
-  // F37969 · useHomeDrawerGestureTs7
+  // F37969
   function make37969(env) {
     return H.capture(function useHomeDrawerGestureTs7() {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16, r17, r18, r19, r20, r21, r22;
-      var block = 0;
-      for (;;) {
-        switch (block) {
-          case 0:
-            r6 = env;
-            r7 = r6[0];
-            r4 = false;
-            r7.value = r4;
-            r7 = r6[1];
-            r8 = r6[2];
-            r4 = void 0;
-            r8 = Reflect.apply(r7, r4, [r8]);
-            r8 = Reflect.apply(r8, r4, []);
-            r8 = r6[3];
-            r8 = Reflect.apply(r7, r4, [r8]);
-            r8 = Reflect.apply(r8, r4, []);
-            r8 = r6[4];
-            r8 = Reflect.apply(r7, r4, [r8]);
-            r8 = Reflect.apply(r8, r4, []);
-            r8 = r6[5];
-            r8 = r8.value;
-            if (r8) { block = 202; continue; }
-            r9 = r6[6];
-            r8 = r9.value;
-            r0 = 0.5;
-            r5 = r8 >= r0;
-            r1 = 0;
-            if (!r5) { block = 106; continue; }
-            r1 = 1;
-          case 106:
-            r8 = r6[7];
-            r10 = r8.value;
-            r5 = r10 >= r0;
-            r0 = 0;
-            if (!r5) { block = 127; continue; }
-            r0 = 1;
-          case 127:
-            r10 = r9.value;
-            r9 = r6[8];
-            r9 = r9.value;
-            if (!(r10 === r9)) { block = 163; continue; }
-            r9 = r8.value;
-            r8 = r6[9];
-            r8 = r8.value;
-            if (r9 === r8) { block = 200; continue; }
-          case 163:
-            r8 = r6[10];
-            r15 = void 0;
-            r14 = r1;
-            r13 = r0;
-            r12 = 0;
-            r11 = 0;
-            r8 = Reflect.apply(r8, r15, [r14, r13, r12, r11]);
-            r6 = r6[11];
-            r6 = Reflect.apply(r7, r4, [r6]);
-            r6 = Reflect.apply(r6, r4, [r1, r0]);
-            return r4;
-          case 200:
-            return r4;
-          case 202:
-            return r4;
-        }
+      const touching = env[0], runOnJS = env[1], busyOff = env[2], release = env[3];
+      const restore = env[4], settled = env[5], progress = env[6], position = env[7];
+      const leftOpen = env[8], board = env[9], land = env[10], apply = env[11];
+      touching.value = false;
+      runOnJS(busyOff)();
+      runOnJS(release)();
+      runOnJS(restore)();
+      if (settled.value) return;
+      if (position.value !== board.target.value) {
+        if (board.spring) board.spring(position, board.target.value, 0);
+        else position.value = board.target.value;
       }
+      if (progress.value === leftOpen.value) return;
+      const left = progress.value >= 0.5 ? 1 : 0;
+      land(left, 0, 0, 0);
+      runOnJS(apply)(left, 0);
     }, env);
   }
 

@@ -16,7 +16,7 @@ $env:GIT_TERMINAL_PROMPT='0'
 $before=[Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')
 $homeRoot=Join-Path $Sandbox 'Codeex'
 $updates=Join-Path $homeRoot 'data\windows-updates'
-$setup=Join-Path $Build 'Pilot-Windows-v2.10-x64.exe'
+$setup=Join-Path $Build 'Pilot-Windows-v2.11-x64.exe'
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Drawing
 $assembly=[Reflection.Assembly]::LoadFile($setup)
 $mode=[Reflection.BindingFlags]'Instance,NonPublic,Public'
@@ -75,7 +75,7 @@ function New-PilotTestTray([string]$Dir) {
   $desktop=(Resolve-Path "$PSScriptRoot\..\..\..\desktop").Path
   $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
   $wpf=Join-Path $fx WPF
-  $traySource=(Get-Content "$desktop\Codeex.cs" -Raw -Encoding UTF8).Replace('AssemblyVersion("2.10.0.0")','AssemblyVersion("2.9.0.0")')
+  $traySource=(Get-Content "$desktop\Codeex.cs" -Raw -Encoding UTF8).Replace('AssemblyVersion("2.11.0.0")','AssemblyVersion("2.10.0.0")')
   [IO.File]::WriteAllText("$Sandbox\Tray.cs",$traySource,[Text.UTF8Encoding]::new($false))
   $sources=@('/nologo','/optimize+','/target:winexe','/codepage:65001',"/out:$Dir\Pilot.exe","/win32icon:$Build\setup.ico",
     "/resource:$desktop\..\icon.png,icon.png","/resource:$desktop\Window.xaml,Window.xaml",
@@ -91,7 +91,7 @@ function New-PilotTestTray([string]$Dir) {
   if($Automatic) {
     # Replace only the old agent's HTTP transport with local files. The normal
     # release selection, size/hash/version checks and --apply-live run unchanged.
-    $agent=(Get-Content "$desktop\UpdateAgent.cs" -Raw -Encoding UTF8).Replace('AssemblyVersion("2.10.0.0")','AssemblyVersion("2.9.0.0")')
+    $agent=(Get-Content "$desktop\UpdateAgent.cs" -Raw -Encoding UTF8).Replace('AssemblyVersion("2.11.0.0")','AssemblyVersion("2.10.0.0")')
     $network=Get-Content "$desktop\WindowsUpdate.cs" -Raw -Encoding UTF8
     $fetch='FetchWithFallback(target, direct => FetchOnce(url,target,limit,asset,direct,progress));'
     if(!$network.Contains($fetch)){throw 'Cannot isolate network transport'}
@@ -114,14 +114,14 @@ function New-PilotTestTray([string]$Dir) {
       "/resource:$Build\payload.zip,payload.zip","/resource:$Build\payload.json,payload.json")
     & "$fx\csc.exe" @common "/out:$homeRoot\fixture.exe" @gui @layout "$PSScriptRoot\Engine.cs" "$Sandbox\Setup.cs"
     if($LASTEXITCODE){throw 'Cannot compile sandbox installer'}
-    $asset=@{name='Pilot-Windows-v2.10-x64.exe';state='uploaded';size=(Get-Item "$homeRoot\fixture.exe").Length;
+    $asset=@{name='Pilot-Windows-v2.11-x64.exe';state='uploaded';size=(Get-Item "$homeRoot\fixture.exe").Length;
       digest='sha256:'+(Get-FileHash "$homeRoot\fixture.exe").Hash.ToLowerInvariant();id=100}
-    $release=@{tag_name='windows-v2.10';draft=$false;prerelease=$false;assets=@($asset)}
+    $release=@{tag_name='windows-v2.11';draft=$false;prerelease=$false;assets=@($asset)}
     [IO.File]::WriteAllText("$homeRoot\fixture.json",('['+($release|ConvertTo-Json -Depth 5 -Compress)+']'))
   }
   Write-PilotJson "$Dir\inventory.json" $table
   $record.inventory=(Get-FileHash "$Dir\inventory.json").Hash.ToLowerInvariant()
-  $record.package='Pilot-Windows-v2.9'
+  $record.package='Pilot-Windows-v2.10'
   Write-PilotJson "$homeRoot\installed.json" $record
 }
 
@@ -168,7 +168,7 @@ try {
       Start-Sleep -Milliseconds 250
     }
     [IO.File]::WriteAllText("$updates\disabled",'')
-    if(!(Test-Path "$updates\Pilot-Windows-v2.10-x64.exe")){throw 'No automatic download'}
+    if(!(Test-Path "$updates\Pilot-Windows-v2.11-x64.exe")){throw 'No automatic download'}
     'Scheduled detection, download, verification and silent handoff without a click OK'
     $result=0
   }else{
