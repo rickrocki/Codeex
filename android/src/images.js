@@ -215,7 +215,7 @@ function codeexImageFetch(fetch, fs, pathOf) {
       if (!pathOf && api && api.request && api.headers && api.base && api.unwrap) {
         const client = {};
         client.session = api.session;
-        client.sessionLocalImage = function codeexReadInlineImage(id) {
+        client.sessionLocalImage = async function codeexReadInlineImage(id) {
           const query = {};
           query.id = id;
           const req = {};
@@ -223,9 +223,21 @@ function codeexImageFetch(fetch, fs, pathOf) {
           req.longRequest = true;
           req.method = 'POST';
           req.headers = api.headers(true);
-          req.body = JSON.stringify(query);
-          return api.request(api.base('/api/mobile/v1/session/local-image'), req)
-            .then(function codeexInlineReply(response) { return api.unwrap(response); });
+          const parts = [];
+          let result;
+          if (typeof module !== 'undefined' && api.session && require('./pilotSync').supportsThumbnails(api.session)) query.offset = 0;
+          do {
+            req.body = JSON.stringify(query);
+            result = await api.unwrap(await api.request(api.base('/api/mobile/v1/session/local-image'), req));
+            if (!result?.data) return result;
+            parts.push(result.data);
+            if (result.next == null) break;
+            if (result.next !== query.offset + 768 * 1024 || result.next >= 24 * 1024 * 1024)
+              throw new Error('原图分段无效');
+            query.offset = result.next;
+          } while (!stop.aborted);
+          if (stop.aborted) throw new Error('图片加载已取消');
+          return {...result,data:parts.join('')};
         };
         return fetch(scope, source, client, stop);
       }

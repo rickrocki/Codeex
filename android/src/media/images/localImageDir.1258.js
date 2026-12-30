@@ -62,10 +62,11 @@ module.exports = function(H) {
       r5 = make9710(r4);
       r1.rememberSize = r5;
       r5 = H.pilot.codeexImageFetch;
+      const previewFs = r4[3].default.fs;
       r4 = make9711(r4);
       r4 = Reflect.apply(r5, r0, [r4]);
       r1.fetch = r4;
-      r1 = Reflect.apply(r3, r0, [r1]);
+      r1 = require('../../pilotThumbnails').register(r3, r1, previewFs);
       r2.localImageResource = r1;
       return r0;
     }, env);

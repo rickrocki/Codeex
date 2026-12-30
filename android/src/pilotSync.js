@@ -4,6 +4,8 @@
 // atomic record under the same pairing prefix as the existing offline cache.
 const queues = new Map();
 const onDemand = new Set();
+const previews = new Set();
+const supportsThumbnails = session => previews.has(keyOf(session));
 const keyOf = session => session?.instanceId && session.deviceId
   ? encodeURIComponent(session.deviceId.trim()) + '/' + encodeURIComponent(session.instanceId.trim()) : null;
 const prefix = '@dsh/session-cache/v1/';
@@ -77,6 +79,7 @@ async function request(api, url, init, kind, modules) {
         ? add(target, 'pilotGeneration=' + encodeURIComponent(previous.generation)) : target;
       const body = await send(path);
       aborted(init.signal);
+      if (body?.ok && body.pilotThumbnails) previews.add(owner);
       if (body?.ok && body.pilotGeneration && !body.resyncRequired) {
         if (previous?.generation !== body.pilotGeneration) {
           await storage.setItem(key, JSON.stringify({ generation: body.pilotGeneration })).catch(() => {});
@@ -106,10 +109,12 @@ async function request(api, url, init, kind, modules) {
     }
     aborted(init.signal);
     onDemand.add(owner);
+    if (body.pilot.thumbnails) previews.add(owner);
+    else previews.delete(owner);
     if (body.pilot.cursor !== previous?.cursor || body.pilot.reset) {
       await storage.setItem(key, JSON.stringify({ cursor: body.pilot.cursor, items })).catch(() => {});
     }
     return { ...body, items };
   });
 }
-module.exports = { merge, request, head, enabled };
+module.exports = { merge, request, head, enabled, supportsThumbnails };

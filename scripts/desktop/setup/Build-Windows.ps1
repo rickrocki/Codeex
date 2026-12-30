@@ -14,7 +14,10 @@ if(Test-Path -LiteralPath $work){throw 'Use an empty new working directory.'}
 $sig=Get-AuthenticodeSignature -FilePath (Get-Command node.exe).Source
 if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=OpenJS Foundation,') {throw 'Use official Node.js for Windows.'}
 [void][IO.Directory]::CreateDirectory($work)
-& node.exe "$PSScriptRoot\pack.cjs" $package "$inputs\tools" "$inputs\Node-LICENSE.txt"
+$thumbnail=Join-Path $work 'Pilot.Thumbnail.exe'
+& $csc '/nologo' '/optimize+' '/platform:x64' '/target:exe' "/out:$thumbnail" "/r:$wpf\WindowsBase.dll" "/r:$wpf\PresentationCore.dll" "/r:System.Xaml.dll" "$root\desktop\Thumbnail.cs"
+if($LASTEXITCODE){throw 'Thumbnail build failed.'}
+& node.exe "$PSScriptRoot\pack.cjs" $package "$inputs\tools" "$inputs\Node-LICENSE.txt" $thumbnail
 if($LASTEXITCODE){throw 'Runtime build failed.'}
 $exe=Join-Path $package 'Pilot.exe'
 & "$root\scripts\desktop\Build-Codeex.ps1" -Output $exe | Out-Null

@@ -8,7 +8,7 @@ const {execFileSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const root = path.resolve(__dirname, '../../..');
 process.chdir(root);
-const [out,tools,license] = process.argv.slice(2).map(p => path.resolve(p));
+const [out,tools,license,thumbnail] = process.argv.slice(2).map(p => path.resolve(p));
 const esbuild = require(path.join(tools,'node_modules/esbuild'));
 assert.equal(esbuild.version,'0.25.10');
 assert.equal(process.arch,'x64');
@@ -28,6 +28,7 @@ const write = (name,data) => {
 const pkg = JSON.parse(read('package.json'));
 const select = keys => Object.fromEntries(keys.map(k => [k,pkg[k]]));
 write('package.json',JSON.stringify({...select(['name','version','aihubLocal','dshMobileHostActions','dshMobileExtensions']),type:'commonjs'}));
+write('runtime/Pilot.Thumbnail.exe',fs.readFileSync(thumbnail));
 write('runtime/node.exe',fs.readFileSync(process.execPath));
 write('licenses/Node.txt',fs.readFileSync(license));
 write('licenses/AIHub.txt',read('LICENSE'));
@@ -131,6 +132,7 @@ for (const name of ['ws','bonjour-service','qrcode','@deepseek-ai/schemastery','
   const file = 'node_modules/'+name+'/index.js';
   emit(file, fs.readFileSync(path.join(out,file)));
 }
+emit('runtime/Pilot.Thumbnail.exe',fs.readFileSync(thumbnail));
 emit('package.json', JSON.stringify({
   ...select(['version','aihubLocal','dshMobileHostActions','dshMobileExtensions','dsh']),
   name:'pilot-harness', type:'commonjs', main:'entry.mjs',

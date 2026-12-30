@@ -391,6 +391,7 @@ module.exports = function(H) {
             r40 = r25;
             r39 = r32;
             r38 = r3;
+            r42 = require('../../pilotThumbnails').previewFor(r42, r39, r40);
             r9 = Reflect.apply(r13, r43, [r42, r41, r40, r39, r38]);
             r27 = r9.view;
             r25 = r9.retry;
