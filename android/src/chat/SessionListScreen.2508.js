@@ -1713,12 +1713,17 @@ module.exports = function(H) {
             r21 = Reflect.apply(r15, r4, [r21]);
             r21 = r21.homeDrawerPanelWidth;
             r29 = Reflect.apply(r21, r4, [r26]);
+            var slide = H.pilot.codeexUseBoardSlide(React, r11, {
+              width: r26, active: r41 ? r8 : null, slots: r34, onOpenChat: arg1.onOpenChat,
+              atHome: r41 && !r8 && !r17 && r28 === 'work',
+            });
             r31[89] = r29;
             r21 = r14[53];
             r21 = Reflect.apply(r15, r4, [r21]);
             r26 = r21.useHomeDrawerGesture;
             r21 = {wideWindow: null, motionEnabled: null, panelWidth: null, dismissSwipeHint: null};
             r21.wideWindow = r54;
+            r21.board = slide;
             r21.motionEnabled = r12;
             r21.panelWidth = r29;
             r21.dismissSwipeHint = r50;
@@ -1944,7 +1949,7 @@ module.exports = function(H) {
             r6 = Reflect.apply(r26, r4, [r10, r6]);
             r0.after = r6;
             r6 = null;
-            if (!r5) { block = 6703; continue; }
+            if (!r5 && !slide.preview) { block = 6703; continue; }
             r26 = r16.jsxs;
             r5 = r11.default;
             r10 = r5.View;
@@ -1963,7 +1968,9 @@ module.exports = function(H) {
             r27 = {backgroundColor: null};
             r27.backgroundColor = r29;
             r5[1] = r27;
+            if (slide.enabled) r5.push(slide.boardStyle);
             r9.style = r5;
+            r9.importantForAccessibility = r8 ? "no-hide-descendants" : "auto";
             r5 = "auto";
             if (!r8) { block = 6216; continue; }
             r5 = "none";
@@ -2034,7 +2041,7 @@ module.exports = function(H) {
             r44 = Reflect.apply(r47, r4, [r46, r45]);
           case 6522:
             r41.right = r44;
-            if (r31[13] && !r8 && r28 !== "chat") {
+            if (slide.preview || (r31[13] && !r8 && r28 !== "chat")) {
               r41.title = "Pilot";
               r41.right = H.pilot.codeexHomeSearch(homeSearch, r44);
             }
@@ -2043,7 +2050,7 @@ module.exports = function(H) {
             r27 = Reflect.apply(r40, r4, [r29, r27]);
             r5[2] = r27;
             r27 = "chat";
-            if (r28 === r27) { block = 6619; continue; }
+            if (!slide.preview && r28 === r27) { block = 6619; continue; }
             r29 = r16.jsx;
             r27 = r23[12];
             r28 = r27.default;
@@ -2058,8 +2065,9 @@ module.exports = function(H) {
             r27.composer = r30;
             r27.heroMetrics = r38;
             r27.topBarHeight = r37;
-            if (r31[13] && r40) {
+            if (r31[13] && (r40 || slide.preview)) {
               r27.board = {
+                preview: slide.preview,
                 project: H.pilot.codeexSessionRows, groups: r31[61], devices: r31[62], deviceId: r31[8],
                 actions: r31[101], markRead: markHomeRead, search: homeSearch,
                 refreshing: r31[43], refresh: r31[42]
@@ -2109,7 +2117,7 @@ module.exports = function(H) {
             r25 = Reflect.apply(r15, r4, [r25]);
             r25 = r25.styles;
             r25 = r25.middleLayer;
-            r26.style = r25;
+            r26.style = slide.enabled ? [r25, slide.chatStyle] : r25;
             r25 = void 0;
             if (!r12) { block = 6822; continue; }
             r33 = r11.FadeIn;
@@ -2131,7 +2139,7 @@ module.exports = function(H) {
             // intercepting touches on the board or its composer.
             slots = r34;
             r33 = r34.map;
-            r31 = make27557(r31);
+            r31 = make27557(r31, slide.chat);
             r33 = Reflect.apply(r33, r34, [r31]);
             r31 = [];
             r31[0] = r33;
@@ -4189,14 +4197,14 @@ module.exports = function(H) {
   }
 
   // F27557
-  function make27557(env) {
+  function make27557(env, preview) {
     return H.capture(function fn27557(chat) {
       const {jsx} = env.p[15];
       const ChatSlot = env.p[8].default;
       const visible = chat === env[9];
       const renderChat = env[106];
       return jsx(ChatSlot, {
-        chat, visible, children: visible ? renderChat(chat) : null,
+        chat, visible, preview: chat === preview, children: visible ? renderChat(chat) : null,
       }, env[73](chat));
     }, env);
   }

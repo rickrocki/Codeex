@@ -4,6 +4,7 @@ const {codeexAppearance} = require('../../appearance');
 const {homeSessions, splitSessions, sessionTime} = require('./homeSessions');
 const {useTheme} = globalThis.__r(1079);
 const {useReduceMotionPreference} = globalThis.__r(958);
+const {PageVisibleProvider, usePageVisible} = globalThis.__r(1280);
 const {useSafeAreaInsets} = globalThis.__r(594);
 const {IconSearchOutline14: Search} = globalThis.__r(960);
 const {BoardLight, useBoardLight} = require('./BoardLight');
@@ -30,7 +31,9 @@ function searchButton(search, right) {
 }
 
 function board(props, top, bottom, empty) {
-  return <SessionHome {...props} top={top} bottom={bottom} empty={empty} />;
+  return <PageVisibleProvider visible={!props.preview}>
+    <SessionHome {...props} top={top} bottom={bottom} empty={empty} />
+  </PageVisibleProvider>;
 }
 
 function FocusCard({row, colors, dark, motion, onPress, label}) {
@@ -111,6 +114,7 @@ function BoardContent({children, style}) {
 function SessionHome({project, groups, devices, deviceId, actions, markRead, refresh, refreshing, top, bottom, empty, search}) {
   const colors = codeexAppearance(useTheme().colors);
   const insets = useSafeAreaInsets();
+  const preview = !usePageVisible();
   const dark = colors.background === '#000000';
   const [query, setQuery] = React.useState(null);
   const [keyboard, setKeyboard] = React.useState(0);
@@ -120,12 +124,16 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
     [project, groups, devices, deviceId]);
   const sections = React.useMemo(() => splitSessions(rows, query || ''), [rows, query]);
   const {working, unread, recent} = sections;
-  const motion = useBoardLight(rows.length > 0);
+  const motion = useBoardLight(!preview && rows.length > 0);
+  React.useLayoutEffect(() => {
+    if (preview) setQuery(null);
+  }, [preview]);
   React.useEffect(() => {
+    if (preview) { setKeyboard(0); return; }
     const show = Keyboard.addListener('keyboardDidShow', e => setKeyboard(e.endCoordinates.height));
     const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboard(0));
     return () => { show.remove(); hide.remove(); };
-  }, []);
+  }, [preview]);
   const limit = Math.max(2, Math.min(5, 8 - working.length));
   const searching = query !== null;
   React.useImperativeHandle(search, () => () => {
@@ -177,7 +185,9 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
             <Text numberOfLines={1} style={[styles.title, {color: colors.text}]}>{row.title}</Text>
             {!!row.detail && <Text numberOfLines={1} style={[styles.detail, {color: colors.textSecondary}]}>{row.detail}</Text>}
           </View>
-          <Time row={row} colors={colors} />
+          {preview
+            ? <Text style={[styles.time, {color:running ? colors.accent : colors.textSecondary}]}>{sessionTime(row, Date.now())}</Text>
+            : <Time row={row} colors={colors} />}
         </View>
     </>;
     if (running) return <RunningCard {...{row, label, motion, dark, colors, open}}>{content}</RunningCard>;
