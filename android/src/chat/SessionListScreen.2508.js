@@ -1,4 +1,6 @@
 // Metro 2508 · SessionListScreen
+const {useBoardTasks} = require('../app/home/boardTasks');
+
 function showBoard(scope) {
   scope.p[0](scope.p[1][27]).setHomeMode('work');
   scope[5]?.();
@@ -1598,6 +1600,7 @@ module.exports = function(H) {
             r26.createSession = r72;
             r26.onError = r63;
             r63 = Reflect.apply(r30, r4, [r26]);
+            var boardTasks = useBoardTasks(r2, r63, r31[30]);
             r26 = r63.complete;
             r31[79] = r26;
             r26 = r63.titleOf;
@@ -2059,7 +2062,9 @@ module.exports = function(H) {
             r27.heroMetrics = r38;
             r27.topBarHeight = r37;
             if (r31[13] && r40) {
+              r30.onBoardSend = boardTasks.send;
               r27.board = {
+                tasks: boardTasks,
                 project: H.pilot.codeexSessionRows, groups: r31[61], devices: r31[62], deviceId: r31[8],
                 actions: r31[101], markRead: markHomeRead, search: homeSearch,
                 refreshing: r31[43], refresh: r31[42]

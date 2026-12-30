@@ -1,7 +1,7 @@
 const React = require('react');
-const {Animated, Easing, FlatList, Keyboard, Pressable, StyleSheet, Text, TextInput, View} = require('react-native');
+const {Animated, Dimensions, Easing, FlatList, Keyboard, Pressable, StyleSheet, Text, TextInput, View} = require('react-native');
 const {codeexAppearance} = require('../../appearance');
-const {homeSessions, splitSessions, sessionTime} = require('./homeSessions');
+const {homeSessions, boardRows, reconcileSubmissions, splitSessions, sessionTime} = require('./homeSessions');
 const {useTheme} = globalThis.__r(1079);
 const {useReduceMotionPreference} = globalThis.__r(958);
 const {useSafeAreaInsets} = globalThis.__r(594);
@@ -66,7 +66,7 @@ function RunningCard({row, label, motion, dark, colors, open, children}) {
     }, () => open(row));
     else open(row);
   };
-  return <Pressable ref={card} onPress={visit} accessibilityRole="button" accessibilityLabel={label}
+  return <Pressable ref={card} disabled={row.submitting} onPress={visit} accessibilityRole="button" accessibilityLabel={label}
     style={({pressed}) => [styles.running, pressed && {opacity:0.92}]}>
     <RunningBorder {...{motion, dark}}>{children}</RunningBorder>
   </Pressable>;
@@ -108,7 +108,33 @@ function BoardContent({children, style}) {
   }]}>{children}</Animated.View>;
 }
 
-function SessionHome({project, groups, devices, deviceId, actions, markRead, refresh, refreshing, top, bottom, empty, search}) {
+// Move the real cell above the recent rows, keeping its final space in the list.
+function BoardCell({item, children, ...props}) {
+  const node = React.useRef(null);
+  const [entry] = React.useState(() => item.fromComposer == null ? null :
+    {bottom:item.fromComposer, offset:new Animated.Value(0), opacity:new Animated.Value(0)});
+  React.useLayoutEffect(() => {
+    if (!entry) return;
+    let animation;
+    const frame = requestAnimationFrame(() => {
+      node.current?.measureInWindow((x, y, width, height) => {
+        if (!node.current) return;
+        entry.offset.setValue(Math.max(36, Dimensions.get('window').height - entry.bottom - height - y));
+        entry.opacity.setValue(1);
+        animation = Animated.timing(entry.offset, {toValue:0, duration:360,
+          easing:Easing.out(Easing.cubic), useNativeDriver:true, isInteraction:false});
+        animation.start();
+      });
+    });
+    return () => { cancelAnimationFrame(frame); animation?.stop(); };
+  }, [entry]);
+  if (!entry) return <View {...props}>{children}</View>;
+  return <View {...props} collapsable={false} ref={node} style={[props.style, {zIndex:1}]}>
+    <Animated.View style={{opacity:entry.opacity, transform:[{translateY:entry.offset}]}}>{children}</Animated.View>
+  </View>;
+}
+
+function SessionHome({project, groups, devices, deviceId, actions, markRead, refresh, refreshing, top, bottom, empty, search, tasks}) {
   const colors = codeexAppearance(useTheme().colors);
   const insets = useSafeAreaInsets();
   const dark = colors.background === '#000000';
@@ -116,8 +142,20 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
   const [keyboard, setKeyboard] = React.useState(0);
   const [expanded, setExpanded] = React.useState(false);
   const list = React.useRef(null);
-  const rows = React.useMemo(() => homeSessions(project(groups, devices), devices, deviceId),
+  const {submissions, setSubmissions, arrival} = tasks;
+  const reduce = useReduceMotionPreference();
+  const synced = React.useMemo(() => homeSessions(project(groups, devices), devices, deviceId),
     [project, groups, devices, deviceId]);
+  const rows = React.useMemo(() => boardRows(synced, submissions, devices), [synced, submissions, devices]);
+  React.useEffect(() => {
+    if (!submissions.length) return;
+    const reconcile = () => setSubmissions(jobs => reconcileSubmissions(jobs, synced, Date.now()));
+    reconcile();
+    const due = submissions.filter(job => job.sentAt && !job.seen).map(job => job.sentAt + 15000);
+    if (!due.length) return;
+    const timer = setTimeout(reconcile, Math.max(0, Math.min(...due) - Date.now()));
+    return () => clearTimeout(timer);
+  }, [submissions, setSubmissions, synced]);
   const sections = React.useMemo(() => splitSessions(rows, query || ''), [rows, query]);
   const {working, unread, recent} = sections;
   const motion = useBoardLight(rows.length > 0);
@@ -128,6 +166,17 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
   }, []);
   const limit = Math.max(2, Math.min(5, 8 - working.length));
   const searching = query !== null;
+  const destination = arrival ? working.findIndex(row => row.key === arrival) : -1;
+  React.useLayoutEffect(() => {
+    if (arrival) setQuery(null);
+  }, [arrival]);
+  React.useLayoutEffect(() => {
+    if (destination < 0 || searching) return;
+    const frame = requestAnimationFrame(() => list.current?.scrollToIndex({
+      index:destination, viewPosition:0.8, animated:false,
+    }));
+    return () => cancelAnimationFrame(frame);
+  }, [arrival, destination, searching]);
   React.useImperativeHandle(search, () => () => {
     setQuery(searching ? null : '');
     list.current?.scrollToOffset({offset: 0, animated: false});
@@ -143,7 +192,9 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
 
   if (!rows.length && !searching) return empty;
   const data = [];
-  for (const row of working) data.push({key: row.key, row, kind: 'working'});
+  const dock = bottom + Math.max(insets.bottom, keyboard);
+  for (const row of working) data.push({key: row.key, row, kind: 'working',
+    fromComposer:!reduce && row.key === arrival ? dock : null});
   const visibleRecent = expanded || searching ? recent : recent.slice(0, Math.max(1, limit - unread.length));
   if (unread.length || recent.length) {
     data.push({key:'recent', title:'最近会话'});
@@ -192,7 +243,7 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
   return (
     <View style={styles.page} pointerEvents="box-none">
       <BoardLight motion={motion} dark={dark} />
-      <BoardContent style={{flex:1, marginTop:top, marginBottom:bottom + Math.max(insets.bottom, keyboard)}}>
+      <BoardContent style={{flex:1, marginTop:top, marginBottom:dock}}>
       {searching && <BoardContent style={styles.search}>
         <TextInput autoFocus placeholder="搜索会话或工作区" placeholderTextColor={colors.textMuted} value={query}
           onChangeText={setQuery} style={[styles.field, {backgroundColor: colors.cardBg, color: colors.text}]} />
@@ -201,6 +252,10 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
         </Pressable>
       </BoardContent>}
       <FlatList ref={list} data={data} renderItem={renderItem} keyboardShouldPersistTaps="handled"
+        CellRendererComponent={BoardCell}
+        onScrollToIndexFailed={({index, averageItemLength}) => {
+          list.current?.scrollToOffset({offset:Math.max(0, index - 2) * averageItemLength, animated:false});
+        }}
         keyboardDismissMode="on-drag" contentContainerStyle={styles.list}
         onRefresh={refresh} refreshing={!!refreshing}
         ListHeaderComponent={!searching ? <Text accessibilityRole="header" style={[styles.pageTitle, {color:colors.text}]}>会话看板</Text> : null}
