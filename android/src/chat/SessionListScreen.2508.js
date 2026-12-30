@@ -2062,7 +2062,7 @@ module.exports = function(H) {
               r27.board = {
                 project: H.pilot.codeexSessionRows, groups: r31[61], devices: r31[62], deviceId: r31[8],
                 actions: r31[101], markRead: markHomeRead, search: homeSearch,
-                refreshing: r31[43], refresh: r31[42]
+                refreshing: r31[43], refresh: r31[42].bind(null, {successText: '已同步'})
               };
             }
             r27 = Reflect.apply(r29, r4, [r28, r27]);
@@ -2641,7 +2641,7 @@ module.exports = function(H) {
 
   // F27504
   function make27504(env) {
-    return H.capture(function fn27504() {
+    return H.capture(function fn27504(options) {
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18, r19;
       r2 = env;
@@ -2668,7 +2668,7 @@ module.exports = function(H) {
       r5 = H.globalValue("Promise");
       r4 = r5.all;
       r3 = r2[22];
-      r7 = Reflect.apply(r3, r0, []);
+      r7 = Reflect.apply(r3, r0, [options]);
       r3 = [];
       r3[0] = r7;
       r3[1] = r6;
