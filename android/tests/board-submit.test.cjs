@@ -13,7 +13,8 @@ test('the real home hook passes the selected target and settings to the board', 
   const api = {session:{}};
   const deps = require('../src/graph.json').modules.find(m => m.id === 2953).deps;
   const mocks = {
-    52:{useState:initial => [initial, () => {}], useEffect() {}, useRef:current => ({current})},
+    52:{useState:initial => [initial, () => {}], useEffect() {}, useRef:current => ({current}),
+      useSyncExternalStore:(_, snapshot) => snapshot(), useMemo:compute => compute()},
     496:{c:size => Array(size).fill(Symbol.for('react.memo_cache_sentinel'))},
     498:{useT:() => key => key},
     1813:{normalizePath:path => path},
