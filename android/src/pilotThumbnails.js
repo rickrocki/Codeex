@@ -18,7 +18,7 @@ function previewFor(full, api, source) {
   if (!byDevice.has(api)) {
     byDevice.set(api, create({
       ...config,
-      fetch: (scope, image, client, signal) => fetchPreview(fs, scope, image, client, signal),
+      fetch: (scope, image, client, signal) => fetchPreview(fs, scope, image, client, signal, config.fetch),
     }));
   }
   return byDevice.get(api);
@@ -46,7 +46,7 @@ async function nativeFile(api, scope, image, folder, file, signal, thumbnail, lo
   }
 }
 
-async function fetchPreview(fs, scope, image, api, signal) {
+async function fetchPreview(fs, scope, image, api, signal, original) {
   const local = !!image.id;
   const payload = local ? {id:image.id} : {sessionId:scope.sessionId,attachmentId:image.attachmentId};
   const parts = [api.session.deviceId,api.session.instanceId,payload.sessionId || 'inline',image.id || image.attachmentId];
@@ -59,6 +59,11 @@ async function fetchPreview(fs, scope, image, api, signal) {
     const images = globalThis[Symbol.for('app.codeex.images')];
     if (!images || await images.check(uri)) return {uri};
   }
+  if (!local && original?.cachedAttachment) {
+    const cached = await original.cachedAttachment(scope, image);
+    if (cached) return cached;
+  }
+  if (signal?.aborted) throw new Error('图片加载已取消');
   if (cacheable) {
     const localFile = await nativeFile(api,scope,image,folder,file,signal,true);
     if (localFile) return localFile;
@@ -67,7 +72,18 @@ async function fetchPreview(fs, scope, image, api, signal) {
   const response = await api.request(api.base(path), {
     method:'POST', headers:api.headers(true), signal, body:JSON.stringify({...payload, thumbnail:true}),
   });
-  const result = await api.unwrap(response, false, signal);
+  let result;
+  try {
+    result = await api.unwrap(response, false, signal);
+  } catch (error) {
+    // A failed conversion does not mean the attachment is gone. Use the
+    // regular attachment reader, with the same scope and cancellation.
+    if (!local && original && !signal?.aborted &&
+        (response?.status === 422 || error?.code === 'thumbnail-unavailable')) {
+      return original(scope, image, api, signal);
+    }
+    throw error;
+  }
   if (!result?.thumbnail || !['image/jpeg','image/png'].includes(result.mediaType) || !result.data || result.data.length>1400000)
     throw new Error('压缩预览图不可用');
   if (cacheable) {

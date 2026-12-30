@@ -55,6 +55,58 @@ test('attachments request previews by reference and keep caches isolated by chat
   assert.equal(previewFor(full,api,{seedData:'local'}),full);
 });
 
+test('returning to a sent picture uses its verified attachment file even after the preview cache is lost',async t=>{
+  const {api,seen,fs,disk}=await fixture();
+  const viewer=Symbol.for('app.codeex.images'),old=globalThis[viewer];
+  t.after(()=>{globalThis[viewer]=old;});
+  globalThis[viewer]={check:async uri=>disk.get(uri.slice(7))==='good',request:fn=>fn(new AbortController().signal)};
+  const path=(session,id,image,type)=>[session.deviceId,session.instanceId,id,image,type].join('/');
+  const scope={session:api.session,sessionId:'a'};
+  const photo={attachmentId:'codeex:sent',mediaType:'image/jpeg'};
+  const key=path(scope.session,'a',photo.attachmentId,photo.mediaType);
+  const fetch=codeexImageFetch(async (s,image)=>{
+    assert.equal(image.seedData,'good');
+    disk.set(key,image.seedData);
+    return {uri:'file://'+key};
+  },fs,path);
+  await fetch(scope,{...photo,seedData:'good'},api);
+  const small=previewFor(register(x=>x,{fetch},fs),api,photo);
+  assert.equal((await small.fetch(scope,photo,api)).uri,'file://'+key);
+  assert.equal(seen.length,0);
+  await small.fetch({...scope,sessionId:'b'},photo,api);
+  disk.set(key,'corrupt');
+  await small.fetch(scope,photo,api);
+  assert.deepEqual(seen.map(r=>r.body.sessionId),['b','a']);
+});
+
+test('a missing preview can recover from the original attachment without bypassing cancellation or access failures',async()=>{
+  const {api,fs}=await fixture();
+  const scope={session:api.session,sessionId:'a'};
+  const photo={attachmentId:'codeex:sent',mediaType:'image/jpeg'};
+  const control=new AbortController();
+  let reads=0;
+  const full=register(x=>x,{fetch:async (s,image,client,signal)=>{
+    assert.equal(s,scope);
+    assert.equal(image,photo);
+    assert.equal(client,api);
+    assert.equal(signal,control.signal);
+    reads++;
+    return {uri:'file:///original.jpg'};
+  }},fs);
+  const small=previewFor(full,api,photo);
+  const read=()=>small.fetch(scope,photo,api,control.signal);
+  api.request=async()=>({status:422});
+  api.unwrap=async response=>{throw Object.assign(new Error('preview failed'),{status:response.status});};
+  assert.equal((await read()).uri,'file:///original.jpg');
+  for(const status of [401,403,404]){
+    api.request=async()=>({status});
+    await assert.rejects(read(),{status});
+  }
+  api.request=async()=>{control.abort();return {status:422};};
+  await assert.rejects(read());
+  assert.equal(reads,1);
+});
+
 test('the on-demand Markdown reader reconstructs original bytes across encrypted response boundaries',async t=>{
   const {api}=await fixture();
   const slot=Symbol.for('app.codeex.images'),previous=globalThis[slot];
