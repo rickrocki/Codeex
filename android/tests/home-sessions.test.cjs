@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {codeexSessionRows} = require('../src/drawer');
-const {homeSessions: prepare, splitSessions, sessionTime} = require('../src/app/home/homeSessions');
+const {homeSessions: prepare, splitSessions, recentDisplay, sessionTime} = require('../src/app/home/homeSessions');
 const homeSessions = (groups, devices, id) => prepare(codeexSessionRows(groups, devices), devices, id);
 
 const now = 1760000000000;
@@ -9,7 +9,7 @@ const row = (id, age, props) => ({sessionId: id, title: id, updatedAt: now - age
 const group = (...sessions) => ({name: 'Pilot', sessions});
 const ids = list => list.map(x => x.session.sessionId);
 
-test('pending questions outrank running, then unread, then recent without duplication', () => {
+test('pending questions outrank running and recent rows keep their update order and unread markers', () => {
   const rows = homeSessions([group(
     row('unread', 3, {completed: true}), row('old', 100), row('archived', 0, {archived: true}),
     row('run', 2, {running: true, completed: true}), row('new', 1),
@@ -19,12 +19,43 @@ test('pending questions outrank running, then unread, then recent without duplic
   const {working, unread, recent} = splitSessions(rows);
   assert.deepEqual(ids(working), ['approval', 'ask', 'run']);
   assert.deepEqual(ids(unread), ['failed', 'unread']);
-  assert.deepEqual(ids(recent), ['new', 'old']);
+  assert.deepEqual(ids(recent), ['new', 'failed', 'unread', 'old']);
+  assert.deepEqual(recent.filter(item => item.unread), unread);
   assert.equal(working[1].detail, 'Pilot · 选择目录');
   assert.equal(working[1].waiting, '等你回答');
   assert.equal(working[1].deviceId, 'pc');
   assert.deepEqual(ids(splitSessions(rows, '目录').working), ['ask']);
-  assert.equal(splitSessions(rows, ' pilot ').recent.length, 2);
+  assert.equal(splitSessions(rows, ' pilot ').recent.length, 4);
+});
+
+test('the eight newest recent sessions are independent of running and pending tasks', () => {
+  const jobs = Array.from({length: 9}, (_, i) => row('run-' + i, i, {running: true}));
+  const past = Array.from({length: 12}, (_, i) => row('past-' + i, 100 - i, {completed: i % 2 === 0}));
+  const rows = homeSessions([group(...jobs, ...past, row('ask', 200, {pendingInteraction: 'question'}))]);
+  const {working, recent, unread} = splitSessions(rows);
+  assert.equal(working.length, 10);
+  assert.equal(working[0].session.sessionId, 'ask');
+  const collapsed = recentDisplay(recent, false, false);
+  assert.equal(collapsed.canExpand, true);
+  assert.deepEqual(ids(collapsed.visible), ['past-11', 'past-10', 'past-9', 'past-8', 'past-7', 'past-6', 'past-5', 'past-4']);
+  assert.equal(unread.length, 6);
+  assert.equal(collapsed.visible.filter(item => item.unread).length, 4);
+  assert.deepEqual(recentDisplay(recent, true, false), {visible: recent, canExpand: true});
+  assert.deepEqual(recentDisplay(recent, false, false), collapsed);
+  const matches = splitSessions(rows, 'past').recent;
+  assert.equal(matches.length, 12);
+  assert.deepEqual(recentDisplay(matches, false, true), {visible: matches, canExpand: false});
+});
+
+test('recent header offers expansion only above eight, even when all results are unread', () => {
+  const past = Array.from({length: 9}, (_, i) => row('past-' + i, i, {completed: true}));
+  const {recent, unread} = splitSessions(homeSessions([group(...past)]));
+  assert.equal(recentDisplay(recent, false, false).visible.length, 8);
+  assert.equal(unread.length, 9);
+  for (const count of [0, 1, 7, 8]) {
+    const subset = recent.slice(0, count);
+    assert.deepEqual(recentDisplay(subset, false, false), {visible: subset, canExpand: false});
+  }
 });
 
 test('session keys, open targets and batch read entries are scoped to each computer', () => {
