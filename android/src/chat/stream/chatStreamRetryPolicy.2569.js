@@ -98,8 +98,14 @@ module.exports = function(H) {
         ? Math.min(Math.max(Math.floor(attempt), 0), env[10]) : 0;
       const delay = Math.min(cap, floor * 2 ** doublings);
       const jitter = env[9];
-      return Math.max(delay * (1 - jitter + Math.random() * jitter * 2),
-                      state.capacityLimited ? env[11] : 0);
+      const randomized = delay * (1 - jitter + Math.random() * jitter * 2);
+      if (!state.foreground || state.capacityLimited) {
+        return Math.max(randomized, state.capacityLimited ? env[11] : 0);
+      }
+      // A long-lived stream can fail after minutes of healthy traffic. Its
+      // lifetime is not the latency of establishing another connection.
+      const ceiling = [1000, 2000, 4000, 8000][doublings] || 15000;
+      return Math.min(randomized, ceiling * (0.8 + Math.random() * 0.2));
     }, env);
   }
 

@@ -928,8 +928,9 @@ test('Android requests one short title per new Codex thread, even when a send is
   const samples = [];
   const title = Promise.withResolvers();
   const call = client.call.bind(client);
-  client.call = async (method, params) => {
+  client.call = async (method, params, timeout) => {
     if (method === 'thread/sample') {
+      assert.equal(timeout, 90000);
       samples.push(params);
       return title.promise;
     }
@@ -952,6 +953,23 @@ test('Android requests one short title per new Codex thread, even when a send is
   assert.deepEqual(client.calls.filter(c => c.method === 'thread/name/set').map(c => c.p),
     [{ threadId: next, name: '项目进度' }]);
   assert.equal(runtimeOf(ctx).catalog.rows.get(next).title, '项目进度');
+});
+
+test('a draft preview populated by a catalog refresh still gets a short title', async t => {
+  const { ctx, client, request } = await fixture(t);
+  const { sessionId } = await request('new', { workspaceId: WORKSPACE, requestId: 'preview-early' });
+  const row = runtimeOf(ctx).catalog.rows.get(next);
+  row.title = '首条消息的预览内容';
+  const call = client.call.bind(client);
+  client.call = async (method, params, timeout) => {
+    if (method === 'thread/sample') return {sourceTurnId:params.expectedTurnId, text:'{"title":"首条消息"}'};
+    if (method === 'thread/read') return {thread:{id:next, name:null}};
+    return call(method, params, timeout);
+  };
+  const result = await request('send', {sessionId,autoTitle:true,content:[txt('首条消息的预览内容')]});
+  assert.equal(result.accepted, true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(row.title, '首条消息');
 });
 
 test('a late generated title cannot replace a manual or desktop rename', async t => {

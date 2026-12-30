@@ -79,6 +79,9 @@ async function request(api, url, init, kind, modules) {
       throw error;
     }
     checkSession();
+    if (body?.ok && !body.stale && (body.pilot || body.pilotGeneration)) {
+      require('./network/deviceRecovery').received(api);
+    }
     return body;
   };
   if (!owner || typeof url !== 'string' || /[?&](archived|parentSessionId|beforeSeq)=/.test(url)) return send(url);

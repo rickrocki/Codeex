@@ -1,6 +1,11 @@
 // Metro 2513 · useChatStream
 const {confirmInterruptedSend} = require('../send/confirmInterruptedSend');
 
+function chatIsForeground(scope) {
+  const reactNative = scope[0](2);
+  return reactNative.AppState.currentState === 'active';
+}
+
 module.exports = function(H) {
   // F2514
   function make2514(env) {
@@ -2405,6 +2410,7 @@ module.exports = function(H) {
             r10 = r7[0];
             r3 = r2[19];
             r3 = Reflect.apply(r5, r1, [r3]);
+            if (r6?.type) require('../../network/deviceRecovery').received(r10);
             r11 = H.pilot.codeexAnswerFrame;
             r11 = Reflect.apply(r11, r3, [r10, r9, r6]);
             if (r11) { block = 432; continue; }
@@ -7554,7 +7560,7 @@ module.exports = function(H) {
               r8 = r8[57];
               r8 = Reflect.apply(r11, r10, [r8]);
               r11 = r8.reconnectDelayMs;
-              r8 = {attempt: null, rttMs: null};
+              r8 = {attempt: null, rttMs: null, foreground: chatIsForeground(r12.p.p.p.p)};
               r12 = r12.p.p.p;
               r15 = r12[63];
               r13 = r15.current;
@@ -7940,7 +7946,8 @@ module.exports = function(H) {
               r9 = r9[57];
               r9 = Reflect.apply(r11, r10, [r9]);
               r11 = r9.reconnectDelayMs;
-              r9 = {attempt: null, rttMs: null, lastAttemptMs: null, capacityLimited: null};
+              r9 = {attempt: null, rttMs: null, lastAttemptMs: null, capacityLimited: null,
+                foreground: chatIsForeground(r7.p.p.p.p)};
               r7 = r7.p.p.p;
               r14 = r7[63];
               r12 = r14.current;

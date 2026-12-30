@@ -1,4 +1,9 @@
 // Metro 2508 · SessionListScreen
+function showBoard(scope) {
+  scope.p[0](scope.p[1][27]).setHomeMode('work');
+  scope[5]?.();
+}
+
 module.exports = function(H) {
   // F2509
   function make2509(env) {
@@ -1717,6 +1722,7 @@ module.exports = function(H) {
             r21.motionEnabled = r12;
             r21.panelWidth = r29;
             r21.dismissSwipeHint = r50;
+            r21.onBoard = r31[63] ? () => showBoard(r31) : undefined;
             r26 = Reflect.apply(r26, r4, [r21]);
             r21 = r26.progress;
             r31[90] = r21;
@@ -3986,10 +3992,7 @@ module.exports = function(H) {
       r4.onNewInWorkspace = r11;
       r11 = r8.onGoHome;
       r4.onGoHome = r11;
-      r4.onBoard = () => {
-        env.p[0](env.p[1][27]).setHomeMode("work");
-        env[5]?.();
-      };
+      r4.onBoard = () => showBoard(env);
       r11 = r8.onRenameSession;
       r4.onRenameSession = r11;
       r11 = r8.onForkSession;

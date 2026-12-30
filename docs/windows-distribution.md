@@ -1,15 +1,15 @@
 # Windows 配套发布与维护
 
-安装与配对请看 [Windows 使用说明](distribution/v2.9/README.md)。Windows 安装程序包含独立 Codex 服务、本地插件、可选的同账户转发器，以及独立的 DeepSeek Harness 接入模块。手机端不包含在 Windows EXE 内。
+安装与配对请看 [Windows 使用说明](distribution/v2.10/README.md)。Windows 安装程序包含独立 Codex 服务、本地插件、可选的同账户转发器，以及独立的 DeepSeek Harness 接入模块。手机端不包含在 Windows EXE 内。
 
-## 使用 Windows v2.9 更新电脑端
+## 使用 Windows v2.10 更新电脑端
 
-1. 下载 [Windows v2.9 x64 安装程序](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v2.9/Pilot-Windows-v2.9-x64.exe)。等手机任务、待答问题和文件传输结束，退出系统托盘里的 Codeex 或 Pilot。Codex 可以保持运行。
+1. 下载 [Windows v2.10 x64 安装程序](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v2.10/Pilot-Windows-v2.10-x64.exe)。等手机任务、待答问题和文件传输结束，退出系统托盘里的 Codeex 或 Pilot。Codex 可以保持运行。
 2. 运行安装程序，点击「更新 Codex 配套」。原有配对和转发器设置会保留，已打开的 Codex 沿用原桥接，下一次正常启动 Codex 时会自动选用新版。源码安装继续使用原有维护入口。
 3. 如果使用 DeepSeek，退出 DeepSeek Harness，点击「安装 DeepSeek 配套」后重新打开 Harness。
 4. 在手机发起任务，电脑进入同一对话并追加指令。再换电脑发起，手机追加。启用转发器后，两边都应保留原对话和当前任务。
 
-已安装 v2.2 至 v2.8 的用户可以直接在「更新」页检查更新，或勾选「自动下载并安装正式版」，将窗口收起到托盘后等待自动切换。v2.1 及更早版本建议使用上面的手动更新步骤。
+已安装 v2.2 至 v2.9 的用户可以直接在「更新」页检查更新，或勾选「自动下载并安装正式版」，将窗口收起到托盘后等待自动切换。v2.1 及更早版本建议使用上面的手动更新步骤。
 
 ## 构建
 
@@ -35,11 +35,15 @@ if ($LASTEXITCODE) { throw 'Recovery test failed' }
 
 若要核验旧版升级，可在 Windows PowerShell 调用 `Test-Windows.ps1` 时用 `-PreviousSetup` 传入原版 v1.0、v1.3 和 v1.4 安装包路径数组。脚本会先校验旧版本各自的公开摘要，再验证升级、配对保留和卸载。
 
-交付文件为 `$kit\build\Pilot-Windows-v2.9-x64.exe`。构建中的 `payload`、包索引、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及预览图工具和 DeepSeek 模块的文件清单。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
+交付文件为 `$kit\build\Pilot-Windows-v2.10-x64.exe`。构建中的 `payload`、包索引、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及预览图工具和 DeepSeek 模块的文件清单。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
+
+## 检查新会话标题
+
+在手机上新建 Codex 对话，发送首条消息。Windows 在后台请求短标题，最多等待 90 秒。对话可以继续使用，手动改名后不会被返回的标题覆盖。
 
 ## 查看 Codex 生成的图片
 
-使用 Windows v2.9 和安卓 v2.14，打开一条已有生成图片的 Codex 对话。收起「已完成」后，压缩预览图仍应可见。点开查看原图，点「保存」后在手机的 Codeex 相册核对。退出对话再打开，图片应能重新加载。
+使用 Windows v2.10 和安卓 v2.16，打开一条已有生成图片的 Codex 对话。收起「已完成」后，压缩预览图仍应可见。点开查看原图，点「保存」后在手机的 Codeex 相册核对。退出对话再打开，图片应能重新加载。
 
 ## 核对手机创建的工作区
 
@@ -58,7 +62,7 @@ Windows v1.10 起会把手机创建的项目登记到本机 Codex 的项目列�
 ## 发布核验
 
 1. 使用空白 Codex 主目录和独立桌面插件副本执行安装测试。测试过程会短暂启动测试服务和扫码面板，不使用真实设备配对。检查界面、状态、二维码、即时追加、文件预览、权限及还原。
-2. v2.9 在 Codeex 源码仓库标记 `v2.9`。更新仓库发布 `windows-v2.9` 并明确设置 `make_latest` 为 `false`，保证安卓客户端仍从 Latest 获取 APK 和更新清单。安卓发布要求见[发布流程](releases.md)。
+2. v2.10 在 Codeex 源码仓库标记 `v2.10`。更新仓库发布 `windows-v2.10` 并明确设置 `make_latest` 为 `false`，保证安卓客户端仍从 Latest 获取 APK 和更新清单。安卓发布要求见[发布流程](releases.md)。
 3. 核对 EXE 内嵌清单及每个文件摘要，确认无用户目录、个人中继、凭据、测试资料、项目源码包或源映射。核对 README 的链接和最终二进制摘要。只把审核过的 EXE 和公开 README 上传至 Release。
 4. 核对 GitHub 附件名、文件大小和摘要，使用无登录凭据的下载链接回读。原安卓附件应保持原编号和摘要。确认更新仓库 Latest 仍指向安卓正式版，并校验手机清单下载地址。
 

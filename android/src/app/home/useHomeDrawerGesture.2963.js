@@ -77,7 +77,7 @@ module.exports = function(H) {
       r5[7] = r4;
       r4 = {code: "(function useHomeDrawerGestureTs5(event){let[gestureAccepted,activePane,progress,gestureStartProgress,panelWidth,rightProgress,gestureStartRight]=this.__closure;if(!gestureAccepted.value)return;const dx=event.translationX;if(dx>0)activePane.value=1;progress.value=Math.max(0,Math.min(1,gestureStartProgress.value+dx/panelWidth));})"};
       r5[8] = r4;
-      r4 = {code: "(function useHomeDrawerGestureTs6(event_0){let[gestureAccepted,gestureSettled,panelWidth,activePane,progress,rightProgress,landDrawers,runOnJS,applyDrawerState]=this.__closure;if(!gestureAccepted.value)return;gestureSettled.value=true;const vx=event_0.velocityX;const left=vx>420||(vx>=-420&&progress.value>=0.35)?1:0;landDrawers(left,0,vx/panelWidth,0);runOnJS(applyDrawerState)(left,0);})"};
+      r4 = {code: "(function useHomeDrawerGestureTs6(event,success){let[accepted,settled,width,pane,progress,rightProgress,land,runOnJS,apply]=this.__closure;if(!accepted.value||success===false)return;settled.value=true;const vx=event.velocityX,dx=event.translationX;const left=vx>420||(vx>=-420&&progress.value>=0.35)?1:0;const board=pane.value===0&&!left&&dx<=-36&&vx<420&&-dx>Math.abs(event.translationY||0)*1.5&&(vx< -420||-dx>=width*0.28);land(left,0,vx/width,0);runOnJS(apply)(left,0,board);})"};
       r5[9] = r4;
       r4 = {code: "(function useHomeDrawerGestureTs7(){let[traceTouching,runOnJS,busyOff,scheduleRelease,restoreSelection,gestureSettled,progress,rightProgress,leftOpenSV,rightOpenSV,landDrawers,applyDrawerState]=this.__closure;traceTouching.value=false;runOnJS(busyOff)();runOnJS(scheduleRelease)();runOnJS(restoreSelection)();if(gestureSettled.value)return;const left_2=progress.value>=0.5?1:0;const right_2=rightProgress.value>=0.5?1:0;if(progress.value===leftOpenSV.value&&rightProgress.value===rightOpenSV.value)return;landDrawers(left_2,right_2,0,0);runOnJS(applyDrawerState)(left_2,right_2);})"};
       r5[10] = r4;
@@ -137,6 +137,9 @@ module.exports = function(H) {
       r4[33] = r1;
       r4[34] = r1;
       r10 = r18[2];
+      // Keep the stable gesture callback wired to the currently open conversation.
+      r4[35] = r10.useRef(arg1.onBoard);
+      r4[35].current = arg1.onBoard;
       r6 = r10.useRef;
       r2 = false;
       r6 = Reflect.apply(r6, r1, [r2]);
@@ -648,7 +651,8 @@ module.exports = function(H) {
 
   // F29924
   function make29924(env) {
-    return H.capture(function fn29924(arg1, arg2) {
+    return H.capture(function fn29924(arg1, arg2, board) {
+      if (board && !arg1 && !arg2) env[35].current?.();
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18, r19, r20;
       var block = 0;
@@ -1801,7 +1805,7 @@ module.exports = function(H) {
       r18[7] = r20;
       r18[8] = r19;
       r5.__closure = r18;
-      r0 = 9875705251432.0;
+      r0 = 9875705251433.0;
       r5.__workletHash = r0;
       r5.__initData = r17;
       r6 = Reflect.apply(r6, r16, [r5]);
@@ -2390,227 +2394,29 @@ module.exports = function(H) {
     }, env);
   }
 
-  // F37967 · useHomeDrawerGestureTs5
+  // F37967 · Keep the JS fallback in sync with the UI-thread worklet.
   function make37967(env) {
-    return H.capture(function useHomeDrawerGestureTs5(arg1) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16, r17, r18, r19, r20, r21, r22, r23;
-      var block = 0;
-      for (;;) {
-        switch (block) {
-          case 0:
-            r4 = env;
-            r5 = r4[0];
-            r5 = r5.value;
-            if (r5) { block = 19; continue; }
-            r3 = void 0;
-            return r3;
-          case 19:
-            r5 = arg1;
-            r11 = r5.translationX;
-            r5 = r4[1];
-            r6 = r5.value;
-            r0 = 1;
-            if (r6 === r0) { block = 322; continue; }
-            r6 = r5.value;
-            r2 = 2;
-            if (r6 === r2) { block = 251; continue; }
-            r1 = 0;
-            if (r11 > r1) { block = 163; continue; }
-            if (!(r11 < r1)) { block = 391; continue; }
-            r5.value = r2;
-            r6 = r4[2];
-            r6.value = r1;
-            r7 = r4[5];
-            r6 = globalThis;
-            r9 = H.globalValue("Math");
-            r8 = r9.max;
-            r12 = H.globalValue("Math");
-            r10 = r12.min;
-            r6 = r4[6];
-            r13 = r6.value;
-            r6 = r4[4];
-            r6 = r11 / r6;
-            r6 = r13 - r6;
-            r6 = Reflect.apply(r10, r12, [r0, r6]);
-            r6 = Reflect.apply(r8, r9, [r1, r6]);
-            r7.value = r6;
-            block = 391; continue;
-          case 163:
-            r5.value = r0;
-            r5 = r4[5];
-            r5.value = r1;
-            r6 = r4[2];
-            r5 = globalThis;
-            r8 = H.globalValue("Math");
-            r7 = r8.max;
-            r10 = H.globalValue("Math");
-            r9 = r10.min;
-            r5 = r4[3];
-            r12 = r5.value;
-            r5 = r4[4];
-            r5 = r11 / r5;
-            r5 = r12 + r5;
-            r5 = Reflect.apply(r9, r10, [r0, r5]);
-            r5 = Reflect.apply(r7, r8, [r1, r5]);
-            r6.value = r5;
-            block = 391; continue;
-          case 251:
-            r6 = r4[5];
-            r5 = globalThis;
-            r8 = H.globalValue("Math");
-            r7 = r8.max;
-            r10 = H.globalValue("Math");
-            r9 = r10.min;
-            r5 = r4[6];
-            r12 = r5.value;
-            r5 = r4[4];
-            r5 = r11 / r5;
-            r5 = r12 - r5;
-            r5 = Reflect.apply(r9, r10, [r0, r5]);
-            r1 = 0;
-            r5 = Reflect.apply(r7, r8, [r1, r5]);
-            r6.value = r5;
-            block = 391; continue;
-          case 322:
-            r5 = r4[2];
-            r8 = globalThis;
-            r7 = H.globalValue("Math");
-            r6 = r7.max;
-            r9 = H.globalValue("Math");
-            r8 = r9.min;
-            r10 = r4[3];
-            r10 = r10.value;
-            r4 = r4[4];
-            r4 = r11 / r4;
-            r4 = r10 + r4;
-            r4 = Reflect.apply(r8, r9, [r0, r4]);
-            r0 = 0;
-            r4 = Reflect.apply(r6, r7, [r0, r4]);
-            r5.value = r4;
-          case 391:
-            r3 = void 0;
-            return r3;
-        }
-      }
+    return H.capture(function useHomeDrawerGestureTs5(event) {
+      if (!env[0].value) return;
+      const dx = event.translationX;
+      if (dx > 0) env[1].value = 1;
+      env[2].value = Math.max(0, Math.min(1, env[3].value + dx / env[4]));
     }, env);
   }
 
-  // F37968 · useHomeDrawerGestureTs6
+  // F37968 · JS equivalent of the UI-thread end handler above.
   function make37968(env) {
-    return H.capture(function useHomeDrawerGestureTs6(arg1) {
-      var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
-      var r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24, r25;
-      var block = 0;
-      for (;;) {
-        switch (block) {
-          case 0:
-            r8 = env;
-            r9 = r8[0];
-            r9 = r9.value;
-            if (r9) { block = 19; continue; }
-            r6 = void 0;
-            return r6;
-          case 19:
-            r9 = arg1;
-            r10 = r8[1];
-            r6 = true;
-            r10.value = r6;
-            r9 = r9.velocityX;
-            r12 = r8[2];
-            r11 = r9 / r12;
-            r10 = -r9;
-            r10 = r10 / r12;
-            r12 = r8[3];
-            r13 = r12.value;
-            r5 = 1;
-            if (r13 === r5) { block = 257; continue; }
-            r12 = r12.value;
-            r2 = 2;
-            if (r12 === r2) { block = 191; continue; }
-            r2 = -420;
-            r6 = r9 < r2;
-            r3 = r5;
-            r2 = 0;
-            if (r6) { block = 321; continue; }
-            r1 = 420;
-            r6 = r9 > r1;
-            r3 = 0;
-            r2 = r5;
-            if (r6) { block = 321; continue; }
-            r12 = r8[5];
-            r12 = r12.value;
-            r4 = 0.35;
-            r6 = r12 >= r4;
-            r1 = 0;
-            if (!r6) { block = 159; continue; }
-            r1 = r5;
-          case 159:
-            r12 = r8[4];
-            r12 = r12.value;
-            r6 = r12 >= r4;
-            r0 = 0;
-            if (!r6) { block = 180; continue; }
-            r0 = r5;
-          case 180:
-            r2 = r0;
-            r3 = r1;
-            block = 321; continue;
-          case 191:
-            r0 = -420;
-            r7 = r9 < r0;
-            r0 = 420;
-            r6 = r9 > r0;
-            if (r7) { block = 247; continue; }
-            r1 = 0;
-            if (r6) { block = 250; continue; }
-            r12 = r8[5];
-            r12 = r12.value;
-            r4 = 0.35;
-            r6 = r12 >= r4;
-            r1 = 0;
-            if (!r6) { block = 250; continue; }
-          case 247:
-            r1 = r5;
-          case 250:
-            r2 = 0;
-            r3 = r1;
-            block = 321; continue;
-          case 257:
-            r0 = 420;
-            r7 = r9 > r0;
-            r0 = -420;
-            r6 = r9 < r0;
-            if (r7) { block = 313; continue; }
-            r0 = 0;
-            if (r6) { block = 316; continue; }
-            r9 = r8[4];
-            r9 = r9.value;
-            r4 = 0.35;
-            r6 = r9 >= r4;
-            r0 = 0;
-            if (!r6) { block = 316; continue; }
-          case 313:
-            r0 = r5;
-          case 316:
-            r3 = 0;
-            r2 = r0;
-          case 321:
-            r9 = r8[6];
-            r6 = void 0;
-            r18 = void 0;
-            r17 = r2;
-            r16 = r3;
-            r15 = r11;
-            r14 = r10;
-            r9 = Reflect.apply(r9, r18, [r17, r16, r15, r14]);
-            r9 = r8[7];
-            r8 = r8[8];
-            r8 = Reflect.apply(r9, r6, [r8]);
-            r8 = Reflect.apply(r8, r6, [r2, r3]);
-            return r6;
-        }
-      }
+    return H.capture(function useHomeDrawerGestureTs6(event, success) {
+      const accepted = env[0], settled = env[1], width = env[2], pane = env[3], progress = env[4];
+      const land = env[6], runOnJS = env[7], apply = env[8];
+      if (!accepted.value || success === false) return;
+      settled.value = true;
+      const vx = event.velocityX, dx = event.translationX;
+      const left = vx > 420 || (vx >= -420 && progress.value >= 0.35) ? 1 : 0;
+      const board = pane.value === 0 && !left && dx <= -36 && vx < 420 &&
+        -dx > Math.abs(event.translationY || 0) * 1.5 && (vx < -420 || -dx >= width * 0.28);
+      land(left, 0, vx / width, 0);
+      runOnJS(apply)(left, 0, board);
     }, env);
   }
 

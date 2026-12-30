@@ -18,7 +18,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 
 [assembly: System.Reflection.AssemblyProduct("Pilot Local Session Bridge")]
-[assembly: System.Reflection.AssemblyVersion("2.9.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.10.0.0")]
 
 internal sealed class SharedAppServer : TextWriter
 {
