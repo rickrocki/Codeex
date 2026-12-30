@@ -93,18 +93,57 @@ function worklet(i,closure){
   const body=JSON.parse(code.slice(code.indexOf('"'),code.lastIndexOf('"')+1));
   return vm.runInNewContext(body).bind({__closure:closure});
 }
-function swipe(dx,vx,{open=0,dy=0,success=true,selected=false,held=false}={}){
-  const sv=value=>({value}), view=sv(open), closed=sv(0), start=sv(0), right=sv(0);
+function pan(dx,vx,{open=0,dy=0,success=true,selected=false,held=false,atBoard=0,width=400,motion=true}={}){
+  const sv=value=>({value}), view=sv(open), position=sv(atBoard), start=sv(0), right=sv(0);
   const pane=sv(0),accept=sv(false),settled=sv(false),hold=sv(held),calls=[];
-  const pass=fn=>fn, noop=()=>{};
-  worklet(3,[hold,start,view,right,closed,accept,pane])();
+  const pass=fn=>fn, noop=()=>{}, apply=(...args)=>calls.push(args);
+  const frames=[], springs=[];
+  const board={width,target:sv(atBoard),spring:motion && ((value,to,velocity)=>{
+    springs.push([value.value,to,velocity]);
+    value.value=to;
+  })};
+  worklet(3,[hold,start,view,right,position,accept,pane])();
   hold.value=held;
-  worklet(4,[hold,sv(selected),false,sv(false),accept,settled,sv(false),start,view,right,closed,pass,noop,noop,noop])();
-  const event={translationX:dx,translationY:dy,velocityX:vx};
-  worklet(5,[accept,pane,view,start,300,closed,right])(event);
-  worklet(6,[accept,settled,300,pane,view,closed,noop,pass,(...args)=>calls.push(args)])(event,success);
-  return calls[0];
+  worklet(4,[hold,sv(selected),false,sv(false),accept,settled,sv(false),start,view,right,position,pass,noop,noop,noop])();
+  const move=worklet(5,[accept,pane,view,start,300,position,right,board]);
+  const event={translationY:dy,velocityX:vx};
+  for(const x of [dx].flat()){
+    event.translationX=x;
+    move(event);
+    frames.push([view.value,position.value]);
+  }
+  worklet(6,[accept,settled,300,pane,view,position,noop,pass,apply,board])(event,success);
+  worklet(7,[sv(true),pass,noop,noop,noop,settled,view,position,sv(open),board,noop,apply])();
+  return {frames,springs,position:position.value,calls};
 }
+const swipe=(...args)=>pan(...args).calls[0];
+
+test('the board tracks the finger both ways and settles from the released position',()=>{
+  const show=pan([-100,-300,-200],-800);
+  assert.deepEqual(show.frames,[[0,0.25],[0,0.75],[0,0.5]]);
+  assert.deepEqual(show.springs,[[0.5,1,2]]);
+  assert.deepEqual(show.calls,[[0,0,true]]);
+  const back=pan([100,200,300],600,{atBoard:1});
+  assert.deepEqual(back.frames,[[0,0.75],[0,0.5],[0,0.25]]);
+  assert.deepEqual(back.springs,[[0.25,0,-1.5]]);
+  assert.deepEqual(back.calls,[[0,0,'back']]);
+  assert.equal(pan(-140,-100,{motion:false}).position,1);
+  assert.equal(pan(42,550,{atBoard:1,motion:false}).position,0);
+});
+
+test('reversing, cancelling or scrolling never opens the opposite drawer',()=>{
+  for(const atBoard of [0,1]){
+    const sign=atBoard ? 1 : -1;
+    const reversed=pan([300*sign,-130*sign],-750*sign,{atBoard});
+    assert.deepEqual(reversed.frames.at(-1),[0,atBoard]);
+    assert.deepEqual(reversed.calls,[[0,0,false]]);
+    assert.equal(pan(165*sign,-800*sign,{atBoard}).position,atBoard);
+    assert.equal(pan(120*sign,600*sign,{atBoard,dy:150}).position,atBoard);
+    const cancelled=pan(315*sign,700*sign,{atBoard,success:false});
+    assert.equal(cancelled.position,atBoard);
+    assert.deepEqual(cancelled.calls,[]);
+  }
+});
 
 test('left swipe opens the board only from a closed drawer, right swipe still opens the drawer',()=>{
   assert.deepEqual(swipe(-120,-100),[0,0,true]);
@@ -113,6 +152,8 @@ test('left swipe opens the board only from a closed drawer, right swipe still op
   assert.deepEqual(swipe(-260,-500,{open:1}),[0,0,false]);
   assert.deepEqual(swipe(-50,-80),[0,0,false]);
   assert.deepEqual(swipe(-90,-500,{dy:100}),[0,0,false]);
+  assert.deepEqual(swipe(150,100,{width:0}),[1,0,false]);
+  assert.deepEqual(swipe(-150,-500,{width:0}),[0,0,false]);
   for(const option of [{success:false},{selected:true},{held:true}]) assert.equal(swipe(-130,-500,option),undefined);
 });
 
