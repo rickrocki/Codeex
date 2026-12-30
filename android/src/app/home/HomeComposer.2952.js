@@ -2187,7 +2187,9 @@ module.exports = function(H) {
 
   // F29832
   function make29832(env) {
-    return H.capture(function fn29832() {
+    return H.capture(function fn29832(files) {
+      // The media picker already supplies local videos. Only "File" needs a picker.
+      if (Array.isArray(files)) return make35560(env)(files);
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       r1 = env.p;
       r3 = r1[0];
