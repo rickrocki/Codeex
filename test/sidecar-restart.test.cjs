@@ -82,7 +82,7 @@ test('重启失败要留痕，不能悄悄成功', () => {
 test('并发重启必须串行，否则两次重启会互相 stop 掉对方刚起的 worker', () => {
   const src = read(LIFECYCLE)
   assert.match(src, /if \(restartInFlight\) return restartInFlight/, '重启要串行化')
-  assert.match(src, /restartInFlight = null[\s\S]*?\}\)\(\)\n\s*return restartInFlight/, 'finally 里必须清掉 in-flight 标记')
+  assert.match(src, /restartInFlight = null[\s\S]*?\}\)\(\)\r?\n\s*return restartInFlight/, 'finally 里必须清掉 in-flight 标记')
 })
 
 test('重启按钮在控制台顶栏，失败时在界面上显式标红', () => {
