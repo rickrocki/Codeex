@@ -6,6 +6,7 @@ const {useTheme} = globalThis.__r(1079);
 const {useReduceMotionPreference} = globalThis.__r(958);
 const {PageVisibleProvider, usePageVisible} = globalThis.__r(1280);
 const {useSafeAreaInsets} = globalThis.__r(594);
+const {subscribeAnchorLayoutLift, anchorLayoutLiftSnapshot} = globalThis.__r(1939);
 const {IconSearchOutline14: Search} = globalThis.__r(960);
 const {BoardLight, useBoardLight} = require('./BoardLight');
 const RunningBorder = require('./RunningBorder');
@@ -140,9 +141,10 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
   const colors = codeexAppearance(useTheme().colors);
   const insets = useSafeAreaInsets();
   const preview = !usePageVisible();
+  // NativeKeyboardDock reports its settled lift from the screen edge, including the inset.
+  const lift = React.useSyncExternalStore(subscribeAnchorLayoutLift, anchorLayoutLiftSnapshot, anchorLayoutLiftSnapshot);
   const dark = colors.background === '#000000';
   const [query, setQuery] = React.useState(null);
-  const [keyboard, setKeyboard] = React.useState(0);
   const [expanded, setExpanded] = React.useState(false);
   const list = React.useRef(null);
   const {submissions, setSubmissions, arrival} = tasks;
@@ -167,12 +169,6 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
   const motion = useBoardLight(!preview && rows.length > 0);
   React.useLayoutEffect(() => {
     if (preview) setQuery(null);
-  }, [preview]);
-  React.useEffect(() => {
-    if (preview) { setKeyboard(0); return; }
-    const show = Keyboard.addListener('keyboardDidShow', e => setKeyboard(e.endCoordinates.height));
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboard(0));
-    return () => { show.remove(); hide.remove(); };
   }, [preview]);
   const searching = query !== null;
   const destination = arrival ? working.findIndex(row => row.key === arrival) : -1;
@@ -201,7 +197,7 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
 
   if (!rows.length && !searching) return empty;
   const data = [];
-  const dock = bottom + Math.max(insets.bottom, keyboard);
+  const dock = bottom + Math.max(insets.bottom, lift);
   for (const row of working) data.push({key: row.key, row, kind: 'working',
     fromComposer:!reduce && row.key === arrival ? dock : null});
   const {visible, canExpand} = recentDisplay(recent, expanded, searching);
@@ -292,7 +288,7 @@ const styles = StyleSheet.create({
   wave: {flexDirection:'row', alignItems:'center', gap:1.5, marginRight:8},
   horizontal: {flexDirection: 'row', alignItems: 'center'},
   action: {minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center'},
-  list: {paddingHorizontal: 14, paddingBottom: 12},
+  list: {paddingHorizontal: 14, paddingBottom: 6},
   search: {flexDirection: 'row', paddingHorizontal: 14, marginTop: 4, gap: 6},
   field: {flex: 1, fontSize: 14, paddingHorizontal: 10, borderRadius: 10},
   empty: {textAlign: 'center', marginTop: 30, fontSize: 14},
