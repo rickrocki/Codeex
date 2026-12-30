@@ -128,3 +128,27 @@ test('a chat swipe opens work mode and closes the original chat after the render
   assert.deepEqual(events,['work','close']);
   assert.equal(render({...scope,63:undefined}),undefined);
 });
+
+test('the board success message only applies to a settled pull refresh', async ()=>{
+  const toasts=[];
+  const snapshot={items:[],drawerSyncState:'settled'};
+  const store={getSnapshot:()=>snapshot,getDecorationRevision:()=>0,refreshFromUser:async()=>{}};
+  const hooks={useMemo:fn=>fn(),useCallback:fn=>fn,useEffect:()=>{},useRef:current=>({current}),
+    useState:value=>[typeof value==='function'?value():value,()=>{}]};
+  const {useSessionsPoll}=load(2737,new Map([
+    [52,hooks],[2156,{getSessionStore:()=>store}],[1202,{useRetryFeedback:()=>({})}],
+    [2738,{useSessionReadRevision:()=>0}],[1204,{showToast:toast=>toasts.push(toast)}],
+  ]));
+  const {refresh}=useSessionsPoll({},0,true,key=>key,{decorateRows:false});
+  const board={successText:'已同步'};
+  await refresh(board);
+  await refresh();
+  snapshot.degraded=true;
+  await refresh(board);
+  snapshot.error='连接已断开';
+  await refresh(board);
+  assert.deepEqual(toasts,[
+    {text:'已同步',tone:'success'}, {text:'已重新加载',tone:'success'},
+    {text:'重试失败，请再试一次',tone:'warn'}, {text:'连接已断开',tone:'warn'},
+  ]);
+});

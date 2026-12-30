@@ -363,8 +363,9 @@ module.exports = function(H) {
 
   // F28741
   function make28741(env) {
-    return H.capture(function fn28741() {
+    return H.capture(function fn28741(options) {
       const scope = H.scope(env);
+      scope.successText = options?.successText;
       scope[4] = 0;
       scope[5] = 0;
       scope[3] = 0;
@@ -709,7 +710,7 @@ module.exports = function(H) {
               r15 = void 0;
             case 231:
               handler = 582;
-              r15 = Reflect.apply(r17, r12, [r16, r15]);
+              r15 = Reflect.apply(r17, r12, [r16, r16 ? env.successText : r15]);
               r1[3] = r5;
               block = 348; continue;
             case 243:
