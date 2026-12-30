@@ -8,7 +8,7 @@ const {execFileSync} = require('node:child_process');
 const {createHash} = require('node:crypto');
 const root = path.resolve(__dirname, '../../..');
 process.chdir(root);
-const [out,tools,license,baseline] = process.argv.slice(2).map(p => path.resolve(p));
+const [out,tools,license] = process.argv.slice(2).map(p => path.resolve(p));
 const esbuild = require(path.join(tools,'node_modules/esbuild'));
 assert.equal(esbuild.version,'0.25.10');
 assert.equal(process.arch,'x64');
@@ -116,28 +116,38 @@ write('licenses/Libraries.txt',Array.from(notices,([k,v])=>k+'\n\n'+v+'\n').sort
 write('config/public-relay-lines.json','{"schema":1,"lines":[]}');
 write('extension-registry/index.json','{"plugins":[]}');
 
-// DSH executes modules in its own Node version. Emit only compiled deltas
-// against the pinned npm baseline, with a preimage check for every target.
-const basePkg = JSON.parse(read(path.join(baseline,'package.json')));
-assert.equal(basePkg.name,'dsh-mobile-plugin');
-assert.equal(basePkg.version,'0.5.209');
-assert.deepEqual(basePkg.dependencies,pkg.dependencies);
-const delta = {};
-for (const file of tracked) {
-  const panel = file === 'lib/panel/index.html';
-  if (!panel && !/^lib\/.*\.(?:js|cjs)$/.test(file)) continue;
-  if (file.startsWith('lib/mobile/codex/') && !/\/(?:reply-files|reply-images|registry|hub)\.js$/.test(file)) continue;
-  const base = path.join(baseline,file);
-  const old = fs.existsSync(base) ? read(base).replaceAll('\r\n','\n') : null;
-  const code=read(file).replaceAll('\r\n','\n');
-  if (old===code) continue;
-  assert(!/^(?:lib\/client\.js|lib\/shell\/)/.test(file));
-  const built=panel ? code : esbuild.transformSync(code,{minify:true,target:'node22',legalComments:'none',charset:'utf8'}).code;
-  delta[file]={before:old===null?null:sha(old),after:sha(built)};
-  write('deepseek/'+file,built);
+// Ship a complete Pilot adapter. Harness runs its own Node, so compile the
+// shared runtime to CommonJS here rather than sharing V8 bytecode.
+const files = {};
+const emit = (file, content) => {
+  write('deepseek/' + file, content);
+  files[file] = sha(content);
+};
+for (const { target, body } of entries.values()) {
+  if (!/^(lib|dsh-mobile-credentials)\//.test(target)) continue;
+  emit(target, 'const __url=require("node:url").pathToFileURL(__filename).href;\n' + body);
 }
-assert(delta['lib/index.js'] && delta['lib/impl.js'] && Object.keys(delta).length<55);
-write('deepseek/manifest.json',JSON.stringify(delta));
+for (const name of ['ws','bonjour-service','qrcode','@deepseek-ai/schemastery','yaml']) {
+  const file = 'node_modules/'+name+'/index.js';
+  emit(file, fs.readFileSync(path.join(out,file)));
+}
+emit('package.json', JSON.stringify({
+  ...select(['version','aihubLocal','dshMobileHostActions','dshMobileExtensions','dsh']),
+  name:'pilot-harness', type:'commonjs', main:'entry.mjs',
+  exports:{'.':'./entry.mjs','./client':'./lib/client.js','./package.json':'./package.json',
+    './locale/*.json':'./locale/*.json'},
+}));
+emit('entry.mjs', 'import impl from "./lib/impl.js";export const {inject,applyPilotDeepSeek:apply}=impl;export const name="pilot-harness";\n');
+emit('lib/client.js',esbuild.transformSync(read('lib/client.js').replaceAll('dsh-mobile-plugin','pilot-harness'),
+  { minify:true, target:'es2022', legalComments:'none', charset:'utf8' }).code);
+for (const file of tracked) {
+  if (/^locale\/[a-zA-Z_-]+\.json$/.test(file) || ['lib/panel/index.html','icon.png'].includes(file))
+    emit(file, fs.readFileSync(file));
+}
+for (const file of ['config/public-relay-lines.json','extension-registry/index.json','licenses/Libraries.txt','licenses/AIHub.txt'])
+  emit(file,fs.readFileSync(path.join(out,file)));
+assert(files['lib/mobile/pilot-sync.js'] && files['lib/sidecar-facade-worker.cjs']);
+write('deepseek/manifest.json',JSON.stringify(files));
 for (const f of ['.agents/plugins/marketplace.json','plugins/codeex/.codex-plugin/plugin.json','plugins/codeex/assets/icon.png']) {
   assert(tracked.has('codex-plugin/'+f));
   write('codex-plugin/'+f,fs.readFileSync('codex-plugin/'+f));

@@ -27,7 +27,11 @@ Pilot（原 Codeex）让你在安卓手机上继续电脑里的 Codex 和 DeepSe
 | 想连接的服务 | 从哪里获取二维码 | 运行条件 |
 | --- | --- | --- |
 | Codex | Windows 开始菜单 → Pilot → 扫码配对 → 显示二维码 | Pilot 托盘服务运行，本机 Codex 可用。可以退出 DSH |
-| DeepSeek | DeepSeek Harness 左下角 → 手机面板 | DSH 和本地固定版插件运行。可以退出 Pilot 托盘服务 |
+| DeepSeek | DeepSeek Harness 左下角 → 手机面板 | 保持 DeepSeek Harness 运行。可以退出 Pilot 托盘服务 |
+
+从当前源码构建的 Windows 安装器自带 DeepSeek 接入模块。先退出 DeepSeek Harness，点击「安装 DeepSeek 配套」，再打开 Harness。已有配对可以继续用。旧版安装包仍按对应发布页的说明操作。
+
+Windows 和安卓都更新后，打开侧栏只同步目录变化，打开对话再取正文。当前会话继续实时显示。电脑离线时可以看手机已缓存的内容。中继无需升级。
 
 添加第二个服务时，点手机侧栏底部的 **设置 → 设备管理 → 右上角 ＋ → 扫码添加**。同一台电脑出现两条配对记录是正常的。已配对的服务无需重复扫码。旧版 Codeex 中共用的配对记录继续用于 DSH，请单独添加 Codex。
 

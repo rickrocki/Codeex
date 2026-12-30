@@ -63,10 +63,10 @@
         <Border Style="{StaticResource Card}" Margin="0,12,0,0">
           <StackPanel>
             <TextBlock Text="DeepSeek Harness" FontSize="18" FontWeight="SemiBold"/>
-            <TextBlock Style="{StaticResource Hint}" Margin="0,5,0,12" Text="可选。需要桌面版手机插件 0.5.209。请先退出 DeepSeek Harness，安装时会备份原插件并关闭该插件的上游自动更新。"/>
+            <TextBlock Style="{StaticResource Hint}" Margin="0,5,0,12" Text="先退出 DeepSeek Harness。Pilot 将备份桌面配置，接管手机连接并保留原配对。无需预装手机插件。"/>
             <StackPanel Orientation="Horizontal">
               <Button x:Name="Deep" Content="安装 DeepSeek 配套"/>
-              <Button x:Name="Restore" Background="Transparent" Margin="6,0,0,0" Content="还原原插件"/>
+              <Button x:Name="Restore" Background="Transparent" Margin="6,0,0,0" Content="还原桌面配置"/>
             </StackPanel>
           </StackPanel>
         </Border>

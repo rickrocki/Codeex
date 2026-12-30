@@ -11,9 +11,13 @@ const wire = require('../lib/shared/e2ee.js');
 const envelope = require('../lib/shared/e2ee-request.js');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const begin = { op:'begin', name:'示例.pdf', size:0, deviceId:'one' };
-function directory(t) {
+function directory(t, close) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codeex-drop-'));
-  t.after(() => fs.promises.rm(dir, { recursive:true, maxRetries:6 }));
+  t.after(async () => {
+    // DatabaseSync holds an open file on Windows until the host shuts down.
+    await close?.();
+    await fs.promises.rm(dir, { recursive:true, maxRetries:6 });
+  });
   return dir;
 }
 function fixture(t) {
@@ -80,7 +84,8 @@ test('isolate paired devices, directions, unpair and re-pair, expiry and restart
   assert.equal(fs.readdirSync(dir).length,0);
 });
 test('standalone private control ↔ encrypted paired phone, multiple chunks and simultaneous names', async t => {
-  const dir = directory(t);
+  let app;
+  const dir = directory(t, () => app?.close());
   process.env.CODEEX_HOME = process.env.CODEX_HOME = process.env.DSH_HOME = dir;
   const root = process.env.CODEEX_TEST_PAYLOAD || path.resolve(__dirname,'..');
   const host = await import(pathToFileURL(path.join(root,'desktop/host.mjs')));
@@ -88,8 +93,7 @@ test('standalone private control ↔ encrypted paired phone, multiple chunks and
   const client = new EventEmitter();
   client.call = async () => ({data:[]});
   client.dispose = () => {};
-  const app = await host.start({allowTest:true,engine:{client,home:dir,newCwd:dir}});
-  t.after(() => app.close());
+  app = await host.start({allowTest:true,engine:{client,home:dir,newCwd:dir}});
   const devices = require(path.join(root,'lib/shared/credentials-entry.js')).credentialsEntry();
   const {instanceId} = JSON.parse(fs.readFileSync(path.join(dir,'data/relay.json')));
   function pair(permissions = ALL_PERMISSIONS) {

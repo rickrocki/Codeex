@@ -160,10 +160,10 @@ namespace Codeex {
           case 20: throw new SetupError("先安装并打开一次 Windows 版 Codex，登录后重试。");
           case 21: throw new SetupError("Codex 未确认插件安装状态。请更新 Codex 并确认允许本地插件。");
           case 22: throw new SetupError("检测到另一个 Pilot 插件市场，已保留原设置。");
-          case 31: throw new SetupError("需要已启用手机插件 0.5.209 的 DeepSeek Harness 桌面版。其他版本保持原样。");
+          case 31: throw new SetupError("请先安装并打开一次 DeepSeek Harness 桌面版，然后退出再试。");
           case 32: throw new SetupError("DeepSeek 插件或配置与预期不一致。请先核对版本和本机修改。");
-          case 33: throw new SetupError("已存在本地版 DeepSeek 插件，无需重复安装。");
-          case 34: throw new SetupError("DeepSeek 恢复未完成。请保留 .dsh 下 backups 里的 codeex-mobile 备份。");
+          case 33: throw new SetupError("已安装 Pilot 的 DeepSeek 配套。");
+          case 34: throw new SetupError("DeepSeek 恢复未完成。请保留 .dsh 下 backups 里的 pilot-harness 备份。");
           case 35: throw new SetupError("未找到本安装程序生成的 DeepSeek 备份。");
           default: throw new SetupError("组件检查未完成。请核对安装目录和磁盘权限，再重新运行安装程序。");
         }
@@ -615,7 +615,7 @@ namespace Codeex {
     }
     internal void DeepSeek(bool restore) {
       var dir=Path.Combine(Path.GetTempPath(),"Codeex-DSH-"+Guid.NewGuid().ToString("N"));
-      progress(restore?"正在核对备份和现有文件…":"正在核对 DeepSeek 手机插件版本和本机修改…");
+      progress(restore?"正在核对备份和现有文件…":"正在核对 DeepSeek 桌面配置…");
       try {
         Extract(dir);
         Check(Run(Node(dir),Tool+(restore?"restore":"install"),dir,dir)=="ok","DeepSeek 插件未确认完成。");
