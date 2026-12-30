@@ -23,6 +23,12 @@ function codeexControlRequest(url, request) {
   const current = globalThis[Symbol.for('app.codeex.currentChat')];
   const view = current && current[0] === api && current[1] === session ? current : null;
   const stop = typeof url === 'string' && url.includes('/session/stop');
+  const dispatch = options => {
+    if (stop || !body.clientMessageId || !/\/session\/send(?:\?|$)/.test(url) || !api.session) {
+      return api.request(url, options);
+    }
+    return require('./pilotReconnect').sendMessage(api, url, options);
+  };
   const control = view && view[5];
   const turnId = control && Reflect.get(control, 'turnId');
   if (stop) {
@@ -44,7 +50,7 @@ function codeexControlRequest(url, request) {
   }
   if (!control || control.version !== 1) {
     if (view && view[3]) return Promise.reject(new Error('正在同步本轮任务，请稍后再试。'));
-    return api.request(url, body.autoTitle ? {...request, body: JSON.stringify(body)} : request);
+    return dispatch(body.autoTitle ? {...request, body: JSON.stringify(body)} : request);
   }
   body.control = 1;
   if (view[3] || stop) {
@@ -55,7 +61,7 @@ function codeexControlRequest(url, request) {
   } else body.mode = undefined;
   const options = Object.assign({}, request);
   options.body = JSON.stringify(body);
-  return api.request(url, options);
+  return dispatch(options);
 }
 
 // The receiver is the same draft store as the native stream reducer. A delayed

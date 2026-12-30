@@ -17,6 +17,8 @@ const aborted = signal => {
   if (signal?.aborted) throw Object.assign(new Error('Aborted'), { name: 'AbortError' });
 };
 
+const { readPage, isOffline } = require('./pilotReconnect');
+
 function merge(previous, body) {
   const info = body.pilot;
   if (!Array.isArray(body.items) || !info?.cursor) return null;
@@ -59,10 +61,25 @@ async function request(api, url, init, kind, modules) {
   const owner = keyOf(session);
   // Decode the authenticated response before inspecting revisions. The
   // transport returns a fetch/mux response, not the JSON body itself.
-  const send = async path => {
-    const response = await api.request(path, init);
+  const checkSession = () => {
     aborted(init.signal);
-    return api.unwrap(response, false, init.signal);
+    if (owner && keyOf(api.session) !== owner) throw Object.assign(new Error('Device changed'), {name:'AbortError'});
+  };
+  const send = async path => {
+    checkSession();
+    const response = await api.request(path, {...init});
+    checkSession();
+    let body;
+    try {
+      body = await api.unwrap(response, false, init.signal);
+    } catch (error) {
+      if (response?.status === 503 && error?.name !== 'AbortError' && error?.code !== 'e2ee-decrypt-failed') {
+        throw Object.assign(new Error('Host unavailable'), {status:503, cause:error});
+      }
+      throw error;
+    }
+    checkSession();
+    return body;
   };
   if (!owner || typeof url !== 'string' || /[?&](archived|parentSessionId|beforeSeq)=/.test(url)) return send(url);
   const storage = modules(500).default;
@@ -80,7 +97,7 @@ async function request(api, url, init, kind, modules) {
     if (id) {
       const path = after && previous?.generation
         ? add(target, 'pilotGeneration=' + encodeURIComponent(previous.generation)) : target;
-      const body = await send(path);
+      const body = await readPage(api, path, send, init.signal);
       aborted(init.signal);
       if (body?.ok && body.pilotThumbnails) previews.add(owner);
       if (body?.ok && body.pilotGeneration && !body.resyncRequired) {
@@ -92,7 +109,19 @@ async function request(api, url, init, kind, modules) {
     }
     const path = previous?.cursor && Array.isArray(previous.items) && !/[?&]fresh=1/.test(url)
       ? add(target, 'pilotSince=' + encodeURIComponent(previous.cursor)) : target;
-    let body = await send(path);
+    let body;
+    try {
+      body = await readPage(api, path, send, init.signal);
+    } catch (error) {
+      aborted(init.signal);
+      // A disconnected host cannot confirm deletions or move a sync cursor.
+      if (isOffline(error) && keyOf(api.session) === owner && previous?.cursor &&
+          Array.isArray(previous.items) && previous.items.length &&
+          previous.items.every(row => typeof row?.sessionId === 'string')) {
+        return {ok:true, stale:true, items:previous.items};
+      }
+      throw error;
+    }
     aborted(init.signal);
     if (!body?.ok || body.stale || body.hasMore || !body.pilot) return body;
     let items = merge(previous, body);

@@ -357,7 +357,7 @@ module.exports = function(H) {
               if (r3 === r5) { block = 377; continue; }
               if (r3 === r4) { block = 335; continue; }
               r18 = r1[2];
-              r17 = r0.source;
+              r17 = r0.supported === false ? undefined : r0.source;
               r18[2] = r17;
               r1[5] = r7;
               block = 398; continue;
