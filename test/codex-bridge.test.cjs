@@ -1508,6 +1508,64 @@ function localFixture(client, name, threadId = id) {
   return { file, event, line, message, header, append: text => fs.appendFileSync(file, text) };
 }
 
+test('board sessions publish the current turn start and change revision without activity updates', async t => {
+  const { ctx, client, request } = await fixture(t);
+  const rt = runtimeOf(ctx);
+  const read = () => request('sessions?fresh=1');
+  const task = list => list.items.find(row => row.sessionId === sessionId);
+  const row = client.rows[0];
+  const start = Date.now() - 3601000;
+  rt.active.set(id, { turnId: 'mobile', transcript: { started: start } });
+  const first = await read();
+  assert.equal(task(first).runningSince, start);
+  row.updatedAt++;
+  assert.equal((await read()).revision, first.revision);
+  rt.active.get(id).transcript.started += 3500000;
+  const next = await read();
+  assert.notEqual(next.revision, first.revision);
+  assert.equal(task(next).runningSince, start + 3500000);
+  rt.active.delete(id);
+  const finished = task(await read());
+  assert.equal(finished.running, false);
+  assert.ok(!('runningSince' in finished));
+});
+
+test('an already running desktop task reads a single header and rejects a late start from an older turn', async t => {
+  const { ctx, client, request } = await fixture(t);
+  const owners = new Map([[id, { turnId:'old' }]]);
+  client.shared = true;
+  const rt = runtimeOf(ctx);
+  rt.desktop = { status: async () => ({ owners }) };
+  const pending = [];
+  const call = client.call.bind(client);
+  client.call = (method, params) => {
+    if (method !== 'thread/turns/list') return call(method, params);
+    assert.equal(params.itemsView, 'notLoaded');
+    assert.equal(params.limit, 1);
+    assert.equal(params.sortDirection, 'desc');
+    return new Promise(resolve => pending.push(start => resolve({ data:[start] })));
+  };
+  const read = async () => {
+    const list = await request('sessions?fresh=1');
+    await new Promise(resolve => setImmediate(resolve));
+    return list.items.find(row => row.sessionId === sessionId);
+  };
+  assert.equal((await read()).runningSince, undefined);
+  await read();
+  assert.equal(pending.length, 1);
+  owners.set(id, { turnId:'current' });
+  await read();
+  assert.equal(pending.length, 2);
+  pending[1]({ id:'current', status:'inProgress', startedAt:1700000090 });
+  pending[0]({ id:'old', status:'inProgress', startedAt:1700000000 });
+  assert.equal((await read()).runningSince, 1700000090000);
+  assert.equal(pending.length, 2);
+  owners.set(id, { turnId:'new' });
+  client.notify('turn/started', { turn:{ id:'new', startedAt:1700000150 } });
+  assert.equal((await read()).runningSince, 1700000150000);
+  assert.equal(pending.length, 2);
+});
+
 test('the drawer waits for a desktop end marker that reaches disk just after idle', async t => {
   const { ctx, client, request } = await fixture(t);
   const thread = 'cc000000-1111-2222-3333-444444444444';

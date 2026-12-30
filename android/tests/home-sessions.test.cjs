@@ -51,12 +51,37 @@ test('a task moves from working to unread to recent only after the corresponding
   assert.deepEqual(splitSessions(homeSessions([], null)), {working: [], unread: [], recent: []});
 });
 
-test('elapsed time does not use last activity as a start time', () => {
+test('the board uses the current turn before the live stream, independently of last activity', () => {
   const [task] = homeSessions([group(row('task', 2, {running: true}))]);
-  assert.equal(sessionTime(task, now), '运行中');
-  assert.equal(sessionTime(task, now, now + 100), '运行中');
   assert.equal(sessionTime(task, now, now - 206000), '03:26');
   assert.equal(sessionTime(task, now, now / 1000 - 3601), '1:00:01');
+  task.session.runningSince = now - 3599000;
+  assert.equal(sessionTime(task, now, now - 3000), '59:59');
+  assert.equal(sessionTime(task, now + 1000), '1:00:00');
+  assert.equal(sessionTime(task, now + 86401000), '25:00:00');
+  task.session.runningSince = now / 1000 - 72;
+  assert.equal(sessionTime(task, now), '01:12');
+  task.session.runningSince = now + 100;
+  task.session.turnStartedAt = now - 12000;
+  assert.equal(sessionTime(task, now), '00:12');
+  task.waiting = '等你回答';
+  assert.equal(sessionTime(task, now), '等你回答');
   const [past] = homeSessions([group(row('past', 3600))]);
   assert.equal(sessionTime(past, now), '1 小时前');
+});
+
+test('missing turn timestamps show the time observed on this device until the true start arrives', () => {
+  const running = {running: true, runningSince: NaN};
+  const load = (at, props, previous, device = 'pc') =>
+    prepare(codeexSessionRows([group(row('task', 900, {...running, ...props}))]), [], device, previous, at)[0];
+  const first = load(now, {});
+  const previous = new Map([[first.key, first]]);
+  assert.equal(sessionTime(first, now), '≥00:00');
+  const refresh = load(now + 10000, {updatedAt:now + 10000}, previous);
+  assert.equal(sessionTime(refresh, now + 15000, now + 17000), '≥00:15');
+  const synced = load(now + 10000, {runningSince:now - 60000}, previous);
+  assert.equal(sessionTime(synced, now + 15000), '01:15');
+  assert.equal(sessionTime(load(now + 10000, {}, previous, 'laptop'), now + 15000), '≥00:05');
+  const next = load(now + 10000, {lastTurn:{endedAt:now + 7000}}, previous);
+  assert.equal(sessionTime(next, now + 15000), '≥00:05');
 });

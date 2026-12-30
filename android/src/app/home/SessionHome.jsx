@@ -9,7 +9,7 @@ const {IconSearchOutline14: Search} = globalThis.__r(960);
 const {BoardLight, useBoardLight} = require('./BoardLight');
 const RunningBorder = require('./RunningBorder');
 const {useBoardZoom} = require('./BoardZoom');
-const {streamStatusOf, foregroundNow} = globalThis.__r(1535);
+const {streamStatusOf} = globalThis.__r(1535);
 const {requestSessionOpen} = globalThis.__r(2769);
 
 function SearchAction({search}) {
@@ -81,14 +81,13 @@ function Time({row, colors}) {
   const [, tick] = React.useReducer(n => n + 1, 0);
   const running = row.session.running;
   const stream = running && !row.waiting && streamStatusOf(row.deviceId, row.session.sessionId);
-  const start = stream?.turnStartedAt || row.session.runningSince || row.session.turnStartedAt;
-  const interval = row.waiting ? 0 : !running ? 60000 : start ? 1000 : 0;
+  const interval = running ? 1000 : 60000;
   React.useEffect(() => {
-    if (!interval) return;
     const timer = setInterval(tick, interval);
     return () => clearInterval(timer);
   }, [interval]);
-  return <Text style={[styles.time, {color: running ? colors.accent : colors.textSecondary}]}>{sessionTime(row, stream?.turnStartedAt ? foregroundNow() : Date.now(), start)}</Text>;
+  return <Text numberOfLines={1} style={[styles.time, running && styles.elapsed,
+    {color: running ? colors.accent : colors.textSecondary}]}>{sessionTime(row, Date.now(), stream?.turnWallTime)}</Text>;
 }
 
 function BoardContent({children, style}) {
@@ -108,7 +107,7 @@ function BoardContent({children, style}) {
   }]}>{children}</Animated.View>;
 }
 
-function SessionHome({project, groups, devices, deviceId, actions, markRead, refresh, refreshing, top, bottom, empty, search}) {
+function SessionHome({project, groups, devices, deviceId, actions, markRead, refresh, refreshing, top, bottom, empty, search, boardRuns}) {
   const colors = codeexAppearance(useTheme().colors);
   const insets = useSafeAreaInsets();
   const dark = colors.background === '#000000';
@@ -116,8 +115,11 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
   const [keyboard, setKeyboard] = React.useState(0);
   const [expanded, setExpanded] = React.useState(false);
   const list = React.useRef(null);
-  const rows = React.useMemo(() => homeSessions(project(groups, devices), devices, deviceId),
-    [project, groups, devices, deviceId]);
+  const rows = React.useMemo(() => homeSessions(project(groups, devices), devices, deviceId, boardRuns.current),
+    [project, groups, devices, deviceId, boardRuns]);
+  React.useLayoutEffect(() => {
+    boardRuns.current = new Map(rows.filter(row => row.session.running).map(row => [row.key, row]));
+  }, [rows, boardRuns]);
   const sections = React.useMemo(() => splitSessions(rows, query || ''), [rows, query]);
   const {working, unread, recent} = sections;
   const motion = useBoardLight(rows.length > 0);
@@ -244,6 +246,7 @@ const styles = StyleSheet.create({
   title: {fontWeight: '600', fontSize: 15, lineHeight: 20},
   detail: {fontSize: 12.5, lineHeight: 18, marginTop:2},
   time: {fontSize: 12.5, fontVariant: ['tabular-nums']},
+  elapsed: {fontSize: 14, fontWeight: '600'},
 });
 
 module.exports = {board, searchButton};
