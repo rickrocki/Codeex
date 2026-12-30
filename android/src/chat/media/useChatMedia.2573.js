@@ -1537,15 +1537,10 @@ module.exports = function(H) {
               r30 = r33.now;
               r30 = Reflect.apply(r30, r33, []);
               r30 = Reflect.apply(r32, r26, [r31, r30]);
-              r31 = r30.images;
-              r29[6] = r31;
-              r30 = r30.videos;
-              r29[7] = r30;
-              r30 = r29[0];
-              if (r30 == r16) { block = 1203; continue; }
-              r29 = r1[4];
-              r29 = r29[7];
-              r29 = Reflect.apply(r30, r26, [r29]);
+              r29[6] = r30.images;
+              // Only forward selected videos. Photos are added to the draft below.
+              const attachVideos = r29[0];
+              if (r30.videos.length && attachVideos) attachVideos(r30.videos);
             case 1203:
               handler = 2246;
               r29 = r1[4];
