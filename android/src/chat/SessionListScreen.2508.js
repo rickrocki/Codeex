@@ -2095,9 +2095,11 @@ module.exports = function(H) {
                 preview: slide.preview,
                 tasks: boardTasks,
                 project: H.pilot.codeexSessionRows, groups: r31[61], devices: r31[62], deviceId: r31[8],
-                actions: r31[101], markRead: markHomeRead, search: homeSearch, boardRuns,
+                actions: r31[101], markRead: markHomeRead, search: homeSearch, header: r5[2], boardRuns,
                 refreshing: r31[43], refresh: r31[42].bind(null, {successText: '已同步'})
               };
+              // The board transitions this same header into its search field.
+              r5[2] = null;
             }
             r27 = Reflect.apply(r29, r4, [r28, r27]);
             block = 6682; continue;
