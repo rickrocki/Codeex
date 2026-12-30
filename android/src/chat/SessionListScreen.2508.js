@@ -1022,6 +1022,7 @@ module.exports = function(H) {
             // Keep the drawer's per-device read handler for the home board.
             var markHomeRead = r55.doMarkRead;
             var homeSearch = r2.useRef(null);
+            var boardRuns = r2.useRef(null);
             r12 = r2.useState;
             r27 = Reflect.apply(r12, r4, [r54]);
             r34 = r27;
@@ -2089,7 +2090,7 @@ module.exports = function(H) {
               r27.board = {
                 preview: slide.preview,
                 project: H.pilot.codeexSessionRows, groups: r31[61], devices: r31[62], deviceId: r31[8],
-                actions: r31[101], markRead: markHomeRead, search: homeSearch,
+                actions: r31[101], markRead: markHomeRead, search: homeSearch, boardRuns,
                 refreshing: r31[43], refresh: r31[42].bind(null, {successText: '已同步'})
               };
             }

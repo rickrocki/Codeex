@@ -1,4 +1,4 @@
-function homeSessions(rows, devices, fallbackId) {
+function homeSessions(rows, devices, fallbackId, previous, now = Date.now()) {
   const names = new Map();
   for (const device of devices || []) {
     if (device) names.set(device.deviceId, device.hostName || device.name || device.device?.name);
@@ -11,8 +11,12 @@ function homeSessions(rows, devices, fallbackId) {
     const progress = waiting ? question : session.running ? session.progressText : '';
     const source = names.size > 1 ? names.get(deviceId) : '';
     const detail = [source, workspace, typeof progress === 'string' && progress.trim()].filter(Boolean).join(' · ');
+    const key = JSON.stringify([deviceId, session.sessionId]);
+    const prior = previous?.get(key);
+    const observedAt = session.running && prior?.session.lastTurn?.endedAt === session.lastTurn?.endedAt
+      ? prior?.observedAt ?? now : now;
     return {
-      key: JSON.stringify([deviceId, session.sessionId]), deviceId, session, updatedAt, waiting,
+      key, deviceId, session, updatedAt, waiting, observedAt,
       title: session.title || '未命名会话', detail,
     };
   }).sort((a, b) => b.updatedAt - a.updatedAt);
@@ -31,18 +35,18 @@ function splitSessions(rows, query = '') {
   return {working: waiting.concat(running), unread, recent};
 }
 
-function sessionTime(row, now, startedAt) {
+function sessionTime(row, now, streamStart) {
   if (row.waiting) return row.waiting;
   const s = row.session;
   if (s.running) {
-    // updatedAt is activity, not a reliable start time.
-    const start = Number(startedAt);
-    if (!(start > 0) || !Number.isFinite(start)) return '运行中';
-    const seconds = Math.floor((now - (start < 1e11 ? start * 1000 : start)) / 1000);
-    if (seconds < 0) return '运行中';
+    // Older hosts can omit the start. Show only the observed lower bound
+    // until the turn timestamp arrives. Activity updates must not reset it.
+    const start = [s.runningSince, s.turnStartedAt, streamStart].map(Number)
+      .map(t => t < 1e11 ? t * 1000 : t).find(t => t > 0 && t <= now);
+    const seconds = Math.max(0, Math.floor((now - (start || row.observedAt || now)) / 1000));
     const pad = n => String(n).padStart(2, '0');
     const hours = Math.floor(seconds / 3600);
-    return (hours ? hours + ':' : '') + pad(Math.floor(seconds / 60) % 60) + ':' + pad(seconds % 60);
+    return (start ? '' : '≥') + (hours ? hours + ':' : '') + pad(Math.floor(seconds / 60) % 60) + ':' + pad(seconds % 60);
   }
   if (!row.updatedAt) return '';
   const minutes = Math.floor((now - row.updatedAt) / 60000);
