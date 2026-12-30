@@ -205,7 +205,19 @@ function codeexImages(update, ui) {
 }
 
 function codeexImageFetch(fetch, fs, pathOf) {
-  return function codeexFetchCachedImage(scope, source, api, signal) {
+  // Sent images can already be on disk under the full attachment key when
+  // history returns just an ID. Let the thumbnail reader reuse that file too.
+  async function cachedAttachment(scope, source) {
+    const images = globalThis[Symbol.for('app.codeex.images')];
+    if (!images || !scope || !source.attachmentId?.startsWith('codeex:') ||
+        !source.mediaType || source.seedData) return;
+    try {
+      const path = pathOf(scope.session, scope.sessionId, source.attachmentId, source.mediaType);
+      const uri = 'file://' + path;
+      if (await fs.exists(path) && await images.check(uri)) return {uri};
+    } catch { /* Failed cache probes are misses. */ }
+  }
+  function codeexFetchCachedImage(scope, source, api, signal) {
     const images = globalThis[Symbol.for('app.codeex.images')];
     if (!images) return fetch(scope, source, api, signal);
     return images.request(function codeexImageLoad(stop) {
@@ -248,20 +260,12 @@ function codeexImageFetch(fetch, fs, pathOf) {
       function codeexFetchOriginal() { return fetch(scope, source, api, stop); }
       // Inline Markdown has its own persistent cache. AttachmentResource
       // only checks its in-process index before calling fetch.
-      if (!pathOf || !scope || !source.attachmentId || !source.attachmentId.startsWith('codeex:') ||
-          !source.mediaType || source.seedData) return codeexFetchOriginal();
-      const path = pathOf(scope.session, scope.sessionId, source.attachmentId, source.mediaType);
-      const uri = 'file://' + path;
-      return fs.exists(path).then(function codeexImageExists(exists) {
-        return exists && images.check(uri);
-      }).then(function codeexUseCachedImage(valid) {
-        if (!valid) return codeexFetchOriginal();
-        const local = {};
-        local.uri = uri;
-        return local;
-      }, codeexFetchOriginal);
+      if (!pathOf) return codeexFetchOriginal();
+      return cachedAttachment(scope, source).then(local => local || codeexFetchOriginal());
     }, signal, 35000);
-  };
+  }
+  if (pathOf) codeexFetchCachedImage.cachedAttachment = cachedAttachment;
+  return codeexFetchCachedImage;
 }
 
 // Join the resource already requested by the visible tile. The original

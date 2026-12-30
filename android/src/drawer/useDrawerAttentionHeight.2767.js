@@ -13,7 +13,8 @@ module.exports = function(H) {
       const value = {value: true};
       Reflect.apply(get_defineProperty, global_Object, [exports, "__esModule", value]);
       exports.drawerAttentionHeight = fn_drawerAttentionHeight;
-      exports.drawerListPrefix = make18258(scope);
+      const listPrefix = make18258(scope);
+      exports.drawerListPrefix = listPrefix;
       exports.publishDrawerAttentionHeight = make18256(scope);
       exports.publishDrawerHeaderHeight = make18257(scope);
       exports.useDrawerAttentionHeight = make18260(scope);
@@ -27,7 +28,7 @@ module.exports = function(H) {
       const value3 = Reflect.construct(global_Set, []);
       const value4 = H.isObject(value3) ? value3 : void 0;
       scope[3] = value4;
-      scope[5] = make18262(scope);
+      scope[5] = listPrefix;
       scope[7] = make18263(void 0);
       return void 0;
     }, env);
@@ -174,9 +175,9 @@ module.exports = function(H) {
   // F18258 · drawerListPrefix
   function make18258(env) {
     return H.capture(function drawerListPrefix() {
-      const value = env[1];
-      const value2 = env[2];
-      return value + value2;
+      // The list's onLayout y already includes the recent sessions above it.
+      // Keep their height separate for the drawer chrome and drag gestures.
+      return env[2];
     }, env);
   }
 
@@ -206,15 +207,6 @@ module.exports = function(H) {
       const value2 = env[4];
       const value3 = env[5];
       return get_useSyncExternalStore(value2, value3, value3);
-    }, env);
-  }
-
-  // F18262 · getSnapshot
-  function make18262(env) {
-    return H.capture(function getSnapshot() {
-      const value = env[1];
-      const value2 = env[2];
-      return value + value2;
     }, env);
   }
 
