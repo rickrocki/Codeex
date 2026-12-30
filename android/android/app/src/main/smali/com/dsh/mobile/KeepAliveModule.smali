@@ -2779,6 +2779,9 @@
     .line 11
     .line 12
     .line 13
+    # Make the actual alert channels available before the first task finishes.
+    invoke-static {v0, p0}, Lcom/dsh/mobile/TaskKeepAliveService$Companion;->access$ensureChannels(Lcom/dsh/mobile/TaskKeepAliveService$Companion;Landroid/content/Context;)V
+
     invoke-virtual {v0, p0}, Lcom/dsh/mobile/TaskKeepAliveService$Companion;->permissionSnapshotJson(Landroid/content/Context;)Ljava/lang/String;
 
     .line 14

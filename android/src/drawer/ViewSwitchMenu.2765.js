@@ -107,7 +107,7 @@ module.exports = function(H) {
             r6 = r4[1];
             block = 170; continue;
           case 145:
-            r5 = "DeepSeek / Codex";
+            r5 = "DSH / Codex";
             r5 = r5;
             r0 = 0;
             r4[r0] = r3;
@@ -220,7 +220,7 @@ module.exports = function(H) {
       r5 = "workspaces";
       r15 = "Codex";
       if (!(!(r7 === r5))) {
-        r15 = "DeepSeek";
+        r15 = "DSH";
       }
       r7 = r7;
       r7 = r7;

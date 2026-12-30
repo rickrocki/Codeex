@@ -44,7 +44,7 @@ test('a board send immediately occupies the last working slot and retains its ke
   const local = display(rows, jobs);
   assert.deepEqual(local.working.map(r => r.title), ['question', 'current', 'other', 'first', 'second']);
   assert.equal(local.working[3].submitting, true);
-  assert.equal(local.working[3].detail, 'Pilot');
+  assert.equal(local.working[3].detail, 'DSH · Pilot');
   assert.deepEqual(local.recent.map(r => r.title), ['recent']);
   const syncing = display([row('other'), ...rows], jobs);
   assert.deepEqual(keys(syncing.working), keys(local.working));

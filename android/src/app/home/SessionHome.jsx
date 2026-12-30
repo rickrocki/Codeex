@@ -12,6 +12,7 @@ const {BoardLight, useBoardLight} = require('./BoardLight');
 const RunningBorder = require('./RunningBorder');
 const {useBoardZoom} = require('./BoardZoom');
 const {streamStatusOf} = globalThis.__r(1535);
+const {rememberBoard} = require('../../chat/turnClock');
 const {requestSessionOpen} = globalThis.__r(2769);
 
 function SearchAction({search}) {
@@ -201,6 +202,7 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
   const synced = React.useMemo(() => homeSessions(project(groups, devices), devices, deviceId, boardRuns.current),
     [project, groups, devices, deviceId, boardRuns]);
   React.useLayoutEffect(() => {
+    rememberBoard(synced, streamStatusOf);
     boardRuns.current = new Map(synced.filter(row => row.session.running).map(row => [row.key, row]));
   }, [synced, boardRuns]);
   const rows = React.useMemo(() => boardRows(synced, submissions, devices), [synced, submissions, devices]);
@@ -288,7 +290,7 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
             {!!row.detail && <Text numberOfLines={1} style={[styles.detail, {color: colors.textSecondary}]}>{row.detail}</Text>}
           </View>
           {preview
-            ? <Text style={[styles.time, {color:running ? colors.accent : colors.textSecondary}]}>{sessionTime(row, Date.now())}</Text>
+            ? <Text style={[styles.time, {color:running ? colors.accent : colors.textSecondary}]}>{sessionTime(row, Date.now(), running ? streamStatusOf(row.deviceId, row.session.sessionId)?.turnWallTime : undefined)}</Text>
             : <Time row={row} colors={colors} />}
         </View>
     </>;

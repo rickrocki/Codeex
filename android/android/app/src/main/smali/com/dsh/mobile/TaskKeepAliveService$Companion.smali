@@ -8333,7 +8333,9 @@
     move-result-object v3
 
     .line 102
-    invoke-virtual {v3, v10}, Landroid/app/Notification$Builder;->setOnlyAlertOnce(Z)Landroid/app/Notification$Builder;
+    # Each monitor event is a new alert, even when it reuses the session id.
+    # PRIORITY_HIGH also enables heads-up eligibility before Android 8.
+    invoke-virtual {v3, v10}, Landroid/app/Notification$Builder;->setPriority(I)Landroid/app/Notification$Builder;
 
     .line 103
     .line 104
