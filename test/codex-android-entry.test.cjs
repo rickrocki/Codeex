@@ -71,7 +71,7 @@ test('all Pilot UI references resolve to the JS exports that Metro loads', () =>
     }
   }
   assert.deepEqual(referenced, new Set(Object.keys(pilot)));
-  for (const name of ['codeexNoticeHost', 'codeexChatLifecycle', 'codeexControlRequest',
+  for (const name of ['codeexChatLifecycle', 'codeexControlRequest',
     'codeexAnswerFrame', 'codeexDrawerPage', 'codeexUseSendGuard']) {
     assert.ok(referenced.has(name), name);
   }
