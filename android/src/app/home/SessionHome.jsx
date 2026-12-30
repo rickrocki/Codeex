@@ -1,5 +1,5 @@
 const React = require('react');
-const {Animated, Easing, FlatList, Keyboard, Pressable, StyleSheet, Text, TextInput, View} = require('react-native');
+const {Animated, BackHandler, Easing, FlatList, Keyboard, Pressable, StyleSheet, Text, TextInput, View} = require('react-native');
 const {codeexAppearance} = require('../../appearance');
 const {homeSessions, splitSessions, sessionTime} = require('./homeSessions');
 const {useTheme} = globalThis.__r(1079);
@@ -108,7 +108,56 @@ function BoardContent({children, style}) {
   }]}>{children}</Animated.View>;
 }
 
-function SessionHome({project, groups, devices, deviceId, actions, markRead, refresh, refreshing, top, bottom, empty, search}) {
+function useSearchTransition(searching) {
+  const reduce = useReduceMotionPreference();
+  const [progress] = React.useState(() => new Animated.Value(0));
+  React.useLayoutEffect(() => {
+    const toValue = searching ? 1 : 0;
+    if (reduce) { progress.setValue(toValue); return; }
+    const transition = Animated.timing(progress, {
+      toValue, duration: searching ? 240 : 200, easing: Easing.out(Easing.cubic),
+      useNativeDriver: true, isInteraction: false,
+    });
+    transition.start();
+    return () => transition.stop();
+  }, [progress, reduce, searching]);
+  return progress;
+}
+
+function SearchBar({query, setQuery, cancel, progress, colors, dark, top}) {
+  const input = React.useRef(null);
+  const active = query !== null;
+  React.useEffect(() => {
+    if (!active) return;
+    input.current?.focus();
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      cancel();
+      return true;
+    });
+    return () => back.remove();
+  }, [active, cancel]);
+  return (
+    <Animated.View pointerEvents={active ? 'auto' : 'none'}
+      importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
+      style={[styles.search, {top:top - 44, opacity:progress, transform:[
+        {translateX:progress.interpolate({inputRange:[0,1], outputRange:[22,0]})},
+        {scale:progress.interpolate({inputRange:[0,1], outputRange:[0.94,1]})},
+      ]}]}>
+      <View style={[styles.capsule, dark && styles.darkCapsule]}>
+        <Search size={18} color={dark ? '#abbedd' : '#7089ae'} />
+        <TextInput ref={input} editable={active} placeholder="搜索会话或工作区" accessibilityLabel="搜索会话或工作区"
+          placeholderTextColor={dark ? '#c0cde1' : '#4a5a74'} value={query ?? ''} returnKeyType="search"
+          onChangeText={text => setQuery(current => current === null ? null : text)}
+          style={[styles.field, {color:colors.text}]} />
+      </View>
+      <Pressable accessibilityRole="button" style={styles.cancel} onPress={cancel}>
+        <Text style={[styles.cancelLabel, {color:colors.accent}]}>取消</Text>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+function SessionHome({project, groups, devices, deviceId, actions, markRead, refresh, refreshing, top, bottom, empty, search, header}) {
   const colors = codeexAppearance(useTheme().colors);
   const insets = useSafeAreaInsets();
   const dark = colors.background === '#000000';
@@ -128,10 +177,16 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
   }, []);
   const limit = Math.max(2, Math.min(5, 8 - working.length));
   const searching = query !== null;
+  const progress = useSearchTransition(searching);
   React.useImperativeHandle(search, () => () => {
-    setQuery(searching ? null : '');
+    setQuery('');
     list.current?.scrollToOffset({offset: 0, animated: false});
-  }, [searching]);
+  }, []);
+  const cancel = React.useCallback(() => {
+    Keyboard.dismiss();
+    setQuery(null);
+    list.current?.scrollToOffset({offset: 0, animated: false});
+  }, []);
 
   function open(row) {
     const {session, deviceId} = row;
@@ -141,7 +196,7 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
     });
   }
 
-  if (!rows.length && !searching) return empty;
+  if (!rows.length && !searching) return <>{header}{empty}</>;
   const data = [];
   for (const row of working) data.push({key: row.key, row, kind: 'working'});
   const visibleRecent = expanded || searching ? recent : recent.slice(0, Math.max(1, limit - unread.length));
@@ -189,22 +244,27 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
     );
   }
 
+  // Offset the list by the title space that changes at the start of the transition.
+  // This keeps the movement on the native driver without resizing rows on each frame.
+  const translateY = progress.interpolate({inputRange:[0,1], outputRange:searching ? [50,0] : [0,-50]});
   return (
     <View style={styles.page} pointerEvents="box-none">
+      <Animated.View pointerEvents={searching ? 'none' : 'box-none'}
+        importantForAccessibility={searching ? 'no-hide-descendants' : 'auto'}
+        style={[styles.header, {height:top, opacity:progress.interpolate({inputRange:[0,0.5,1], outputRange:[1,0,0]})}]}>
+        {header}
+      </Animated.View>
       <BoardLight motion={motion} dark={dark} />
+      <SearchBar {...{query, setQuery, cancel, progress, colors, dark, top}} />
       <BoardContent style={{flex:1, marginTop:top, marginBottom:bottom + Math.max(insets.bottom, keyboard)}}>
-      {searching && <BoardContent style={styles.search}>
-        <TextInput autoFocus placeholder="搜索会话或工作区" placeholderTextColor={colors.textMuted} value={query}
-          onChangeText={setQuery} style={[styles.field, {backgroundColor: colors.cardBg, color: colors.text}]} />
-        <Pressable accessibilityRole="button" style={styles.action} onPress={() => setQuery(null)}>
-          <Text style={[styles.link, {color: colors.accent}]}>取消</Text>
-        </Pressable>
-      </BoardContent>}
+      <Animated.View style={[styles.page, {transform:[{translateY}]}]}>
       <FlatList ref={list} data={data} renderItem={renderItem} keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag" contentContainerStyle={styles.list}
         onRefresh={refresh} refreshing={!!refreshing}
-        ListHeaderComponent={!searching ? <Text accessibilityRole="header" style={[styles.pageTitle, {color:colors.text}]}>会话看板</Text> : null}
+        ListHeaderComponent={searching ? <View style={styles.searchGap}/> :
+          <Text accessibilityRole="header" style={[styles.pageTitle, {color:colors.text}]}>会话看板</Text>}
         ListEmptyComponent={<Text style={[styles.empty, {color: colors.textMuted}]}>没有匹配的会话</Text>} />
+      </Animated.View>
       </BoardContent>
     </View>
   );
@@ -228,8 +288,15 @@ const styles = StyleSheet.create({
   horizontal: {flexDirection: 'row', alignItems: 'center'},
   action: {minWidth: 40, minHeight: 40, alignItems: 'center', justifyContent: 'center'},
   list: {paddingHorizontal: 16, paddingBottom: 16},
-  search: {flexDirection: 'row', paddingHorizontal: 14, marginTop: 8, gap: 6},
-  field: {flex: 1, fontSize: 15, paddingHorizontal: 12, borderRadius: 10},
+  header: {position:'absolute', left:0, right:0, top:0},
+  search: {position:'absolute', left:16, right:10, height:44, flexDirection:'row', alignItems:'center', gap:6},
+  capsule: {flex:1, flexDirection:'row', alignItems:'center', height:36, borderRadius:18, paddingHorizontal:14,
+    gap:7, borderWidth:1, borderColor:'rgba(255,255,255,0.72)', backgroundColor:'rgba(255,255,255,0.42)'},
+  darkCapsule: {backgroundColor:'rgba(40,55,82,0.68)', borderColor:'rgba(219,232,255,0.28)'},
+  field: {flex:1, minWidth:0, height:36, padding:0, fontSize:14, textAlignVertical:'center'},
+  cancel: {minWidth:44, minHeight:44, alignItems:'center', justifyContent:'center'},
+  cancelLabel: {fontSize:14, fontWeight:'500'},
+  searchGap: {height:10},
   empty: {textAlign: 'center', marginTop: 30, fontSize: 14},
   heading: {flexDirection: 'row', alignItems: 'center', minHeight: 40, paddingHorizontal: 4, marginTop: 6, flexWrap:'wrap'},
   headingText: {fontSize: 18, lineHeight: 25, fontWeight: '700'},
