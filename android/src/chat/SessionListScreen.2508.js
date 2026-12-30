@@ -1,7 +1,25 @@
 // Metro 2508 · SessionListScreen
-function showBoard(scope) {
+function showBoard(scope, swipeOrigin) {
+  if (swipeOrigin) swipeOrigin.current = scope[9];
   scope.p[0](scope.p[1][27]).setHomeMode('work');
   scope[5]?.();
+}
+
+function useBoardBack(React, useHardwareBack, {activeChat, onOpenChat}, slots, boardMode) {
+  const origin = React.useRef(null);
+  const chat = origin.current;
+  // The handover keeps ordinary chats mounted, but drops drafts and removed devices.
+  const canReturn = boardMode && !activeChat && !!chat && slots.includes(chat);
+  React.useLayoutEffect(() => {
+    // Closing a child chat can reveal its parent instead of the board.
+    if (!canReturn) origin.current = null;
+  }, [canReturn, activeChat, boardMode]);
+  useHardwareBack(canReturn ? () => {
+    if (origin.current !== chat) return;
+    origin.current = null;
+    onOpenChat(chat.sessionId, chat.title, chat.deviceId);
+  } : undefined);
+  return origin;
 }
 
 module.exports = function(H) {
@@ -424,7 +442,7 @@ module.exports = function(H) {
     return H.capture(function SessionListScreenInner(arg1) {
       const React = env[3];
       const sessionSwitch = H.pilot.codeexUseSessionSwitch(React, arg1.activeChat);
-      let openingBar, slots;
+      let openingBar, slots, swipeOrigin;
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24, r25, r26, r27;
       var r28, r29, r30, r31, r32, r33, r34, r35, r36, r37, r38, r39, r40, r41;
@@ -1530,6 +1548,8 @@ module.exports = function(H) {
             r52 = Reflect.apply(r15, r4, [r52]);
             r52 = r52.useChatHandover;
             r34 = r52(r8, r34, r88, r65, r31[13] && !r17);
+            swipeOrigin = useBoardBack(React, r15(1538).useHardwareBack, arg1, r34,
+              r31[13] && r28 === 'work');
             r77 = r2.useCallback;
             r72 = [];
             r72[0] = r75;
@@ -1722,7 +1742,7 @@ module.exports = function(H) {
             r21.motionEnabled = r12;
             r21.panelWidth = r29;
             r21.dismissSwipeHint = r50;
-            r21.onBoard = r31[63] ? showBoard.bind(null, r31) : undefined;
+            r21.onBoard = r31[63] ? showBoard.bind(null, r31, swipeOrigin) : undefined;
             r26 = Reflect.apply(r26, r4, [r21]);
             r21 = r26.progress;
             r31[90] = r21;

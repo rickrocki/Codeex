@@ -116,17 +116,66 @@ test('left swipe opens the board only from a closed drawer, right swipe still op
   for(const option of [{success:false},{selected:true},{held:true}]) assert.equal(swipe(-130,-500,option),undefined);
 });
 
-test('a chat swipe opens work mode and closes the original chat after the render reuses its temporary variable',()=>{
+function boardNavigation() {
   const screen=fs.readFileSync(require.resolve('../src/chat/SessionListScreen.2508'),'utf8');
   const helper=screen.slice(screen.indexOf('function showBoard'),screen.indexOf('module.exports ='));
   const attach=screen.split('\n').find(line=>line.includes('r21.onBoard ='));
   const events=[];
-  const scope={63:'conversation',5:()=>events.push('close'),p:[()=>({setHomeMode:mode=>events.push(mode)}),[]]};
-  const render=vm.runInNewContext(helper+'\n(function(r31){const r21={};'+attach+' r31=[];return r21.onBoard;})');
-  const action=render(scope);
-  action();
+  const scope={5:()=>events.push('close'),p:[()=>({setHomeMode:mode=>events.push(mode)}),[]]};
+  const {useBoardBack,render}=vm.runInNewContext(helper+'\n({useBoardBack,render(r31,swipeOrigin){const r21={};'+attach+' r31=[];return r21.onBoard;}})');
+  let ref, deps, back;
+  const react={
+    useRef:current=>ref ??= {current},
+    useLayoutEffect(fn,next) {
+      if (!deps || next.some((d,i)=>d!==deps[i])) fn();
+      deps=next;
+    },
+  };
+  const open=(...args)=>events.push(args);
+  function screenFor(chat,slots) {
+    const origin=useBoardBack(react,fn=>{back=fn;},{activeChat:chat,onOpenChat:open},slots,true);
+    return {swipe:render({...scope,9:chat,63:chat?.sessionId},origin),back};
+  }
+  return {events,screenFor};
+}
+
+test('a swipe retains the original chat across renders and Android back restores it only once',()=>{
+  const {events,screenFor}=boardNavigation();
+  const chat={sessionId:'shared',title:'Project',deviceId:'office'};
+  const slots=[{...chat,deviceId:'home'},chat];
+  assert.equal(screenFor(null,slots).back,undefined);
+  screenFor(chat,slots).swipe();
   assert.deepEqual(events,['work','close']);
-  assert.equal(render({...scope,63:undefined}),undefined);
+  screenFor(chat,slots); // the close animation still shows the chat
+  const board=screenFor(null,slots);
+  assert.equal(board.swipe,undefined);
+  board.back();
+  board.back();
+  assert.deepEqual(events,['work','close',['shared','Project','office']]);
+  screenFor(chat,slots);
+  assert.equal(screenFor(null,slots).back,undefined);
+});
+
+test('opening another chat or losing the original surface drops the board return target',()=>{
+  const {events,screenFor}=boardNavigation();
+  const a={sessionId:'a',deviceId:'pc'}, b={sessionId:'b',deviceId:'pc'};
+  screenFor(a,[a]).swipe();
+  const stale=screenFor(null,[a]).back;
+  screenFor(b,[a,b]);
+  stale();
+  assert.equal(screenFor(null,[a,b]).back,undefined);
+  screenFor(b,[a,b]).swipe();
+  assert.equal(screenFor(null,[a]).back,undefined);
+  assert.equal(screenFor(null,[a,b]).back,undefined);
+  assert.deepEqual(events,['work','close','work','close']);
+});
+
+test('a swipe that reveals a parent chat does not arm a later visit to the board',()=>{
+  const {screenFor}=boardNavigation();
+  const parent={sessionId:'parent',deviceId:'pc'}, child={sessionId:'child',deviceId:'pc'};
+  screenFor(child,[parent,child]).swipe();
+  screenFor(parent,[parent,child]);
+  assert.equal(screenFor(null,[parent,child]).back,undefined);
 });
 
 test('the board success message only applies to a settled pull refresh', async ()=>{
