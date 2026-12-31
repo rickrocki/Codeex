@@ -83,6 +83,10 @@ function createAutoRoute(api, { network, isLocal, canProbe, probeLan, connection
     const target = api.routeCandidates()[0];
     if (!target || target.url === mux.base) return false;
     if (!cellular() && (!selected || target.url !== selected.url)) return false;
+    if (mux.switchRoute) {
+      mux.switchRoute();
+      return true;
+    }
     if (!busy()) {
       mux.wake(true);
       if (mux.retained) mux.ensureConnected();

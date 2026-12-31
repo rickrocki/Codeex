@@ -18,22 +18,17 @@ test('use the selected pairing, prefer its current relay and respect LAN-only mo
   assert.equal(relayHealthUrl({relayBaseUrl: 'https://user:pass@relay.invalid'}), '');
 });
 
-test('LAN keeps the computer online even if the relay is missing or down', () => {
-  for (const relay of [true, false, undefined]) {
-    assert.deepEqual(connectionState(lan, relay), {mode: '局域网模式', relay, computer: true});
+test('only recent paired communication can show two green lights', () => {
+  for (const phase of ['connecting','recovering','network','offline','revoked']) {
+    assert.notEqual(connectionState(remote, true, true, {phase}).computer, true);
   }
-});
-
-test('a failed relay leaves its host unknown, and a live relay does not imply a live host', () => {
-  assert.deepEqual(connectionState(remote, true), {mode: '中继模式', relay: true, computer: true});
-  const lost = {...remote, online: false};
-  assert.deepEqual(connectionState(lost, true), {mode: '未连接', relay: true, computer: false});
-  for (const device of [remote, lost]) {
-    assert.deepEqual(connectionState(device, false), {mode: '未连接', relay: false, computer: undefined});
-  }
-  assert.equal(connectionState(lost, undefined).computer, undefined);
-  assert.equal(connectionState({...remote, credentialState: 'revoked'}, true).computer, undefined);
-  assert.equal(connectionState({connectionChannel: 'lan'}, undefined).mode, '连接中');
+  const ready = {phase:'ready', channel:'relay'};
+  assert.deepEqual(connectionState(remote, false, undefined, ready),
+    {mode:'中继模式', relay:true, computer:true});
+  assert.equal(connectionState({...remote, credentialState:'revoked'}, true, true, ready).computer, undefined);
+  assert.deepEqual(connectionState(lan, false, false, {...ready, channel:'lan'}),
+    {mode:'局域网模式', relay:false, computer:true});
+  assert.equal(connectionState(remote, true, false, {phase:'offline'}).computer, false);
 });
 
 test('only a matching relay health response is healthy', async t => {
@@ -72,12 +67,12 @@ test('startup and drawer share a single health request before any sessions arriv
   assert.deepEqual(calls, ['pc']);
   const report = await readHealth(url, 'pc');
   assert.deepEqual(connectionState(device, report.relay, report.computer),
-    {mode:'中继模式', relay:true, computer:true});
+    {mode:'连接中', relay:true, computer:undefined});
   assert.deepEqual(await readHealth(url, 'other'), {relay:true, computer:false});
   assert.deepEqual(calls, ['pc', 'other']);
-  assert.equal(connectionState(device, true, false).computer, false);
+  assert.equal(connectionState(device, true, false).computer, undefined);
   assert.equal(connectionState({...device, credentialState:'revoked'}, true, true).computer, undefined);
-  assert.equal(connectionState(lan, true, false).mode, '局域网模式');
+  assert.equal(connectionState(lan, true, false).mode, '连接中');
 });
 
 test('legacy, unscoped and mismatched health results never report another computer', async t => {

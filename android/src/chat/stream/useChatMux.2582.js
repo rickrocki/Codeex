@@ -102,8 +102,7 @@ module.exports = function(H) {
       if (!(r2 === r3)) {
         r3 = r1[0];
         r2 = r3.muxWarm;
-        r0 = true;
-        r2 = Reflect.apply(r2, r3, [r0]);
+        r2 = Reflect.apply(r2, r3, [false]);
       } else {
         r2 = r1[0];
         r1 = r2.muxPause;
@@ -119,7 +118,7 @@ module.exports = function(H) {
     return H.capture(function fn34543() {
       const value = env[0];
       const get_muxWarm = value.muxWarm;
-      return Reflect.apply(get_muxWarm, value, [true]);
+      return Reflect.apply(get_muxWarm, value, [false]);
     }, env);
   }
 

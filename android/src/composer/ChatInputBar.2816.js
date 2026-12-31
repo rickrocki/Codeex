@@ -934,6 +934,7 @@ module.exports = function(H) {
             r83 = r82.OfflineReadOnlyNotice;
             r82 = {hasContent: null};
             r82.hasContent = r85;
+            r82.recoveringLink = arg1.recoveringLink;
             r82 = Reflect.apply(r84, r1, [r83, r82]);
             r16.children = r82;
             r13 = Reflect.apply(r61, r1, [r23, r16]);

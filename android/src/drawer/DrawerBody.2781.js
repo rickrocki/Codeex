@@ -1132,6 +1132,7 @@ module.exports = function(H) {
             r35 = {drawerOpen: null, onToggleDrawer: null, onOpenSearch: null, onContentHeight: null};
             r35.drawerOpen = r40;
             r35.connectionDevice = arg1.connectionDevice;
+            r35.connectionApi = arg1.connectionDevice && arg1.deviceApiFor?.(arg1.connectionDevice.deviceId);
             r35.drawerVisible = arg1.drawerVisible;
             r35.onOpenConnection = arg1.onOpenConnection;
             r35.onContentHeight = r38;

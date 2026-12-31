@@ -52,20 +52,18 @@ function useStartupHealth(React, device) {
   }, [url, instance]);
 }
 
-function connectionState(device, relay, reported) {
-  const local = device.connectionChannel === 'lan';
-  const remote = device.connectionChannel === 'relay';
-  if (device.credentialState) return {mode:'需要配对', relay, computer:undefined};
-  if (local && device.online === true) return {mode:'局域网模式', relay, computer:true};
-  // A disconnected tunnel says nothing about a separate LAN connection.
-  if (relay === true && (reported === true || (remote && reported === false))) {
-    return {mode:reported ? '中继模式' : '未连接', relay, computer:reported};
+function connectionState(device, relay, reported, link = {}) {
+  if (device.credentialState || link.phase === 'revoked') return {mode:'需要配对', relay, computer:undefined};
+  if (link.phase === 'readonly') return {mode:'仅可查看', relay, computer:undefined};
+  if (link.phase === 'network') return {mode:'手机无网络', relay:undefined, computer:undefined};
+  if (link.phase === 'ready') {
+    const local = link.channel === 'lan';
+    return {mode:local ? '局域网模式' : '中继模式', relay:local ? relay : true, computer:true};
   }
-  let computer = device.online;
-  if (remote && relay !== true && (relay === false || computer !== true)) computer = undefined;
-  const mode = computer === true && remote ? '中继模式'
-    : device.online === false || (remote && relay === false) ? '未连接' : '连接中';
-  return {mode, relay, computer};
+  // The edge can report a registered tunnel while this phone is unable to use it.
+  const down = link.phase === 'offline';
+  const mode = down ? '未连接' : link.phase === 'recovering' ? '正在重连' : '连接中';
+  return {mode, relay, computer:down && reported === false && relay === true ? false : undefined};
 }
 
 module.exports = {relayHealthUrl, checkRelay, readHealth, useStartupHealth, connectionState};

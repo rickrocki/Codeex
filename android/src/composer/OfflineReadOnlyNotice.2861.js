@@ -146,6 +146,7 @@ module.exports = function(H) {
             r5[r0] = r3;
             r8 = r3;
           case 344:
+            if (arg1.recoveringLink) r8 = '正在恢复连接…';
             r3 = r5[8];
             if (!(r3 === r9)) { block = 366; continue; }
             r3 = r5[9];

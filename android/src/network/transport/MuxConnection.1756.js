@@ -34,7 +34,7 @@ module.exports = function(H) {
       r6 = Reflect.apply(r5, r1, [r6]);
       r6 = Reflect.apply(r7, r8, [r6]);
       r4[2] = r6;
-      r0 = 15000;
+      r0 = 10000;
       r3.MUX_PING_INTERVAL_MS = r0;
       r4[3] = r0;
       r2 = r2[2];
@@ -549,6 +549,7 @@ module.exports = function(H) {
               r2 = 0;
               if (!(r0 >= r2)) { block = 155; continue; }
               r1.rttSampleMs = r0;
+              if (r0 < 5000) r1.onVerifiedPong?.(r1);
             case 155:
               handler = -1;
               r0 = void 0;
@@ -690,6 +691,7 @@ module.exports = function(H) {
       r6 = H.globalValue("setInterval");
       r1 = void 0;
       r5 = make23588(r2);
+      this.pingNow = r5;
       r5 = Reflect.apply(r6, r1, [r5, r7]);
       r3.heartbeatTimer = r5;
       r5 = H.globalValue("setInterval");

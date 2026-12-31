@@ -6,12 +6,13 @@ function useRelayHealth(url, instance, visible) {
   const [health, setHealth] = React.useState();
   React.useEffect(() => {
     if (!visible || !url) return;
-    let generation = 0, timer;
+    let generation = 0, misses = 0, timer;
     async function refresh() {
       const current = ++generation;
       const result = await readHealth(url, instance);
       if (current !== generation) return;
-      setHealth(result);
+      misses = result.relay ? 0 : misses + 1;
+      if (misses !== 1) setHealth(result);
       timer = setTimeout(refresh, result.relay && result.computer !== false ? 15000 : 3000);
     }
     function stop() {
@@ -48,9 +49,10 @@ function Indicator({label, online, colors, dark}) {
   );
 }
 
-function ConnectionSummary({device, visible, onOpen, colors, dark}) {
+function ConnectionSummary({device, api, visible, onOpen, colors, dark}) {
+  const link = require('../network/pairedLink').useLink(React, globalThis.__r, api);
   const health = useRelayHealth(device.relayHealthUrl, device.relayInstance, visible);
-  const {mode, relay, computer} = connectionState(device, health?.relay, health?.computer);
+  const {mode, relay, computer} = connectionState(device, health?.relay, health?.computer, link);
   const description = 'Pilot，' + mode + '，中继' + statusName(relay) + '，电脑' + statusName(computer);
   return (
     <Pressable style={styles.summary} accessibilityRole="button" accessibilityLabel={description}
@@ -84,9 +86,9 @@ const styles = StyleSheet.create({
   label: {fontSize: 12.5, lineHeight: 16, fontWeight: '500', includeFontPadding: false},
 });
 
-function summary({connectionDevice: device, drawerVisible, onOpenConnection}, colors, dark) {
+function summary({connectionDevice: device, connectionApi, drawerVisible, onOpenConnection}, colors, dark) {
   return <ConnectionSummary key={JSON.stringify([device.deviceId, device.relayHealthUrl, device.relayInstance])}
-    device={device} visible={drawerVisible} onOpen={onOpenConnection} colors={colors} dark={dark} />;
+    device={device} api={connectionApi} visible={drawerVisible} onOpen={onOpenConnection} colors={colors} dark={dark} />;
 }
 
 module.exports = {summary};
