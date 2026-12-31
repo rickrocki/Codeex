@@ -7215,7 +7215,9 @@ module.exports = function(H) {
   // F38619
   function make38619(env) {
     return H.capture(function onStreamOpened(previous) {
-      return previous === 'no-network' ? 'connecting' : previous;
+      // A successful subscription is ready to receive. The stability timer
+      // still resets retry backoff separately after sustained traffic.
+      return 'connected';
     }, env);
   }
 

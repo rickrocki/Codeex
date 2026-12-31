@@ -1551,6 +1551,7 @@ module.exports = function(H) {
             r52 = Reflect.apply(r15, r4, [r52]);
             r52 = r52.useChatHandover;
             r34 = r52(r8, r34, r88, r65, r31[13] && !r17);
+            require('../network/pairedLink').useLink(React, r15, r65(r59) || arg1.api);
             require('../drawer/connectionState').useStartupHealth(React,
               r58?.find(device => device.deviceId === r59) || (r58?.length === 1 ? r58[0] : undefined));
             swipeOrigin = useBoardBack(React, r15(1538).useHardwareBack, arg1, r34,

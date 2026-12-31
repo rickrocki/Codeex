@@ -179,7 +179,7 @@ module.exports = function(H) {
   function make17186(env) {
     return H.capture(function ChatScreenBody(arg1) {
       const pageVisible = env[0](1280).usePageVisible();
-      let outlineRef;
+      let outlineRef, pairedLink;
       var r0, r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13;
       var r14, r15, r16, r17, r18, r19, r20, r21, r22, r23, r24, r25, r26, r27;
       var r28, r29, r30, r31, r32, r33, r34, r35, r36, r37, r38, r39, r40, r41;
@@ -514,6 +514,8 @@ module.exports = function(H) {
             r13 = r19.historySettled;
             r43 = r19.contentSettled;
             r124 = r19.streamState;
+            pairedLink = require('../network/pairedLink').useLink(r23(52), r23,
+              pageVisible && !r28 ? arg1.api : null, arg1.sessionId, r124, r122 != null);
             r25[18] = r124;
             r30 = r19.error;
             r25[19] = r30;
@@ -1840,6 +1842,7 @@ module.exports = function(H) {
             r4 = r6;
           case 7127:
             r57.offlineReadOnly = r4;
+            if (r4 && !r28 && pairedLink.phase === 'recovering') r57.recoveringLink = true;
             r57.onStop = r121;
             r121 = void 0;
             if (!r7) { block = 7145; continue; }
