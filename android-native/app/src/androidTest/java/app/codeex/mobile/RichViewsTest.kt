@@ -143,10 +143,12 @@ class RichViewsTest {
         val first = "我会先检查安卓端的输入框。"
         val second = "已定位到点击事件，正在验证修改。"
         val answer = "已修复点击输入框误填的问题。"
+        val summary = "已完成，用时 2分14秒"
         fun page(done: Boolean): Page {
             val texts = listOf("检查输入框",first,second) + if (done) listOf(answer) else emptyList()
             return Page(texts.mapIndexed { index,text ->
                 Message("m$index",index.toLong(),1,index == 0,text,0,
+                    elapsed=if (done && index == texts.lastIndex) 134_000L else -1L,
                     status=if (done) "completed" else "running",
                     process=if (index == 0) listOf(json("kind" to "activity","summary" to "检查输入事件")) else emptyList())
             })
@@ -182,21 +184,22 @@ class RichViewsTest {
             snap("progress-running")
             inst.runOnMainSync { current.value = page(true) }
             find(answer)
-            find("已完成")
+            find(summary)
             checkCollapsed()
             snap("progress-done")
-            tap(find("已完成"))
+            tap(find(summary))
             find(first)
             find(second)
             find("检查输入事件",partial=true)
+            snap("progress-expanded")
             assertEquals(1,count("复制回答"))
-            tap(find("已完成"))
+            tap(find(summary))
             find(answer)
             checkCollapsed()
             inst.runOnMainSync { vm.findMessage = "m1" }
             find(first)
             inst.runOnMainSync { generation.intValue++ }
-            find("已完成")
+            find(summary)
             checkCollapsed()
         } finally { inst.runOnMainSync { activity.finish() } }
     }

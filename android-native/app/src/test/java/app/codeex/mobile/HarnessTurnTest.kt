@@ -42,6 +42,18 @@ class HarnessTurnTest {
         assertTrue(Page(listOf(row(13,"newer"))).isTurnRunning(LiveMessage(),ActivityState(),stale))
     }
 
+    @Test fun completedSummaryUsesReportedTimeThenValidLifecycleTimes() {
+        val start = 1_800_000_000_000L
+        fun item(end: Long, state: String = "completed", reported: Long = -1) = Message.parse(key,json(
+            "turn" to 4, "role" to "assistant", "text" to "done", "timing" to json("runMs" to reported),
+            "turnLifecycle" to json("state" to state, "startedAt" to start, "endedAt" to end)))
+        assertEquals(134_000L,transcript(listOf(item(start+134_000))).visible().single().elapsed)
+        assertEquals(8100L,item(start+134_000,reported=8100).elapsed)
+        assertEquals(-1L,item(start-1).elapsed)
+        assertEquals(-1L,item(start+134_000,"running").elapsed)
+        assertEquals(-1L,row(9,"missing start").elapsed)
+    }
+
     @Test fun progressStaysPlainUntilCompletionAndFoldsOnlyWithItsOwnAnswer() {
         val prompt = row(1,"check").copy(user=true)
         val first = row(2,"reading")
