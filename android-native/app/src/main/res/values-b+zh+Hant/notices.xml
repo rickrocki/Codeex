@@ -1,0 +1,4 @@
+<resources>
+    <string name="notice_ask" formatted="false">"等你回答"</string>
+    <string name="notice_approval" formatted="false">"等你核准"</string>
+</resources>

@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_actioncard_verb_create" formatted="false">"Oluştur"</string>
+    <string name="ui_artifacts_action_share" formatted="false">"Paylaş"</string>
+    <string name="ui_bookmarks_action_save" formatted="false">"Yer imlerine ekle"</string>
+    <string name="ui_bookmarks_attachments" formatted="false">"Ekler"</string>
+    <string name="ui_bookmarks_filter_message" formatted="false">"Mesaj"</string>
+    <string name="ui_browser_devtools_panel_collapse" formatted="false">"Daralt"</string>
+    <string name="ui_browser_selection_search" formatted="false">"Ara"</string>
+    <string name="ui_browser_tabs_pin" formatted="false">"Sabitle"</string>
+    <string name="ui_browser_tabs_unpin" formatted="false">"Sabitlemeyi kaldır"</string>
+    <string name="ui_chat_approval_allowonce" formatted="false">"Bir kez izin ver"</string>
+    <string name="ui_chat_approval_deny" formatted="false">"Reddet"</string>
+    <string name="ui_chat_bubble_copyanswer" formatted="false">"Yanıtı kopyala"</string>
+    <string name="ui_chat_bubble_createbranch" formatted="false">"Dal oluştur"</string>
+    <string name="ui_chat_bubble_sending" formatted="false">"Gönderiliyor…"</string>
+    <string name="ui_chat_composer_addcamera" formatted="false">"Fotoğraf çek"</string>
+    <string name="ui_chat_composer_addfile" formatted="false">"Dosya ekle"</string>
+    <string name="ui_chat_composer_addmedia" formatted="false">"Medya ekle"</string>
+    <string name="ui_chat_composer_modeldefault" formatted="false">"Model seç"</string>
+    <string name="ui_chat_composer_send" formatted="false">"Gönder"</string>
+    <string name="ui_chat_composer_stop" formatted="false">"Durdur"</string>
+    <string name="ui_chat_effort_title" formatted="false">"Akıl yürütme düzeyi"</string>
+    <string name="ui_chat_forward_cancelupload" formatted="false">"Yüklemeyi iptal et"</string>
+    <string name="ui_chat_goal_clear" formatted="false">"Temizle"</string>
+    <string name="ui_chat_header_backhome" formatted="false">"Ana sayfaya dön"</string>
+    <string name="ui_chat_launcher_command_permission" formatted="false">"İzin"</string>
+    <string name="ui_chat_launcher_compressedshort" formatted="false">"Sıkıştır"</string>
+    <string name="ui_chat_launcher_filedesc" formatted="false">"Telefondan dosya seç"</string>
+    <string name="ui_chat_launcher_rawshort" formatted="false">"Orijinal"</string>
+    <string name="ui_chat_launcher_sectionadd" formatted="false">"Ekle"</string>
+    <string name="ui_chat_liveactivity_donestatus" formatted="false">"Tamamlandı"</string>
+    <string name="ui_chat_liveactivity_running" formatted="false">"Çalışıyor"</string>
+    <string name="ui_chat_markdown_wrap" formatted="false">"Otomatik satır kaydırma"</string>
+    <string name="ui_chat_permission_fullaccess" formatted="false">"Tam yetki"</string>
+    <string name="ui_chat_permission_readonly" formatted="false">"Yalnızca görüntüleme"</string>
+    <string name="ui_chat_permission_workspacewrite" formatted="false">"Çalışma alanında değişiklik"</string>
+    <string name="ui_chat_process_status_aborted" formatted="false">"Durduruldu"</string>
+    <string name="ui_chat_question_submit" formatted="false">"Gönder"</string>
+    <string name="ui_chat_screen_backtobottom" formatted="false">"En alta dön"</string>
+    <string name="ui_chat_screen_saved" formatted="false">"Kaydedildi"</string>
+    <string name="ui_chat_table_open" formatted="false">"Tam ekran görüntüle"</string>
+    <string name="ui_chat_tool_title_sessionsearch" formatted="false">"Oturum ara"</string>
+    <string name="ui_chat_tool_variant_code" formatted="false">"Kod"</string>
+    <string name="ui_common_all" formatted="false">"Tümü"</string>
+    <string name="ui_common_back" formatted="false">"Geri"</string>
+    <string name="ui_common_backa11y" formatted="false">"Geri dön"</string>
+    <string name="ui_common_cancel" formatted="false">"İptal"</string>
+    <string name="ui_common_close" formatted="false">"Kapat"</string>
+    <string name="ui_common_confirm" formatted="false">"Tamam"</string>
+    <string name="ui_common_delete" formatted="false">"Sil"</string>
+    <string name="ui_common_done" formatted="false">"Bitti"</string>
+    <string name="ui_common_edit" formatted="false">"Düzenle"</string>
+    <string name="ui_common_gotit" formatted="false">"Anladım"</string>
+    <string name="ui_common_next" formatted="false">"İleri"</string>
+    <string name="ui_common_off" formatted="false">"Kapalı"</string>
+    <string name="ui_common_on" formatted="false">"Açık"</string>
+    <string name="ui_common_refresh" formatted="false">"Yenile"</string>
+    <string name="ui_common_resume_action" formatted="false">"Yeniden bağlan"</string>
+    <string name="ui_common_retry" formatted="false">"Yeniden dene"</string>
+    <string name="ui_common_save" formatted="false">"Kaydet"</string>
+    <string name="ui_devices_action_network" formatted="false">"Ağ"</string>
+    <string name="ui_devices_action_plugins" formatted="false">"Eklentiler"</string>
+    <string name="ui_devices_channel_lan" formatted="false">"Yerel ağ"</string>
+    <string name="ui_devices_channel_probing" formatted="false">"Denetleniyor"</string>
+    <string name="ui_devices_delete_title" formatted="false">"Cihazı sil"</string>
+    <string name="ui_devices_network_cloudflare_connecting" formatted="false">"Bağlanıyor"</string>
+    <string name="ui_devices_network_missing" formatted="false">"Yapılandırılmamış"</string>
+    <string name="ui_devices_network_testtitle" formatted="false">"Hat testi"</string>
+    <string name="ui_devices_network_unreachable" formatted="false">"Bağlantı yok"</string>
+    <string name="ui_devices_paired_title" formatted="false">"Eşleştirilmiş cihazlar"</string>
+    <string name="ui_devices_scan_albumpick" formatted="false">"Albümden seç"</string>
+    <string name="ui_devices_state_offline" formatted="false">"Çevrimdışı"</string>
+    <string name="ui_devices_sync_cardtitle" formatted="false">"Yeni telefon"</string>
+    <string name="ui_devices_sync_exportto" formatted="false">"Yeni telefona dışa aktar"</string>
+    <string name="ui_devices_sync_import" formatted="false">"Başka bir telefondan içe aktar"</string>
+    <string name="ui_devices_sync_importfrom" formatted="false">"Eski telefondan içe aktar"</string>
+    <string name="ui_devices_sync_importfromhint" formatted="false">"Eski telefondaki kodu okutup eşleştirdiği bilgisayarları taşıyın"</string>
+    <string name="ui_devices_title" formatted="false">"Cihaz yönetimi"</string>
+    <string name="ui_dir_add" formatted="false">"Çalışma alanı ekle"</string>
+    <string name="ui_dir_newfolder" formatted="false">"Yeni klasör"</string>
+    <string name="ui_drawer_action_unarchive" formatted="false">"Arşivden çıkar"</string>
+    <string name="ui_drawer_archived_clearconfirm" formatted="false">"Temizle"</string>
+    <string name="ui_drawer_attention_status_pending" formatted="false">"İşlem gerekiyor"</string>
+    <string name="ui_drawer_logo_stats" formatted="false">"İstatistikler"</string>
+    <string name="ui_drawer_sidebar_open" formatted="false">"Kenar çubuğunu aç"</string>
+    <string name="ui_drawer_view_archived" formatted="false">"Arşiv"</string>
+    <string name="ui_edgerail_more" formatted="false">"Daha fazla"</string>
+    <string name="ui_edgerail_settings_remove" formatted="false">"Kaldır"</string>
+    <string name="ui_extensionmarket_viewall" formatted="false">"Tümünü gör"</string>
+    <string name="ui_git_action_push" formatted="false">"Push"</string>
+    <string name="ui_git_menu_branchtitle" formatted="false">"Dal değiştir"</string>
+    <string name="ui_git_status_rename" formatted="false">"Yeniden adlandırıldı"</string>
+    <string name="ui_host_choice_system" formatted="false">"Sistemi izle"</string>
+    <string name="ui_host_field_model" formatted="false">"Model"</string>
+    <string name="ui_localagentchat_common_opensettings" formatted="false">"Ayarlar"</string>
+    <string name="ui_localagentchat_drawer_nomatchingchats" formatted="false">"Eşleşen sohbet yok"</string>
+    <string name="ui_misc_schedule_editor_name" formatted="false">"Ad"</string>
+    <string name="ui_misc_share_section_device" formatted="false">"Cihaz"</string>
+    <string name="ui_misc_share_tab_new" formatted="false">"Yeni sohbet"</string>
+    <string name="ui_models_meta_search" formatted="false">"Model ara"</string>
+    <string name="ui_models_picker_empty" formatted="false">"Kullanılabilir model yok"</string>
+    <string name="ui_netdiag_insight_aidefaultworkspace" formatted="false">"Varsayılan çalışma alanı"</string>
+    <string name="ui_netdiag_retry" formatted="false">"Yeniden test et"</string>
+    <string name="ui_onboarding_devicename_label" formatted="false">"Cihaz adı"</string>
+    <string name="ui_onboarding_herosubtitle" formatted="false">"Uzaktan çalışma, iş seyahati veya tatil — her zaman, her yerde çalışın."</string>
+    <string name="ui_onboarding_highlight_local" formatted="false">"Uzak sohbetler ve dosyalar kendi bilgisayarınızda kalır"</string>
+    <string name="ui_onboarding_highlight_notify" formatted="false">"Görev bitince bildirim alın"</string>
+    <string name="ui_onboarding_highlight_stream" formatted="false">"Mesaj alıp gönderin ve içeriği görün"</string>
+    <string name="ui_onboarding_progress_done_caption" formatted="false">"Bilgisayar bu telefonu tanıdı. Hatların sonuçları:"</string>
+    <string name="ui_onboarding_setup_back_detail" formatted="false">"O QR kodu okutun, eşleştirme otomatik tamamlanır."</string>
+    <string name="ui_onboarding_setup_back_title" formatted="false">"Telefona dönüp QR kodu okutun"</string>
+    <string name="ui_onboarding_setup_info_detail" formatted="false">"Yeteneğine göre bir ağı kullan veya kur. Bağlandığında sayfa bir QR kod gösterir; eşleştirmeyi tamamlamak için okut."</string>
+    <string name="ui_onboarding_setup_info_title" formatted="false">"Ağı yapılandırın"</string>
+    <string name="ui_onboarding_setup_install_detail" formatted="false">"DeepSeek Harness\'ın eklenti sayfasını açın, {package} arayıp kurun."</string>
+    <string name="ui_onboarding_setup_install_title" formatted="false">"Önce bilgisayara mobil eklentiyi kurun"</string>
+    <string name="ui_onboarding_setup_open_title" formatted="false">"Yapılandırma sayfasını açın"</string>
+    <string name="ui_onboarding_setup_subtitle" formatted="false">"Önce bilgisayarda ağı yapılandırın; ardından orada görünen QR kodu telefonla okutun."</string>
+    <string name="ui_onboarding_step_done" formatted="false">"Bağlama başarılı"</string>
+    <string name="ui_onboarding_step_fill" formatted="false">"QR kodla eşleştir"</string>
+    <string name="ui_onboarding_step_setup" formatted="false">"Eşleştirme bilgisi nasıl alınır"</string>
+    <string name="ui_pair_help_title" formatted="false">"Sorun mu var?"</string>
+    <string name="ui_pair_scantaptostart" formatted="false">"Kamerayı başlatmak için dokunun"</string>
+    <string name="ui_pluginupdates_entrysummary" formatted="false">"Cihaz başına eklenti sürümlerini ve güncellemelerini görüntüle ve yönet"</string>
+    <string name="ui_pluginupdates_title" formatted="false">"Eklenti güncellemeleri"</string>
+    <string name="ui_settings_brand_summary" formatted="false">"Arayüzü zevkinize göre ayarlayın"</string>
+    <string name="ui_settings_brand_title" formatted="false">"Kişiselleştirme"</string>
+    <string name="ui_settings_cleanup_inbox_autotitle" formatted="false">"Otomatik temizleme"</string>
+    <string name="ui_settings_cleanup_summary" formatted="false">"Yerel önbellek kopyaları · bilgisayardaki dosyalar cihazda temizlenir"</string>
+    <string name="ui_settings_closedraweronsession_summary" formatted="false">"Dokununca sohbet açılır"</string>
+    <string name="ui_settings_closedraweronsession_title" formatted="false">"Dokununca sohbeti aç"</string>
+    <string name="ui_settings_devices_summary" formatted="false">"{count} eşleştirilmiş cihaz · ana bilgisayarları ekleyin, yönetin ve yapılandırın"</string>
+    <string name="ui_settings_drawerswipe_summary" formatted="false">"Kapalıyken sadece düğmelerle aç"</string>
+    <string name="ui_settings_drawerswipe_title" formatted="false">"Kaydırarak panelleri aç"</string>
+    <string name="ui_settings_entertosend_summary" formatted="false">"Enter hemen gönderir"</string>
+    <string name="ui_settings_entertosend_title" formatted="false">"Enter ile gönder"</string>
+    <string name="ui_settings_followreplies_summary" formatted="false">"Yanıtı otomatik izle"</string>
+    <string name="ui_settings_followreplies_title" formatted="false">"AI yanıtlarını takip et"</string>
+    <string name="ui_settings_group_appearance" formatted="false">"Görünüm"</string>
+    <string name="ui_settings_group_maintenance" formatted="false">"Güncelleme ve bakım"</string>
+    <string name="ui_settings_group_preferences" formatted="false">"Bildirimler ve giriş"</string>
+    <string name="ui_settings_haptic_summary" formatted="false">"Hafif titreşim"</string>
+    <string name="ui_settings_haptic_title" formatted="false">"Dokunsal geri bildirim"</string>
+    <string name="ui_settings_language_pagetitle" formatted="false">"Arayüz dili"</string>
+    <string name="ui_settings_language_title" formatted="false">"Dil"</string>
+    <string name="ui_settings_lockportrait_summary" formatted="false">"Telefon cihaz dönüşünü takip etmek yerine dikey kalır; sadece bu uygulamada geçerlidir, diğer uygulamalar normal şekilde döner."</string>
+    <string name="ui_settings_lockportrait_title" formatted="false">"Dikey ekrana kilitle"</string>
+    <string name="ui_settings_permissions_allowsummaryon" formatted="false">"İzin verildi, görev bildirimleri görünebilir"</string>
+    <string name="ui_settings_permissions_allowtitle" formatted="false">"Bildirimlere izin ver"</string>
+    <string name="ui_settings_permissions_batteryhint" formatted="false">"Açılan sayfada «Pil tasarrufu / Pil» seçeneğini seçip «Sınırsız» yapın."</string>
+    <string name="ui_settings_permissions_batteryoff" formatted="false">"Kısıtlı, ekran kapanınca bildirimler gecikebilir veya gelmeyebilir"</string>
+    <string name="ui_settings_permissions_batterytitle" formatted="false">"Pil tasarrufu politikası"</string>
+    <string name="ui_settings_permissions_channeldone" formatted="false">"Görev tamamlandı"</string>
+    <string name="ui_settings_permissions_fixflag" formatted="false">"İşlem gerek"</string>
+    <string name="ui_settings_permissions_groupbackground" formatted="false">"Arka planda çalışma"</string>
+    <string name="ui_settings_permissions_groupchannels" formatted="false">"Bildirim kategorileri"</string>
+    <string name="ui_settings_permissions_groupnotify" formatted="false">"Bildirimler"</string>
+    <string name="ui_settings_permissions_importancehigh" formatted="false">"Önemli, bildirim çıkabilir"</string>
+    <string name="ui_settings_permissions_importancelow" formatted="false">"Düşük, rahatsız etmez"</string>
+    <string name="ui_settings_permissions_restrictedtitle" formatted="false">"Sistem arka plan kısıtı"</string>
+    <string name="ui_settings_permissions_testaction" formatted="false">"Gönder"</string>
+    <string name="ui_settings_permissions_testtitle" formatted="false">"Test bildirimi"</string>
+    <string name="ui_settings_permissions_title" formatted="false">"Bildirimler ve izinler"</string>
+    <string name="ui_settings_restorelastchat_summary" formatted="false">"Son sohbete dön"</string>
+    <string name="ui_settings_restorelastchat_title" formatted="false">"Son sohbeti geri yükle"</string>
+    <string name="ui_settings_screenalwayson_summary" formatted="false">"Kullanırken otomatik kapanmaz, daha fazla pil tüketir"</string>
+    <string name="ui_settings_screenalwayson_title" formatted="false">"Ekranı açık tut"</string>
+    <string name="ui_settings_title" formatted="false">"Ayarlar"</string>
+    <string name="ui_settings_update_title" formatted="false">"Uygulama güncellemesi"</string>
+    <string name="ui_tasknotifications_failed" formatted="false">"Görev başarısız"</string>
+    <string name="ui_tasknotifications_hint" formatted="false">"Sistem uyarılarını kapatsanız da okunmamış durumlar kenar çubuğunda kalır."</string>
+    <string name="ui_tasknotifications_title" formatted="false">"Görev bildirimleri"</string>
+</resources>

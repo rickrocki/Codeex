@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_unread" formatted="false">"Непрочитанные"</string>
+    <string name="pilot_waiting_plan" formatted="false">"Ожидает подтверждения плана"</string>
+    <string name="pilot_hold_skip" formatted="false">"Удерживайте, чтобы пропустить"</string>
+    <string name="pilot_board" formatted="false">"Панель сеансов"</string>
+    <string name="pilot_search_threads" formatted="false">"Поиск чатов и рабочих областей"</string>
+    <string name="pilot_recent" formatted="false">"Недавние чаты"</string>
+    <string name="pilot_read_all" formatted="false">"Прочитать все"</string>
+    <string name="pilot_expand_all" formatted="false">"Показать всё"</string>
+    <string name="pilot_connect" formatted="false">"Подключить компьютер"</string>
+    <string name="pilot_pick_computer" formatted="false">"Выбрать компьютер"</string>
+    <string name="pilot_add_device" formatted="false">"Добавить устройство"</string>
+    <string name="pilot_theme_toggle" formatted="false">"Сменить тему"</string>
+    <string name="pilot_queue_send" formatted="false">"В очередь"</string>
+    <string name="pilot_steer" formatted="false">"Добавить в текущую задачу"</string>
+    <string name="pilot_steer_prompt" formatted="false">"Дополнить инструкции…"</string>
+    <string name="pilot_prompt" formatted="false">"Что поручить Pilot?"</string>
+    <string name="pilot_checking" formatted="false">"Проверяем доставку…"</string>
+    <string name="pilot_delivered" formatted="false">"Доставлено"</string>
+    <string name="pilot_older" formatted="false">"Загрузить ранние сообщения"</string>
+    <string name="pilot_reconnect" formatted="false">"Восстанавливаем соединение…"</string>
+    <string name="pilot_elapsed" formatted="false">" за %1$s"</string>
+    <string name="pilot_copy_prompt" formatted="false">"Копировать вопрос"</string>
+    <string name="pilot_no_steps" formatted="false">"Нет сведений о шагах"</string>
+    <string name="pilot_truncated" formatted="false">"Показана только часть"</string>
+    <string name="pilot_copy_code" formatted="false">"Копировать код"</string>
+    <string name="pilot_copy_table" formatted="false">"Копировать таблицу"</string>
+    <string name="pilot_leave_fullscreen" formatted="false">"Выйти из полноэкранного режима"</string>
+    <string name="pilot_scroll_horizontal" formatted="false">"Прокрутить по горизонтали"</string>
+</resources>

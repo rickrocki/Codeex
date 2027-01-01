@@ -4,9 +4,9 @@
 
 Pilot（原 Codeex）让你在安卓手机上继续电脑里的 Codex 和 DeepSeek Harness 对话。你可以查看项目和历史消息、跟进任务进度、追加指令和下载文件。左侧栏的 **DeepSeek** 与 **Codex** 各自扫码，可以只连一边，也可以同时使用。
 
-[Windows v2.11](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.11) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v2.11/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
+[Windows v3.11](https://gitee.com/sinsimito/codeex-updates/releases/tag/windows-v3.11) · [安卓最新版](https://gitee.com/sinsimito/codeex-updates/releases) · [使用说明](docs/distribution/v2.11/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
 
-**安卓 v2.18 和 Windows v2.11** 在手机看板查看每个任务已用的时间。直接从看板发任务，新卡片会出现在运行列表末尾。左滑聊天页进入看板，右滑或按系统返回键回到原会话。
+**[安卓 v3.0](android-native/README.md)** 使用 Kotlin 和 Jetpack Compose 构建。 在手机看板查看每个任务已用的时间。直接从看板发任务，新卡片会出现在运行列表末尾。左滑聊天页进入看板，右滑或按系统返回键回到原会话。
 
 **文件互传** 需要 Windows v1.6 和安卓 v1.5 或更高版本。电脑点「文件互传」，选接收手机，直接拖入文件即可发送。手机在聊天页点右上角「⋯ → 文件互传」，安卓 v1.5 至 v1.8 点右侧「互传」。选好电脑后核对发送按钮上的目标名称。传输时可查看速度，短暂断网会自动重试当前分块。
 
@@ -20,16 +20,16 @@ Pilot（原 Codeex）让你在安卓手机上继续电脑里的 Codex 和 DeepSe
 
 ## 连接手机
 
-新电脑可从 [Windows v2.11 发布页](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.11)下载 [Windows x64 配套](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v2.11/Pilot-Windows-v2.11-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或为 DeepSeek Harness 安装独立接入模块。见[安装与配对说明](docs/distribution/v2.11/README.md)。已有开发版安装的电脑继续使用原有维护入口。
+新电脑可从 [Windows v3.11 发布页](https://gitee.com/sinsimito/codeex-updates/releases/tag/windows-v3.11)下载 [Windows x64 配套](https://gitee.com/sinsimito/codeex-updates/releases/download/windows-v3.11/Pilot-Windows-v3.11-x64.exe)。安装程序内置运行环境，可按需安装 Codex 服务和本地插件，或为 DeepSeek Harness 安装独立接入模块。见[安装与配对说明](docs/distribution/v2.11/README.md)。已有开发版安装的电脑继续使用原有维护入口。
 
-安装 [Pilot 安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest)。默认简体中文，支持 ARM64，包名为 `app.codeex.mobile`。使用同一签名的旧版可直接覆盖安装，保留配对。请勿卸载旧版或清空数据。首次使用请扫描相应服务的二维码。
+安装 [Pilot 安卓最新版](https://gitee.com/sinsimito/codeex-updates/releases)。默认简体中文，支持 ARM64，包名为 `app.codeex.mobile`。使用同一签名的旧版可直接覆盖安装，保留配对。请勿卸载旧版或清空数据。首次使用请扫描相应服务的二维码。
 
 | 想连接的服务 | 从哪里获取二维码 | 运行条件 |
 | --- | --- | --- |
 | Codex | Windows 开始菜单 → Pilot → 扫码配对 → 显示二维码 | Pilot 托盘服务运行，本机 Codex 可用。可以退出 DSH |
 | DeepSeek | DeepSeek Harness 左下角 → 手机面板 | 保持 DeepSeek Harness 运行。可以退出 Pilot 托盘服务 |
 
-如果使用 DeepSeek，请先退出 DeepSeek Harness，在 Windows v2.11 安装程序中点击「安装 DeepSeek 配套」，再打开 Harness。升级时会备份原有配置，保留配对。
+如果使用 DeepSeek，请先退出 DeepSeek Harness，在 Windows v3.11 安装程序中点击「安装 DeepSeek 配套」，再打开 Harness。升级时会备份原有配置，保留配对。
 
 Windows 和安卓都更新后，打开侧栏只同步目录变化，打开对话再取正文。当前会话继续实时显示。Windows 每个会话最多缓存 2,000 条消息，更早的记录可上翻获取。电脑离线时可以看手机已缓存的内容。中继无需升级。
 
@@ -56,13 +56,13 @@ Windows v1.10 起会在桌面数据库短暂繁忙时按顺序补写工作区和
 
 安卓 v2.2 的空输入框出现灰色预测文字时，发送键会亮起。点发送键直接发送整条预测，按空格则先填入草稿，方便编辑。自己输入文字后，发送键只发送你的草稿。
 
-使用 Windows v2.11 时，无论哪一端发起任务，手机都优先显示 Codex 桌面端对这一轮的预测。如果桌面端没有建议，打开手机对话时，Pilot 可在电脑上额外请求一次预测，可能消耗模型额度。补出的建议只在手机显示。切到后台再回来，同一轮会复用电脑端缓存。
+使用 Windows v3.11 时，无论哪一端发起任务，手机都优先显示 Codex 桌面端对这一轮的预测。如果桌面端没有建议，打开手机对话时，Pilot 可在电脑上额外请求一次预测，可能消耗模型额度。补出的建议只在手机显示。切到后台再回来，同一轮会复用电脑端缓存。
 
 切回 App 时保留原对话和草稿。连接正常时不按离开时长强制重连，发现漏消息、待答问题或断线时会重新同步。
 
 ## 查看最近会话和回答问题
 
-手机首页的**会话看板**优先显示待回答、待审批和正在运行的任务。下方默认显示 8 条最近会话，未读会话带绿点。点「展开全部」查看更多，点顶部搜索图标按标题或工作区查找。下拉刷新成功后会显示「已同步」。
+手机首页的**会话看板**优先显示待回答、待审批和正在运行的任务。有新结果时，下方会出现「未读」。打开会话或点「全部已读」后，已读会话回到「最近会话」。最近会话默认显示 8 条，点「展开全部」查看更多。点顶部搜索图标按标题或工作区查找，下拉刷新成功后会显示「已同步」。
 
 允许 Pilot 发送系统通知后，任务完成、需要回答或执行失败时，点安卓通知就能打开对应会话。在「任务提醒」里可以按状态、工作区或会话调整通知。
 
@@ -153,7 +153,7 @@ Windows v1.5 优先读取当前安装的 Codex 桌面版模型列表。如果电
 
 v2.0 起，新保存的图片会放入「Pilot」相册，之前保存的图片仍在原位置。
 
-上游更新保持关闭。v1.0 起，**设置 → 应用更新** 默认使用 [rickrocki/Codeex-Updates](https://github.com/rickrocki/Codeex-Updates)，无需登录 GitHub。点击「检查更新」可立即查询。清空地址并保存可恢复默认更新源。关闭「新版本提醒」并保存后只手动检查。安装需要本人确认。发布文件和构建命令见 [GitHub 发布说明](docs/releases.md)。
+安卓和 Windows 都从 [Gitee 发行版](https://gitee.com/sinsimito/codeex-updates/releases)检查更新，无需登录。安卓打开 **设置 → 应用更新**，Windows 打开「更新」。点击「检查更新」可立即查询。安卓清空地址并保存可恢复默认更新源。关闭「新版本提醒」并保存后只手动检查。安装需要本人确认。发布文件和构建命令见 [发布说明](docs/releases.md)。
 
 <p align="center">
   <img width="29%" src="docs/codeex/settings-607.png" alt="设置页底部">
@@ -171,4 +171,4 @@ v2.0 起，新保存的图片会放入「Pilot」相册，之前保存的图片�
 
 电脑端基于 [WNLUO/dsh-mobile-plugin](https://github.com/WNLUO/dsh-mobile-plugin) 0.5.209，基线 `3f0c32bc3142c7306f3a865ce2fe1009c15dc879`，保留 [MIT 许可和版权声明](LICENSE)。部分目录名和内部标识用于兼容 DSH。原始说明在 [上游文档存档](docs/upstream/README.md)。
 
-安卓目录提供可编辑的 JavaScript 和 Hermes 组件源码、构建工具及 Codeex 图标。完整上游安卓工程、原始 APK 和签名材料均不在仓库中。构建要求见[安卓手册](android/README.md)。客户端、商标、图标及第三方组件适用各自的许可。安装包请从[正式更新通道](https://github.com/rickrocki/Codeex-Updates/releases/latest)下载。
+安卓目录提供可编辑的 JavaScript 和 Hermes 组件源码、构建工具及 Codeex 图标。完整上游安卓工程、原始 APK 和签名材料均不在仓库中。构建要求见[安卓手册](android/README.md)。客户端、商标、图标及第三方组件适用各自的许可。安装包请从[正式更新通道](https://gitee.com/sinsimito/codeex-updates/releases)下载。

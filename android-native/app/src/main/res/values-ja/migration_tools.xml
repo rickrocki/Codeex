@@ -1,0 +1,26 @@
+<resources>
+    <string name="pilot_move_count" formatted="false">"ペアリング済みのパソコン %1$s 台を移行"</string>
+    <string name="pilot_scanned" formatted="false">"スキャン済み %1$s/%2$s"</string>
+    <string name="pilot_import_hosts" formatted="false">"パソコン %1$s 台をインポート"</string>
+    <string name="pilot_import_progress" formatted="false">"インポート中 %1$s/%2$s"</string>
+    <string name="pilot_imported" formatted="false">"インポート完了"</string>
+    <string name="pilot_import_error" formatted="false">"%1$s 台に接続できません。ネットワークを確認するか QR コードを更新してください。"</string>
+    <string name="pilot_cannot_connect" formatted="false">"%1$s に接続できません"</string>
+    <string name="pilot_code_expired" formatted="false">"QR コードの有効期限切れ"</string>
+    <string name="pilot_move_code" formatted="false">"移行用 QR コード"</string>
+    <string name="pilot_previous_frame" formatted="false">"前へ"</string>
+    <string name="pilot_next_frame" formatted="false">"次へ"</string>
+    <string name="pilot_move_hint" formatted="false">"10分以内に新しいスマホでスキャンしてください。"</string>
+    <string name="pilot_refresh_code" formatted="false">"QR コードを更新"</string>
+    <string name="pilot_cache_local" formatted="false">"端末のキャッシュ"</string>
+    <string name="pilot_cache_files" formatted="false">"キャッシュのコピーを削除"</string>
+    <string name="pilot_cache_clear" formatted="false">"端末のキャッシュを削除"</string>
+    <string name="pilot_cache_confirm" formatted="false">"ダウンロードと会話キャッシュを削除します。ペアリング、下書き、お気に入りは残ります。"</string>
+    <string name="pilot_cache_done" formatted="false">"キャッシュを削除しました"</string>
+    <string name="pilot_inbox_host" formatted="false">"パソコンの受信箱"</string>
+    <string name="pilot_inbox" formatted="false">"パソコンの受信箱"</string>
+    <string name="pilot_inbox_files" formatted="false">"ファイル %1$s 件 · %2$s"</string>
+    <string name="pilot_inbox_cleanup" formatted="false">"削除可能なファイルを整理"</string>
+    <string name="pilot_inbox_clear" formatted="false">"パソコンの受信箱を整理"</string>
+    <string name="pilot_inbox_confirm" formatted="false">"%1$s のファイル %2$s 件を削除しますか？"</string>
+</resources>

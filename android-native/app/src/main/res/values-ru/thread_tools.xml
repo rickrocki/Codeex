@@ -1,0 +1,25 @@
+<resources>
+    <string name="pilot_workspace_remove_check" formatted="false">"Убрать «%1$s» из списка рабочих областей?"</string>
+    <string name="pilot_workspace_new" formatted="false">"Создать рабочую область"</string>
+    <string name="pilot_workspace_name" formatted="false">"Название рабочей области"</string>
+    <string name="pilot_workspace_files" formatted="false">"Файлы рабочей области"</string>
+    <string name="pilot_workspace_remove" formatted="false">"Убрать рабочую область"</string>
+    <string name="pilot_enter_name" formatted="false">"Введите название"</string>
+    <string name="pilot_thread_title" formatted="false">"Название чата"</string>
+    <string name="pilot_session_files" formatted="false">"Файлы сеанса"</string>
+    <string name="pilot_archive" formatted="false">"В архив"</string>
+    <string name="pilot_team" formatted="false">"Команда агентов"</string>
+    <string name="pilot_persistent" formatted="false">"Persistent будет передан как уровень рассуждения модели."</string>
+    <string name="pilot_outline" formatted="false">"Содержание чата"</string>
+    <string name="pilot_outline_search" formatted="false">"Искать сообщения и файлы"</string>
+    <string name="pilot_outline_mine" formatted="false">"Мои вопросы"</string>
+    <string name="pilot_results" formatted="false">"Результаты"</string>
+    <string name="pilot_chat_files" formatted="false">"Файлы чата"</string>
+    <string name="pilot_all_files" formatted="false">"Все файлы"</string>
+    <string name="pilot_chat_no_files" formatted="false">"В чате нет файлов"</string>
+    <string name="pilot_goal_remove" formatted="false">"Очистить цель"</string>
+    <string name="pilot_goal_change" formatted="false">"Изменить цель"</string>
+    <string name="pilot_goal_confirm" formatted="false">"Очистить текущую цель?"</string>
+    <string name="pilot_queued" formatted="false">"В очереди · %1$s"</string>
+    <string name="pilot_queue_edit" formatted="false">"Изменить сообщение в очереди"</string>
+</resources>

@@ -1,0 +1,26 @@
+<resources>
+    <string name="pilot_move_count" formatted="false">"Перенести подключения · %1$s"</string>
+    <string name="pilot_scanned" formatted="false">"Считано %1$s/%2$s"</string>
+    <string name="pilot_import_hosts" formatted="false">"Импортировать компьютеры · %1$s"</string>
+    <string name="pilot_import_progress" formatted="false">"Импорт %1$s/%2$s"</string>
+    <string name="pilot_imported" formatted="false">"Импорт завершён"</string>
+    <string name="pilot_import_error" formatted="false">"Ошибки подключения (%1$s). Проверьте сеть или обновите QR-код."</string>
+    <string name="pilot_cannot_connect" formatted="false">"Нет подключения к %1$s"</string>
+    <string name="pilot_code_expired" formatted="false">"Срок QR-кода истёк"</string>
+    <string name="pilot_move_code" formatted="false">"QR-код переноса"</string>
+    <string name="pilot_previous_frame" formatted="false">"Назад"</string>
+    <string name="pilot_next_frame" formatted="false">"Далее"</string>
+    <string name="pilot_move_hint" formatted="false">"Сканируйте новым телефоном в течение 10 минут."</string>
+    <string name="pilot_refresh_code" formatted="false">"Обновить QR-код"</string>
+    <string name="pilot_cache_local" formatted="false">"Локальный кеш"</string>
+    <string name="pilot_cache_files" formatted="false">"Удалить копии из кеша"</string>
+    <string name="pilot_cache_clear" formatted="false">"Очистить локальный кеш"</string>
+    <string name="pilot_cache_confirm" formatted="false">"Будут удалены загрузки и кеш. Подключения, черновики и избранное сохранятся."</string>
+    <string name="pilot_cache_done" formatted="false">"Кеш очищен"</string>
+    <string name="pilot_inbox_host" formatted="false">"Входящие на компьютере"</string>
+    <string name="pilot_inbox" formatted="false">"Входящие на компьютере"</string>
+    <string name="pilot_inbox_files" formatted="false">"Файлы · %1$s · %2$s"</string>
+    <string name="pilot_inbox_cleanup" formatted="false">"Удалить ненужные файлы"</string>
+    <string name="pilot_inbox_clear" formatted="false">"Очистить входящие компьютера"</string>
+    <string name="pilot_inbox_confirm" formatted="false">"Удалить доступные файлы (%2$s) на %1$s?"</string>
+</resources>

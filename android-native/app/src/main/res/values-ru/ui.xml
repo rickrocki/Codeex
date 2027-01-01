@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_actioncard_verb_create" formatted="false">"Создать"</string>
+    <string name="ui_artifacts_action_share" formatted="false">"Поделиться"</string>
+    <string name="ui_bookmarks_action_save" formatted="false">"Добавить в закладки"</string>
+    <string name="ui_bookmarks_attachments" formatted="false">"Вложения"</string>
+    <string name="ui_bookmarks_filter_message" formatted="false">"Сообщение"</string>
+    <string name="ui_browser_devtools_panel_collapse" formatted="false">"Свернуть"</string>
+    <string name="ui_browser_selection_search" formatted="false">"Поиск"</string>
+    <string name="ui_browser_tabs_pin" formatted="false">"Закрепить"</string>
+    <string name="ui_browser_tabs_unpin" formatted="false">"Открепить"</string>
+    <string name="ui_chat_approval_allowonce" formatted="false">"Разрешить раз"</string>
+    <string name="ui_chat_approval_deny" formatted="false">"Отклонить"</string>
+    <string name="ui_chat_bubble_copyanswer" formatted="false">"Копировать ответ"</string>
+    <string name="ui_chat_bubble_createbranch" formatted="false">"Создать ветку"</string>
+    <string name="ui_chat_bubble_sending" formatted="false">"Отправка…"</string>
+    <string name="ui_chat_composer_addcamera" formatted="false">"Сделать фото"</string>
+    <string name="ui_chat_composer_addfile" formatted="false">"Добавить файл"</string>
+    <string name="ui_chat_composer_addmedia" formatted="false">"Добавить медиа"</string>
+    <string name="ui_chat_composer_modeldefault" formatted="false">"Выбрать модель"</string>
+    <string name="ui_chat_composer_send" formatted="false">"Отправить"</string>
+    <string name="ui_chat_composer_stop" formatted="false">"Стоп"</string>
+    <string name="ui_chat_effort_title" formatted="false">"Уровень рассуждений"</string>
+    <string name="ui_chat_forward_cancelupload" formatted="false">"Отменить загрузку"</string>
+    <string name="ui_chat_goal_clear" formatted="false">"Очистить"</string>
+    <string name="ui_chat_header_backhome" formatted="false">"На главную"</string>
+    <string name="ui_chat_launcher_command_permission" formatted="false">"Доступ"</string>
+    <string name="ui_chat_launcher_compressedshort" formatted="false">"Сжато"</string>
+    <string name="ui_chat_launcher_filedesc" formatted="false">"Выбрать файл с телефона"</string>
+    <string name="ui_chat_launcher_rawshort" formatted="false">"Оригинал"</string>
+    <string name="ui_chat_launcher_sectionadd" formatted="false">"Добавить"</string>
+    <string name="ui_chat_liveactivity_donestatus" formatted="false">"Завершено"</string>
+    <string name="ui_chat_liveactivity_running" formatted="false">"Выполняется"</string>
+    <string name="ui_chat_markdown_wrap" formatted="false">"Перенос строк"</string>
+    <string name="ui_chat_permission_fullaccess" formatted="false">"Полный доступ"</string>
+    <string name="ui_chat_permission_readonly" formatted="false">"Только просмотр"</string>
+    <string name="ui_chat_permission_workspacewrite" formatted="false">"Запись в рабочей области"</string>
+    <string name="ui_chat_process_status_aborted" formatted="false">"Остановлено"</string>
+    <string name="ui_chat_question_submit" formatted="false">"Сдать"</string>
+    <string name="ui_chat_screen_backtobottom" formatted="false">"Вниз"</string>
+    <string name="ui_chat_screen_saved" formatted="false">"Сохранено"</string>
+    <string name="ui_chat_table_open" formatted="false">"Во весь экран"</string>
+    <string name="ui_chat_tool_title_sessionsearch" formatted="false">"Поиск сеансов"</string>
+    <string name="ui_chat_tool_variant_code" formatted="false">"Код"</string>
+    <string name="ui_common_all" formatted="false">"Все"</string>
+    <string name="ui_common_back" formatted="false">"Назад"</string>
+    <string name="ui_common_backa11y" formatted="false">"Назад"</string>
+    <string name="ui_common_cancel" formatted="false">"Отмена"</string>
+    <string name="ui_common_close" formatted="false">"Закрыть"</string>
+    <string name="ui_common_confirm" formatted="false">"ОК"</string>
+    <string name="ui_common_delete" formatted="false">"Удалить"</string>
+    <string name="ui_common_done" formatted="false">"Готово"</string>
+    <string name="ui_common_edit" formatted="false">"Изменить"</string>
+    <string name="ui_common_gotit" formatted="false">"Понятно"</string>
+    <string name="ui_common_next" formatted="false">"Далее"</string>
+    <string name="ui_common_off" formatted="false">"Выключено"</string>
+    <string name="ui_common_on" formatted="false">"Включено"</string>
+    <string name="ui_common_refresh" formatted="false">"Обновить"</string>
+    <string name="ui_common_resume_action" formatted="false">"Повторить"</string>
+    <string name="ui_common_retry" formatted="false">"Повторить"</string>
+    <string name="ui_common_save" formatted="false">"Сохранить"</string>
+    <string name="ui_devices_action_network" formatted="false">"Сеть"</string>
+    <string name="ui_devices_action_plugins" formatted="false">"Плагины"</string>
+    <string name="ui_devices_channel_lan" formatted="false">"Локальная сеть"</string>
+    <string name="ui_devices_channel_probing" formatted="false">"Проверка"</string>
+    <string name="ui_devices_delete_title" formatted="false">"Удалить устройство"</string>
+    <string name="ui_devices_network_cloudflare_connecting" formatted="false">"Подключение"</string>
+    <string name="ui_devices_network_missing" formatted="false">"Не настроено"</string>
+    <string name="ui_devices_network_testtitle" formatted="false">"Проверка маршрутов"</string>
+    <string name="ui_devices_network_unreachable" formatted="false">"Нет связи"</string>
+    <string name="ui_devices_paired_title" formatted="false">"Сопряжённые устройства"</string>
+    <string name="ui_devices_scan_albumpick" formatted="false">"Выбрать из галереи"</string>
+    <string name="ui_devices_state_offline" formatted="false">"Не в сети"</string>
+    <string name="ui_devices_sync_cardtitle" formatted="false">"Новый телефон"</string>
+    <string name="ui_devices_sync_exportto" formatted="false">"Экспорт на новый телефон"</string>
+    <string name="ui_devices_sync_import" formatted="false">"Импорт с другого телефона"</string>
+    <string name="ui_devices_sync_importfrom" formatted="false">"Импорт со старого телефона"</string>
+    <string name="ui_devices_sync_importfromhint" formatted="false">"Отсканируйте код на старом телефоне, чтобы перенести его компьютеры сюда"</string>
+    <string name="ui_devices_title" formatted="false">"Устройства"</string>
+    <string name="ui_dir_add" formatted="false">"Добавить область"</string>
+    <string name="ui_dir_newfolder" formatted="false">"Новая папка"</string>
+    <string name="ui_drawer_action_unarchive" formatted="false">"Разархивировать"</string>
+    <string name="ui_drawer_archived_clearconfirm" formatted="false">"Удалить"</string>
+    <string name="ui_drawer_attention_status_pending" formatted="false">"Ждёт вас"</string>
+    <string name="ui_drawer_logo_stats" formatted="false">"Статистика"</string>
+    <string name="ui_drawer_sidebar_open" formatted="false">"Открыть панель"</string>
+    <string name="ui_drawer_view_archived" formatted="false">"Архив"</string>
+    <string name="ui_edgerail_more" formatted="false">"Ещё"</string>
+    <string name="ui_edgerail_settings_remove" formatted="false">"Убрать"</string>
+    <string name="ui_extensionmarket_viewall" formatted="false">"Показать все"</string>
+    <string name="ui_git_action_push" formatted="false">"Отправить"</string>
+    <string name="ui_git_menu_branchtitle" formatted="false">"Переключить ветку"</string>
+    <string name="ui_git_status_rename" formatted="false">"Переименован"</string>
+    <string name="ui_host_choice_system" formatted="false">"Как в системе"</string>
+    <string name="ui_host_field_model" formatted="false">"Модель"</string>
+    <string name="ui_localagentchat_common_opensettings" formatted="false">"В настройки"</string>
+    <string name="ui_localagentchat_drawer_nomatchingchats" formatted="false">"Нет подходящих чатов"</string>
+    <string name="ui_misc_schedule_editor_name" formatted="false">"Название"</string>
+    <string name="ui_misc_share_section_device" formatted="false">"Устройство"</string>
+    <string name="ui_misc_share_tab_new" formatted="false">"Новый чат"</string>
+    <string name="ui_models_meta_search" formatted="false">"Поиск моделей"</string>
+    <string name="ui_models_picker_empty" formatted="false">"Нет доступных моделей"</string>
+    <string name="ui_netdiag_insight_aidefaultworkspace" formatted="false">"Рабочее пространство по умолчанию"</string>
+    <string name="ui_netdiag_retry" formatted="false">"Проверить снова"</string>
+    <string name="ui_onboarding_devicename_label" formatted="false">"Имя устройства"</string>
+    <string name="ui_onboarding_herosubtitle" formatted="false">"Удалённая работа, командировки и путешествия — работайте когда угодно и где угодно."</string>
+    <string name="ui_onboarding_highlight_local" formatted="false">"Удалённые переписки и файлы остаются на вашем компьютере"</string>
+    <string name="ui_onboarding_highlight_notify" formatted="false">"Уведомление, когда задача завершится"</string>
+    <string name="ui_onboarding_highlight_stream" formatted="false">"Отправляйте сообщения и смотрите содержимое"</string>
+    <string name="ui_onboarding_progress_done_caption" formatted="false">"Компьютер распознал этот телефон. Результаты по всем линиям:"</string>
+    <string name="ui_onboarding_setup_back_detail" formatted="false">"Отсканируйте этот QR-код, и сопряжение завершится само."</string>
+    <string name="ui_onboarding_setup_back_title" formatted="false">"Вернитесь к телефону и отсканируйте"</string>
+    <string name="ui_onboarding_setup_info_detail" formatted="false">"Используйте или настройте сеть по своим возможностям. Когда соединение установится, страница покажет QR-код; отсканируйте его, чтобы завершить сопряжение."</string>
+    <string name="ui_onboarding_setup_info_title" formatted="false">"Настройте сеть"</string>
+    <string name="ui_onboarding_setup_install_detail" formatted="false">"Откройте страницу плагинов в DeepSeek Harness, найдите {package} и установите."</string>
+    <string name="ui_onboarding_setup_install_title" formatted="false">"Сначала установите мобильный плагин на компьютер"</string>
+    <string name="ui_onboarding_setup_open_title" formatted="false">"Откройте страницу настроек"</string>
+    <string name="ui_onboarding_setup_subtitle" formatted="false">"Сначала настройте сеть на компьютере, затем отсканируйте появившийся там QR-код телефоном."</string>
+    <string name="ui_onboarding_step_done" formatted="false">"Сопряжено"</string>
+    <string name="ui_onboarding_step_fill" formatted="false">"Сканировать и сопрячь"</string>
+    <string name="ui_onboarding_step_setup" formatted="false">"Данные для сопряжения"</string>
+    <string name="ui_pair_help_title" formatted="false">"Возникла проблема?"</string>
+    <string name="ui_pair_scantaptostart" formatted="false">"Открыть камеру"</string>
+    <string name="ui_pluginupdates_entrysummary" formatted="false">"Просмотр и управление версиями и обновлениями плагинов на устройствах"</string>
+    <string name="ui_pluginupdates_title" formatted="false">"Обновления плагинов"</string>
+    <string name="ui_settings_brand_summary" formatted="false">"Интерфейс на ваш вкус"</string>
+    <string name="ui_settings_brand_title" formatted="false">"Персонализация"</string>
+    <string name="ui_settings_cleanup_inbox_autotitle" formatted="false">"Автоочистка"</string>
+    <string name="ui_settings_cleanup_summary" formatted="false">"Только кэш на телефоне · файлы на компьютере — в разделе «Устройства»"</string>
+    <string name="ui_settings_closedraweronsession_summary" formatted="false">"Касание открывает чат"</string>
+    <string name="ui_settings_closedraweronsession_title" formatted="false">"Открывать чат по касанию"</string>
+    <string name="ui_settings_devices_summary" formatted="false">"{count} сопряжено · добавляйте хосты, управляйте ими и настраивайте"</string>
+    <string name="ui_settings_drawerswipe_summary" formatted="false">"Выключено: только кнопки открытия"</string>
+    <string name="ui_settings_drawerswipe_title" formatted="false">"Свайп открывает панели"</string>
+    <string name="ui_settings_entertosend_summary" formatted="false">"Enter сразу отправляет"</string>
+    <string name="ui_settings_entertosend_title" formatted="false">"Отправка по Enter"</string>
+    <string name="ui_settings_followreplies_summary" formatted="false">"Следовать за ответом"</string>
+    <string name="ui_settings_followreplies_title" formatted="false">"Следовать ответам ИИ"</string>
+    <string name="ui_settings_group_appearance" formatted="false">"Внешний вид"</string>
+    <string name="ui_settings_group_maintenance" formatted="false">"Обновления и обслуживание"</string>
+    <string name="ui_settings_group_preferences" formatted="false">"Уведомления и ввод"</string>
+    <string name="ui_settings_haptic_summary" formatted="false">"Лёгкая вибрация"</string>
+    <string name="ui_settings_haptic_title" formatted="false">"Тактильный отклик"</string>
+    <string name="ui_settings_language_pagetitle" formatted="false">"Язык интерфейса"</string>
+    <string name="ui_settings_language_title" formatted="false">"Язык"</string>
+    <string name="ui_settings_lockportrait_summary" formatted="false">"Телефон остаётся в портретном режиме и не следует повороту; действует только в этом приложении, остальные приложения поворачиваются обычным образом."</string>
+    <string name="ui_settings_lockportrait_title" formatted="false">"Портретный режим"</string>
+    <string name="ui_settings_permissions_allowsummaryon" formatted="false">"Разрешено, оповещения о задачах приходят"</string>
+    <string name="ui_settings_permissions_allowtitle" formatted="false">"Разрешить уведомления"</string>
+    <string name="ui_settings_permissions_batteryhint" formatted="false">"На открывшейся странице выберите «Батарея» и поставьте «Без ограничений»."</string>
+    <string name="ui_settings_permissions_batteryoff" formatted="false">"Ограничена: при выключенном экране оповещения могут задерживаться или теряться"</string>
+    <string name="ui_settings_permissions_batterytitle" formatted="false">"Политика батареи"</string>
+    <string name="ui_settings_permissions_channeldone" formatted="false">"Задача выполнена"</string>
+    <string name="ui_settings_permissions_fixflag" formatted="false">"Исправить"</string>
+    <string name="ui_settings_permissions_groupbackground" formatted="false">"Фон"</string>
+    <string name="ui_settings_permissions_groupchannels" formatted="false">"Категории уведомлений"</string>
+    <string name="ui_settings_permissions_groupnotify" formatted="false">"Уведомления"</string>
+    <string name="ui_settings_permissions_importancehigh" formatted="false">"Высокая, баннер возможен"</string>
+    <string name="ui_settings_permissions_importancelow" formatted="false">"Низкая, не мешает"</string>
+    <string name="ui_settings_permissions_restrictedtitle" formatted="false">"Системное ограничение фона"</string>
+    <string name="ui_settings_permissions_testaction" formatted="false">"Отправить"</string>
+    <string name="ui_settings_permissions_testtitle" formatted="false">"Тестовое уведомление"</string>
+    <string name="ui_settings_permissions_title" formatted="false">"Оповещения и права"</string>
+    <string name="ui_settings_restorelastchat_summary" formatted="false">"Вернуться к диалогу"</string>
+    <string name="ui_settings_restorelastchat_title" formatted="false">"Последний чат"</string>
+    <string name="ui_settings_screenalwayson_summary" formatted="false">"Не блокируется при использовании, больше расход батареи"</string>
+    <string name="ui_settings_screenalwayson_title" formatted="false">"Не гасить экран"</string>
+    <string name="ui_settings_title" formatted="false">"Настройки"</string>
+    <string name="ui_settings_update_title" formatted="false">"Обновление приложения"</string>
+    <string name="ui_tasknotifications_failed" formatted="false">"Сбой задачи"</string>
+    <string name="ui_tasknotifications_hint" formatted="false">"Даже без системных уведомлений непрочитанные состояния останутся в боковой панели."</string>
+    <string name="ui_tasknotifications_title" formatted="false">"Уведомления о задачах"</string>
+</resources>

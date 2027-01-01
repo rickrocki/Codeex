@@ -1,0 +1,26 @@
+<resources>
+    <string name="pilot_move_count" formatted="false">"Eşleşen bilgisayarları aktar · %1$s"</string>
+    <string name="pilot_scanned" formatted="false">"Tarandı %1$s/%2$s"</string>
+    <string name="pilot_import_hosts" formatted="false">"Bilgisayarları içe aktar · %1$s"</string>
+    <string name="pilot_import_progress" formatted="false">"İçe aktarılıyor %1$s/%2$s"</string>
+    <string name="pilot_imported" formatted="false">"İçe aktarma tamamlandı"</string>
+    <string name="pilot_import_error" formatted="false">"Bağlantı hatası (%1$s). Ağı kontrol edin veya QR kodunu yenileyin."</string>
+    <string name="pilot_cannot_connect" formatted="false">"%1$s bağlantısı kurulamadı"</string>
+    <string name="pilot_code_expired" formatted="false">"QR kodunun süresi doldu"</string>
+    <string name="pilot_move_code" formatted="false">"Aktarım QR kodu"</string>
+    <string name="pilot_previous_frame" formatted="false">"Önceki"</string>
+    <string name="pilot_next_frame" formatted="false">"Sonraki"</string>
+    <string name="pilot_move_hint" formatted="false">"10 dakika içinde yeni telefonla tarayın."</string>
+    <string name="pilot_refresh_code" formatted="false">"QR kodunu yenile"</string>
+    <string name="pilot_cache_local" formatted="false">"Yerel önbellek"</string>
+    <string name="pilot_cache_files" formatted="false">"Önbellek kopyalarını sil"</string>
+    <string name="pilot_cache_clear" formatted="false">"Yerel önbelleği temizle"</string>
+    <string name="pilot_cache_confirm" formatted="false">"İndirmeleri ve sohbet önbelleğini temizle. Eşleşmeler, taslaklar ve favoriler korunur."</string>
+    <string name="pilot_cache_done" formatted="false">"Önbellek temizlendi"</string>
+    <string name="pilot_inbox_host" formatted="false">"Bilgisayar gelen kutusu"</string>
+    <string name="pilot_inbox" formatted="false">"Bilgisayar gelen kutusu"</string>
+    <string name="pilot_inbox_files" formatted="false">"Dosyalar · %1$s · %2$s"</string>
+    <string name="pilot_inbox_cleanup" formatted="false">"Silinebilir dosyaları temizle"</string>
+    <string name="pilot_inbox_clear" formatted="false">"Bilgisayar gelen kutusunu temizle"</string>
+    <string name="pilot_inbox_confirm" formatted="false">"%1$s üzerinde %2$s dosya silinsin mi?"</string>
+</resources>

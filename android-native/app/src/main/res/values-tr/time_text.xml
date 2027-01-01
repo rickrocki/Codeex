@@ -1,0 +1,11 @@
+<resources>
+    <string name="pilot_now" formatted="false">"Şimdi"</string>
+    <string name="pilot_minutes_ago" formatted="false">"%1$s dk önce"</string>
+    <string name="pilot_hours_ago" formatted="false">"%1$s sa önce"</string>
+    <string name="pilot_days_ago" formatted="false">"%1$s gün önce"</string>
+    <string name="pilot_minute" formatted="false">"%1$s dk"</string>
+    <string name="pilot_hour" formatted="false">"%1$s sa"</string>
+    <string name="pilot_day" formatted="false">"%1$s gün"</string>
+    <string name="pilot_duration_min" formatted="false">"%1$s dk"</string>
+    <string name="pilot_duration_sec" formatted="false">"%1$s sn"</string>
+</resources>

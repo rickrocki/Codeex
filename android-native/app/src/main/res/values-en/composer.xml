@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extra_long_text" formatted="false">"Long text · {count} characters"</string>
+    <string name="extra_long_edit" formatted="false">"Edit long text, {count} characters"</string>
+    <string name="extra_long_hint" formatted="false">"Add a note…"</string>
+    <string name="extra_long_title" formatted="false">"Edit long text"</string>
+    <string name="extra_long_save" formatted="false">"Done"</string>
+    <string name="extra_pilot_goal" formatted="false">"Goal"</string>
+    <string name="extra_pilot_continue" formatted="false">"Continue"</string>
+    <string name="extra_pilot_restore" formatted="false">"Restore default"</string>
+    <string name="extra_pilot_pause" formatted="false">"Pause"</string>
+    <string name="extra_web_find_placeholder" formatted="false">"Find in page"</string>
+    <string name="extra_web_find_prev" formatted="false">"Previous match"</string>
+    <string name="extra_web_find_next" formatted="false">"Next match"</string>
+    <string name="extra_web_find_close" formatted="false">"Close find"</string>
+    <string name="extra_web_home_placeholder" formatted="false">"Search or enter address"</string>
+    <string name="extra_web_home_recent" formatted="false">"Recently visited"</string>
+    <string name="extra_web_home_topsites" formatted="false">"Frequently visited"</string>
+    <string name="extra_web_home_shortcut_bookmarks" formatted="false">"Bookmarks"</string>
+    <string name="extra_web_home_shortcut_history" formatted="false">"History"</string>
+    <string name="extra_web_home_shortcut_downloads" formatted="false">"Downloads"</string>
+    <string name="extra_web_home_shortcut_incognito" formatted="false">"Private"</string>
+    <string name="extra_web_page_reload" formatted="false">"Reload"</string>
+    <string name="extra_web_page_stop" formatted="false">"Stop loading"</string>
+    <string name="extra_web_toolbar_back" formatted="false">"Back"</string>
+    <string name="extra_web_toolbar_forward" formatted="false">"Forward"</string>
+    <string name="extra_web_toolbar_newtab" formatted="false">"New tab"</string>
+    <string name="extra_web_toolbar_tabs" formatted="false">"Tabs ({count})"</string>
+    <string name="extra_web_toolbar_menu" formatted="false">"Menu"</string>
+    <string name="extra_web_tabs_close" formatted="false">"Close tab"</string>
+    <string name="extra_web_tabs_recentlyclosed" formatted="false">"Recently closed"</string>
+    <string name="extra_web_tabs_clearclosed" formatted="false">"Clear"</string>
+    <string name="extra_web_tabs_empty" formatted="false">"No open tabs"</string>
+    <string name="extra_web_menu_bookmarks" formatted="false">"Bookmarks"</string>
+    <string name="extra_web_menu_history" formatted="false">"History"</string>
+    <string name="extra_web_menu_downloads" formatted="false">"Downloads"</string>
+    <string name="extra_web_menu_addbookmark" formatted="false">"Add bookmark"</string>
+    <string name="extra_web_menu_bookmarked" formatted="false">"Bookmarked"</string>
+    <string name="extra_web_sheet_empty" formatted="false">"Nothing here yet"</string>
+    <string name="extra_web_download_started" formatted="false">"Downloading"</string>
+    <string name="extra_web_download_failed" formatted="false">"Failed"</string>
+    <string name="extra_web_menu_share" formatted="false">"Share"</string>
+    <string name="extra_web_menu_find" formatted="false">"Find in page"</string>
+    <string name="extra_web_menu_reader" formatted="false">"Reader mode"</string>
+    <string name="extra_web_menu_desktopsite" formatted="false">"Desktop site"</string>
+    <string name="extra_web_menu_closebrowser" formatted="false">"Close browser"</string>
+    <string name="extra_web_menu_backtoapp" formatted="false">"Back to app"</string>
+    <string name="extra_web_home_search" formatted="false">"Search “{query}”"</string>
+    <string name="extra_web_link_opennewtab" formatted="false">"Open in new tab"</string>
+    <string name="extra_web_link_copy" formatted="false">"Copy link"</string>
+    <string name="extra_web_link_saveimage" formatted="false">"Save image"</string>
+    <string name="extra_web_menu_newprivatetab" formatted="false">"New private tab"</string>
+    <string name="extra_web_openinsystem" formatted="false">"Open in system browser"</string>
+    <string name="extra_web_page_copyaddress" formatted="false">"Copy address"</string>
+    <string name="extra_web_page_crashed" formatted="false">"Page is not responding"</string>
+    <string name="extra_web_private_hint" formatted="false">"Private tabs are not saved to history"</string>
+    <string name="extra_web_tabs_closeall" formatted="false">"Close all"</string>
+    <string name="extra_web_tabs_search" formatted="false">"Search tabs"</string>
+    <string name="extra_web_tabs_searchempty" formatted="false">"No matching tabs"</string>
+    <string name="extra_web_suggestion_fill" formatted="false">"Fill address bar"</string>
+    <string name="extra_web_action_done" formatted="false">"Done"</string>
+    <string name="extra_web_action_clearall" formatted="false">"Clear all"</string>
+    <string name="extra_web_tabs_segment_tabs" formatted="false">"Tabs"</string>
+    <string name="extra_web_tabs_segment_incognito" formatted="false">"Private"</string>
+    <string name="extra_web_tabs_segment_grid" formatted="false">"Grid"</string>
+    <string name="extra_web_tabs_multiselect" formatted="false">"Multi-select"</string>
+    <string name="extra_web_tabs_exitmultiselect" formatted="false">"Exit multi-select"</string>
+    <string name="extra_web_tabs_selectall" formatted="false">"Select all"</string>
+    <string name="extra_web_tabs_pin" formatted="false">"Pin"</string>
+    <string name="extra_web_tabs_unpin" formatted="false">"Unpin"</string>
+    <string name="extra_web_tabs_closeselected" formatted="false">"Close selected"</string>
+    <string name="extra_web_action_rename" formatted="false">"Rename"</string>
+    <string name="extra_web_action_export" formatted="false">"Export"</string>
+    <string name="extra_web_daily_search" formatted="false">"Search bookmarks or history"</string>
+    <string name="extra_web_reader_title" formatted="false">"Reading settings"</string>
+    <string name="extra_web_reader_fontsize" formatted="false">"Text size"</string>
+    <string name="extra_web_reader_fontsize_small" formatted="false">"Small"</string>
+    <string name="extra_web_reader_fontsize_medium" formatted="false">"Medium"</string>
+    <string name="extra_web_reader_fontsize_large" formatted="false">"Large"</string>
+    <string name="extra_web_reader_theme" formatted="false">"Theme"</string>
+    <string name="extra_web_reader_theme_light" formatted="false">"Light"</string>
+    <string name="extra_web_reader_theme_sepia" formatted="false">"Sepia"</string>
+    <string name="extra_web_reader_theme_dark" formatted="false">"Dark"</string>
+    <string name="extra_web_reader_width" formatted="false">"Width"</string>
+    <string name="extra_web_reader_width_narrow" formatted="false">"Narrow"</string>
+    <string name="extra_web_reader_width_normal" formatted="false">"Normal"</string>
+    <string name="extra_web_reader_width_wide" formatted="false">"Wide"</string>
+    <string name="extra_web_page_connectioninfo" formatted="false">"Connection info"</string>
+    <string name="extra_web_page_protocol" formatted="false">"Protocol"</string>
+    <string name="extra_web_page_host" formatted="false">"Host"</string>
+    <string name="extra_web_page_port" formatted="false">"Port"</string>
+    <string name="extra_web_page_connectionnote" formatted="false">"Only the protocol, host and port are shown here; certificate details are not available"</string>
+    <string name="extra_web_menu_localbrowser" formatted="false">"Local browser"</string>
+    <string name="extra_web_menu_localbrowserdesc" formatted="false">"Stays on this device, no account needed"</string>
+    <string name="extra_web_daily_searchempty" formatted="false">"No matching entries"</string>
+    <string name="extra_web_daily_group_today" formatted="false">"Today"</string>
+    <string name="extra_web_daily_group_yesterday" formatted="false">"Yesterday"</string>
+    <string name="extra_web_daily_group_earlier" formatted="false">"Earlier"</string>
+    <string name="extra_web_daily_sort_time" formatted="false">"By time"</string>
+    <string name="extra_web_daily_sort_title" formatted="false">"By title"</string>
+    <string name="extra_web_daily_clearconfirm_confirm" formatted="false">"Clear"</string>
+    <string name="extra_web_find_casesensitive" formatted="false">"Match case"</string>
+    <string name="extra_web_find_wholeword" formatted="false">"Whole word"</string>
+    <string name="extra_web_tabs_closeallconfirm_title" formatted="false">"Close all tabs?"</string>
+    <string name="extra_web_tabs_closeallconfirm_body" formatted="false">"This closes all open tabs. This cannot be undone."</string>
+    <string name="extra_web_tabs_closeallconfirm_confirm" formatted="false">"Close all"</string>
+    <string name="extra_web_tabs_group_create" formatted="false">"New group"</string>
+    <string name="extra_web_tabs_group_newname" formatted="false">"New group {count}"</string>
+    <string name="extra_web_tabs_group_move" formatted="false">"Move to group"</string>
+    <string name="extra_web_tabs_group_ungrouped" formatted="false">"Ungrouped"</string>
+    <string name="extra_web_tabs_group_delete" formatted="false">"Delete group"</string>
+    <string name="extra_web_daily_clean_hour" formatted="false">"Clear last hour"</string>
+    <string name="extra_web_daily_clean_day" formatted="false">"Clear last day"</string>
+    <string name="extra_web_daily_clean_sitedelete" formatted="false">"Delete this site’s records"</string>
+    <string name="extra_web_daily_cleanconfirm_title" formatted="false">"Clear selected records?"</string>
+    <string name="extra_web_daily_cleanconfirm_body" formatted="false">"This removes records in the selected range. This can’t be undone."</string>
+    <string name="extra_web_browser" formatted="false">"Browser"</string>
+    <string name="extra_look_group" formatted="false">"Sidebar"</string>
+    <string name="extra_look_previewtag" formatted="false">"Preview"</string>
+    <string name="extra_look_scopehint" formatted="false">"Only the top of the sidebar changes; the launcher icon and app name stay as they are."</string>
+    <string name="extra_look_logotitle" formatted="false">"Logo image"</string>
+    <string name="extra_look_logotaphint" formatted="false">"Tap the image to change the logo"</string>
+    <string name="extra_look_logoreset" formatted="false">"Reset logo"</string>
+    <string name="extra_look_logopickfailed" formatted="false">"Could not read that image, try another"</string>
+    <string name="extra_look_namelabel" formatted="false">"Name"</string>
+    <string name="extra_look_namehint" formatted="false">"Up to {count} characters"</string>
+    <string name="extra_look_namereset" formatted="false">"Reset name"</string>
+    <string name="extra_look_backgroundgroup" formatted="false">"Chat background"</string>
+    <string name="extra_look_backgroundtitle" formatted="false">"Chat background image"</string>
+    <string name="extra_look_backgroundempty" formatted="false">"Tap to pick an image"</string>
+    <string name="extra_look_backgroundhint" formatted="false">"Tap the image to change it; leave it empty to use the theme background"</string>
+    <string name="extra_look_backgroundpreview" formatted="false">"Hold to preview"</string>
+    <string name="extra_look_backgroundpreviewtitle" formatted="false">"Chat preview"</string>
+    <string name="extra_look_backgroundpreviewcomposer" formatted="false">"Message…"</string>
+    <string name="extra_look_backgroundpreviewclose" formatted="false">"Close preview"</string>
+    <string name="extra_look_backgroundpreviewsampleuser" formatted="false">"This is roughly how the image looks behind a chat."</string>
+    <string name="extra_look_backgroundpreviewsampleassistant" formatted="false">"Header, messages and composer sit where they do in the real chat; light or dark follows the app theme."</string>
+    <string name="extra_look_backgroundscopelabel" formatted="false">"Coverage"</string>
+    <string name="extra_look_backgroundscopemessages" formatted="false">"Messages only"</string>
+    <string name="extra_look_backgroundscopepage" formatted="false">"Whole page"</string>
+    <string name="extra_look_backgroundfitlabel" formatted="false">"Scaling"</string>
+    <string name="extra_look_backgroundfitcover" formatted="false">"Fill &amp; crop"</string>
+    <string name="extra_look_backgroundfitcontain" formatted="false">"Full image"</string>
+    <string name="extra_look_backgroundcomposerlabel" formatted="false">"Input background"</string>
+    <string name="extra_look_backgroundcomposerhint" formatted="false">"Use the same image, scaling and intensity"</string>
+    <string name="extra_look_backgrounddimlabel" formatted="false">"Background intensity"</string>
+    <string name="extra_look_backgrounddimclear" formatted="false">"Clearer"</string>
+    <string name="extra_look_backgrounddimfaint" formatted="false">"Fainter"</string>
+    <string name="extra_look_backgrounddimreset" formatted="false">"Reset intensity"</string>
+    <string name="extra_look_font_group" formatted="false">"Text size"</string>
+    <string name="extra_look_font_small" formatted="false">"Small"</string>
+    <string name="extra_look_font_standard" formatted="false">"Standard"</string>
+    <string name="extra_look_font_large" formatted="false">"Large"</string>
+    <string name="extra_look_font_xlarge" formatted="false">"XL"</string>
+    <string name="extra_look_theme_group" formatted="false">"Theme"</string>
+    <string name="extra_look_theme_light" formatted="false">"Light"</string>
+    <string name="extra_look_theme_dark" formatted="false">"Dark"</string>
+    <string name="extra_look_theme_auto" formatted="false">"Auto"</string>
+    <string name="extra_look_font_zone_left" formatted="false">"Left sidebar"</string>
+    <string name="extra_look_font_zone_center" formatted="false">"Main area"</string>
+    <string name="extra_look_font_zone_right" formatted="false">"Right sidebar"</string>
+    <string name="extra_look_fontreset" formatted="false">"Reset text size"</string>
+    <string name="extra_look_fontfollowglobal" formatted="false">"Follow global"</string>
+    <string name="extra_look_font_zonehint" formatted="false">"Per-area override (leave as-is to use the global size above)"</string>
+    <string name="extra_look_backgroundreset" formatted="false">"Use default background"</string>
+    <string name="extra_look_backgroundpickfailed" formatted="false">"Could not read that image, try another"</string>
+    <string name="extra_look_answer_group" formatted="false">"Answer text"</string>
+    <string name="extra_look_answer_scope" formatted="false">"Editing"</string>
+    <string name="extra_look_answer_scope_global" formatted="false">"Global"</string>
+    <string name="extra_look_answer_scope_remote" formatted="false">"Remote chat"</string>
+    <string name="extra_look_answer_scope_local" formatted="false">"Local Agent"</string>
+    <string name="extra_look_answer_scopehint" formatted="false">"Global applies to both chats; Remote chat / Local Agent changes only that side. The other side is untouched, and anything unset there follows Global."</string>
+    <string name="extra_look_answer_size" formatted="false">"Answer size"</string>
+    <string name="extra_look_answer_followglobal" formatted="false">"Follow global"</string>
+    <string name="extra_look_answer_followuifont" formatted="false">"Follow text size"</string>
+    <string name="extra_look_answer_color" formatted="false">"Text color"</string>
+    <string name="extra_look_answer_color_follow" formatted="false">"Follow theme"</string>
+    <string name="extra_look_answer_color_nearblack" formatted="false">"Near black"</string>
+    <string name="extra_look_answer_color_darkgray" formatted="false">"Dark gray"</string>
+    <string name="extra_look_answer_color_warmbrown" formatted="false">"Warm brown"</string>
+    <string name="extra_look_answer_color_bluegray" formatted="false">"Blue gray"</string>
+    <string name="extra_look_answer_color_darkgreen" formatted="false">"Dark green"</string>
+    <string name="extra_look_answer_weight" formatted="false">"Weight"</string>
+    <string name="extra_look_answer_weight_follow" formatted="false">"Follow theme"</string>
+    <string name="extra_look_answer_weight_normal" formatted="false">"Regular"</string>
+    <string name="extra_look_answer_weight_bold" formatted="false">"Bold"</string>
+    <string name="extra_look_answer_family" formatted="false">"Font"</string>
+    <string name="extra_look_answer_family_system" formatted="false">"System default"</string>
+    <string name="extra_look_answer_preview" formatted="false">"Preview"</string>
+    <string name="extra_look_answer_sample" formatted="false">"# Answer heading\n\nThis is answer body text. Change the options above to see the effect.\n\n- List item one\n- List item two\n\n`Code` stays monospaced."</string>
+    <string name="extra_look_answer_color_custom" formatted="false">"Custom"</string>
+    <string name="extra_look_answer_color_pickertitle" formatted="false">"Custom color"</string>
+    <string name="extra_look_answer_color_hue" formatted="false">"Hue"</string>
+    <string name="extra_look_answer_color_saturation" formatted="false">"Saturation"</string>
+    <string name="extra_look_answer_color_brightness" formatted="false">"Brightness"</string>
+    <string name="extra_look_answer_color_hex" formatted="false">"Hex value"</string>
+    <string name="extra_look_answer_color_note" formatted="false">"A custom color stays the same in light and dark; the preview above is how the answer will look."</string>
+    <string name="extra_look_answer_font_pickertitle" formatted="false">"Choose a system font"</string>
+    <string name="extra_look_answer_font_pick" formatted="false">"Pick a system font"</string>
+    <string name="extra_look_answer_font_search" formatted="false">"Search fonts"</string>
+    <string name="extra_look_answer_font_loading" formatted="false">"Reading device fonts…"</string>
+    <string name="extra_look_answer_font_empty" formatted="false">"No fonts found; try on a newer system."</string>
+    <string name="extra_look_answer_reset" formatted="false">"Reset this group"</string>
+    <string name="extra_tablet_show" formatted="false">"Show sidebar"</string>
+    <string name="extra_tablet_hide" formatted="false">"Hide sidebar"</string>
+    <string name="extra_tablet_hint" formatted="false">"Describe what you want to build, / for commands, @ for files or chats"</string>
+    <string name="extra_tablet_force" formatted="false">"Force landscape"</string>
+    <string name="extra_tablet_force_desc" formatted="false">"Keep the tablet in landscape instead of following rotation; released automatically when the window gets narrow."</string>
+    <string name="extra_approval_waiting" formatted="false">"Waiting for approval"</string>
+    <string name="extra_approval_unknowntool" formatted="false">"Unknown"</string>
+    <string name="extra_approval_escalate" formatted="false">"Tool {tool} is requesting elevated permissions"</string>
+    <string name="extra_approval_reasonplaceholder" formatted="false">"Add a reason (optional)"</string>
+    <string name="extra_plan_pending" formatted="false">"Plan awaiting review"</string>
+    <string name="extra_plan_revise" formatted="false">"Request edits"</string>
+    <string name="extra_plan_approve" formatted="false">"Approve"</string>
+    <string name="extra_plan_norevise" formatted="false">"This plan does not offer a “Request changes” option"</string>
+    <string name="extra_question_placeholder" formatted="false">"Type your answer"</string>
+    <string name="extra_question_prev" formatted="false">"Previous"</string>
+    <string name="extra_question_next" formatted="false">"Next"</string>
+    <string name="extra_question_submitting" formatted="false">"Sending…"</string>
+    <string name="extra_question_incomplete" formatted="false">"Answer this question first."</string>
+    <string name="extra_question_collapse" formatted="false">"Collapse"</string>
+    <string name="extra_question_expand" formatted="false">"Expand"</string>
+    <string name="extra_notif_pending" formatted="false">"Needs attention"</string>
+    <string name="extra_notif_reply" formatted="false">"Reply"</string>
+    <string name="extra_notif_approval" formatted="false">"Allow once"</string>
+    <string name="extra_notif_reject" formatted="false">"Deny"</string>
+    <string name="extra_notif_allowsummaryoff" formatted="false">"Not allowed, no alerts will appear"</string>
+    <string name="extra_notif_channellive" formatted="false">"Live updates"</string>
+    <string name="extra_notif_promotedtitle" formatted="false">"Live updates"</string>
+    <string name="extra_notif_promotedon" formatted="false">"On · shown on the lock screen and status bar while tasks run"</string>
+    <string name="extra_notif_promotedoff" formatted="false">"Off in system settings · tap to turn on"</string>
+    <string name="extra_notif_channelkeepalive" formatted="false">"Task monitor"</string>
+    <string name="extra_notif_channelattention" formatted="false">"Needs your attention"</string>
+    <string name="extra_notif_channelother" formatted="false">"Other alerts"</string>
+    <string name="extra_notif_channelsummary" formatted="false">"{importance} · {lockscreen}"</string>
+    <string name="extra_notif_channelsummarygroup" formatted="false">"Grouped alerts"</string>
+    <string name="extra_notif_testsummary" formatted="false">"Tap once; a sample alert should arrive in five seconds. If it does not, the system is blocking it."</string>
+    <string name="extra_notif_channelsoundon" formatted="false">"Sound: set"</string>
+    <string name="extra_notif_channelsoundoff" formatted="false">"Sound: none"</string>
+    <string name="extra_notif_channelvibrationon" formatted="false">"Vibration: on"</string>
+    <string name="extra_notif_channelvibrationoff" formatted="false">"Vibration: off"</string>
+    <string name="extra_notif_channelsoundhint" formatted="false">"Sound and vibration are decided by the system, not by this app. If it shows “none” or “off”, tap the category and set one in system settings."</string>
+    <string name="extra_notif_batteryon" formatted="false">"Unrestricted, background stays alive"</string>
+    <string name="extra_notif_restrictedon" formatted="false">"Restricted by the system"</string>
+    <string name="extra_notif_restrictedoff" formatted="false">"Normal"</string>
+    <string name="extra_notif_hint" formatted="false">"MIUI, ColorOS and similar systems turn off \"floating notifications\" and \"lock screen notifications\" for new apps by default. That is a system default, not an app setting."</string>
+    <string name="extra_notif_importancedefault" formatted="false">"Default, shade only"</string>
+    <string name="extra_notif_importanceoff" formatted="false">"Off"</string>
+    <string name="extra_notif_lockscreenpublic" formatted="false">"Shown on lock screen"</string>
+    <string name="extra_notif_lockscreenprivate" formatted="false">"Content hidden on lock screen"</string>
+    <string name="extra_notif_lockscreensecret" formatted="false">"Hidden on lock screen"</string>
+    <string name="extra_notif_lockscreensystem" formatted="false">"Follow system"</string>
+    <string name="extra_update_notestitle" formatted="false">"What's new"</string>
+    <string name="extra_update_notesempty" formatted="false">"No release notes for this version"</string>
+    <string name="extra_update_badge_security" formatted="false">"Security fix"</string>
+    <string name="extra_update_badge_feature" formatted="false">"New features"</string>
+    <string name="extra_update_badge_fix" formatted="false">"Bug fixes"</string>
+    <string name="extra_updates_summary" formatted="false">"{updatable} of {total} devices can update"</string>
+    <string name="extra_updates_later" formatted="false">"Later"</string>
+    <string name="extra_updates_updateall" formatted="false">"Update all ({count})"</string>
+    <string name="extra_updates_updatealltitle" formatted="false">"Update all plugins?"</string>
+    <string name="extra_updates_updateallbody" formatted="false">"This updates the plugins on all {count} computers to the latest version. Each updates independently — please wait a moment."</string>
+    <string name="extra_updates_uptodate" formatted="false">"Up to date"</string>
+    <string name="extra_updates_autoupdate" formatted="false">"Auto-update"</string>
+    <string name="extra_plugin_offline" formatted="false">"This device is not connected; it can be updated once it is."</string>
+    <string name="extra_plugin_running" formatted="false">"Running version"</string>
+    <string name="extra_plugin_disk" formatted="false">"Version on disk"</string>
+    <string name="extra_plugin_source" formatted="false">"Installed from"</string>
+    <string name="extra_plugin_source_npm" formatted="false">"Plugin marketplace"</string>
+    <string name="extra_plugin_source_linked" formatted="false">"Local directory"</string>
+    <string name="extra_plugin_source_file" formatted="false">"Local package"</string>
+    <string name="extra_plugin_source_workspace" formatted="false">"Repo workspace"</string>
+    <string name="extra_plugin_source_unknown" formatted="false">"Unknown"</string>
+    <string name="extra_plugin_reading" formatted="false">"Reading…"</string>
+    <string name="extra_plugin_shellchanged" formatted="false">"This version also changed the plugin shell, so it takes effect the next time DSH starts on your computer."</string>
+    <string name="extra_plugin_unsupported" formatted="false">"The plugin on this host cannot be updated from the phone. Please update it on the computer."</string>
+    <string name="extra_plugin_sourcelocked" formatted="false">"A plugin installed from “{source}” can only be updated by whoever changes the code. To upgrade by version, reinstall it by package name from the plugin marketplace on your computer."</string>
+    <string name="extra_plugin_check" formatted="false">"Check for plugin updates"</string>
+    <string name="extra_plugin_checkshort" formatted="false">"Check"</string>
+    <string name="extra_plugin_applyshort" formatted="false">"Update"</string>
+    <string name="extra_plugin_reconnecting" formatted="false">"Reconnecting the plugin…"</string>
+    <string name="extra_plugin_installing" formatted="false">"Downloading and installing…"</string>
+    <string name="extra_plugin_confirmtitle" formatted="false">"Update the plugin?"</string>
+    <string name="extra_plugin_confirmmessage" formatted="false">"The plugin on “{name}” will be updated to the latest version. This skips the \"wait while a chat is running\" protection: running chats are unaffected, but live output on the phone drops for a few seconds before reconnecting."</string>
+    <string name="extra_plugin_confirmaction" formatted="false">"Update now"</string>
+    <string name="extra_stats_title" formatted="false">"Usage"</string>
+    <string name="extra_stats_range_today" formatted="false">"Today"</string>
+    <string name="extra_stats_range_yesterday" formatted="false">"Yesterday"</string>
+    <string name="extra_stats_range_3d" formatted="false">"Last 3 days"</string>
+    <string name="extra_stats_range_7d" formatted="false">"Last 7 days"</string>
+    <string name="extra_stats_range_30d" formatted="false">"Last 30 days"</string>
+    <string name="extra_stats_range_all" formatted="false">"All"</string>
+    <string name="extra_stats_sessions_title" formatted="false">"Chats"</string>
+    <string name="extra_stats_sessions_count" formatted="false">"{count}"</string>
+    <string name="extra_stats_sessions_empty" formatted="false">"No chats in this range"</string>
+    <string name="extra_stats_sessions_loadmore" formatted="false">"{count} more · load"</string>
+    <string name="extra_stats_sessions_untitled" formatted="false">"Untitled chat"</string>
+    <string name="extra_stats_sessions_ungrouped" formatted="false">"Ungrouped"</string>
+    <string name="extra_stats_sessions_gonebadge" formatted="false">"Cleaned up"</string>
+    <string name="extra_stats_sessions_untrackednote" formatted="false">"{tokens} tokens have no detail and are outside these cards"</string>
+    <string name="extra_stats_kpi_sessions" formatted="false">"Chats"</string>
+    <string name="extra_stats_kpi_billed" formatted="false">"Billed tokens"</string>
+    <string name="extra_stats_kpi_turns" formatted="false">"Turns"</string>
+    <string name="extra_stats_kpi_hit" formatted="false">"Cache hit"</string>
+    <string name="extra_stats_kpi_active" formatted="false">"Total time"</string>
+    <string name="extra_stats_kpi_days" formatted="false">"Days"</string>
+    <string name="extra_stats_kpi_outputsub" formatted="false">"Output {tokens}"</string>
+    <string name="extra_stats_kpi_stepssub" formatted="false">"{count} steps"</string>
+    <string name="extra_stats_kpi_hitsub" formatted="false">"cache reused on input"</string>
+    <string name="extra_stats_kpi_billedsub" formatted="false">"cache read {tokens}"</string>
+    <string name="extra_stats_kpi_dayssub" formatted="false">"{count} days"</string>
+    <string name="extra_stats_kpi_dayssubhint" formatted="false">"days with usage"</string>
+    <string name="extra_stats_composition_title" formatted="false">"Context composition"</string>
+    <string name="extra_stats_composition_system" formatted="false">"System prompt"</string>
+    <string name="extra_stats_composition_tools" formatted="false">"Tools"</string>
+    <string name="extra_stats_composition_messages" formatted="false">"Messages"</string>
+    <string name="extra_stats_composition_observed" formatted="false">"Observed {time}"</string>
+    <string name="extra_stats_composition_observedfrom" formatted="false">"Observed {time} · {title}"</string>
+    <string name="extra_stats_models_title" formatted="false">"Model usage"</string>
+    <string name="extra_stats_models_input" formatted="false">"Input {tokens}"</string>
+    <string name="extra_stats_models_output" formatted="false">"Output {tokens}"</string>
+    <string name="extra_stats_models_cache" formatted="false">"Cached read {tokens}"</string>
+    <string name="extra_stats_models_cachewrite" formatted="false">"Cached write {tokens}"</string>
+    <string name="extra_stats_models_requests" formatted="false">"requests {count}"</string>
+    <string name="extra_stats_chart_daily" formatted="false">"Daily usage"</string>
+    <string name="extra_stats_chart_input" formatted="false">"Input"</string>
+    <string name="extra_stats_chart_cache" formatted="false">"Cache read"</string>
+    <string name="extra_stats_chart_output" formatted="false">"Output"</string>
+    <string name="extra_stats_chart_nousage" formatted="false">"No usage in this period"</string>
+    <string name="extra_stats_chart_window30" formatted="false">"Chart shows the last 30 days only"</string>
+    <string name="extra_stats_heat_title" formatted="false">"Last {count} weeks"</string>
+    <string name="extra_stats_heat_total" formatted="false">"Last {count} weeks · {tokens}"</string>
+    <string name="extra_stats_heat_noactivity" formatted="false">"No activity to chart yet"</string>
+    <string name="extra_stats_heat_less" formatted="false">"Less"</string>
+    <string name="extra_stats_heat_more" formatted="false">"More"</string>
+    <string name="extra_stats_span_seconds" formatted="false">"{count}s"</string>
+    <string name="extra_stats_span_minutes" formatted="false">"{count}m"</string>
+    <string name="extra_stats_span_hoursminutes" formatted="false">"{hours}h{minutes}m"</string>
+    <string name="extra_stats_span_dayshours" formatted="false">"{days}d{hours}h"</string>
+    <string name="extra_stats_error_title" formatted="false">"Could not load usage"</string>
+    <string name="extra_stats_error_unavailable" formatted="false">"Usage is not readable right now"</string>
+    <string name="extra_stats_error_partial" formatted="false">"{count} devices did not respond; the numbers below cover the rest"</string>
+    <string name="extra_stats_error_nodevice" formatted="false">"No devices available yet"</string>
+    <string name="extra_overwrite" formatted="false">"Overwrite with my version"</string>
+    <string name="extra_overwrite_hint" formatted="false">"Replace the current file on the computer"</string>
+    <string name="extra_file_find_close" formatted="false">"Close find"</string>
+    <string name="extra_file_copied" formatted="false">"Copied"</string>
+    <string name="extra_file_preview" formatted="false">"Preview"</string>
+    <string name="extra_file_unsupported" formatted="false">"This format cannot be played on the phone. Save it from the card first, then open it in another app."</string>
+    <string name="extra_directory_delete_confirm" formatted="false">"Delete \"{name}\"? This cannot be undone."</string>
+    <string name="extra_directory_truncated" formatted="false">"Showing the first {count} entries; there are more"</string>
+    <string name="extra_write_action" formatted="false">"Save as file"</string>
+    <string name="extra_write_format" formatted="false">"Format"</string>
+    <string name="extra_write_markdown" formatted="false">"Markdown"</string>
+    <string name="extra_write_text" formatted="false">"Plain text"</string>
+    <string name="extra_write_path" formatted="false">"Save to"</string>
+    <string name="extra_write_saving" formatted="false">"Writing…"</string>
+    <string name="extra_write_saved" formatted="false">"Saved: {name}"</string>
+    <string name="extra_write_card" formatted="false">"Saved as file · {name}"</string>
+    <string name="extra_write_errexists" formatted="false">"A file with that name is already in this folder"</string>
+    <string name="extra_write_erroutside" formatted="false">"That location is outside the folders you can write to"</string>
+    <string name="extra_write_errmissing" formatted="false">"That folder is no longer on this computer"</string>
+    <string name="extra_write_errnocwd" formatted="false">"This session has no workspace folder, so the target needs a full path"</string>
+    <string name="extra_write_errtoolarge" formatted="false">"This is too large to write in one go, split it up first"</string>
+    <string name="extra_write_errfailed" formatted="false">"Could not write into that folder, check permissions on this computer"</string>
+    <string name="extra_write_erroffline" formatted="false">"This computer is unreachable, nothing was written"</string>
+    <string name="extra_directory_title" formatted="false">"Directory"</string>
+    <string name="extra_directory_more" formatted="false">"More actions"</string>
+    <string name="extra_directory_reference" formatted="false">"Add to current chat"</string>
+    <string name="extra_directory_referenceinvalid" formatted="false">"This path cannot be referenced"</string>
+    <string name="extra_directory_select" formatted="false">"Select references"</string>
+    <string name="extra_directory_selected" formatted="false">"{count} selected"</string>
+    <string name="extra_directory_addselected" formatted="false">"Add to chat"</string>
+    <string name="extra_directory_sortname" formatted="false">"Sort by name"</string>
+    <string name="extra_directory_sortmodified" formatted="false">"Sort by modified date"</string>
+    <string name="extra_directory_projectroot" formatted="false">"Back to project folder"</string>
+    <string name="extra_directory_showhidden" formatted="false">"Show hidden files"</string>
+    <string name="extra_directory_empty" formatted="false">"This folder is empty"</string>
+    <string name="extra_directory_filterplaceholder" formatted="false">"Filter this folder by name"</string>
+    <string name="extra_directory_filternone" formatted="false">"No matches in this folder"</string>
+    <string name="extra_directory_refresh" formatted="false">"Refresh"</string>
+    <string name="extra_directory_savetophone" formatted="false">"Save to phone"</string>
+    <string name="extra_directory_downloadandshare" formatted="false">"Download and share"</string>
+    <string name="extra_directory_copypath" formatted="false">"Copy path"</string>
+    <string name="extra_directory_rename" formatted="false">"Rename"</string>
+    <string name="extra_directory_delete" formatted="false">"Delete"</string>
+    <string name="extra_directory_newname" formatted="false">"New name"</string>
+    <string name="extra_directory_pathcopied" formatted="false">"Path copied"</string>
+    <string name="extra_directory_savedtophone" formatted="false">"Saved to phone"</string>
+    <string name="extra_directory_openascode" formatted="false">"View source"</string>
+    <string name="extra_directory_newfolder" formatted="false">"New folder"</string>
+    <string name="extra_directory_foldername" formatted="false">"Folder name"</string>
+    <string name="extra_directory_upload" formatted="false">"Upload here"</string>
+    <string name="extra_directory_uploading" formatted="false">"Uploading…"</string>
+    <string name="extra_directory_uploaded" formatted="false">"Uploaded {count} file(s)"</string>
+    <string name="extra_file_failed" formatted="false">"The page could not load"</string>
+    <string name="extra_file_media_failure" formatted="false">"This file could not be played"</string>
+    <string name="extra_media_captions" formatted="false">"Line-by-line captions"</string>
+    <string name="extra_media_empty" formatted="false">"No captions next to this file"</string>
+    <string name="extra_media_pause" formatted="false">"Pause"</string>
+    <string name="extra_file_downloading" formatted="false">"Downloading"</string>
+    <string name="extra_file_find" formatted="false">"Find"</string>
+    <string name="extra_file_find_ph" formatted="false">"Text to find"</string>
+    <string name="extra_file_find_empty" formatted="false">"No matches"</string>
+    <string name="extra_file_find_prev" formatted="false">"Previous match"</string>
+    <string name="extra_file_find_next" formatted="false">"Next match"</string>
+    <string name="extra_file_wrap" formatted="false">"Wrap"</string>
+    <string name="extra_file_copy" formatted="false">"Copy all"</string>
+    <string name="extra_file_truncated" formatted="false">"Large file — only the first part is shown"</string>
+    <string name="extra_file_no_theme" formatted="false">"Large file — syntax highlighting is off"</string>
+    <string name="extra_scene_drag" formatted="false">"Drag to rotate"</string>
+    <string name="extra_genui_copy" formatted="false">"Copy"</string>
+    <string name="extra_genui_submit" formatted="false">"Submit"</string>
+    <string name="extra_genui_input" formatted="false">"Text field"</string>
+    <string name="extra_genui_selectplaceholder" formatted="false">"Choose one"</string>
+    <string name="extra_genui_quizcorrect" formatted="false">"Correct"</string>
+    <string name="extra_genui_quizwrong" formatted="false">"Not quite"</string>
+    <string name="extra_genui_showsource" formatted="false">"Show source"</string>
+    <string name="extra_genui_hidesource" formatted="false">"Hide source"</string>
+    <string name="extra_genui_copycsv" formatted="false">"Copy CSV"</string>
+    <string name="extra_genui_charttotal" formatted="false">"Total"</string>
+    <string name="extra_genui_chartplay" formatted="false">"Play"</string>
+    <string name="extra_genui_popovermore" formatted="false">"Show details"</string>
+    <string name="extra_genui_popoverless" formatted="false">"Hide details"</string>
+    <string name="extra_jobs_status_running" formatted="false">"Running"</string>
+    <string name="extra_jobs_status_stopping" formatted="false">"Stopping"</string>
+    <string name="extra_jobs_status_completed" formatted="false">"Done"</string>
+    <string name="extra_jobs_status_killed" formatted="false">"Cancelled"</string>
+    <string name="extra_jobs_status_failed" formatted="false">"Failed"</string>
+    <string name="extra_jobs_status_unknown" formatted="false">"Unknown state"</string>
+    <string name="extra_jobs_duration_live" formatted="false">"Running for {duration}"</string>
+    <string name="extra_jobs_duration_done" formatted="false">"Took {duration}"</string>
+    <string name="extra_jobs_summary_running" formatted="false">"{count} background tasks running"</string>
+    <string name="extra_jobs_summary_settled" formatted="false">"{count} background tasks (finished)"</string>
+    <string name="extra_jobs_unit_hours" formatted="false">"{hours} h {minutes} min"</string>
+    <string name="extra_jobs_unit_minutes" formatted="false">"{minutes} min {seconds} s"</string>
+    <string name="extra_jobs_unit_seconds" formatted="false">"{seconds} s"</string>
+    <string name="extra_archive_clear" formatted="false">"Delete all archived chats"</string>
+    <string name="extra_archive_clear_title" formatted="false">"Delete all archived chats"</string>
+    <string name="extra_archive_clear_message" formatted="false">"Archived chats will be deleted permanently and cannot be recovered."</string>
+    <string name="extra_drawer_search" formatted="false">"Search chat names"</string>
+    <string name="extra_drawer_scope" formatted="false">"Search scope"</string>
+    <string name="extra_drawer_a11y" formatted="false">"Filter search scope"</string>
+    <string name="extra_drawer_scope_all" formatted="false">"All devices and workspaces"</string>
+    <string name="extra_drawer_scope_pc" formatted="false">"Devices"</string>
+    <string name="extra_drawer_scope_ws" formatted="false">"Workspaces"</string>
+    <string name="extra_drawer_scope_search" formatted="false">"Search devices or workspaces"</string>
+    <string name="extra_drawer_scope_empty" formatted="false">"No matching device or workspace"</string>
+    <string name="extra_drawer_scope_active" formatted="false">"Only chats in \"{name}\""</string>
+    <string name="extra_drawer_none" formatted="false">"No matching chats"</string>
+    <string name="extra_drawer_note" formatted="false">"Titles and project names are searchable. Message text is limited to content opened and cached on this phone. Open the conversation and scroll up to load more, or search on the computer."</string>
+    <string name="extra_drawer_new_chat" formatted="false">"Chat"</string>
+    <string name="extra_ws_pin" formatted="false">"Pin project"</string>
+    <string name="extra_ws_unpin" formatted="false">"Unpin project"</string>
+    <string name="extra_ws_rename" formatted="false">"Rename workspace"</string>
+    <string name="extra_ws_delete" formatted="false">"Delete project"</string>
+    <string name="extra_session_pin" formatted="false">"Pin chat"</string>
+    <string name="extra_session_unpin" formatted="false">"Unpin"</string>
+    <string name="extra_session_copyid" formatted="false">"Copy Session ID"</string>
+    <string name="extra_session_copied" formatted="false">"Session ID copied"</string>
+    <string name="extra_session_more" formatted="false">"More chat actions"</string>
+    <string name="extra_session_rename" formatted="false">"Rename"</string>
+    <string name="extra_session_duplicated" formatted="false">"Fork copy"</string>
+    <string name="extra_git_more" formatted="false">"Load more"</string>
+    <string name="extra_git_tab_overview" formatted="false">"Overview"</string>
+    <string name="extra_git_tab_changes" formatted="false">"Changes"</string>
+    <string name="extra_git_tab_history" formatted="false">"History"</string>
+    <string name="extra_git_tab_branches" formatted="false">"Branches"</string>
+    <string name="extra_git_repo_picker_title" formatted="false">"Switch repository"</string>
+    <string name="extra_git_repo_picker_truncated" formatted="false">"There are many repositories; only the first 20 are listed"</string>
+    <string name="extra_git_repo_notregistered" formatted="false">"This project is not registered on this device, so the repository is unreadable"</string>
+    <string name="extra_git_section_staged" formatted="false">"Staged changes"</string>
+    <string name="extra_git_section_changed" formatted="false">"Changes"</string>
+    <string name="extra_git_action_stageall" formatted="false">"Stage all"</string>
+    <string name="extra_git_action_unstageall" formatted="false">"Unstage all"</string>
+    <string name="extra_git_a11y_stagepath" formatted="false">"Stage {path}"</string>
+    <string name="extra_git_a11y_unstagepath" formatted="false">"Unstage {path}"</string>
+    <string name="extra_git_action_commit" formatted="false">"Commit"</string>
+    <string name="extra_git_action_push" formatted="false">"Push"</string>
+    <string name="extra_git_empty_cleantitle" formatted="false">"The working tree is clean"</string>
+    <string name="extra_git_composer_placeholder" formatted="false">"Commit message"</string>
+    <string name="extra_git_ai_writelabel" formatted="false">"AI write"</string>
+    <string name="extra_git_ai_choosea11y" formatted="false">"Choose which model writes the commit message"</string>
+    <string name="extra_git_fail_nomodels" formatted="false">"No models are configured on this computer yet"</string>
+    <string name="extra_git_action_newbranch" formatted="false">"New branch"</string>
+    <string name="extra_git_action_create" formatted="false">"Create"</string>
+    <string name="extra_git_branch_nameplaceholder" formatted="false">"New branch name, e.g. feat/quick-fix"</string>
+    <string name="extra_git_branch_current" formatted="false">"Current"</string>
+    <string name="extra_git_branch_switch" formatted="false">"Switch"</string>
+    <string name="extra_git_branch_readonly" formatted="false">"Read-only"</string>
+    <string name="extra_git_section_remote" formatted="false">"Remote"</string>
+    <string name="extra_git_history_emptytitle" formatted="false">"No commits yet"</string>
+    <string name="extra_git_history_nofiles" formatted="false">"This commit changed no files"</string>
+    <string name="extra_git_overview_title" formatted="false">"Project overview"</string>
+    <string name="extra_git_overview_languages" formatted="false">"Languages"</string>
+    <string name="extra_git_overview_files" formatted="false">"Files"</string>
+    <string name="extra_git_overview_lines" formatted="false">"Lines"</string>
+    <string name="extra_git_overview_commits" formatted="false">"Commits"</string>
+    <string name="extra_git_overview_contributors" formatted="false">"Contributors"</string>
+    <string name="extra_git_overview_last30d" formatted="false">"Last 30 days"</string>
+    <string name="extra_git_overview_last12w" formatted="false">"Last 12 weeks"</string>
+    <string name="extra_git_overview_codeandactivity" formatted="false">"Code and activity"</string>
+    <string name="extra_git_overview_nocode" formatted="false">"No code to summarize yet"</string>
+    <string name="extra_git_overview_stars" formatted="false">"Stars"</string>
+    <string name="extra_git_overview_forks" formatted="false">"Forks"</string>
+    <string name="extra_git_overview_watchers" formatted="false">"Watching"</string>
+    <string name="extra_git_diff_binarytitle" formatted="false">"Binary file"</string>
+    <string name="extra_git_diff_nochangetitle" formatted="false">"No changes to show"</string>
+    <string name="extra_git_diff_renamedonlytitle" formatted="false">"Only the file name changed"</string>
+    <string name="extra_git_a11y_prevfile" formatted="false">"Previous file"</string>
+    <string name="extra_git_a11y_nextfile" formatted="false">"Next file"</string>
+    <string name="extra_git_branch_created" formatted="false">"Created and switched to {name}"</string>
+    <string name="extra_git_branch_switched" formatted="false">"Switched to {name}"</string>
+    <string name="extra_git_commit_done" formatted="false">"Committed {hash}, not pushed yet"</string>
+    <string name="extra_git_push_done" formatted="false">"Pushed to the remote"</string>
+    <string name="extra_git_code_dirty" formatted="false">"There are uncommitted changes. Commit them or handle them on the computer"</string>
+    <string name="extra_git_code_nothing_staged" formatted="false">"Nothing is staged"</string>
+    <string name="extra_git_code_no_upstream" formatted="false">"This branch has no upstream. Push it once on the computer to set tracking"</string>
+    <string name="extra_git_code_conflict" formatted="false">"Unresolved conflicts remain. Handle them on the computer"</string>
+    <string name="extra_git_code_detached" formatted="false">"You are not on any branch. Handle it on the computer"</string>
+    <string name="extra_git_code_timeout" formatted="false">"The operation timed out. Try again later"</string>
+    <string name="extra_art_title" formatted="false">"What this run produced"</string>
+    <string name="extra_art_menua11y" formatted="false">"Open the list of files this run produced"</string>
+    <string name="extra_art_group_doc" formatted="false">"Docs"</string>
+    <string name="extra_art_group_sheet" formatted="false">"Sheets"</string>
+    <string name="extra_art_group_image" formatted="false">"Images"</string>
+    <string name="extra_art_group_media" formatted="false">"Audio &amp; video"</string>
+    <string name="extra_art_group_web" formatted="false">"Web"</string>
+    <string name="extra_art_group_other" formatted="false">"Other"</string>
+    <string name="extra_art_action_copypath" formatted="false">"Copy path"</string>
+    <string name="extra_art_action_save" formatted="false">"Save to phone"</string>
+    <string name="extra_art_meta" formatted="false">"Turn {turn}"</string>
+    <string name="extra_art_selectall" formatted="false">"Select all"</string>
+    <string name="extra_art_deselect" formatted="false">"Clear selection"</string>
+    <string name="extra_art_pack" formatted="false">"Bundle {count} selected"</string>
+    <string name="extra_art_packempty" formatted="false">"Pick files to bundle"</string>
+    <string name="extra_art_retry" formatted="false">"Retry"</string>
+    <string name="extra_art_cancelpack" formatted="false">"Cancel bundling"</string>
+    <string name="extra_art_state_missing" formatted="false">"File is gone"</string>
+    <string name="extra_art_state_denied" formatted="false">"Outside the readable range"</string>
+    <string name="extra_art_state_unknown" formatted="false">"Size and time unavailable"</string>
+    <string name="extra_art_saved" formatted="false">"Saved to phone"</string>
+    <string name="extra_art_folder" formatted="false">"Turn {turn}"</string>
+    <string name="extra_art_other" formatted="false">"Other files"</string>
+    <string name="extra_recent" formatted="false">"Recent"</string>
+    <string name="extra_recent_a11y" formatted="false">"Recent photo preview"</string>
+    <string name="extra_no_mention" formatted="false">"This host has no mention service, so @ is unavailable"</string>
+    <string name="extra_mention_empty" formatted="false">"No matching files or chats"</string>
+    <string name="extra_chat_hint" formatted="false">"Send a message or create a task, / for commands, @ for files or chats"</string>
+    <string name="extra_selection_ask" formatted="false">"Ask about this"</string>
+    <string name="extra_saved" formatted="false">"Bookmarked"</string>
+    <string name="extra_note" formatted="false">"Note"</string>
+    <string name="extra_speak" formatted="false">"Read aloud"</string>
+    <string name="extra_group_by" formatted="false">"Group by"</string>
+    <string name="extra_group_tree" formatted="false">"Workspace Tree"</string>
+    <string name="extra_group_projects" formatted="false">"Workspaces"</string>
+    <string name="extra_group_sessions" formatted="false">"Sessions"</string>
+    <string name="extra_order_by" formatted="false">"Sort by"</string>
+    <string name="extra_order_manual" formatted="false">"Manual order"</string>
+    <string name="extra_order_updated" formatted="false">"Recently updated"</string>
+    <string name="extra_select" formatted="false">"Select"</string>
+    <string name="extra_select_hint" formatted="false">"Tap the chats or projects to act on"</string>
+    <string name="extra_select_projects" formatted="false">"{count} projects selected"</string>
+    <string name="extra_select_sessions" formatted="false">"{count} chats selected"</string>
+    <string name="extra_select_tag" formatted="false">"Tags"</string>
+    <string name="extra_select_read" formatted="false">"Read"</string>
+    <string name="extra_select_remove" formatted="false">"Remove"</string>
+    <string name="extra_batch_remove_title" formatted="false">"Remove these projects"</string>
+    <string name="extra_batch_remove_message" formatted="false">"Remove the {count} selected projects? The folders and existing chats are kept."</string>
+    <string name="extra_batch_remove_partial" formatted="false">"{count} projects could not be removed"</string>
+    <string name="extra_favorites_title" formatted="false">"Saved messages"</string>
+    <string name="extra_archive_empty" formatted="false">"No archived chats"</string>
+    <string name="extra_book_title" formatted="false">"Bookmarks"</string>
+    <string name="extra_book_search" formatted="false">"Search titles, notes, tags or content"</string>
+    <string name="extra_book_select" formatted="false">"Select"</string>
+    <string name="extra_book_selected" formatted="false">"{count} selected"</string>
+    <string name="extra_book_all" formatted="false">"Select results"</string>
+    <string name="extra_book_delete_confirm" formatted="false">"Delete {count} selected bookmarks? This cannot be undone."</string>
+    <string name="extra_book_export" formatted="false">"Export"</string>
+    <string name="extra_book_backup" formatted="false">"Back up bookmarks"</string>
+    <string name="extra_book_restore" formatted="false">"Restore backup"</string>
+    <string name="extra_book_to_phone" formatted="false">"Save to phone"</string>
+    <string name="extra_book_share" formatted="false">"System share"</string>
+    <string name="extra_book_empty" formatted="false">"No bookmarks yet"</string>
+    <string name="extra_book_hint" formatted="false">"Tap the bookmark action in a message or content menu to keep it here."</string>
+    <string name="extra_book_no_results" formatted="false">"No matching bookmarks"</string>
+    <string name="extra_book_detail" formatted="false">"Bookmark details"</string>
+    <string name="extra_book_source" formatted="false">"Source"</string>
+    <string name="extra_book_time" formatted="false">"Saved at"</string>
+    <string name="extra_book_tags" formatted="false">"Tags"</string>
+    <string name="extra_book_edit" formatted="false">"Edit"</string>
+    <string name="extra_book_title_hint" formatted="false">"Add a title"</string>
+    <string name="extra_book_note_hint" formatted="false">"Add a note"</string>
+    <string name="extra_book_tags_hint" formatted="false">"Separate tags with commas"</string>
+    <string name="extra_book_image" formatted="false">"Image"</string>
+    <string name="extra_book_file" formatted="false">"File"</string>
+    <string name="extra_book_all_types" formatted="false">"All"</string>
+    <string name="extra_book_text" formatted="false">"Text"</string>
+</resources>

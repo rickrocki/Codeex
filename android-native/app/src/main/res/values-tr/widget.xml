@@ -1,0 +1,9 @@
+<resources>
+    <string name="widget_status_desc">Kaç görevin çalıştığını ve kaçının sizi beklediğini gösterir.</string>
+    <string name="widget_status_idle">Çalışan görev yok</string>
+    <string name="widget_status_name">Görev durumu</string>
+    <string name="widget_status_pending">%1$d sizi bekliyor</string>
+    <string name="widget_status_running">%1$d çalışıyor</string>
+    <string name="widget_status_running_pending">%1$d çalışıyor · %2$d bekliyor</string>
+    <string name="widget_status_updated">%1$s güncellendi</string>
+</resources>

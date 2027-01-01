@@ -63,7 +63,7 @@ function codeexGroupKey(byPath, key, item) {
 
 // Both the send key and Enter use the same direct-send flag.
 function codeexImmediate(sessionId, skip) {
-  return typeof sessionId === 'string' && sessionId.startsWith('codex-') ? true : skip;
+  return typeof sessionId === 'string' && sessionId.length > 0 ? true : skip;
 }
 
 // The original tab controller stores a boolean and toggles it on every

@@ -1,0 +1,25 @@
+<resources>
+    <string name="pilot_workspace_remove_check" formatted="false">"“%1$s” çalışma alanı listesinden kaldırılsın mı?"</string>
+    <string name="pilot_workspace_new" formatted="false">"Çalışma alanı oluştur"</string>
+    <string name="pilot_workspace_name" formatted="false">"Çalışma alanı adı"</string>
+    <string name="pilot_workspace_files" formatted="false">"Çalışma alanı dosyaları"</string>
+    <string name="pilot_workspace_remove" formatted="false">"Çalışma alanını kaldır"</string>
+    <string name="pilot_enter_name" formatted="false">"Ad gir"</string>
+    <string name="pilot_thread_title" formatted="false">"Sohbet başlığı"</string>
+    <string name="pilot_session_files" formatted="false">"Oturum dosyaları"</string>
+    <string name="pilot_archive" formatted="false">"Arşivle"</string>
+    <string name="pilot_team" formatted="false">"Ajan ekibi"</string>
+    <string name="pilot_persistent" formatted="false">"Bu modelin akıl yürütme düzeyi olarak Persistent gönderilecek."</string>
+    <string name="pilot_outline" formatted="false">"Sohbet dizini"</string>
+    <string name="pilot_outline_search" formatted="false">"Mesaj veya dosya ara"</string>
+    <string name="pilot_outline_mine" formatted="false">"Sorularım"</string>
+    <string name="pilot_results" formatted="false">"Sonuçlar"</string>
+    <string name="pilot_chat_files" formatted="false">"Sohbet dosyaları"</string>
+    <string name="pilot_all_files" formatted="false">"Tüm dosyalar"</string>
+    <string name="pilot_chat_no_files" formatted="false">"Sohbette dosya yok"</string>
+    <string name="pilot_goal_remove" formatted="false">"Hedefi sil"</string>
+    <string name="pilot_goal_change" formatted="false">"Hedefi düzenle"</string>
+    <string name="pilot_goal_confirm" formatted="false">"Geçerli hedef silinsin mi?"</string>
+    <string name="pilot_queued" formatted="false">"Sırada · %1$s"</string>
+    <string name="pilot_queue_edit" formatted="false">"Sıradaki mesajı düzenle"</string>
+</resources>

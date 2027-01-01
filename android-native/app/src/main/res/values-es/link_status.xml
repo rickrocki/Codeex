@@ -1,0 +1,16 @@
+<resources>
+    <string name="pilot_link_lan" formatted="false">"Red local"</string>
+    <string name="pilot_link_relay_mode" formatted="false">"Modo relé"</string>
+    <string name="pilot_link_relay" formatted="false">"Relé"</string>
+    <string name="pilot_link_computer" formatted="false">"Equipo"</string>
+    <string name="pilot_link_online" formatted="false">"En línea"</string>
+    <string name="pilot_link_unknown" formatted="false">"Desconocido"</string>
+    <string name="pilot_link_pair" formatted="false">"Vincula el equipo"</string>
+    <string name="pilot_link_read" formatted="false">"Solo lectura"</string>
+    <string name="pilot_link_net" formatted="false">"Sin red"</string>
+    <string name="pilot_link_recover" formatted="false">"Reconectando"</string>
+    <string name="pilot_link_down" formatted="false">"Desconectado"</string>
+    <string name="pilot_link_connecting" formatted="false">"Conectando"</string>
+    <string name="pilot_workspace_heading" formatted="false">"Espacios de trabajo"</string>
+    <string name="pilot_workspace_create" formatted="false">"Nuevo espacio"</string>
+</resources>

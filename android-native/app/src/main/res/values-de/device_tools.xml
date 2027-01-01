@@ -1,0 +1,21 @@
+<resources>
+    <string name="pilot_device_unavailable" formatted="false">"Ursprüngliches Gerät nicht verfügbar"</string>
+    <string name="pilot_git_moved" formatted="false">"Repository verschoben. Erneut auswählen."</string>
+    <string name="pilot_git_partial" formatted="false">"Nur ein Teil der Änderungen wurde geladen"</string>
+    <string name="pilot_inherit_project" formatted="false">"Arbeitsbereichseinstellungen"</string>
+    <string name="pilot_inherit_global" formatted="false">"Globale Einstellungen"</string>
+    <string name="pilot_pair_scan" formatted="false">"QR-Code am Computer scannen"</string>
+    <string name="pilot_pair_open" formatted="false">"DeepSeek Harness öffnen, unten links auf das Handy klicken und den QR-Code scannen."</string>
+    <string name="pilot_pair_camera" formatted="false">"Kamerazugriff erlauben oder QR-Code aus Fotos wählen."</string>
+    <string name="pilot_pair_bad_code" formatted="false">"QR-Code unlesbar. Ein schärferes Bild auswählen."</string>
+    <string name="pilot_pair_camera_off" formatted="false">"Kamera nicht verfügbar. QR-Code aus Fotos wählen."</string>
+    <string name="pilot_camera_error" formatted="false">"Kamera nicht verfügbar"</string>
+    <string name="pilot_pair_connecting" formatted="false">"Verbindung wird hergestellt…"</string>
+    <string name="pilot_pair_help" formatted="false">"QR-Code am Computer anzeigen. Beide Geräte im selben LAN oder den Computer über ein Relay verbinden. Abgelaufene Codes neu laden."</string>
+    <string name="pilot_relay" formatted="false">"Internet-Relay"</string>
+    <string name="pilot_paired" formatted="false">"Verbunden · %1$s ms"</string>
+    <string name="pilot_standby" formatted="false">"Reserve"</string>
+    <string name="pilot_updates" formatted="false">"Pilot-Updates und Hinweise"</string>
+    <string name="pilot_issues" formatted="false">"Zu prüfen · %1$s"</string>
+    <string name="pilot_unpair" formatted="false">"„%1$s“ auf diesem Handy entkoppeln?"</string>
+</resources>

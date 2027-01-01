@@ -1,0 +1,26 @@
+<resources>
+    <string name="pilot_move_count" formatted="false">"Transférer les ordinateurs associés · %1$s"</string>
+    <string name="pilot_scanned" formatted="false">"Scannés %1$s/%2$s"</string>
+    <string name="pilot_import_hosts" formatted="false">"Importer les ordinateurs · %1$s"</string>
+    <string name="pilot_import_progress" formatted="false">"Importation %1$s/%2$s"</string>
+    <string name="pilot_imported" formatted="false">"Importation terminée"</string>
+    <string name="pilot_import_error" formatted="false">"Échecs de connexion (%1$s). Vérifiez le réseau ou actualisez le QR code."</string>
+    <string name="pilot_cannot_connect" formatted="false">"Connexion à %1$s impossible"</string>
+    <string name="pilot_code_expired" formatted="false">"QR code expiré"</string>
+    <string name="pilot_move_code" formatted="false">"QR code de transfert"</string>
+    <string name="pilot_previous_frame" formatted="false">"Précédent"</string>
+    <string name="pilot_next_frame" formatted="false">"Suivant"</string>
+    <string name="pilot_move_hint" formatted="false">"Scannez avec le nouveau téléphone sous 10 minutes."</string>
+    <string name="pilot_refresh_code" formatted="false">"Actualiser le QR code"</string>
+    <string name="pilot_cache_local" formatted="false">"Cache local"</string>
+    <string name="pilot_cache_files" formatted="false">"Supprimer les copies en cache"</string>
+    <string name="pilot_cache_clear" formatted="false">"Vider le cache local"</string>
+    <string name="pilot_cache_confirm" formatted="false">"Efface les téléchargements et le cache. Conserve les associations, brouillons et favoris."</string>
+    <string name="pilot_cache_done" formatted="false">"Cache vidé"</string>
+    <string name="pilot_inbox_host" formatted="false">"Réception sur l’ordinateur"</string>
+    <string name="pilot_inbox" formatted="false">"Réception sur ordinateur"</string>
+    <string name="pilot_inbox_files" formatted="false">"Fichiers · %1$s · %2$s"</string>
+    <string name="pilot_inbox_cleanup" formatted="false">"Nettoyer les fichiers supprimables"</string>
+    <string name="pilot_inbox_clear" formatted="false">"Vider la boîte de réception"</string>
+    <string name="pilot_inbox_confirm" formatted="false">"Supprimer %2$s fichiers sur %1$s ?"</string>
+</resources>

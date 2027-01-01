@@ -7,6 +7,31 @@ permissions:
   contents: read
 
 jobs:
+  native-android:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.18.0
+          package-manager-cache: false
+      - name: Install the desktop test fixture dependencies
+        run: npm exec --yes --package=pnpm@11.0.0 -- pnpm install --frozen-lockfile --ignore-scripts
+      - name: Test and build the native app
+        working-directory: android-native
+        shell: pwsh
+        run: |
+          $env:JAVA_HOME = $env:JAVA_HOME_17_X64
+          $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+          & "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat" "platforms;android-35" "build-tools;35.0.0"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\gradlew.bat :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:assemblePreview :app:assembleRelease :app:lintDebug --no-daemon
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python verify.py --variant both --interop
+
   mobile:
     runs-on: windows-latest
     timeout-minutes: 12

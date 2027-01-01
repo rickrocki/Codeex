@@ -1,0 +1,4 @@
+<resources>
+    <string name="notice_ask" formatted="false">"Esperando tu respuesta"</string>
+    <string name="notice_approval" formatted="false">"Pendiente de aprobación"</string>
+</resources>

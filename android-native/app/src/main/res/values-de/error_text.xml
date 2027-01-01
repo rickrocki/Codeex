@@ -1,0 +1,20 @@
+<resources>
+    <string name="pilot_audio_busy" formatted="false">"Lautsprecher nicht verfügbar"</string>
+    <string name="pilot_audio_unavailable" formatted="false">"Sprachausgabe nicht möglich"</string>
+    <string name="pilot_audio_interrupted" formatted="false">"Ton unterbrochen"</string>
+    <string name="pilot_speech_empty" formatted="false">"Kein Text zum Vorlesen"</string>
+    <string name="pilot_speech_timeout" formatted="false">"Zeitlimit beim Vorlesen. Erneut versuchen."</string>
+    <string name="pilot_network_missing" formatted="false">"Kein Netzwerk"</string>
+    <string name="pilot_connection_timeout" formatted="false">"Zeitüberschreitung. Computer und Netzwerk prüfen."</string>
+    <string name="pilot_connection_error" formatted="false">"Computer nicht erreichbar"</string>
+    <string name="pilot_operation_failed" formatted="false">"Aktion fehlgeschlagen. Erneut versuchen."</string>
+    <string name="pilot_first_connect" formatted="false">"Zuerst einen Computer verbinden."</string>
+    <string name="pilot_invalid_address" formatted="false">"Ungültige Webadresse"</string>
+    <string name="pilot_new_chat" formatted="false">"Neuer Chat"</string>
+    <string name="pilot_new_fork" formatted="false">"Neuer Zweig"</string>
+    <string name="pilot_wait_upload" formatted="false">"Warte auf den Upload."</string>
+    <string name="pilot_missing_attachment" formatted="false">"Einige Anhänge fehlen. Erneut auswählen."</string>
+    <string name="pilot_path_invalid" formatted="false">"Pfad nicht verwendbar"</string>
+    <string name="pilot_saved_backup" formatted="false">"Favoriten gesichert"</string>
+    <string name="pilot_restored" formatted="false">"Favoriten wiederhergestellt · %1$s"</string>
+</resources>

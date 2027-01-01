@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_file_save_failed" formatted="false">"Datei konnte nicht gespeichert werden"</string>
+    <string name="pilot_file_saved" formatted="false">"Datei gespeichert"</string>
+    <string name="pilot_file_save_album" formatted="false">"Im Pilot-Album gespeichert"</string>
+    <string name="pilot_file_open_external" formatted="false">"In anderer App öffnen"</string>
+    <string name="pilot_file_export_failed" formatted="false">"Export fehlgeschlagen"</string>
+    <string name="pilot_file_blank" formatted="false">"Kein Inhalt zum Anzeigen"</string>
+    <string name="pilot_file_unavailable" formatted="false">"Vorschau nicht verfügbar"</string>
+    <string name="pilot_file_image_missing" formatted="false">"Bild nicht verfügbar"</string>
+    <string name="pilot_file_new" formatted="false">"Neue Datei"</string>
+    <string name="pilot_file_invalid_name" formatted="false">"Dateinamen ohne Pfad eingeben."</string>
+    <string name="pilot_file_parent" formatted="false">"Eine Ebene höher"</string>
+    <string name="pilot_file_choose" formatted="false">"Diesen Ordner wählen"</string>
+    <string name="pilot_copy_failed" formatted="false">"Weniger Text auswählen und erneut kopieren."</string>
+    <string name="pilot_file_transfer" formatted="false">"Dateiübertragung"</string>
+    <string name="pilot_file_sent" formatted="false">"An Computer gesendet"</string>
+    <string name="pilot_file_to" formatted="false">"Senden an"</string>
+    <string name="pilot_file_target" formatted="false">"Computer auswählen"</string>
+    <string name="pilot_file_limit" formatted="false">"Max. 128 MB pro Datei"</string>
+    <string name="pilot_file_send" formatted="false">"Datei senden"</string>
+    <string name="pilot_file_cancel" formatted="false">"Übertragung abbrechen"</string>
+    <string name="pilot_file_in" formatted="false">"Vom Computer"</string>
+    <string name="pilot_file_out" formatted="false">"Zum Computer"</string>
+    <string name="pilot_file_none" formatted="false">"Noch keine Dateien"</string>
+    <string name="pilot_file_remove" formatted="false">"Datei entfernen"</string>
+    <string name="pilot_file_remove_ask" formatted="false">"„%1$s“ aus der Übertragungsliste entfernen?"</string>
+    <string name="pilot_share_to" formatted="false">"Mit Pilot teilen"</string>
+    <string name="pilot_add_draft" formatted="false">"Zum Entwurf hinzufügen"</string>
+    <string name="pilot_upload_draft" formatted="false">"Hochladen und zum Entwurf hinzufügen"</string>
+</resources>

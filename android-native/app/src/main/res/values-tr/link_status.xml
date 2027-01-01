@@ -1,0 +1,16 @@
+<resources>
+    <string name="pilot_link_lan" formatted="false">"Yerel ağ"</string>
+    <string name="pilot_link_relay_mode" formatted="false">"Aktarıcı modu"</string>
+    <string name="pilot_link_relay" formatted="false">"Aktarıcı"</string>
+    <string name="pilot_link_computer" formatted="false">"Bilgisayar"</string>
+    <string name="pilot_link_online" formatted="false">"Çevrimiçi"</string>
+    <string name="pilot_link_unknown" formatted="false">"Bilinmiyor"</string>
+    <string name="pilot_link_pair" formatted="false">"Eşleştirin"</string>
+    <string name="pilot_link_read" formatted="false">"Salt okunur"</string>
+    <string name="pilot_link_net" formatted="false">"Ağ yok"</string>
+    <string name="pilot_link_recover" formatted="false">"Yeniden bağlanıyor"</string>
+    <string name="pilot_link_down" formatted="false">"Bağlı değil"</string>
+    <string name="pilot_link_connecting" formatted="false">"Bağlanıyor"</string>
+    <string name="pilot_workspace_heading" formatted="false">"Çalışma alanları"</string>
+    <string name="pilot_workspace_create" formatted="false">"Yeni çalışma alanı"</string>
+</resources>

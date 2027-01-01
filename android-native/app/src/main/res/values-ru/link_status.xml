@@ -1,0 +1,16 @@
+<resources>
+    <string name="pilot_link_lan" formatted="false">"Локальная сеть"</string>
+    <string name="pilot_link_relay_mode" formatted="false">"Ретранслятор"</string>
+    <string name="pilot_link_relay" formatted="false">"Ретранслятор"</string>
+    <string name="pilot_link_computer" formatted="false">"Компьютер"</string>
+    <string name="pilot_link_online" formatted="false">"В сети"</string>
+    <string name="pilot_link_unknown" formatted="false">"Неизвестно"</string>
+    <string name="pilot_link_pair" formatted="false">"Сопряжение"</string>
+    <string name="pilot_link_read" formatted="false">"Только чтение"</string>
+    <string name="pilot_link_net" formatted="false">"Нет сети"</string>
+    <string name="pilot_link_recover" formatted="false">"Повторное подключение"</string>
+    <string name="pilot_link_down" formatted="false">"Отключено"</string>
+    <string name="pilot_link_connecting" formatted="false">"Подключение"</string>
+    <string name="pilot_workspace_heading" formatted="false">"Рабочие области"</string>
+    <string name="pilot_workspace_create" formatted="false">"Новая рабочая область"</string>
+</resources>

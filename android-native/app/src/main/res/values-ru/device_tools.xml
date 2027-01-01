@@ -1,0 +1,21 @@
+<resources>
+    <string name="pilot_device_unavailable" formatted="false">"Исходное устройство недоступно"</string>
+    <string name="pilot_git_moved" formatted="false">"Путь репозитория изменился. Выберите его снова."</string>
+    <string name="pilot_git_partial" formatted="false">"Получена только часть изменений"</string>
+    <string name="pilot_inherit_project" formatted="false">"Как в рабочей области"</string>
+    <string name="pilot_inherit_global" formatted="false">"Как в общих настройках"</string>
+    <string name="pilot_pair_scan" formatted="false">"Сканируйте QR-код на компьютере"</string>
+    <string name="pilot_pair_open" formatted="false">"Откройте DeepSeek Harness, нажмите на значок телефона слева внизу и отсканируйте QR-код."</string>
+    <string name="pilot_pair_camera" formatted="false">"Разрешите доступ к камере или выберите QR-код в галерее."</string>
+    <string name="pilot_pair_bad_code" formatted="false">"QR-код не читается. Выберите чёткое фото."</string>
+    <string name="pilot_pair_camera_off" formatted="false">"Камера недоступна. Выберите QR-код в галерее."</string>
+    <string name="pilot_camera_error" formatted="false">"Камера недоступна"</string>
+    <string name="pilot_pair_connecting" formatted="false">"Подключаемся к компьютеру…"</string>
+    <string name="pilot_pair_help" formatted="false">"Откройте QR-код на компьютере. Используйте одну локальную сеть или подключите компьютер к ретранслятору. Обновите просроченный код."</string>
+    <string name="pilot_relay" formatted="false">"Интернет-ретранслятор"</string>
+    <string name="pilot_paired" formatted="false">"Подключено · %1$s мс"</string>
+    <string name="pilot_standby" formatted="false">"Резерв"</string>
+    <string name="pilot_updates" formatted="false">"Обновления Pilot и оповещения"</string>
+    <string name="pilot_issues" formatted="false">"Требуют внимания · %1$s"</string>
+    <string name="pilot_unpair" formatted="false">"Отменить сопряжение с «%1$s» на этом телефоне?"</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="widget_status_desc">実行中のタスク数と、返信待ちのタスク数を表示します。</string>
+    <string name="widget_status_idle">実行中のタスクはありません</string>
+    <string name="widget_status_name">タスクの状態</string>
+    <string name="widget_status_pending">%1$d 件が返信待ち</string>
+    <string name="widget_status_running">%1$d 件が実行中</string>
+    <string name="widget_status_running_pending">%1$d 件実行中 · %2$d 件が返信待ち</string>
+    <string name="widget_status_updated">%1$s に更新</string>
+</resources>

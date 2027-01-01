@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_unread" formatted="false">"Non lues"</string>
+    <string name="pilot_waiting_plan" formatted="false">"Plan à confirmer"</string>
+    <string name="pilot_hold_skip" formatted="false">"Maintenir pour passer"</string>
+    <string name="pilot_board" formatted="false">"Tableau des sessions"</string>
+    <string name="pilot_search_threads" formatted="false">"Rechercher des discussions ou espaces"</string>
+    <string name="pilot_recent" formatted="false">"Discussions récentes"</string>
+    <string name="pilot_read_all" formatted="false">"Tout marquer comme lu"</string>
+    <string name="pilot_expand_all" formatted="false">"Tout afficher"</string>
+    <string name="pilot_connect" formatted="false">"Connecter un ordinateur"</string>
+    <string name="pilot_pick_computer" formatted="false">"Choisir un ordinateur"</string>
+    <string name="pilot_add_device" formatted="false">"Ajouter un appareil"</string>
+    <string name="pilot_theme_toggle" formatted="false">"Changer le thème"</string>
+    <string name="pilot_queue_send" formatted="false">"Mettre en attente"</string>
+    <string name="pilot_steer" formatted="false">"Ajouter à la tâche en cours"</string>
+    <string name="pilot_steer_prompt" formatted="false">"Ajouter des instructions…"</string>
+    <string name="pilot_prompt" formatted="false">"Que doit faire Pilot ?"</string>
+    <string name="pilot_checking" formatted="false">"Vérification de l’envoi…"</string>
+    <string name="pilot_delivered" formatted="false">"Distribué"</string>
+    <string name="pilot_older" formatted="false">"Charger les messages précédents"</string>
+    <string name="pilot_reconnect" formatted="false">"Reconnexion en cours…"</string>
+    <string name="pilot_elapsed" formatted="false">" en %1$s"</string>
+    <string name="pilot_copy_prompt" formatted="false">"Copier la question"</string>
+    <string name="pilot_no_steps" formatted="false">"Aucun détail pour le moment"</string>
+    <string name="pilot_truncated" formatted="false">"Contenu partiel"</string>
+    <string name="pilot_copy_code" formatted="false">"Copier le code"</string>
+    <string name="pilot_copy_table" formatted="false">"Copier le tableau"</string>
+    <string name="pilot_leave_fullscreen" formatted="false">"Quitter le plein écran"</string>
+    <string name="pilot_scroll_horizontal" formatted="false">"Défiler horizontalement"</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="pilot_audio_busy" formatted="false">"Haut-parleur indisponible"</string>
+    <string name="pilot_audio_unavailable" formatted="false">"Lecture audio impossible"</string>
+    <string name="pilot_audio_interrupted" formatted="false">"Audio interrompu"</string>
+    <string name="pilot_speech_empty" formatted="false">"Aucun texte à lire"</string>
+    <string name="pilot_speech_timeout" formatted="false">"Délai dépassé. Réessayez."</string>
+    <string name="pilot_network_missing" formatted="false">"Réseau indisponible"</string>
+    <string name="pilot_connection_timeout" formatted="false">"Délai dépassé. Vérifiez l’ordinateur et le réseau."</string>
+    <string name="pilot_connection_error" formatted="false">"Ordinateur inaccessible"</string>
+    <string name="pilot_operation_failed" formatted="false">"Échec de l’opération. Réessayez."</string>
+    <string name="pilot_first_connect" formatted="false">"Connectez d’abord un ordinateur."</string>
+    <string name="pilot_invalid_address" formatted="false">"Adresse web invalide"</string>
+    <string name="pilot_new_chat" formatted="false">"Nouvelle discussion"</string>
+    <string name="pilot_new_fork" formatted="false">"Nouvelle branche"</string>
+    <string name="pilot_wait_upload" formatted="false">"Attendez la fin de l’envoi."</string>
+    <string name="pilot_missing_attachment" formatted="false">"Certaines pièces jointes manquent. Sélectionnez-les à nouveau."</string>
+    <string name="pilot_path_invalid" formatted="false">"Chemin inutilisable"</string>
+    <string name="pilot_saved_backup" formatted="false">"Favoris sauvegardés"</string>
+    <string name="pilot_restored" formatted="false">"Favoris restaurés · %1$s"</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="pilot_audio_busy" formatted="false">"当前无法使用扬声器"</string>
+    <string name="pilot_audio_unavailable" formatted="false">"手机无法播放朗读音频"</string>
+    <string name="pilot_audio_interrupted" formatted="false">"音频输出中断"</string>
+    <string name="pilot_speech_empty" formatted="false">"没有可以朗读的内容"</string>
+    <string name="pilot_speech_timeout" formatted="false">"朗读超时，请重试"</string>
+    <string name="pilot_network_missing" formatted="false">"当前网络不可用"</string>
+    <string name="pilot_connection_timeout" formatted="false">"连接超时，请检查电脑和网络"</string>
+    <string name="pilot_connection_error" formatted="false">"无法连接电脑"</string>
+    <string name="pilot_operation_failed" formatted="false">"暂时无法完成操作，请重试"</string>
+    <string name="pilot_first_connect" formatted="false">"请先连接一台电脑"</string>
+    <string name="pilot_invalid_address" formatted="false">"无效的网址"</string>
+    <string name="pilot_new_chat" formatted="false">"新对话"</string>
+    <string name="pilot_new_fork" formatted="false">"新分支"</string>
+    <string name="pilot_wait_upload" formatted="false">"请等待当前文件上传完成"</string>
+    <string name="pilot_missing_attachment" formatted="false">"部分旧附件已不在手机上，请重新选择"</string>
+    <string name="pilot_path_invalid" formatted="false">"这个路径无法加入引用"</string>
+    <string name="pilot_saved_backup" formatted="false">"收藏备份已保存"</string>
+    <string name="pilot_restored" formatted="false">"已恢复 %1$s 条收藏"</string>
+</resources>

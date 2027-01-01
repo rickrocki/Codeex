@@ -8,7 +8,8 @@ function homeSessions(rows, devices, fallbackId, previous, now = Date.now()) {
   return rows.map(({session, workspace, workspaceId, updatedAt}) => {
     const deviceId = session.deviceId || fallbackId;
     const pending = session.pendingInteraction;
-    const waiting = pending === 'question' ? '等你回答' : pending === 'approval' ? '等你审批' : '';
+    const waiting = pending === 'question' ? '等你回答' : pending === 'approval' ? '等你审批' :
+      pending === 'plan-review' ? '等你确认计划' : '';
     const question = session.pendingCard?.questions?.[0]?.question;
     const progress = waiting ? question : session.running ? session.progressText : '';
     const name = names.get(deviceId) || (names.size === 1 && !deviceId ? names.values().next().value : '');
@@ -79,11 +80,8 @@ function splitSessions(rows, query = '') {
     if (needle && ![row.title, row.detail].some(value => value.toLowerCase().includes(needle))) continue;
     if (row.waiting) waiting.push(row);
     else if (row.session.running) running.push(row);
-    else {
-      // Keep the newest-first order and collect all unread rows for "全部已读".
-      recent.push(row);
-      if (row.unread) unread.push(row);
-    }
+    else if (row.unread) unread.push(row);
+    else recent.push(row);
   }
   return {working: waiting.concat(running), unread, recent};
 }

@@ -1,0 +1,8 @@
+<resources>
+    <string name="pilot_heads_title" formatted="false">"开启任务悬浮通知"</string>
+    <string name="pilot_heads_text" formatted="false">"想在屏幕顶部看到提醒，请分别在「任务完成」和「需要你处理」中开启悬浮通知或横幅。也可以稍后在「设置 → 通知与权限」中设置。"</string>
+    <string name="pilot_heads_subtitle" formatted="false">"悬浮通知"</string>
+    <string name="pilot_heads_settings" formatted="false">"分别打开下面两项，在系统设置中开启「悬浮通知」或「横幅」。"</string>
+    <string name="pilot_heads_later" formatted="false">"稍后"</string>
+    <string name="pilot_synced" formatted="false">"已同步"</string>
+</resources>

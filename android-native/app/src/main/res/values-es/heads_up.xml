@@ -1,0 +1,8 @@
+<resources>
+    <string name="pilot_heads_title" formatted="false">"Activar avisos flotantes"</string>
+    <string name="pilot_heads_text" formatted="false">"Activa los avisos emergentes para tareas completadas y pendientes. También puedes hacerlo más tarde en Ajustes → Notificaciones y permisos."</string>
+    <string name="pilot_heads_subtitle" formatted="false">"Avisos flotantes"</string>
+    <string name="pilot_heads_settings" formatted="false">"Abre ambos canales y activa los avisos en el sistema."</string>
+    <string name="pilot_heads_later" formatted="false">"Más tarde"</string>
+    <string name="pilot_synced" formatted="false">"Sincronizado"</string>
+</resources>

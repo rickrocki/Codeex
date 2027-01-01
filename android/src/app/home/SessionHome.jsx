@@ -257,11 +257,14 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
   const dock = bottom + Math.max(insets.bottom, lift);
   for (const row of working) data.push({key: row.key, row, kind: 'working',
     fromComposer:!reduce && row.key === arrival ? dock : null});
-  const {visible, canExpand} = recentDisplay(recent, expanded, searching);
-  if (visible.length) {
-    data.push({key:'recent', title:'最近会话'});
-    visible.forEach((row, i) => data.push({key:row.key, row, kind:row.unread ? 'unread' : 'recent', divider:i + 1 < visible.length}));
+  function addSection(kind, title, items) {
+    if (!items.length) return;
+    data.push({key:kind, kind, title});
+    items.forEach((row, i) => data.push({key:row.key, row, kind, divider:i + 1 < items.length}));
   }
+  const {visible, canExpand} = recentDisplay(recent, expanded, searching);
+  addSection('unread', '未读', unread);
+  addSection('recent', '最近会话', visible);
 
   function renderItem({item}) {
     const {row, kind} = item;
@@ -269,10 +272,10 @@ function SessionHome({project, groups, devices, deviceId, actions, markRead, ref
       <View style={styles.heading}>
         <Text accessibilityRole="header" style={[styles.headingText, {color: colors.text}]}>{item.title}</Text>
         <View style={styles.links}>
-          {!searching && unread.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="全部标为已读" style={styles.more} onPress={() => markRead(unread)}>
+          {!searching && kind === 'unread' && <Pressable accessibilityRole="button" accessibilityLabel="全部标为已读" style={styles.more} onPress={() => markRead(unread)}>
             <Text style={[styles.link, {color: colors.accent}]}>全部已读</Text>
           </Pressable>}
-          {canExpand && <Pressable accessibilityRole="button" accessibilityState={{expanded}} style={styles.more} onPress={() => setExpanded(value => !value)}>
+          {kind === 'recent' && canExpand && <Pressable accessibilityRole="button" accessibilityState={{expanded}} style={styles.more} onPress={() => setExpanded(value => !value)}>
             <Text style={[styles.link, {color: colors.accent}]}>{expanded ? '收起' : '展开全部'}</Text>
           </Pressable>}
         </View>

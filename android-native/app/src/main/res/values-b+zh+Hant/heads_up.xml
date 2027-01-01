@@ -1,0 +1,8 @@
+<resources>
+    <string name="pilot_heads_title" formatted="false">"開啟工作橫幅通知"</string>
+    <string name="pilot_heads_text" formatted="false">"想在螢幕頂部看到提醒，請分別在「工作完成」與「需要你處理」開啟橫幅。也可以稍後到「設定 → 通知與權限」設定。"</string>
+    <string name="pilot_heads_subtitle" formatted="false">"橫幅通知"</string>
+    <string name="pilot_heads_settings" formatted="false">"請分別開啟以下兩項，在系統設定中啟用橫幅。"</string>
+    <string name="pilot_heads_later" formatted="false">"稍後"</string>
+    <string name="pilot_synced" formatted="false">"已同步"</string>
+</resources>

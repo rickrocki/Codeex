@@ -1,0 +1,25 @@
+<resources>
+    <string name="pilot_workspace_remove_check" formatted="false">"„%1$s“ aus der Liste entfernen?"</string>
+    <string name="pilot_workspace_new" formatted="false">"Arbeitsbereich erstellen"</string>
+    <string name="pilot_workspace_name" formatted="false">"Arbeitsbereichsname"</string>
+    <string name="pilot_workspace_files" formatted="false">"Arbeitsbereichsdateien"</string>
+    <string name="pilot_workspace_remove" formatted="false">"Arbeitsbereich entfernen"</string>
+    <string name="pilot_enter_name" formatted="false">"Name eingeben"</string>
+    <string name="pilot_thread_title" formatted="false">"Chattitel"</string>
+    <string name="pilot_session_files" formatted="false">"Sitzungsdateien"</string>
+    <string name="pilot_archive" formatted="false">"Archivieren"</string>
+    <string name="pilot_team" formatted="false">"Agententeam"</string>
+    <string name="pilot_persistent" formatted="false">"Persistent wird als Denkaufwand für dieses Modell gesendet."</string>
+    <string name="pilot_outline" formatted="false">"Chatübersicht"</string>
+    <string name="pilot_outline_search" formatted="false">"Nachrichten oder Dateien suchen"</string>
+    <string name="pilot_outline_mine" formatted="false">"Meine Fragen"</string>
+    <string name="pilot_results" formatted="false">"Suchergebnisse"</string>
+    <string name="pilot_chat_files" formatted="false">"Chatdateien"</string>
+    <string name="pilot_all_files" formatted="false">"Alle Dateien"</string>
+    <string name="pilot_chat_no_files" formatted="false">"Keine Dateien in diesem Chat"</string>
+    <string name="pilot_goal_remove" formatted="false">"Ziel löschen"</string>
+    <string name="pilot_goal_change" formatted="false">"Ziel bearbeiten"</string>
+    <string name="pilot_goal_confirm" formatted="false">"Aktuelles Ziel löschen?"</string>
+    <string name="pilot_queued" formatted="false">"Warteschlange · %1$s"</string>
+    <string name="pilot_queue_edit" formatted="false">"Nachricht bearbeiten"</string>
+</resources>

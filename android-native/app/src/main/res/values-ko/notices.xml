@@ -1,0 +1,4 @@
+<resources>
+    <string name="notice_ask" formatted="false">"답변 대기 중"</string>
+    <string name="notice_approval" formatted="false">"승인 대기 중"</string>
+</resources>

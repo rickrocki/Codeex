@@ -1,0 +1,26 @@
+<resources>
+    <string name="pilot_move_count" formatted="false">"페어링된 컴퓨터 %1$s대 이전"</string>
+    <string name="pilot_scanned" formatted="false">"스캔 완료 %1$s/%2$s"</string>
+    <string name="pilot_import_hosts" formatted="false">"컴퓨터 %1$s대 가져오기"</string>
+    <string name="pilot_import_progress" formatted="false">"가져오는 중 %1$s/%2$s"</string>
+    <string name="pilot_imported" formatted="false">"가져오기 완료"</string>
+    <string name="pilot_import_error" formatted="false">"컴퓨터 %1$s대에 연결하지 못했습니다. 네트워크를 확인하거나 QR 코드를 새로 고치세요."</string>
+    <string name="pilot_cannot_connect" formatted="false">"%1$s에 연결할 수 없음"</string>
+    <string name="pilot_code_expired" formatted="false">"QR 코드 만료"</string>
+    <string name="pilot_move_code" formatted="false">"이전 QR 코드"</string>
+    <string name="pilot_previous_frame" formatted="false">"이전"</string>
+    <string name="pilot_next_frame" formatted="false">"다음"</string>
+    <string name="pilot_move_hint" formatted="false">"10분 안에 새 휴대폰으로 스캔하세요."</string>
+    <string name="pilot_refresh_code" formatted="false">"QR 코드 새로 고침"</string>
+    <string name="pilot_cache_local" formatted="false">"로컬 캐시"</string>
+    <string name="pilot_cache_files" formatted="false">"캐시 사본 삭제"</string>
+    <string name="pilot_cache_clear" formatted="false">"로컬 캐시 삭제"</string>
+    <string name="pilot_cache_confirm" formatted="false">"다운로드 및 대화 캐시를 삭제합니다. 페어링, 초안, 즐겨찾기는 유지됩니다."</string>
+    <string name="pilot_cache_done" formatted="false">"캐시 삭제됨"</string>
+    <string name="pilot_inbox_host" formatted="false">"컴퓨터 수신함"</string>
+    <string name="pilot_inbox" formatted="false">"컴퓨터 수신함"</string>
+    <string name="pilot_inbox_files" formatted="false">"파일 %1$s개 · %2$s"</string>
+    <string name="pilot_inbox_cleanup" formatted="false">"삭제 가능한 파일 정리"</string>
+    <string name="pilot_inbox_clear" formatted="false">"컴퓨터 수신함 정리"</string>
+    <string name="pilot_inbox_confirm" formatted="false">"%1$s의 파일 %2$s개를 삭제할까요?"</string>
+</resources>

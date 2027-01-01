@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extra_long_text" formatted="false">"긴 텍스트 · {count}자"</string>
+    <string name="extra_long_edit" formatted="false">"긴 텍스트 편집, {count}자"</string>
+    <string name="extra_long_hint" formatted="false">"설명 추가…"</string>
+    <string name="extra_long_title" formatted="false">"긴 텍스트 편집"</string>
+    <string name="extra_long_save" formatted="false">"완료"</string>
+    <string name="extra_pilot_goal" formatted="false">"목표"</string>
+    <string name="extra_pilot_continue" formatted="false">"계속"</string>
+    <string name="extra_pilot_restore" formatted="false">"기본값 복원"</string>
+    <string name="extra_pilot_pause" formatted="false">"일시정지"</string>
+    <string name="extra_web_find_placeholder" formatted="false">"페이지에서 찾기"</string>
+    <string name="extra_web_find_prev" formatted="false">"이전 찾기"</string>
+    <string name="extra_web_find_next" formatted="false">"다음 찾기"</string>
+    <string name="extra_web_find_close" formatted="false">"찾기 닫기"</string>
+    <string name="extra_web_home_placeholder" formatted="false">"주소 또는 검색어 입력"</string>
+    <string name="extra_web_home_recent" formatted="false">"최근 방문"</string>
+    <string name="extra_web_home_topsites" formatted="false">"자주 가는 사이트"</string>
+    <string name="extra_web_home_shortcut_bookmarks" formatted="false">"북마크"</string>
+    <string name="extra_web_home_shortcut_history" formatted="false">"방문 기록"</string>
+    <string name="extra_web_home_shortcut_downloads" formatted="false">"다운로드"</string>
+    <string name="extra_web_home_shortcut_incognito" formatted="false">"시크릿"</string>
+    <string name="extra_web_page_reload" formatted="false">"새로 고침"</string>
+    <string name="extra_web_page_stop" formatted="false">"로드 중지"</string>
+    <string name="extra_web_toolbar_back" formatted="false">"뒤로"</string>
+    <string name="extra_web_toolbar_forward" formatted="false">"앞으로"</string>
+    <string name="extra_web_toolbar_newtab" formatted="false">"새 탭"</string>
+    <string name="extra_web_toolbar_tabs" formatted="false">"탭({count}개)"</string>
+    <string name="extra_web_toolbar_menu" formatted="false">"메뉴"</string>
+    <string name="extra_web_tabs_close" formatted="false">"탭 닫기"</string>
+    <string name="extra_web_tabs_recentlyclosed" formatted="false">"최근에 닫은 탭"</string>
+    <string name="extra_web_tabs_clearclosed" formatted="false">"지우기"</string>
+    <string name="extra_web_tabs_empty" formatted="false">"열린 탭이 없습니다"</string>
+    <string name="extra_web_menu_bookmarks" formatted="false">"북마크"</string>
+    <string name="extra_web_menu_history" formatted="false">"방문 기록"</string>
+    <string name="extra_web_menu_downloads" formatted="false">"다운로드"</string>
+    <string name="extra_web_menu_addbookmark" formatted="false">"북마크 추가"</string>
+    <string name="extra_web_menu_bookmarked" formatted="false">"북마크됨"</string>
+    <string name="extra_web_sheet_empty" formatted="false">"아직 내용이 없습니다"</string>
+    <string name="extra_web_download_started" formatted="false">"다운로드 중"</string>
+    <string name="extra_web_download_failed" formatted="false">"실패"</string>
+    <string name="extra_web_menu_share" formatted="false">"공유"</string>
+    <string name="extra_web_menu_find" formatted="false">"페이지에서 찾기"</string>
+    <string name="extra_web_menu_reader" formatted="false">"읽기 모드"</string>
+    <string name="extra_web_menu_desktopsite" formatted="false">"데스크톱 사이트"</string>
+    <string name="extra_web_menu_closebrowser" formatted="false">"브라우저 닫기"</string>
+    <string name="extra_web_menu_backtoapp" formatted="false">"앱으로 돌아가기"</string>
+    <string name="extra_web_home_search" formatted="false">"{query} 검색"</string>
+    <string name="extra_web_link_opennewtab" formatted="false">"새 탭에서 열기"</string>
+    <string name="extra_web_link_copy" formatted="false">"링크 복사"</string>
+    <string name="extra_web_link_saveimage" formatted="false">"이미지 저장"</string>
+    <string name="extra_web_menu_newprivatetab" formatted="false">"새 시크릿 탭"</string>
+    <string name="extra_web_openinsystem" formatted="false">"시스템 브라우저에서 열기"</string>
+    <string name="extra_web_page_copyaddress" formatted="false">"주소 복사"</string>
+    <string name="extra_web_page_crashed" formatted="false">"페이지가 응답하지 않습니다"</string>
+    <string name="extra_web_private_hint" formatted="false">"시크릿 탭은 방문 기록에 남지 않습니다"</string>
+    <string name="extra_web_tabs_closeall" formatted="false">"모두 닫기"</string>
+    <string name="extra_web_tabs_search" formatted="false">"탭 검색"</string>
+    <string name="extra_web_tabs_searchempty" formatted="false">"일치하는 탭이 없습니다"</string>
+    <string name="extra_web_suggestion_fill" formatted="false">"주소창에 입력"</string>
+    <string name="extra_web_action_done" formatted="false">"완료"</string>
+    <string name="extra_web_action_clearall" formatted="false">"모두 지우기"</string>
+    <string name="extra_web_tabs_segment_tabs" formatted="false">"탭"</string>
+    <string name="extra_web_tabs_segment_incognito" formatted="false">"시크릿"</string>
+    <string name="extra_web_tabs_segment_grid" formatted="false">"격자"</string>
+    <string name="extra_web_tabs_multiselect" formatted="false">"다중 선택"</string>
+    <string name="extra_web_tabs_exitmultiselect" formatted="false">"다중 선택 종료"</string>
+    <string name="extra_web_tabs_selectall" formatted="false">"모두 선택"</string>
+    <string name="extra_web_tabs_pin" formatted="false">"고정"</string>
+    <string name="extra_web_tabs_unpin" formatted="false">"고정 해제"</string>
+    <string name="extra_web_tabs_closeselected" formatted="false">"선택한 탭 닫기"</string>
+    <string name="extra_web_action_rename" formatted="false">"이름 변경"</string>
+    <string name="extra_web_action_export" formatted="false">"내보내기"</string>
+    <string name="extra_web_daily_search" formatted="false">"북마크 또는 기록 검색"</string>
+    <string name="extra_web_reader_title" formatted="false">"읽기 설정"</string>
+    <string name="extra_web_reader_fontsize" formatted="false">"글자 크기"</string>
+    <string name="extra_web_reader_fontsize_small" formatted="false">"작게"</string>
+    <string name="extra_web_reader_fontsize_medium" formatted="false">"보통"</string>
+    <string name="extra_web_reader_fontsize_large" formatted="false">"크게"</string>
+    <string name="extra_web_reader_theme" formatted="false">"테마"</string>
+    <string name="extra_web_reader_theme_light" formatted="false">"밝게"</string>
+    <string name="extra_web_reader_theme_sepia" formatted="false">"세피아"</string>
+    <string name="extra_web_reader_theme_dark" formatted="false">"어둡게"</string>
+    <string name="extra_web_reader_width" formatted="false">"너비"</string>
+    <string name="extra_web_reader_width_narrow" formatted="false">"좁게"</string>
+    <string name="extra_web_reader_width_normal" formatted="false">"보통"</string>
+    <string name="extra_web_reader_width_wide" formatted="false">"넓게"</string>
+    <string name="extra_web_page_connectioninfo" formatted="false">"연결 정보"</string>
+    <string name="extra_web_page_protocol" formatted="false">"프로토콜"</string>
+    <string name="extra_web_page_host" formatted="false">"호스트"</string>
+    <string name="extra_web_page_port" formatted="false">"포트"</string>
+    <string name="extra_web_page_connectionnote" formatted="false">"여기서는 프로토콜, 호스트, 포트만 표시합니다. 인증서 세부 정보는 제공되지 않습니다"</string>
+    <string name="extra_web_menu_localbrowser" formatted="false">"로컬 브라우저"</string>
+    <string name="extra_web_menu_localbrowserdesc" formatted="false">"이 기기에만 저장되며 계정 로그인이 필요 없습니다"</string>
+    <string name="extra_web_daily_searchempty" formatted="false">"일치하는 항목이 없습니다"</string>
+    <string name="extra_web_daily_group_today" formatted="false">"오늘"</string>
+    <string name="extra_web_daily_group_yesterday" formatted="false">"어제"</string>
+    <string name="extra_web_daily_group_earlier" formatted="false">"이전"</string>
+    <string name="extra_web_daily_sort_time" formatted="false">"시간순"</string>
+    <string name="extra_web_daily_sort_title" formatted="false">"제목순"</string>
+    <string name="extra_web_daily_clearconfirm_confirm" formatted="false">"지우기"</string>
+    <string name="extra_web_find_casesensitive" formatted="false">"대소문자 구분"</string>
+    <string name="extra_web_find_wholeword" formatted="false">"전체 단어"</string>
+    <string name="extra_web_tabs_closeallconfirm_title" formatted="false">"모든 탭을 닫겠습니까?"</string>
+    <string name="extra_web_tabs_closeallconfirm_body" formatted="false">"열려 있는 모든 탭이 닫힙니다. 되돌릴 수 없습니다."</string>
+    <string name="extra_web_tabs_closeallconfirm_confirm" formatted="false">"모두 닫기"</string>
+    <string name="extra_web_tabs_group_create" formatted="false">"새 그룹"</string>
+    <string name="extra_web_tabs_group_newname" formatted="false">"새 그룹 {count}"</string>
+    <string name="extra_web_tabs_group_move" formatted="false">"그룹으로 이동"</string>
+    <string name="extra_web_tabs_group_ungrouped" formatted="false">"그룹 없음"</string>
+    <string name="extra_web_tabs_group_delete" formatted="false">"그룹 삭제"</string>
+    <string name="extra_web_daily_clean_hour" formatted="false">"최근 1시간 삭제"</string>
+    <string name="extra_web_daily_clean_day" formatted="false">"최근 1일 삭제"</string>
+    <string name="extra_web_daily_clean_sitedelete" formatted="false">"이 사이트의 기록 삭제"</string>
+    <string name="extra_web_daily_cleanconfirm_title" formatted="false">"선택한 기록을 삭제할까요?"</string>
+    <string name="extra_web_daily_cleanconfirm_body" formatted="false">"선택한 기간의 기록이 삭제됩니다. 되돌릴 수 없습니다."</string>
+    <string name="extra_web_browser" formatted="false">"브라우저"</string>
+    <string name="extra_look_group" formatted="false">"사이드바"</string>
+    <string name="extra_look_previewtag" formatted="false">"미리보기"</string>
+    <string name="extra_look_scopehint" formatted="false">"사이드바 상단만 바뀌며, 홈 화면 아이콘과 앱 이름은 그대로입니다."</string>
+    <string name="extra_look_logotitle" formatted="false">"로고 이미지"</string>
+    <string name="extra_look_logotaphint" formatted="false">"이미지를 눌러 로고 변경"</string>
+    <string name="extra_look_logoreset" formatted="false">"로고 초기화"</string>
+    <string name="extra_look_logopickfailed" formatted="false">"이미지를 읽지 못했습니다. 다른 이미지를 선택하세요"</string>
+    <string name="extra_look_namelabel" formatted="false">"이름"</string>
+    <string name="extra_look_namehint" formatted="false">"최대 {count}자"</string>
+    <string name="extra_look_namereset" formatted="false">"이름 초기화"</string>
+    <string name="extra_look_backgroundgroup" formatted="false">"대화 배경"</string>
+    <string name="extra_look_backgroundtitle" formatted="false">"대화 배경 이미지"</string>
+    <string name="extra_look_backgroundempty" formatted="false">"눌러서 이미지 선택"</string>
+    <string name="extra_look_backgroundhint" formatted="false">"이미지를 눌러 변경하세요. 설정하지 않으면 테마 배경색을 씁니다"</string>
+    <string name="extra_look_backgroundpreview" formatted="false">"길게 눌러 미리보기"</string>
+    <string name="extra_look_backgroundpreviewtitle" formatted="false">"대화 화면 미리보기"</string>
+    <string name="extra_look_backgroundpreviewcomposer" formatted="false">"메시지…"</string>
+    <string name="extra_look_backgroundpreviewclose" formatted="false">"미리보기 닫기"</string>
+    <string name="extra_look_backgroundpreviewsampleuser" formatted="false">"이 이미지를 대화 화면에 깔면 대략 이렇게 보입니다."</string>
+    <string name="extra_look_backgroundpreviewsampleassistant" formatted="false">"상단 바, 본문, 입력 카드는 실제 대화 화면과 같은 위치이며, 밝기 모드는 앱 테마를 따릅니다."</string>
+    <string name="extra_look_backgroundscopelabel" formatted="false">"적용 범위"</string>
+    <string name="extra_look_backgroundscopemessages" formatted="false">"메시지 영역만"</string>
+    <string name="extra_look_backgroundscopepage" formatted="false">"전체 화면"</string>
+    <string name="extra_look_backgroundfitlabel" formatted="false">"배치 방식"</string>
+    <string name="extra_look_backgroundfitcover" formatted="false">"채우고 자르기"</string>
+    <string name="extra_look_backgroundfitcontain" formatted="false">"전체 표시"</string>
+    <string name="extra_look_backgroundcomposerlabel" formatted="false">"입력창 배경"</string>
+    <string name="extra_look_backgroundcomposerhint" formatted="false">"같은 이미지, 배치 방식과 농도를 사용합니다"</string>
+    <string name="extra_look_backgrounddimlabel" formatted="false">"배경 농도"</string>
+    <string name="extra_look_backgrounddimclear" formatted="false">"선명하게"</string>
+    <string name="extra_look_backgrounddimfaint" formatted="false">"더 옅게"</string>
+    <string name="extra_look_backgrounddimreset" formatted="false">"농도 기본값으로"</string>
+    <string name="extra_look_font_group" formatted="false">"글자 크기"</string>
+    <string name="extra_look_font_small" formatted="false">"작게"</string>
+    <string name="extra_look_font_standard" formatted="false">"기본"</string>
+    <string name="extra_look_font_large" formatted="false">"크게"</string>
+    <string name="extra_look_font_xlarge" formatted="false">"최대"</string>
+    <string name="extra_look_theme_group" formatted="false">"테마"</string>
+    <string name="extra_look_theme_light" formatted="false">"라이트"</string>
+    <string name="extra_look_theme_dark" formatted="false">"다크"</string>
+    <string name="extra_look_theme_auto" formatted="false">"자동"</string>
+    <string name="extra_look_font_zone_left" formatted="false">"왼쪽 사이드바"</string>
+    <string name="extra_look_font_zone_center" formatted="false">"중앙 영역"</string>
+    <string name="extra_look_font_zone_right" formatted="false">"오른쪽 사이드바"</string>
+    <string name="extra_look_fontreset" formatted="false">"글자 크기 초기화"</string>
+    <string name="extra_look_fontfollowglobal" formatted="false">"전체 설정 따르기"</string>
+    <string name="extra_look_font_zonehint" formatted="false">"영역별 조정 (조정하지 않으면 위의 전체 크기를 따름)"</string>
+    <string name="extra_look_backgroundreset" formatted="false">"기본 배경으로 복원"</string>
+    <string name="extra_look_backgroundpickfailed" formatted="false">"이미지를 읽지 못했습니다. 다른 이미지를 선택하세요"</string>
+    <string name="extra_look_answer_group" formatted="false">"답변 글자"</string>
+    <string name="extra_look_answer_scope" formatted="false">"설정 중"</string>
+    <string name="extra_look_answer_scope_global" formatted="false">"전체"</string>
+    <string name="extra_look_answer_scope_remote" formatted="false">"원격 대화"</string>
+    <string name="extra_look_answer_scope_local" formatted="false">"로컬 Agent"</string>
+    <string name="extra_look_answer_scopehint" formatted="false">"전체는 양쪽 모두에 적용됩니다. 원격 대화 / 로컬 Agent 는 해당 쪽만 변경하며 다른 쪽에는 영향이 없습니다. 개별 설정이 없는 항목은 전체를 따릅니다."</string>
+    <string name="extra_look_answer_size" formatted="false">"답변 글자 크기"</string>
+    <string name="extra_look_answer_followglobal" formatted="false">"전체 따르기"</string>
+    <string name="extra_look_answer_followuifont" formatted="false">"글자 크기 따르기"</string>
+    <string name="extra_look_answer_color" formatted="false">"글자 색"</string>
+    <string name="extra_look_answer_color_follow" formatted="false">"테마 따르기"</string>
+    <string name="extra_look_answer_color_nearblack" formatted="false">"검정에 가깝게"</string>
+    <string name="extra_look_answer_color_darkgray" formatted="false">"진한 회색"</string>
+    <string name="extra_look_answer_color_warmbrown" formatted="false">"따뜻한 갈색"</string>
+    <string name="extra_look_answer_color_bluegray" formatted="false">"청회색"</string>
+    <string name="extra_look_answer_color_darkgreen" formatted="false">"짙은 녹색"</string>
+    <string name="extra_look_answer_weight" formatted="false">"굵기"</string>
+    <string name="extra_look_answer_weight_follow" formatted="false">"테마 따르기"</string>
+    <string name="extra_look_answer_weight_normal" formatted="false">"보통"</string>
+    <string name="extra_look_answer_weight_bold" formatted="false">"굵게"</string>
+    <string name="extra_look_answer_family" formatted="false">"글꼴"</string>
+    <string name="extra_look_answer_family_system" formatted="false">"시스템 기본"</string>
+    <string name="extra_look_answer_preview" formatted="false">"미리보기"</string>
+    <string name="extra_look_answer_sample" formatted="false">"# 답변 제목\n\n이것은 답변 본문입니다. 위 설정을 바꿔 보세요.\n\n- 목록 항목 1\n- 목록 항목 2\n\n`코드` 는 고정폭으로 유지됩니다."</string>
+    <string name="extra_look_answer_color_custom" formatted="false">"사용자 지정"</string>
+    <string name="extra_look_answer_color_pickertitle" formatted="false">"사용자 지정 색상"</string>
+    <string name="extra_look_answer_color_hue" formatted="false">"색조"</string>
+    <string name="extra_look_answer_color_saturation" formatted="false">"채도"</string>
+    <string name="extra_look_answer_color_brightness" formatted="false">"명도"</string>
+    <string name="extra_look_answer_color_hex" formatted="false">"16진수 색상 값"</string>
+    <string name="extra_look_answer_color_note" formatted="false">"사용자 지정 색은 테마를 바꿔도 그대로입니다. 위 미리보기가 답변의 모습입니다."</string>
+    <string name="extra_look_answer_font_pickertitle" formatted="false">"시스템 글꼴 선택"</string>
+    <string name="extra_look_answer_font_pick" formatted="false">"시스템 글꼴 고르기"</string>
+    <string name="extra_look_answer_font_search" formatted="false">"글꼴 검색"</string>
+    <string name="extra_look_answer_font_loading" formatted="false">"기기 글꼴을 읽는 중…"</string>
+    <string name="extra_look_answer_font_empty" formatted="false">"글꼴을 찾지 못했습니다. 더 최신 OS에서 다시 시도하세요."</string>
+    <string name="extra_look_answer_reset" formatted="false">"이 그룹 초기화"</string>
+    <string name="extra_tablet_show" formatted="false">"사이드바 표시"</string>
+    <string name="extra_tablet_hide" formatted="false">"사이드바 숨기기"</string>
+    <string name="extra_tablet_hint" formatted="false">"만들고 싶은 것을 설명하세요, / 명령, @ 파일 또는 대화"</string>
+    <string name="extra_tablet_force" formatted="false">"가로 모드 고정"</string>
+    <string name="extra_tablet_force_desc" formatted="false">"태블릿을 가로 화면으로 고정하고 회전을 따르지 않습니다. 창이 좁아지면 자동으로 해제합니다."</string>
+    <string name="extra_approval_waiting" formatted="false">"승인 대기 중"</string>
+    <string name="extra_approval_unknowntool" formatted="false">"알 수 없음"</string>
+    <string name="extra_approval_escalate" formatted="false">"도구 {tool}이(가) 권한 확대를 요청합니다"</string>
+    <string name="extra_approval_reasonplaceholder" formatted="false">"거부 이유 입력(선택)"</string>
+    <string name="extra_plan_pending" formatted="false">"계획 검토 대기"</string>
+    <string name="extra_plan_revise" formatted="false">"수정 요청"</string>
+    <string name="extra_plan_approve" formatted="false">"승인하고 실행"</string>
+    <string name="extra_plan_norevise" formatted="false">"이 계획에는 수정 요청 옵션이 없습니다"</string>
+    <string name="extra_question_placeholder" formatted="false">"답변을 입력하세요"</string>
+    <string name="extra_question_prev" formatted="false">"이전"</string>
+    <string name="extra_question_next" formatted="false">"다음"</string>
+    <string name="extra_question_submitting" formatted="false">"제출 중"</string>
+    <string name="extra_question_incomplete" formatted="false">"먼저 이 질문에 답해 주세요"</string>
+    <string name="extra_question_collapse" formatted="false">"접기"</string>
+    <string name="extra_question_expand" formatted="false">"펼치기"</string>
+    <string name="extra_notif_pending" formatted="false">"처리 필요"</string>
+    <string name="extra_notif_reply" formatted="false">"답글"</string>
+    <string name="extra_notif_approval" formatted="false">"한 번 허용"</string>
+    <string name="extra_notif_reject" formatted="false">"거부"</string>
+    <string name="extra_notif_allowsummaryoff" formatted="false">"허용되지 않음. 모든 알림이 표시되지 않습니다"</string>
+    <string name="extra_notif_channellive" formatted="false">"실시간 업데이트"</string>
+    <string name="extra_notif_promotedtitle" formatted="false">"실시간 업데이트"</string>
+    <string name="extra_notif_promotedon" formatted="false">"켜짐 · 실행 중일 때 잠금 화면과 상태 표시줄에 표시"</string>
+    <string name="extra_notif_promotedoff" formatted="false">"시스템 설정에서 꺼짐 · 탭하여 켜기"</string>
+    <string name="extra_notif_channelkeepalive" formatted="false">"작업 모니터링"</string>
+    <string name="extra_notif_channelattention" formatted="false">"확인 필요"</string>
+    <string name="extra_notif_channelother" formatted="false">"기타 알림"</string>
+    <string name="extra_notif_channelsummary" formatted="false">"{importance} · {lockscreen}"</string>
+    <string name="extra_notif_channelsummarygroup" formatted="false">"그룹 요약"</string>
+    <string name="extra_notif_testsummary" formatted="false">"한 번 누르면 5초 뒤 예시 알림이 도착합니다. 오지 않으면 시스템에서 막힌 것입니다"</string>
+    <string name="extra_notif_channelsoundon" formatted="false">"알림음: 지정됨"</string>
+    <string name="extra_notif_channelsoundoff" formatted="false">"알림음: 없음"</string>
+    <string name="extra_notif_channelvibrationon" formatted="false">"진동: 켬"</string>
+    <string name="extra_notif_channelvibrationoff" formatted="false">"진동: 끔"</string>
+    <string name="extra_notif_channelsoundhint" formatted="false">"알림음과 진동은 시스템 설정이며 이 앱에서는 바꿀 수 없습니다. \"없음\"이나 \"끔\"으로 표시되면 이 항목을 눌러 시스템 설정에서 지정하세요."</string>
+    <string name="extra_notif_batteryon" formatted="false">"제한 없음. 백그라운드에서 중단되지 않습니다"</string>
+    <string name="extra_notif_restrictedon" formatted="false">"시스템에서 제한됨"</string>
+    <string name="extra_notif_restrictedoff" formatted="false">"정상"</string>
+    <string name="extra_notif_hint" formatted="false">"Xiaomi, OPPO 등은 새 앱의 \"플로팅 알림\"과 \"잠금 화면 알림\"을 기본으로 꺼 둡니다. 이는 시스템 기본값이며 앱 설정이 아닙니다."</string>
+    <string name="extra_notif_importancedefault" formatted="false">"기본, 알림 창에만 표시"</string>
+    <string name="extra_notif_importanceoff" formatted="false">"꺼짐"</string>
+    <string name="extra_notif_lockscreenpublic" formatted="false">"잠금 화면에 표시"</string>
+    <string name="extra_notif_lockscreenprivate" formatted="false">"잠금 화면에서 내용 숨김"</string>
+    <string name="extra_notif_lockscreensecret" formatted="false">"잠금 화면에 표시 안 함"</string>
+    <string name="extra_notif_lockscreensystem" formatted="false">"시스템 설정 따름"</string>
+    <string name="extra_update_notestitle" formatted="false">"업데이트 내용"</string>
+    <string name="extra_update_notesempty" formatted="false">"이 버전에는 업데이트 설명이 없습니다"</string>
+    <string name="extra_update_badge_security" formatted="false">"보안 수정"</string>
+    <string name="extra_update_badge_feature" formatted="false">"기능 추가"</string>
+    <string name="extra_update_badge_fix" formatted="false">"버그 수정"</string>
+    <string name="extra_updates_summary" formatted="false">"{total}대 중 {updatable}대 업데이트 가능"</string>
+    <string name="extra_updates_later" formatted="false">"나중에"</string>
+    <string name="extra_updates_updateall" formatted="false">"모두 업데이트 ({count}대)"</string>
+    <string name="extra_updates_updatealltitle" formatted="false">"모든 플러그인을 업데이트할까요?"</string>
+    <string name="extra_updates_updateallbody" formatted="false">"{count}대 컴퓨터의 플러그인을 최신 버전으로 함께 업데이트합니다. 각 기기는 독립적으로 업데이트되니 잠시 기다려 주세요."</string>
+    <string name="extra_updates_uptodate" formatted="false">"최신 상태"</string>
+    <string name="extra_updates_autoupdate" formatted="false">"자동 업데이트"</string>
+    <string name="extra_plugin_offline" formatted="false">"이 기기는 연결되어 있지 않습니다. 연결되면 업데이트할 수 있습니다."</string>
+    <string name="extra_plugin_running" formatted="false">"실행 중인 버전"</string>
+    <string name="extra_plugin_disk" formatted="false">"디스크의 버전"</string>
+    <string name="extra_plugin_source" formatted="false">"설치 출처"</string>
+    <string name="extra_plugin_source_npm" formatted="false">"플러그인 마켓"</string>
+    <string name="extra_plugin_source_linked" formatted="false">"로컬 디렉터리"</string>
+    <string name="extra_plugin_source_file" formatted="false">"로컬 패키지"</string>
+    <string name="extra_plugin_source_workspace" formatted="false">"저장소 워크스페이스"</string>
+    <string name="extra_plugin_source_unknown" formatted="false">"알 수 없음"</string>
+    <string name="extra_plugin_reading" formatted="false">"읽는 중…"</string>
+    <string name="extra_plugin_shellchanged" formatted="false">"이 버전은 플러그인 외피도 바꿨으므로 다음에 컴퓨터에서 DSH를 시작할 때 적용됩니다."</string>
+    <string name="extra_plugin_unsupported" formatted="false">"이 호스트의 플러그인은 휴대폰에서 업데이트할 수 없습니다. 컴퓨터에서 업데이트하세요."</string>
+    <string name="extra_plugin_sourcelocked" formatted="false">"“{source}”에서 설치한 플러그인은 코드를 고치는 사람만 업데이트할 수 있습니다. 버전으로 올리려면 컴퓨터의 플러그인 마켓에서 패키지 이름으로 다시 설치하세요."</string>
+    <string name="extra_plugin_check" formatted="false">"플러그인 업데이트 확인"</string>
+    <string name="extra_plugin_checkshort" formatted="false">"확인"</string>
+    <string name="extra_plugin_applyshort" formatted="false">"업데이트"</string>
+    <string name="extra_plugin_reconnecting" formatted="false">"플러그인에 다시 연결하는 중…"</string>
+    <string name="extra_plugin_installing" formatted="false">"내려받아 설치하는 중…"</string>
+    <string name="extra_plugin_confirmtitle" formatted="false">"플러그인을 업데이트할까요?"</string>
+    <string name="extra_plugin_confirmmessage" formatted="false">"“{name}”의 플러그인을 최신 버전으로 업데이트합니다. 이번 업데이트는 \"대화가 실행 중이면 기다림\" 보호를 건너뜁니다. 실행 중인 대화에는 영향이 없지만 휴대폰의 실시간 출력이 몇 초 끊겼다가 자동으로 다시 연결됩니다."</string>
+    <string name="extra_plugin_confirmaction" formatted="false">"지금 업데이트"</string>
+    <string name="extra_stats_title" formatted="false">"사용량"</string>
+    <string name="extra_stats_range_today" formatted="false">"오늘"</string>
+    <string name="extra_stats_range_yesterday" formatted="false">"어제"</string>
+    <string name="extra_stats_range_3d" formatted="false">"최근 3일"</string>
+    <string name="extra_stats_range_7d" formatted="false">"최근 7일"</string>
+    <string name="extra_stats_range_30d" formatted="false">"최근 30일"</string>
+    <string name="extra_stats_range_all" formatted="false">"전체"</string>
+    <string name="extra_stats_sessions_title" formatted="false">"대화"</string>
+    <string name="extra_stats_sessions_count" formatted="false">"{count}개"</string>
+    <string name="extra_stats_sessions_empty" formatted="false">"이 범위에는 아직 대화 기록이 없습니다"</string>
+    <string name="extra_stats_sessions_loadmore" formatted="false">"{count}개 더 · 계속 불러오기"</string>
+    <string name="extra_stats_sessions_untitled" formatted="false">"제목 없는 대화"</string>
+    <string name="extra_stats_sessions_ungrouped" formatted="false">"미분류"</string>
+    <string name="extra_stats_sessions_gonebadge" formatted="false">"정리됨"</string>
+    <string name="extra_stats_sessions_untrackednote" formatted="false">"상세 없는 {tokens} 토큰은 카드에 포함되지 않음"</string>
+    <string name="extra_stats_kpi_sessions" formatted="false">"대화"</string>
+    <string name="extra_stats_kpi_billed" formatted="false">"청구 token"</string>
+    <string name="extra_stats_kpi_turns" formatted="false">"턴"</string>
+    <string name="extra_stats_kpi_hit" formatted="false">"캐시 적중"</string>
+    <string name="extra_stats_kpi_active" formatted="false">"소요 시간 합계"</string>
+    <string name="extra_stats_kpi_days" formatted="false">"기록일"</string>
+    <string name="extra_stats_kpi_outputsub" formatted="false">"출력 {tokens}"</string>
+    <string name="extra_stats_kpi_stepssub" formatted="false">"{count} 단계"</string>
+    <string name="extra_stats_kpi_hitsub" formatted="false">"입력에서 캐시 재사용"</string>
+    <string name="extra_stats_kpi_billedsub" formatted="false">"캐시 읽기 {tokens}"</string>
+    <string name="extra_stats_kpi_dayssub" formatted="false">"{count}일"</string>
+    <string name="extra_stats_kpi_dayssubhint" formatted="false">"사용량이 있던 날"</string>
+    <string name="extra_stats_composition_title" formatted="false">"컨텍스트 구성"</string>
+    <string name="extra_stats_composition_system" formatted="false">"시스템 프롬프트"</string>
+    <string name="extra_stats_composition_tools" formatted="false">"도구"</string>
+    <string name="extra_stats_composition_messages" formatted="false">"대화 메시지"</string>
+    <string name="extra_stats_composition_observed" formatted="false">"{time} 기준"</string>
+    <string name="extra_stats_composition_observedfrom" formatted="false">"{time} 기준 · {title}"</string>
+    <string name="extra_stats_models_title" formatted="false">"모델 사용량"</string>
+    <string name="extra_stats_models_input" formatted="false">"입력 {tokens}"</string>
+    <string name="extra_stats_models_output" formatted="false">"출력 {tokens}"</string>
+    <string name="extra_stats_models_cache" formatted="false">"캐시 읽기 {tokens}"</string>
+    <string name="extra_stats_models_cachewrite" formatted="false">"캐시 쓰기 {tokens}"</string>
+    <string name="extra_stats_models_requests" formatted="false">"요청 {count}"</string>
+    <string name="extra_stats_chart_daily" formatted="false">"일별 사용량"</string>
+    <string name="extra_stats_chart_input" formatted="false">"입력"</string>
+    <string name="extra_stats_chart_cache" formatted="false">"캐시 읽기"</string>
+    <string name="extra_stats_chart_output" formatted="false">"출력"</string>
+    <string name="extra_stats_chart_nousage" formatted="false">"이 기간에는 아직 사용량이 없습니다"</string>
+    <string name="extra_stats_chart_window30" formatted="false">"차트에는 최근 30일만 표시됩니다"</string>
+    <string name="extra_stats_heat_title" formatted="false">"최근 {count}주"</string>
+    <string name="extra_stats_heat_total" formatted="false">"최근 {count}주 합계 {tokens}"</string>
+    <string name="extra_stats_heat_noactivity" formatted="false">"표시할 활동 기록이 아직 없습니다"</string>
+    <string name="extra_stats_heat_less" formatted="false">"적음"</string>
+    <string name="extra_stats_heat_more" formatted="false">"많음"</string>
+    <string name="extra_stats_span_seconds" formatted="false">"{count}초"</string>
+    <string name="extra_stats_span_minutes" formatted="false">"{count}분"</string>
+    <string name="extra_stats_span_hoursminutes" formatted="false">"{hours}시간{minutes}분"</string>
+    <string name="extra_stats_span_dayshours" formatted="false">"{days}일{hours}시간"</string>
+    <string name="extra_stats_error_title" formatted="false">"사용량을 가져오지 못했습니다"</string>
+    <string name="extra_stats_error_unavailable" formatted="false">"지금은 사용량을 읽을 수 없습니다"</string>
+    <string name="extra_stats_error_partial" formatted="false">"{count}대 기기에서 데이터를 받지 못했습니다. 아래 숫자는 나머지 기기만 포함합니다"</string>
+    <string name="extra_stats_error_nodevice" formatted="false">"사용할 수 있는 기기가 아직 없습니다"</string>
+    <string name="extra_overwrite" formatted="false">"내 버전으로 덮어쓰기"</string>
+    <string name="extra_overwrite_hint" formatted="false">"컴퓨터의 현재 파일을 바꿉니다"</string>
+    <string name="extra_file_find_close" formatted="false">"찾기 닫기"</string>
+    <string name="extra_file_copied" formatted="false">"전체를 복사했습니다"</string>
+    <string name="extra_file_preview" formatted="false">"미리보기"</string>
+    <string name="extra_file_unsupported" formatted="false">"이 형식은 휴대폰에서 재생할 수 없습니다. 카드에서 “휴대폰에 저장”한 뒤 다른 앱으로 열어 보세요."</string>
+    <string name="extra_directory_delete_confirm" formatted="false">"{name}을(를) 삭제할까요? 삭제하면 되돌릴 수 없습니다."</string>
+    <string name="extra_directory_truncated" formatted="false">"앞의 {count}개만 표시합니다(더 있음)"</string>
+    <string name="extra_write_action" formatted="false">"파일로 저장"</string>
+    <string name="extra_write_format" formatted="false">"형식"</string>
+    <string name="extra_write_markdown" formatted="false">"Markdown"</string>
+    <string name="extra_write_text" formatted="false">"일반 텍스트"</string>
+    <string name="extra_write_path" formatted="false">"저장 위치"</string>
+    <string name="extra_write_saving" formatted="false">"쓰는 중…"</string>
+    <string name="extra_write_saved" formatted="false">"저장됨: {name}"</string>
+    <string name="extra_write_card" formatted="false">"파일로 저장됨 · {name}"</string>
+    <string name="extra_write_errexists" formatted="false">"이 폴더에 같은 이름의 파일이 이미 있습니다"</string>
+    <string name="extra_write_erroutside" formatted="false">"이 위치는 쓸 수 있는 범위 밖입니다"</string>
+    <string name="extra_write_errmissing" formatted="false">"이 폴더는 더 이상 이 컴퓨터에 없습니다"</string>
+    <string name="extra_write_errnocwd" formatted="false">"이 세션에는 작업 폴더가 없어 저장 위치에 전체 경로가 필요합니다"</string>
+    <string name="extra_write_errtoolarge" formatted="false">"내용이 너무 커서 한 번에 저장할 수 없습니다. 먼저 나눠 주세요"</string>
+    <string name="extra_write_errfailed" formatted="false">"이 폴더에 쓰지 못했습니다. 컴퓨터의 권한을 확인해 주세요"</string>
+    <string name="extra_write_erroffline" formatted="false">"이 컴퓨터에 연결할 수 없어 파일이 쓰이지 않았습니다"</string>
+    <string name="extra_directory_title" formatted="false">"디렉터리"</string>
+    <string name="extra_directory_more" formatted="false">"추가 작업"</string>
+    <string name="extra_directory_reference" formatted="false">"현재 대화에 추가"</string>
+    <string name="extra_directory_referenceinvalid" formatted="false">"이 경로는 참조할 수 없습니다"</string>
+    <string name="extra_directory_select" formatted="false">"참조 여러 개 선택"</string>
+    <string name="extra_directory_selected" formatted="false">"{count}개 선택됨"</string>
+    <string name="extra_directory_addselected" formatted="false">"대화에 추가"</string>
+    <string name="extra_directory_sortname" formatted="false">"이름순 정렬"</string>
+    <string name="extra_directory_sortmodified" formatted="false">"수정일순 정렬"</string>
+    <string name="extra_directory_projectroot" formatted="false">"프로젝트 폴더로 돌아가기"</string>
+    <string name="extra_directory_showhidden" formatted="false">"숨김 파일 표시"</string>
+    <string name="extra_directory_empty" formatted="false">"이 폴더는 비어 있습니다"</string>
+    <string name="extra_directory_filterplaceholder" formatted="false">"이 폴더에서 이름으로 필터"</string>
+    <string name="extra_directory_filternone" formatted="false">"이 폴더에 일치하는 항목이 없습니다"</string>
+    <string name="extra_directory_refresh" formatted="false">"새로고침"</string>
+    <string name="extra_directory_savetophone" formatted="false">"휴대폰에 저장"</string>
+    <string name="extra_directory_downloadandshare" formatted="false">"다운로드 후 공유"</string>
+    <string name="extra_directory_copypath" formatted="false">"경로 복사"</string>
+    <string name="extra_directory_rename" formatted="false">"이름 바꾸기"</string>
+    <string name="extra_directory_delete" formatted="false">"삭제"</string>
+    <string name="extra_directory_newname" formatted="false">"새 이름"</string>
+    <string name="extra_directory_pathcopied" formatted="false">"경로를 복사했습니다"</string>
+    <string name="extra_directory_savedtophone" formatted="false">"휴대폰에 저장했습니다"</string>
+    <string name="extra_directory_openascode" formatted="false">"소스 보기"</string>
+    <string name="extra_directory_newfolder" formatted="false">"새 폴더"</string>
+    <string name="extra_directory_foldername" formatted="false">"폴더 이름"</string>
+    <string name="extra_directory_upload" formatted="false">"이 폴더에 업로드"</string>
+    <string name="extra_directory_uploading" formatted="false">"업로드 중…"</string>
+    <string name="extra_directory_uploaded" formatted="false">"{count}개 파일을 업로드했습니다"</string>
+    <string name="extra_file_failed" formatted="false">"페이지를 불러오지 못했습니다"</string>
+    <string name="extra_file_media_failure" formatted="false">"이 파일을 재생하지 못했습니다"</string>
+    <string name="extra_media_captions" formatted="false">"문장별 자막"</string>
+    <string name="extra_media_empty" formatted="false">"이 파일 옆에 자막이 없습니다"</string>
+    <string name="extra_media_pause" formatted="false">"일시정지"</string>
+    <string name="extra_file_downloading" formatted="false">"다운로드 중"</string>
+    <string name="extra_file_find" formatted="false">"찾기"</string>
+    <string name="extra_file_find_ph" formatted="false">"찾을 텍스트 입력"</string>
+    <string name="extra_file_find_empty" formatted="false">"결과 없음"</string>
+    <string name="extra_file_find_prev" formatted="false">"이전 일치"</string>
+    <string name="extra_file_find_next" formatted="false">"다음 일치"</string>
+    <string name="extra_file_wrap" formatted="false">"줄 바꿈"</string>
+    <string name="extra_file_copy" formatted="false">"전체 복사"</string>
+    <string name="extra_file_truncated" formatted="false">"파일이 커서 앞부분만 표시합니다"</string>
+    <string name="extra_file_no_theme" formatted="false">"파일이 커서 구문 강조를 껐습니다"</string>
+    <string name="extra_scene_drag" formatted="false">"드래그하여 회전"</string>
+    <string name="extra_genui_copy" formatted="false">"복사"</string>
+    <string name="extra_genui_submit" formatted="false">"보내기"</string>
+    <string name="extra_genui_input" formatted="false">"입력란"</string>
+    <string name="extra_genui_selectplaceholder" formatted="false">"선택하세요"</string>
+    <string name="extra_genui_quizcorrect" formatted="false">"정답입니다"</string>
+    <string name="extra_genui_quizwrong" formatted="false">"틀렸습니다"</string>
+    <string name="extra_genui_showsource" formatted="false">"소스 보기"</string>
+    <string name="extra_genui_hidesource" formatted="false">"소스 접기"</string>
+    <string name="extra_genui_copycsv" formatted="false">"CSV 복사"</string>
+    <string name="extra_genui_charttotal" formatted="false">"총계"</string>
+    <string name="extra_genui_chartplay" formatted="false">"재생"</string>
+    <string name="extra_genui_popovermore" formatted="false">"설명 펼치기"</string>
+    <string name="extra_genui_popoverless" formatted="false">"설명 접기"</string>
+    <string name="extra_jobs_status_running" formatted="false">"실행 중"</string>
+    <string name="extra_jobs_status_stopping" formatted="false">"중지 중"</string>
+    <string name="extra_jobs_status_completed" formatted="false">"완료"</string>
+    <string name="extra_jobs_status_killed" formatted="false">"취소됨"</string>
+    <string name="extra_jobs_status_failed" formatted="false">"실패"</string>
+    <string name="extra_jobs_status_unknown" formatted="false">"알 수 없는 상태"</string>
+    <string name="extra_jobs_duration_live" formatted="false">"실행 {duration}"</string>
+    <string name="extra_jobs_duration_done" formatted="false">"소요 {duration}"</string>
+    <string name="extra_jobs_summary_running" formatted="false">"백그라운드 작업 {count}개 실행 중"</string>
+    <string name="extra_jobs_summary_settled" formatted="false">"백그라운드 작업 {count}개 (종료됨)"</string>
+    <string name="extra_jobs_unit_hours" formatted="false">"{hours}시간 {minutes}분"</string>
+    <string name="extra_jobs_unit_minutes" formatted="false">"{minutes}분 {seconds}초"</string>
+    <string name="extra_jobs_unit_seconds" formatted="false">"{seconds}초"</string>
+    <string name="extra_archive_clear" formatted="false">"보관된 대화 모두 삭제"</string>
+    <string name="extra_archive_clear_title" formatted="false">"보관된 대화 모두 삭제"</string>
+    <string name="extra_archive_clear_message" formatted="false">"보관된 대화는 영구히 삭제되며 복구할 수 없습니다."</string>
+    <string name="extra_drawer_search" formatted="false">"대화 이름 검색"</string>
+    <string name="extra_drawer_scope" formatted="false">"검색 범위"</string>
+    <string name="extra_drawer_a11y" formatted="false">"검색 범위 필터"</string>
+    <string name="extra_drawer_scope_all" formatted="false">"모든 기기와 워크스페이스"</string>
+    <string name="extra_drawer_scope_pc" formatted="false">"기기"</string>
+    <string name="extra_drawer_scope_ws" formatted="false">"워크스페이스"</string>
+    <string name="extra_drawer_scope_search" formatted="false">"기기 또는 워크스페이스 검색"</string>
+    <string name="extra_drawer_scope_empty" formatted="false">"일치하는 기기나 워크스페이스가 없습니다"</string>
+    <string name="extra_drawer_scope_active" formatted="false">"\"{name}\"의 세션만 보기"</string>
+    <string name="extra_drawer_none" formatted="false">"일치하는 대화가 없습니다"</string>
+    <string name="extra_drawer_note" formatted="false">"제목과 프로젝트 이름을 검색합니다. 본문은 이 휴대폰에서 열어 캐시한 내용만 검색합니다. 대화를 열고 위로 스크롤해 불러오거나 컴퓨터에서 검색하세요."</string>
+    <string name="extra_drawer_new_chat" formatted="false">"대화"</string>
+    <string name="extra_ws_pin" formatted="false">"프로젝트 고정"</string>
+    <string name="extra_ws_unpin" formatted="false">"고정 해제"</string>
+    <string name="extra_ws_rename" formatted="false">"워크스페이스 이름 변경"</string>
+    <string name="extra_ws_delete" formatted="false">"프로젝트 삭제"</string>
+    <string name="extra_session_pin" formatted="false">"대화 고정"</string>
+    <string name="extra_session_unpin" formatted="false">"고정 해제"</string>
+    <string name="extra_session_copyid" formatted="false">"Session ID 복사"</string>
+    <string name="extra_session_copied" formatted="false">"Session ID를 복사했습니다"</string>
+    <string name="extra_session_more" formatted="false">"대화 추가 작업"</string>
+    <string name="extra_session_rename" formatted="false">"이름 변경"</string>
+    <string name="extra_session_duplicated" formatted="false">"Fork 복사"</string>
+    <string name="extra_git_more" formatted="false">"더 불러오기"</string>
+    <string name="extra_git_tab_overview" formatted="false">"개요"</string>
+    <string name="extra_git_tab_changes" formatted="false">"변경"</string>
+    <string name="extra_git_tab_history" formatted="false">"기록"</string>
+    <string name="extra_git_tab_branches" formatted="false">"브랜치"</string>
+    <string name="extra_git_repo_picker_title" formatted="false">"저장소 전환"</string>
+    <string name="extra_git_repo_picker_truncated" formatted="false">"저장소가 많아 앞의 20개만 표시합니다"</string>
+    <string name="extra_git_repo_notregistered" formatted="false">"이 프로젝트가 이 기기에 등록되어 있지 않아 저장소를 읽을 수 없습니다"</string>
+    <string name="extra_git_section_staged" formatted="false">"스테이징된 변경 사항"</string>
+    <string name="extra_git_section_changed" formatted="false">"변경 사항"</string>
+    <string name="extra_git_action_stageall" formatted="false">"전체 스테이징"</string>
+    <string name="extra_git_action_unstageall" formatted="false">"전체 스테이징 해제"</string>
+    <string name="extra_git_a11y_stagepath" formatted="false">"{path} 스테이징"</string>
+    <string name="extra_git_a11y_unstagepath" formatted="false">"{path} 스테이징 해제"</string>
+    <string name="extra_git_action_commit" formatted="false">"커밋"</string>
+    <string name="extra_git_action_push" formatted="false">"푸시"</string>
+    <string name="extra_git_empty_cleantitle" formatted="false">"작업 트리가 깨끗합니다"</string>
+    <string name="extra_git_composer_placeholder" formatted="false">"커밋 메시지"</string>
+    <string name="extra_git_ai_writelabel" formatted="false">"AI 작성"</string>
+    <string name="extra_git_ai_choosea11y" formatted="false">"커밋 메시지를 쓸 모델 선택"</string>
+    <string name="extra_git_fail_nomodels" formatted="false">"이 컴퓨터에는 아직 설정된 모델이 없습니다"</string>
+    <string name="extra_git_action_newbranch" formatted="false">"브랜치 만들기"</string>
+    <string name="extra_git_action_create" formatted="false">"만들기"</string>
+    <string name="extra_git_branch_nameplaceholder" formatted="false">"새 브랜치 이름, 예: feat/quick-fix"</string>
+    <string name="extra_git_branch_current" formatted="false">"현재"</string>
+    <string name="extra_git_branch_switch" formatted="false">"전환"</string>
+    <string name="extra_git_branch_readonly" formatted="false">"읽기 전용"</string>
+    <string name="extra_git_section_remote" formatted="false">"원격"</string>
+    <string name="extra_git_history_emptytitle" formatted="false">"아직 커밋이 없습니다"</string>
+    <string name="extra_git_history_nofiles" formatted="false">"이 커밋은 파일을 변경하지 않았습니다"</string>
+    <string name="extra_git_overview_title" formatted="false">"프로젝트 개요"</string>
+    <string name="extra_git_overview_languages" formatted="false">"언어 분포"</string>
+    <string name="extra_git_overview_files" formatted="false">"파일"</string>
+    <string name="extra_git_overview_lines" formatted="false">"코드 줄"</string>
+    <string name="extra_git_overview_commits" formatted="false">"커밋"</string>
+    <string name="extra_git_overview_contributors" formatted="false">"기여자"</string>
+    <string name="extra_git_overview_last30d" formatted="false">"최근 30일"</string>
+    <string name="extra_git_overview_last12w" formatted="false">"최근 12주"</string>
+    <string name="extra_git_overview_codeandactivity" formatted="false">"코드량과 활동"</string>
+    <string name="extra_git_overview_nocode" formatted="false">"집계할 코드가 아직 없습니다"</string>
+    <string name="extra_git_overview_stars" formatted="false">"스타"</string>
+    <string name="extra_git_overview_forks" formatted="false">"포크"</string>
+    <string name="extra_git_overview_watchers" formatted="false">"관심"</string>
+    <string name="extra_git_diff_binarytitle" formatted="false">"바이너리 파일"</string>
+    <string name="extra_git_diff_nochangetitle" formatted="false">"표시할 변경 사항이 없습니다"</string>
+    <string name="extra_git_diff_renamedonlytitle" formatted="false">"파일 이름만 바뀌었습니다"</string>
+    <string name="extra_git_a11y_prevfile" formatted="false">"이전 파일"</string>
+    <string name="extra_git_a11y_nextfile" formatted="false">"다음 파일"</string>
+    <string name="extra_git_branch_created" formatted="false">"{name} 브랜치를 만들고 전환했습니다"</string>
+    <string name="extra_git_branch_switched" formatted="false">"{name} 브랜치로 전환했습니다"</string>
+    <string name="extra_git_commit_done" formatted="false">"{hash} 커밋했습니다. 아직 푸시하지 않았습니다"</string>
+    <string name="extra_git_push_done" formatted="false">"푸시했습니다"</string>
+    <string name="extra_git_code_dirty" formatted="false">"커밋하지 않은 변경 사항이 있습니다. 커밋하거나 컴퓨터에서 처리하세요"</string>
+    <string name="extra_git_code_nothing_staged" formatted="false">"스테이징된 파일이 없습니다"</string>
+    <string name="extra_git_code_no_upstream" formatted="false">"이 브랜치에는 업스트림이 없습니다. 컴퓨터에서 한 번 푸시해 추적을 설정하세요"</string>
+    <string name="extra_git_code_conflict" formatted="false">"해결하지 않은 충돌이 있습니다. 컴퓨터에서 처리하세요"</string>
+    <string name="extra_git_code_detached" formatted="false">"어느 브랜치에도 속해 있지 않습니다. 컴퓨터에서 처리하세요"</string>
+    <string name="extra_git_code_timeout" formatted="false">"작업 시간이 초과되었습니다. 잠시 후 다시 시도하세요"</string>
+    <string name="extra_art_title" formatted="false">"이번에 만든 것"</string>
+    <string name="extra_art_menua11y" formatted="false">"이번에 만든 파일 목록 열기"</string>
+    <string name="extra_art_group_doc" formatted="false">"문서"</string>
+    <string name="extra_art_group_sheet" formatted="false">"표"</string>
+    <string name="extra_art_group_image" formatted="false">"이미지"</string>
+    <string name="extra_art_group_media" formatted="false">"오디오·동영상"</string>
+    <string name="extra_art_group_web" formatted="false">"웹"</string>
+    <string name="extra_art_group_other" formatted="false">"기타"</string>
+    <string name="extra_art_action_copypath" formatted="false">"경로 복사"</string>
+    <string name="extra_art_action_save" formatted="false">"휴대폰에 저장"</string>
+    <string name="extra_art_meta" formatted="false">"{turn}번째 턴"</string>
+    <string name="extra_art_selectall" formatted="false">"전체 선택"</string>
+    <string name="extra_art_deselect" formatted="false">"선택 해제"</string>
+    <string name="extra_art_pack" formatted="false">"선택한 {count}개 묶기"</string>
+    <string name="extra_art_packempty" formatted="false">"묶을 파일을 선택하세요"</string>
+    <string name="extra_art_retry" formatted="false">"다시 시도"</string>
+    <string name="extra_art_cancelpack" formatted="false">"묶기 취소"</string>
+    <string name="extra_art_state_missing" formatted="false">"파일이 없습니다"</string>
+    <string name="extra_art_state_denied" formatted="false">"읽을 수 있는 범위 밖입니다"</string>
+    <string name="extra_art_state_unknown" formatted="false">"크기와 시간을 가져올 수 없습니다"</string>
+    <string name="extra_art_saved" formatted="false">"휴대폰에 저장했습니다"</string>
+    <string name="extra_art_folder" formatted="false">"{turn}번째 턴"</string>
+    <string name="extra_art_other" formatted="false">"기타 파일"</string>
+    <string name="extra_recent" formatted="false">"최근"</string>
+    <string name="extra_recent_a11y" formatted="false">"최근 사진 미리보기"</string>
+    <string name="extra_no_mention" formatted="false">"이 호스트에는 멘션 기능이 없어 @를 쓸 수 없습니다"</string>
+    <string name="extra_mention_empty" formatted="false">"일치하는 파일이나 대화가 없습니다"</string>
+    <string name="extra_chat_hint" formatted="false">"메시지 보내기 또는 작업 만들기, / 명령, @ 파일 또는 대화"</string>
+    <string name="extra_selection_ask" formatted="false">"이 부분 질문"</string>
+    <string name="extra_saved" formatted="false">"북마크됨"</string>
+    <string name="extra_note" formatted="false">"메모"</string>
+    <string name="extra_speak" formatted="false">"읽어주기"</string>
+    <string name="extra_group_by" formatted="false">"그룹 기준"</string>
+    <string name="extra_group_tree" formatted="false">"워크스페이스 트리"</string>
+    <string name="extra_group_projects" formatted="false">"워크스페이스"</string>
+    <string name="extra_group_sessions" formatted="false">"세션"</string>
+    <string name="extra_order_by" formatted="false">"정렬 기준"</string>
+    <string name="extra_order_manual" formatted="false">"수동 정렬"</string>
+    <string name="extra_order_updated" formatted="false">"최근 업데이트순"</string>
+    <string name="extra_select" formatted="false">"다중 선택"</string>
+    <string name="extra_select_hint" formatted="false">"처리할 대화나 프로젝트를 선택하세요"</string>
+    <string name="extra_select_projects" formatted="false">"프로젝트 {count}개 선택됨"</string>
+    <string name="extra_select_sessions" formatted="false">"대화 {count}개 선택됨"</string>
+    <string name="extra_select_tag" formatted="false">"태그"</string>
+    <string name="extra_select_read" formatted="false">"읽음"</string>
+    <string name="extra_select_remove" formatted="false">"제거"</string>
+    <string name="extra_batch_remove_title" formatted="false">"이 프로젝트 제거"</string>
+    <string name="extra_batch_remove_message" formatted="false">"선택한 프로젝트 {count}개를 함께 제거할까요? 폴더와 기존 대화는 삭제되지 않습니다."</string>
+    <string name="extra_batch_remove_partial" formatted="false">"프로젝트 {count}개를 제거하지 못했습니다"</string>
+    <string name="extra_favorites_title" formatted="false">"저장한 메시지"</string>
+    <string name="extra_archive_empty" formatted="false">"보관된 대화가 없습니다"</string>
+    <string name="extra_book_title" formatted="false">"북마크"</string>
+    <string name="extra_book_search" formatted="false">"제목, 메모, 태그 또는 내용 검색"</string>
+    <string name="extra_book_select" formatted="false">"선택"</string>
+    <string name="extra_book_selected" formatted="false">"{count}개 선택됨"</string>
+    <string name="extra_book_all" formatted="false">"결과 모두 선택"</string>
+    <string name="extra_book_delete_confirm" formatted="false">"선택한 북마크 {count}개를 삭제할까요? 되돌릴 수 없습니다."</string>
+    <string name="extra_book_export" formatted="false">"내보내기"</string>
+    <string name="extra_book_backup" formatted="false">"북마크 백업"</string>
+    <string name="extra_book_restore" formatted="false">"백업 복원"</string>
+    <string name="extra_book_to_phone" formatted="false">"휴대폰에 저장"</string>
+    <string name="extra_book_share" formatted="false">"시스템 공유"</string>
+    <string name="extra_book_empty" formatted="false">"아직 북마크가 없습니다"</string>
+    <string name="extra_book_hint" formatted="false">"메시지나 콘텐츠 메뉴에서 북마크를 누르면 여기에 표시됩니다."</string>
+    <string name="extra_book_no_results" formatted="false">"일치하는 북마크가 없습니다"</string>
+    <string name="extra_book_detail" formatted="false">"북마크 상세"</string>
+    <string name="extra_book_source" formatted="false">"원본"</string>
+    <string name="extra_book_time" formatted="false">"저장 시간"</string>
+    <string name="extra_book_tags" formatted="false">"태그"</string>
+    <string name="extra_book_edit" formatted="false">"편집"</string>
+    <string name="extra_book_title_hint" formatted="false">"제목 추가"</string>
+    <string name="extra_book_note_hint" formatted="false">"메모 추가"</string>
+    <string name="extra_book_tags_hint" formatted="false">"쉼표로 태그 구분"</string>
+    <string name="extra_book_image" formatted="false">"이미지"</string>
+    <string name="extra_book_file" formatted="false">"파일"</string>
+    <string name="extra_book_all_types" formatted="false">"전체"</string>
+    <string name="extra_book_text" formatted="false">"텍스트"</string>
+</resources>

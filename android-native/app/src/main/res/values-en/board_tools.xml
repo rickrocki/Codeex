@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_unread" formatted="false">"Unread"</string>
+    <string name="pilot_waiting_plan" formatted="false">"Waiting for plan confirmation"</string>
+    <string name="pilot_hold_skip" formatted="false">"Hold to skip"</string>
+    <string name="pilot_board" formatted="false">"Session board"</string>
+    <string name="pilot_search_threads" formatted="false">"Search chats or workspaces"</string>
+    <string name="pilot_recent" formatted="false">"Recent chats"</string>
+    <string name="pilot_read_all" formatted="false">"Mark all read"</string>
+    <string name="pilot_expand_all" formatted="false">"Show all"</string>
+    <string name="pilot_connect" formatted="false">"Connect a computer"</string>
+    <string name="pilot_pick_computer" formatted="false">"Select computer"</string>
+    <string name="pilot_add_device" formatted="false">"Add device"</string>
+    <string name="pilot_theme_toggle" formatted="false">"Switch theme"</string>
+    <string name="pilot_queue_send" formatted="false">"Add to queue"</string>
+    <string name="pilot_steer" formatted="false">"Add to current task"</string>
+    <string name="pilot_steer_prompt" formatted="false">"Add instructions…"</string>
+    <string name="pilot_prompt" formatted="false">"What should Pilot do?"</string>
+    <string name="pilot_checking" formatted="false">"Checking delivery…"</string>
+    <string name="pilot_delivered" formatted="false">"Delivered"</string>
+    <string name="pilot_older" formatted="false">"Load earlier messages"</string>
+    <string name="pilot_reconnect" formatted="false">"Disconnected. Reconnecting…"</string>
+    <string name="pilot_elapsed" formatted="false">" in %1$s"</string>
+    <string name="pilot_copy_prompt" formatted="false">"Copy question"</string>
+    <string name="pilot_no_steps" formatted="false">"No step details yet"</string>
+    <string name="pilot_truncated" formatted="false">"Showing partial content"</string>
+    <string name="pilot_copy_code" formatted="false">"Copy code"</string>
+    <string name="pilot_copy_table" formatted="false">"Copy table"</string>
+    <string name="pilot_leave_fullscreen" formatted="false">"Exit full screen"</string>
+    <string name="pilot_scroll_horizontal" formatted="false">"Scroll horizontally"</string>
+</resources>

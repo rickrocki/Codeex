@@ -1,0 +1,8 @@
+<resources>
+    <string name="pilot_heads_title" formatted="false">"Enable task banners"</string>
+    <string name="pilot_heads_text" formatted="false">"Enable pop-ups or banners for completed tasks and tasks needing attention. You can also do this later in Settings → Notifications and permissions."</string>
+    <string name="pilot_heads_subtitle" formatted="false">"Notification banners"</string>
+    <string name="pilot_heads_settings" formatted="false">"Open both channels and enable pop-ups or banners in system settings."</string>
+    <string name="pilot_heads_later" formatted="false">"Later"</string>
+    <string name="pilot_synced" formatted="false">"Synced"</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="pilot_workspace_remove_check" formatted="false">"Remover “%1$s” da lista de espaços?"</string>
+    <string name="pilot_workspace_new" formatted="false">"Criar espaço de trabalho"</string>
+    <string name="pilot_workspace_name" formatted="false">"Nome do espaço"</string>
+    <string name="pilot_workspace_files" formatted="false">"Arquivos do espaço"</string>
+    <string name="pilot_workspace_remove" formatted="false">"Remover espaço"</string>
+    <string name="pilot_enter_name" formatted="false">"Digite um nome"</string>
+    <string name="pilot_thread_title" formatted="false">"Título da conversa"</string>
+    <string name="pilot_session_files" formatted="false">"Arquivos da sessão"</string>
+    <string name="pilot_archive" formatted="false">"Arquivar"</string>
+    <string name="pilot_team" formatted="false">"Equipe de agentes"</string>
+    <string name="pilot_persistent" formatted="false">"Persistent será enviado como nível de raciocínio do modelo."</string>
+    <string name="pilot_outline" formatted="false">"Índice da conversa"</string>
+    <string name="pilot_outline_search" formatted="false">"Buscar mensagens ou arquivos"</string>
+    <string name="pilot_outline_mine" formatted="false">"Minhas perguntas"</string>
+    <string name="pilot_results" formatted="false">"Resultados"</string>
+    <string name="pilot_chat_files" formatted="false">"Arquivos da conversa"</string>
+    <string name="pilot_all_files" formatted="false">"Todos os arquivos"</string>
+    <string name="pilot_chat_no_files" formatted="false">"Nenhum arquivo na conversa"</string>
+    <string name="pilot_goal_remove" formatted="false">"Limpar objetivo"</string>
+    <string name="pilot_goal_change" formatted="false">"Editar objetivo"</string>
+    <string name="pilot_goal_confirm" formatted="false">"Limpar o objetivo atual?"</string>
+    <string name="pilot_queued" formatted="false">"Na fila · %1$s"</string>
+    <string name="pilot_queue_edit" formatted="false">"Editar mensagem na fila"</string>
+</resources>

@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_file_save_failed" formatted="false">"Не удалось сохранить файл"</string>
+    <string name="pilot_file_saved" formatted="false">"Файл сохранён"</string>
+    <string name="pilot_file_save_album" formatted="false">"Сохранено в альбом Pilot"</string>
+    <string name="pilot_file_open_external" formatted="false">"Открыть в другом приложении"</string>
+    <string name="pilot_file_export_failed" formatted="false">"Ошибка экспорта файла"</string>
+    <string name="pilot_file_blank" formatted="false">"Нет данных для отображения"</string>
+    <string name="pilot_file_unavailable" formatted="false">"Просмотр недоступен"</string>
+    <string name="pilot_file_image_missing" formatted="false">"Не удалось показать изображение"</string>
+    <string name="pilot_file_new" formatted="false">"Новый файл"</string>
+    <string name="pilot_file_invalid_name" formatted="false">"Введите имя файла без пути."</string>
+    <string name="pilot_file_parent" formatted="false">"На уровень вверх"</string>
+    <string name="pilot_file_choose" formatted="false">"Выбрать эту папку"</string>
+    <string name="pilot_copy_failed" formatted="false">"Выделите меньше текста и повторите."</string>
+    <string name="pilot_file_transfer" formatted="false">"Передача файлов"</string>
+    <string name="pilot_file_sent" formatted="false">"Отправлено на компьютер"</string>
+    <string name="pilot_file_to" formatted="false">"Отправить на"</string>
+    <string name="pilot_file_target" formatted="false">"Выберите компьютер"</string>
+    <string name="pilot_file_limit" formatted="false">"До 128 МБ на файл"</string>
+    <string name="pilot_file_send" formatted="false">"Отправить файл"</string>
+    <string name="pilot_file_cancel" formatted="false">"Отменить передачу"</string>
+    <string name="pilot_file_in" formatted="false">"С компьютера"</string>
+    <string name="pilot_file_out" formatted="false">"На компьютер"</string>
+    <string name="pilot_file_none" formatted="false">"Файлов нет"</string>
+    <string name="pilot_file_remove" formatted="false">"Убрать файл"</string>
+    <string name="pilot_file_remove_ask" formatted="false">"Убрать «%1$s» из списка передач?"</string>
+    <string name="pilot_share_to" formatted="false">"Поделиться в Pilot"</string>
+    <string name="pilot_add_draft" formatted="false">"В черновик"</string>
+    <string name="pilot_upload_draft" formatted="false">"Загрузить и добавить в черновик"</string>
+</resources>

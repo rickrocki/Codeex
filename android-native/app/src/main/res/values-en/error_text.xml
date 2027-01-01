@@ -1,0 +1,20 @@
+<resources>
+    <string name="pilot_audio_busy" formatted="false">"Speaker unavailable"</string>
+    <string name="pilot_audio_unavailable" formatted="false">"Cannot play speech audio"</string>
+    <string name="pilot_audio_interrupted" formatted="false">"Audio interrupted"</string>
+    <string name="pilot_speech_empty" formatted="false">"Nothing to read aloud"</string>
+    <string name="pilot_speech_timeout" formatted="false">"Read-aloud timed out. Try again."</string>
+    <string name="pilot_network_missing" formatted="false">"Network unavailable"</string>
+    <string name="pilot_connection_timeout" formatted="false">"Connection timed out. Check the computer and network."</string>
+    <string name="pilot_connection_error" formatted="false">"Cannot reach computer"</string>
+    <string name="pilot_operation_failed" formatted="false">"Could not complete the operation. Try again."</string>
+    <string name="pilot_first_connect" formatted="false">"Connect a computer first."</string>
+    <string name="pilot_invalid_address" formatted="false">"Invalid web address"</string>
+    <string name="pilot_new_chat" formatted="false">"New chat"</string>
+    <string name="pilot_new_fork" formatted="false">"New branch"</string>
+    <string name="pilot_wait_upload" formatted="false">"Wait for the upload to finish."</string>
+    <string name="pilot_missing_attachment" formatted="false">"Some attachments are no longer on this phone. Select them again."</string>
+    <string name="pilot_path_invalid" formatted="false">"Cannot reference this path"</string>
+    <string name="pilot_saved_backup" formatted="false">"Favorites backup saved"</string>
+    <string name="pilot_restored" formatted="false">"Favorites restored · %1$s"</string>
+</resources>

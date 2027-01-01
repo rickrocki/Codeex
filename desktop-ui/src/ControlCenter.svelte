@@ -198,7 +198,7 @@
        {#if update.available}<div><button class="primary push" disabled={working||update.installing} on:click={()=>request('update',{action:'install'})}>立即安装</button></div>{/if}
        <div>自动下载并安装正式版<button role="switch" aria-label="自动更新" class="switch push" disabled={working||update.installing} aria-checked={update.autoUpdate} on:click={()=>request('update',{action:'auto',enabled:!update.autoUpdate})}></button></div>
       </div>
-      <p>从 GitHub 检查 Pilot 正式版。自动更新会在窗口收起且任务、待答请求和传输结束后执行，手机会短暂重连。</p>
+      <p>从 Gitee 检查 Pilot 正式版。自动更新会在窗口收起且任务、待答请求和传输结束后执行，手机会短暂重连。</p>
      {/if}
     {:else if data}
      {#if page==='devices'}
@@ -230,7 +230,7 @@
       {:else}
        <div class="hub-actions">
         <button class="link" on:click={()=>navigate('security')}>设备权限<ChevronRight size={14}/></button>
-        <button class="primary push" disabled={working} on:click={()=>data.pairing?request('qr',{rotate:false}):navigate('network')}><QrCode size={16}/>{data.pairing?'显示配对码':'前往开启配对'}</button>
+        <button id="ShowQR" class="primary push" disabled={working} on:click={()=>data.pairing?request('qr',{rotate:false}):navigate('network')}><QrCode size={16}/>{data.pairing?'显示配对码':'前往开启配对'}</button>
        </div>
       {/if}
       {#if devices.length}<p>在线表示手机与本机保持长连接。手机也可以通过短请求通信。</p>{/if}

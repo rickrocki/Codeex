@@ -1,0 +1,26 @@
+<resources>
+    <string name="pilot_move_count" formatted="false">"Transferir equipos vinculados · %1$s"</string>
+    <string name="pilot_scanned" formatted="false">"Escaneados %1$s/%2$s"</string>
+    <string name="pilot_import_hosts" formatted="false">"Importar equipos · %1$s"</string>
+    <string name="pilot_import_progress" formatted="false">"Importando %1$s/%2$s"</string>
+    <string name="pilot_imported" formatted="false">"Importación completa"</string>
+    <string name="pilot_import_error" formatted="false">"No se pudo conectar (%1$s). Revisa la red o actualiza el QR."</string>
+    <string name="pilot_cannot_connect" formatted="false">"No se puede conectar a %1$s"</string>
+    <string name="pilot_code_expired" formatted="false">"Código QR caducado"</string>
+    <string name="pilot_move_code" formatted="false">"QR de transferencia"</string>
+    <string name="pilot_previous_frame" formatted="false">"Anterior"</string>
+    <string name="pilot_next_frame" formatted="false">"Siguiente"</string>
+    <string name="pilot_move_hint" formatted="false">"Escanea con el nuevo teléfono en 10 minutos."</string>
+    <string name="pilot_refresh_code" formatted="false">"Actualizar código QR"</string>
+    <string name="pilot_cache_local" formatted="false">"Caché local"</string>
+    <string name="pilot_cache_files" formatted="false">"Borrar copias en caché"</string>
+    <string name="pilot_cache_clear" formatted="false">"Borrar caché local"</string>
+    <string name="pilot_cache_confirm" formatted="false">"Borra descargas y caché de chats. Conserva vínculos, borradores y favoritos."</string>
+    <string name="pilot_cache_done" formatted="false">"Caché borrada"</string>
+    <string name="pilot_inbox_host" formatted="false">"Bandeja del equipo"</string>
+    <string name="pilot_inbox" formatted="false">"Bandeja del equipo"</string>
+    <string name="pilot_inbox_files" formatted="false">"Archivos · %1$s · %2$s"</string>
+    <string name="pilot_inbox_cleanup" formatted="false">"Borrar archivos eliminables"</string>
+    <string name="pilot_inbox_clear" formatted="false">"Vaciar bandeja del equipo"</string>
+    <string name="pilot_inbox_confirm" formatted="false">"¿Eliminar %2$s archivos de %1$s?"</string>
+</resources>

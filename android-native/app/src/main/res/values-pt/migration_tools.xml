@@ -1,0 +1,26 @@
+<resources>
+    <string name="pilot_move_count" formatted="false">"Transferir computadores pareados · %1$s"</string>
+    <string name="pilot_scanned" formatted="false">"Lidos %1$s/%2$s"</string>
+    <string name="pilot_import_hosts" formatted="false">"Importar computadores · %1$s"</string>
+    <string name="pilot_import_progress" formatted="false">"Importando %1$s/%2$s"</string>
+    <string name="pilot_imported" formatted="false">"Importação concluída"</string>
+    <string name="pilot_import_error" formatted="false">"Falhas de conexão (%1$s). Verifique a rede ou atualize o QR."</string>
+    <string name="pilot_cannot_connect" formatted="false">"Falha de conexão com %1$s"</string>
+    <string name="pilot_code_expired" formatted="false">"Código QR expirado"</string>
+    <string name="pilot_move_code" formatted="false">"QR de transferência"</string>
+    <string name="pilot_previous_frame" formatted="false">"Anterior"</string>
+    <string name="pilot_next_frame" formatted="false">"Próximo"</string>
+    <string name="pilot_move_hint" formatted="false">"Leia com o novo celular em até 10 minutos."</string>
+    <string name="pilot_refresh_code" formatted="false">"Atualizar código QR"</string>
+    <string name="pilot_cache_local" formatted="false">"Cache local"</string>
+    <string name="pilot_cache_files" formatted="false">"Remover cópias em cache"</string>
+    <string name="pilot_cache_clear" formatted="false">"Limpar cache local"</string>
+    <string name="pilot_cache_confirm" formatted="false">"Limpe downloads e cache. Guarde pareamentos, rascunhos e favoritos."</string>
+    <string name="pilot_cache_done" formatted="false">"Cache limpo"</string>
+    <string name="pilot_inbox_host" formatted="false">"Caixa de entrada no computador"</string>
+    <string name="pilot_inbox" formatted="false">"Entrada do computador"</string>
+    <string name="pilot_inbox_files" formatted="false">"Arquivos · %1$s · %2$s"</string>
+    <string name="pilot_inbox_cleanup" formatted="false">"Limpar arquivos removíveis"</string>
+    <string name="pilot_inbox_clear" formatted="false">"Limpar entrada do computador"</string>
+    <string name="pilot_inbox_confirm" formatted="false">"Remover %2$s arquivos de %1$s?"</string>
+</resources>

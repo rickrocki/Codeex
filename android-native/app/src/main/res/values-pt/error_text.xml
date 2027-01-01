@@ -1,0 +1,20 @@
+<resources>
+    <string name="pilot_audio_busy" formatted="false">"Alto-falante indisponível"</string>
+    <string name="pilot_audio_unavailable" formatted="false">"Não é possível reproduzir a leitura"</string>
+    <string name="pilot_audio_interrupted" formatted="false">"Áudio interrompido"</string>
+    <string name="pilot_speech_empty" formatted="false">"Nada para ler em voz alta"</string>
+    <string name="pilot_speech_timeout" formatted="false">"Tempo de leitura esgotado. Tente novamente."</string>
+    <string name="pilot_network_missing" formatted="false">"Rede indisponível"</string>
+    <string name="pilot_connection_timeout" formatted="false">"Tempo esgotado. Verifique o computador e a rede."</string>
+    <string name="pilot_connection_error" formatted="false">"Não foi possível conectar ao computador"</string>
+    <string name="pilot_operation_failed" formatted="false">"Não foi possível concluir. Tente novamente."</string>
+    <string name="pilot_first_connect" formatted="false">"Conecte um computador primeiro."</string>
+    <string name="pilot_invalid_address" formatted="false">"Endereço da web inválido"</string>
+    <string name="pilot_new_chat" formatted="false">"Nova conversa"</string>
+    <string name="pilot_new_fork" formatted="false">"Nova ramificação"</string>
+    <string name="pilot_wait_upload" formatted="false">"Aguarde o fim do envio."</string>
+    <string name="pilot_missing_attachment" formatted="false">"Alguns anexos estão ausentes. Selecione-os de novo."</string>
+    <string name="pilot_path_invalid" formatted="false">"Não é possível referenciar o caminho"</string>
+    <string name="pilot_saved_backup" formatted="false">"Backup dos favoritos salvo"</string>
+    <string name="pilot_restored" formatted="false">"Favoritos restaurados · %1$s"</string>
+</resources>
