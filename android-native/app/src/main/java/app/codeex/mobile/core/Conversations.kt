@@ -179,7 +179,11 @@ data class Message(
             val text = row.str("text", fallback = blocks.filter { it.str("type") == "text" }
                 .joinToString("\n") { it.str("text") })
             val life = row.obj("turnLifecycle")
-            val elapsed = row.obj("timing").optLong("runMs", -1L)
+            val elapsed = row.obj("timing").optLong("runMs", -1L).takeIf { it >= 0 } ?: run {
+                val start = timeMillis(life.optLong("startedAt"))
+                val end = timeMillis(life.optLong("endedAt"))
+                if (start > 0 && end >= start && life.str("state") == "completed") end - start else -1L
+            }
             val images = row.rows("images").map { it.copyWith("type" to "image") }
             val content = if (images.isEmpty()) blocks else blocks.filterNot { it.str("type") == "image" } + images
             val files = (row.rows("presentedFiles") + row.rows("producedFiles"))

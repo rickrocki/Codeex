@@ -218,7 +218,7 @@ private fun MessageRow(
                     }
                     Label(status + if (message.elapsed >= 0) tr(R.string.pilot_elapsed,tr.duration(message.elapsed)) else "",
                         13, c.sub, modifier = Modifier.weight(1f), height = 18)
-                    Glyph(R.drawable.ic_chevrondownoutline14, 13, modifier = Modifier.rotate(if (details) 180f else 0f))
+                    Glyph(R.drawable.ic_chevrondownoutline14, 13, modifier = Modifier.rotate(if (details) 0f else 90f))
                 }
                 Line(color = c.divider.copy(alpha = .65f))
                 Spacer(Modifier.height(28.dp))
