@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_file_save_failed" formatted="false">"Enregistrement impossible"</string>
+    <string name="pilot_file_saved" formatted="false">"Fichier enregistré"</string>
+    <string name="pilot_file_save_album" formatted="false">"Enregistré dans l’album Pilot"</string>
+    <string name="pilot_file_open_external" formatted="false">"Ouvrir dans une autre app"</string>
+    <string name="pilot_file_export_failed" formatted="false">"Exportation impossible"</string>
+    <string name="pilot_file_blank" formatted="false">"Aucun contenu à afficher"</string>
+    <string name="pilot_file_unavailable" formatted="false">"Aperçu indisponible"</string>
+    <string name="pilot_file_image_missing" formatted="false">"Image indisponible"</string>
+    <string name="pilot_file_new" formatted="false">"Nouveau fichier"</string>
+    <string name="pilot_file_invalid_name" formatted="false">"Saisissez un nom sans chemin."</string>
+    <string name="pilot_file_parent" formatted="false">"Dossier parent"</string>
+    <string name="pilot_file_choose" formatted="false">"Choisir ce dossier"</string>
+    <string name="pilot_copy_failed" formatted="false">"Sélectionnez moins de texte et réessayez."</string>
+    <string name="pilot_file_transfer" formatted="false">"Transfert de fichiers"</string>
+    <string name="pilot_file_sent" formatted="false">"Envoyé à l’ordinateur"</string>
+    <string name="pilot_file_to" formatted="false">"Envoyer à"</string>
+    <string name="pilot_file_target" formatted="false">"Choisissez un ordinateur"</string>
+    <string name="pilot_file_limit" formatted="false">"128 Mo maximum par fichier"</string>
+    <string name="pilot_file_send" formatted="false">"Envoyer un fichier"</string>
+    <string name="pilot_file_cancel" formatted="false">"Annuler le transfert"</string>
+    <string name="pilot_file_in" formatted="false">"Reçus"</string>
+    <string name="pilot_file_out" formatted="false">"Envoyés"</string>
+    <string name="pilot_file_none" formatted="false">"Aucun fichier"</string>
+    <string name="pilot_file_remove" formatted="false">"Retirer le fichier"</string>
+    <string name="pilot_file_remove_ask" formatted="false">"Retirer « %1$s » des transferts ?"</string>
+    <string name="pilot_share_to" formatted="false">"Partager avec Pilot"</string>
+    <string name="pilot_add_draft" formatted="false">"Ajouter au brouillon"</string>
+    <string name="pilot_upload_draft" formatted="false">"Importer et ajouter au brouillon"</string>
+</resources>

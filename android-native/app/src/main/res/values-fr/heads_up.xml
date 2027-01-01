@@ -1,0 +1,8 @@
+<resources>
+    <string name="pilot_heads_title" formatted="false">"Activer les bannières"</string>
+    <string name="pilot_heads_text" formatted="false">"Activez les bannières pour les tâches terminées et celles qui vous attendent. Vous pourrez aussi le faire dans les réglages des notifications."</string>
+    <string name="pilot_heads_subtitle" formatted="false">"Bannières de notification"</string>
+    <string name="pilot_heads_settings" formatted="false">"Activez les bannières dans les paramètres système de chaque canal."</string>
+    <string name="pilot_heads_later" formatted="false">"Plus tard"</string>
+    <string name="pilot_synced" formatted="false">"Synchronisé"</string>
+</resources>

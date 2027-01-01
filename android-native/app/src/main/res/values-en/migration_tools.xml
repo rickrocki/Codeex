@@ -1,0 +1,26 @@
+<resources>
+    <string name="pilot_move_count" formatted="false">"Transfer %1$s paired computers"</string>
+    <string name="pilot_scanned" formatted="false">"Scanned %1$s/%2$s"</string>
+    <string name="pilot_import_hosts" formatted="false">"Import computers · %1$s"</string>
+    <string name="pilot_import_progress" formatted="false">"Importing %1$s/%2$s"</string>
+    <string name="pilot_imported" formatted="false">"Import complete"</string>
+    <string name="pilot_import_error" formatted="false">"Failed to connect to %1$s computers. Check the network or refresh the QR code."</string>
+    <string name="pilot_cannot_connect" formatted="false">"Cannot connect to %1$s"</string>
+    <string name="pilot_code_expired" formatted="false">"QR code expired"</string>
+    <string name="pilot_move_code" formatted="false">"Transfer QR code"</string>
+    <string name="pilot_previous_frame" formatted="false">"Previous"</string>
+    <string name="pilot_next_frame" formatted="false">"Next"</string>
+    <string name="pilot_move_hint" formatted="false">"Scan with the new phone within 10 minutes."</string>
+    <string name="pilot_refresh_code" formatted="false">"Refresh QR code"</string>
+    <string name="pilot_cache_local" formatted="false">"Local cache"</string>
+    <string name="pilot_cache_files" formatted="false">"Remove cached copies"</string>
+    <string name="pilot_cache_clear" formatted="false">"Clear local cache"</string>
+    <string name="pilot_cache_confirm" formatted="false">"Clear downloads and cached chats. Keep pairings, drafts and favorites."</string>
+    <string name="pilot_cache_done" formatted="false">"Cache cleared"</string>
+    <string name="pilot_inbox_host" formatted="false">"Inbox on computer"</string>
+    <string name="pilot_inbox" formatted="false">"Computer inbox"</string>
+    <string name="pilot_inbox_files" formatted="false">"Files · %1$s · %2$s"</string>
+    <string name="pilot_inbox_cleanup" formatted="false">"Clean up removable files"</string>
+    <string name="pilot_inbox_clear" formatted="false">"Clear computer inbox"</string>
+    <string name="pilot_inbox_confirm" formatted="false">"Remove %2$s eligible files on %1$s?"</string>
+</resources>

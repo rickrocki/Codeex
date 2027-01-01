@@ -307,6 +307,35 @@ test('回包写出后才记配对完成并换码', async () => {
   assert.ok(state.lastPairingAt >= started, '回包写出后才记完成时间')
 })
 
+test('压缩配对响应也在写出后再让一次性换机票据失效', async () => {
+  resetPairLocks()
+  const events = []
+  const state = { instanceId: INSTANCE, pairingTicket: TICKET, pairingPolicy: 'code', lanEnabled: false }
+  const handler = createPairHandler({
+    state, core, pairingApproval, credentials: {
+      issue: () => ({ deviceId: 'phone', credential: 'cred', expiresAt: 1 })
+    },
+    transferTickets: {
+      resolve: () => TICKET,
+      consume: (_, ticketId) => events.push(ticketId),
+    },
+    getHistoryKey: () => 'a'.repeat(2048),
+    lanCandidates: () => [], ipv6Candidates: () => [], lanPort: () => 18787,
+    log: () => {},
+  })
+  const req = fakeReq({ ...sealedBody({ deviceId: 'phone' }), ticketId: 'move' })
+  const res = fakeRes()
+  res.req = { headers: { 'accept-encoding': 'gzip' } }
+  res.writableEnded = false
+  res.end = function () {
+    events.push('write')
+    this.writableEnded = true
+  }
+  await handler(req, res)
+  assert.equal(res.status, 200)
+  assert.deepEqual(events, ['write', 'move'])
+})
+
 // 需求变更（2026-12-17）：离线推送恢复，配对回包要重新下发总控 `control` 三格。
 test('配对回包带总控 control 三格', async () => {
   resetPairLocks()

@@ -1,0 +1,11 @@
+<resources>
+    <string name="pilot_now" formatted="false">"たった今"</string>
+    <string name="pilot_minutes_ago" formatted="false">"%1$s分前"</string>
+    <string name="pilot_hours_ago" formatted="false">"%1$s時間前"</string>
+    <string name="pilot_days_ago" formatted="false">"%1$s日前"</string>
+    <string name="pilot_minute" formatted="false">"%1$s分"</string>
+    <string name="pilot_hour" formatted="false">"%1$s時間"</string>
+    <string name="pilot_day" formatted="false">"%1$s日"</string>
+    <string name="pilot_duration_min" formatted="false">"%1$s分"</string>
+    <string name="pilot_duration_sec" formatted="false">"%1$s秒"</string>
+</resources>

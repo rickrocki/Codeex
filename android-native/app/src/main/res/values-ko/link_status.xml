@@ -1,0 +1,16 @@
+<resources>
+    <string name="pilot_link_lan" formatted="false">"로컬 네트워크"</string>
+    <string name="pilot_link_relay_mode" formatted="false">"릴레이 모드"</string>
+    <string name="pilot_link_relay" formatted="false">"릴레이"</string>
+    <string name="pilot_link_computer" formatted="false">"컴퓨터"</string>
+    <string name="pilot_link_online" formatted="false">"온라인"</string>
+    <string name="pilot_link_unknown" formatted="false">"알 수 없음"</string>
+    <string name="pilot_link_pair" formatted="false">"페어링 필요"</string>
+    <string name="pilot_link_read" formatted="false">"읽기 전용"</string>
+    <string name="pilot_link_net" formatted="false">"휴대폰 오프라인"</string>
+    <string name="pilot_link_recover" formatted="false">"다시 연결 중"</string>
+    <string name="pilot_link_down" formatted="false">"연결 안 됨"</string>
+    <string name="pilot_link_connecting" formatted="false">"연결 중"</string>
+    <string name="pilot_workspace_heading" formatted="false">"작업 공간"</string>
+    <string name="pilot_workspace_create" formatted="false">"새 작업 공간"</string>
+</resources>

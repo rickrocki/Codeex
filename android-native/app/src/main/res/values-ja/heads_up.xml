@@ -1,0 +1,8 @@
+<resources>
+    <string name="pilot_heads_title" formatted="false">"タスクのバナー通知を有効にする"</string>
+    <string name="pilot_heads_text" formatted="false">"完了と対応待ちの各チャンネルでバナーを有効にしてください。後から設定の通知と権限でも変更できます。"</string>
+    <string name="pilot_heads_subtitle" formatted="false">"バナー通知"</string>
+    <string name="pilot_heads_settings" formatted="false">"以下の2つのチャンネルでバナーを有効にしてください。"</string>
+    <string name="pilot_heads_later" formatted="false">"後で"</string>
+    <string name="pilot_synced" formatted="false">"同期しました"</string>
+</resources>

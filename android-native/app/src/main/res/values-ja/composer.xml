@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extra_long_text" formatted="false">"長文 · {count}文字"</string>
+    <string name="extra_long_edit" formatted="false">"長文を編集、{count}文字"</string>
+    <string name="extra_long_hint" formatted="false">"補足を入力…"</string>
+    <string name="extra_long_title" formatted="false">"長文を編集"</string>
+    <string name="extra_long_save" formatted="false">"完了"</string>
+    <string name="extra_pilot_goal" formatted="false">"目標"</string>
+    <string name="extra_pilot_continue" formatted="false">"続ける"</string>
+    <string name="extra_pilot_restore" formatted="false">"既定に戻す"</string>
+    <string name="extra_pilot_pause" formatted="false">"一時停止"</string>
+    <string name="extra_web_find_placeholder" formatted="false">"ページ内を検索"</string>
+    <string name="extra_web_find_prev" formatted="false">"前を検索"</string>
+    <string name="extra_web_find_next" formatted="false">"次を検索"</string>
+    <string name="extra_web_find_close" formatted="false">"検索を閉じる"</string>
+    <string name="extra_web_home_placeholder" formatted="false">"検索または URL を入力"</string>
+    <string name="extra_web_home_recent" formatted="false">"最近のアクセス"</string>
+    <string name="extra_web_home_topsites" formatted="false">"よく見るサイト"</string>
+    <string name="extra_web_home_shortcut_bookmarks" formatted="false">"ブックマーク"</string>
+    <string name="extra_web_home_shortcut_history" formatted="false">"履歴"</string>
+    <string name="extra_web_home_shortcut_downloads" formatted="false">"ダウンロード"</string>
+    <string name="extra_web_home_shortcut_incognito" formatted="false">"プライベート"</string>
+    <string name="extra_web_page_reload" formatted="false">"再読み込み"</string>
+    <string name="extra_web_page_stop" formatted="false">"読み込みを停止"</string>
+    <string name="extra_web_toolbar_back" formatted="false">"戻る"</string>
+    <string name="extra_web_toolbar_forward" formatted="false">"進む"</string>
+    <string name="extra_web_toolbar_newtab" formatted="false">"新しいタブ"</string>
+    <string name="extra_web_toolbar_tabs" formatted="false">"タブ（{count}）"</string>
+    <string name="extra_web_toolbar_menu" formatted="false">"メニュー"</string>
+    <string name="extra_web_tabs_close" formatted="false">"タブを閉じる"</string>
+    <string name="extra_web_tabs_recentlyclosed" formatted="false">"最近閉じたタブ"</string>
+    <string name="extra_web_tabs_clearclosed" formatted="false">"消去"</string>
+    <string name="extra_web_tabs_empty" formatted="false">"開いているタブはありません"</string>
+    <string name="extra_web_menu_bookmarks" formatted="false">"ブックマーク"</string>
+    <string name="extra_web_menu_history" formatted="false">"履歴"</string>
+    <string name="extra_web_menu_downloads" formatted="false">"ダウンロード"</string>
+    <string name="extra_web_menu_addbookmark" formatted="false">"ブックマークに追加"</string>
+    <string name="extra_web_menu_bookmarked" formatted="false">"追加済み"</string>
+    <string name="extra_web_sheet_empty" formatted="false">"まだ何もありません"</string>
+    <string name="extra_web_download_started" formatted="false">"ダウンロード中"</string>
+    <string name="extra_web_download_failed" formatted="false">"失敗"</string>
+    <string name="extra_web_menu_share" formatted="false">"共有"</string>
+    <string name="extra_web_menu_find" formatted="false">"ページ内を検索"</string>
+    <string name="extra_web_menu_reader" formatted="false">"リーダーモード"</string>
+    <string name="extra_web_menu_desktopsite" formatted="false">"デスクトップ版サイト"</string>
+    <string name="extra_web_menu_closebrowser" formatted="false">"ブラウザを閉じる"</string>
+    <string name="extra_web_menu_backtoapp" formatted="false">"アプリに戻る"</string>
+    <string name="extra_web_home_search" formatted="false">"「{query}」を検索"</string>
+    <string name="extra_web_link_opennewtab" formatted="false">"新しいタブで開く"</string>
+    <string name="extra_web_link_copy" formatted="false">"リンクをコピー"</string>
+    <string name="extra_web_link_saveimage" formatted="false">"画像を保存"</string>
+    <string name="extra_web_menu_newprivatetab" formatted="false">"プライベートタブを開く"</string>
+    <string name="extra_web_openinsystem" formatted="false">"システムブラウザで開く"</string>
+    <string name="extra_web_page_copyaddress" formatted="false">"アドレスをコピー"</string>
+    <string name="extra_web_page_crashed" formatted="false">"ページが応答していません"</string>
+    <string name="extra_web_private_hint" formatted="false">"プライベートタブは履歴に残りません"</string>
+    <string name="extra_web_tabs_closeall" formatted="false">"すべて閉じる"</string>
+    <string name="extra_web_tabs_search" formatted="false">"タブを検索"</string>
+    <string name="extra_web_tabs_searchempty" formatted="false">"一致するタブがありません"</string>
+    <string name="extra_web_suggestion_fill" formatted="false">"アドレスバーに入力"</string>
+    <string name="extra_web_action_done" formatted="false">"完了"</string>
+    <string name="extra_web_action_clearall" formatted="false">"すべて消去"</string>
+    <string name="extra_web_tabs_segment_tabs" formatted="false">"タブ"</string>
+    <string name="extra_web_tabs_segment_incognito" formatted="false">"シークレット"</string>
+    <string name="extra_web_tabs_segment_grid" formatted="false">"グリッド"</string>
+    <string name="extra_web_tabs_multiselect" formatted="false">"複数選択"</string>
+    <string name="extra_web_tabs_exitmultiselect" formatted="false">"複数選択を終了"</string>
+    <string name="extra_web_tabs_selectall" formatted="false">"すべて選択"</string>
+    <string name="extra_web_tabs_pin" formatted="false">"ピン留め"</string>
+    <string name="extra_web_tabs_unpin" formatted="false">"ピン留め解除"</string>
+    <string name="extra_web_tabs_closeselected" formatted="false">"選択したタブを閉じる"</string>
+    <string name="extra_web_action_rename" formatted="false">"名前を変更"</string>
+    <string name="extra_web_action_export" formatted="false">"エクスポート"</string>
+    <string name="extra_web_daily_search" formatted="false">"ブックマークや履歴を検索"</string>
+    <string name="extra_web_reader_title" formatted="false">"リーダー設定"</string>
+    <string name="extra_web_reader_fontsize" formatted="false">"文字サイズ"</string>
+    <string name="extra_web_reader_fontsize_small" formatted="false">"小"</string>
+    <string name="extra_web_reader_fontsize_medium" formatted="false">"中"</string>
+    <string name="extra_web_reader_fontsize_large" formatted="false">"大"</string>
+    <string name="extra_web_reader_theme" formatted="false">"テーマ"</string>
+    <string name="extra_web_reader_theme_light" formatted="false">"ライト"</string>
+    <string name="extra_web_reader_theme_sepia" formatted="false">"セピア"</string>
+    <string name="extra_web_reader_theme_dark" formatted="false">"ダーク"</string>
+    <string name="extra_web_reader_width" formatted="false">"幅"</string>
+    <string name="extra_web_reader_width_narrow" formatted="false">"狭い"</string>
+    <string name="extra_web_reader_width_normal" formatted="false">"標準"</string>
+    <string name="extra_web_reader_width_wide" formatted="false">"広い"</string>
+    <string name="extra_web_page_connectioninfo" formatted="false">"接続情報"</string>
+    <string name="extra_web_page_protocol" formatted="false">"プロトコル"</string>
+    <string name="extra_web_page_host" formatted="false">"ホスト"</string>
+    <string name="extra_web_page_port" formatted="false">"ポート"</string>
+    <string name="extra_web_page_connectionnote" formatted="false">"ここではプロトコル・ホスト・ポートのみ表示します。証明書の詳細は利用できません"</string>
+    <string name="extra_web_menu_localbrowser" formatted="false">"ローカルブラウザ"</string>
+    <string name="extra_web_menu_localbrowserdesc" formatted="false">"この端末にのみ保存され、アカウント登録は不要です"</string>
+    <string name="extra_web_daily_searchempty" formatted="false">"一致する項目がありません"</string>
+    <string name="extra_web_daily_group_today" formatted="false">"今日"</string>
+    <string name="extra_web_daily_group_yesterday" formatted="false">"昨日"</string>
+    <string name="extra_web_daily_group_earlier" formatted="false">"それ以前"</string>
+    <string name="extra_web_daily_sort_time" formatted="false">"時刻順"</string>
+    <string name="extra_web_daily_sort_title" formatted="false">"タイトル順"</string>
+    <string name="extra_web_daily_clearconfirm_confirm" formatted="false">"消去する"</string>
+    <string name="extra_web_find_casesensitive" formatted="false">"大文字と小文字を区別"</string>
+    <string name="extra_web_find_wholeword" formatted="false">"単語全体"</string>
+    <string name="extra_web_tabs_closeallconfirm_title" formatted="false">"すべてのタブを閉じますか？"</string>
+    <string name="extra_web_tabs_closeallconfirm_body" formatted="false">"開いているすべてのタブが閉じます。元に戻せません。"</string>
+    <string name="extra_web_tabs_closeallconfirm_confirm" formatted="false">"すべて閉じる"</string>
+    <string name="extra_web_tabs_group_create" formatted="false">"新しいグループ"</string>
+    <string name="extra_web_tabs_group_newname" formatted="false">"新しいグループ {count}"</string>
+    <string name="extra_web_tabs_group_move" formatted="false">"グループに移動"</string>
+    <string name="extra_web_tabs_group_ungrouped" formatted="false">"グループなし"</string>
+    <string name="extra_web_tabs_group_delete" formatted="false">"グループを削除"</string>
+    <string name="extra_web_daily_clean_hour" formatted="false">"過去 1 時間を削除"</string>
+    <string name="extra_web_daily_clean_day" formatted="false">"過去 1 日を削除"</string>
+    <string name="extra_web_daily_clean_sitedelete" formatted="false">"このサイトの記録を削除"</string>
+    <string name="extra_web_daily_cleanconfirm_title" formatted="false">"選択した記録を削除しますか？"</string>
+    <string name="extra_web_daily_cleanconfirm_body" formatted="false">"選択した範囲の記録が削除されます。元に戻せません。"</string>
+    <string name="extra_web_browser" formatted="false">"ブラウザー"</string>
+    <string name="extra_look_group" formatted="false">"サイドバー"</string>
+    <string name="extra_look_previewtag" formatted="false">"プレビュー"</string>
+    <string name="extra_look_scopehint" formatted="false">"変わるのはサイドバー上部だけで、ホーム画面のアイコンとアプリ名はそのままです。"</string>
+    <string name="extra_look_logotitle" formatted="false">"ロゴ画像"</string>
+    <string name="extra_look_logotaphint" formatted="false">"画像をタップしてロゴを変更"</string>
+    <string name="extra_look_logoreset" formatted="false">"ロゴ初期化"</string>
+    <string name="extra_look_logopickfailed" formatted="false">"画像を読み込めませんでした。別の画像を選んでください"</string>
+    <string name="extra_look_namelabel" formatted="false">"名前"</string>
+    <string name="extra_look_namehint" formatted="false">"{count} 文字まで"</string>
+    <string name="extra_look_namereset" formatted="false">"名前初期化"</string>
+    <string name="extra_look_backgroundgroup" formatted="false">"チャット背景"</string>
+    <string name="extra_look_backgroundtitle" formatted="false">"チャット背景画像"</string>
+    <string name="extra_look_backgroundempty" formatted="false">"タップして画像を選ぶ"</string>
+    <string name="extra_look_backgroundhint" formatted="false">"画像をタップして変更。未設定ならテーマの下地色を使います"</string>
+    <string name="extra_look_backgroundpreview" formatted="false">"長押しでプレビュー"</string>
+    <string name="extra_look_backgroundpreviewtitle" formatted="false">"チャットのプレビュー"</string>
+    <string name="extra_look_backgroundpreviewcomposer" formatted="false">"メッセージ…"</string>
+    <string name="extra_look_backgroundpreviewclose" formatted="false">"プレビューを閉じる"</string>
+    <string name="extra_look_backgroundpreviewsampleuser" formatted="false">"この画像をチャットに敷くと、おおよそこうなります。"</string>
+    <string name="extra_look_backgroundpreviewsampleassistant" formatted="false">"ヘッダー・本文・入力カードは実際のチャットと同じ位置。明暗はアプリのテーマに従います。"</string>
+    <string name="extra_look_backgroundscopelabel" formatted="false">"適用範囲"</string>
+    <string name="extra_look_backgroundscopemessages" formatted="false">"メッセージのみ"</string>
+    <string name="extra_look_backgroundscopepage" formatted="false">"ページ全体"</string>
+    <string name="extra_look_backgroundfitlabel" formatted="false">"表示方法"</string>
+    <string name="extra_look_backgroundfitcover" formatted="false">"拡大して切り抜き"</string>
+    <string name="extra_look_backgroundfitcontain" formatted="false">"全体を表示"</string>
+    <string name="extra_look_backgroundcomposerlabel" formatted="false">"入力欄の背景"</string>
+    <string name="extra_look_backgroundcomposerhint" formatted="false">"同じ背景画像・表示方法・濃さを使います"</string>
+    <string name="extra_look_backgrounddimlabel" formatted="false">"背景の濃さ"</string>
+    <string name="extra_look_backgrounddimclear" formatted="false">"くっきり"</string>
+    <string name="extra_look_backgrounddimfaint" formatted="false">"淡く"</string>
+    <string name="extra_look_backgrounddimreset" formatted="false">"濃さを既定に戻す"</string>
+    <string name="extra_look_font_group" formatted="false">"文字サイズ"</string>
+    <string name="extra_look_font_small" formatted="false">"小"</string>
+    <string name="extra_look_font_standard" formatted="false">"標準"</string>
+    <string name="extra_look_font_large" formatted="false">"大"</string>
+    <string name="extra_look_font_xlarge" formatted="false">"特大"</string>
+    <string name="extra_look_theme_group" formatted="false">"テーマ"</string>
+    <string name="extra_look_theme_light" formatted="false">"ライト"</string>
+    <string name="extra_look_theme_dark" formatted="false">"ダーク"</string>
+    <string name="extra_look_theme_auto" formatted="false">"自動"</string>
+    <string name="extra_look_font_zone_left" formatted="false">"左サイドバー"</string>
+    <string name="extra_look_font_zone_center" formatted="false">"メイン領域"</string>
+    <string name="extra_look_font_zone_right" formatted="false">"右サイドバー"</string>
+    <string name="extra_look_fontreset" formatted="false">"文字サイズ初期化"</string>
+    <string name="extra_look_fontfollowglobal" formatted="false">"全体に従う"</string>
+    <string name="extra_look_font_zonehint" formatted="false">"領域ごとに調整（未調整なら上の全体サイズに従う）"</string>
+    <string name="extra_look_backgroundreset" formatted="false">"既定の背景に戻す"</string>
+    <string name="extra_look_backgroundpickfailed" formatted="false">"画像を読み込めませんでした。別の画像を選んでください"</string>
+    <string name="extra_look_answer_group" formatted="false">"回答テキスト"</string>
+    <string name="extra_look_answer_scope" formatted="false">"設定中"</string>
+    <string name="extra_look_answer_scope_global" formatted="false">"全体"</string>
+    <string name="extra_look_answer_scope_remote" formatted="false">"リモート会話"</string>
+    <string name="extra_look_answer_scope_local" formatted="false">"ローカル Agent"</string>
+    <string name="extra_look_answer_scopehint" formatted="false">"全体は両方に適用されます。リモート会話 / ローカル Agent はその側だけを変更し、もう片方には影響しません。未設定の項目は全体に従います。"</string>
+    <string name="extra_look_answer_size" formatted="false">"回答サイズ"</string>
+    <string name="extra_look_answer_followglobal" formatted="false">"全体に従う"</string>
+    <string name="extra_look_answer_followuifont" formatted="false">"文字サイズに従う"</string>
+    <string name="extra_look_answer_color" formatted="false">"文字色"</string>
+    <string name="extra_look_answer_color_follow" formatted="false">"テーマに従う"</string>
+    <string name="extra_look_answer_color_nearblack" formatted="false">"ほぼ黒"</string>
+    <string name="extra_look_answer_color_darkgray" formatted="false">"濃い灰"</string>
+    <string name="extra_look_answer_color_warmbrown" formatted="false">"暖褐色"</string>
+    <string name="extra_look_answer_color_bluegray" formatted="false">"青灰"</string>
+    <string name="extra_look_answer_color_darkgreen" formatted="false">"濃緑"</string>
+    <string name="extra_look_answer_weight" formatted="false">"太さ"</string>
+    <string name="extra_look_answer_weight_follow" formatted="false">"テーマに従う"</string>
+    <string name="extra_look_answer_weight_normal" formatted="false">"標準"</string>
+    <string name="extra_look_answer_weight_bold" formatted="false">"太字"</string>
+    <string name="extra_look_answer_family" formatted="false">"フォント"</string>
+    <string name="extra_look_answer_family_system" formatted="false">"システム標準"</string>
+    <string name="extra_look_answer_preview" formatted="false">"プレビュー"</string>
+    <string name="extra_look_answer_sample" formatted="false">"# 回答の見出し\n\nこれは回答本文です。上の設定を変えて確認してください。\n\n- リスト項目 1\n- リスト項目 2\n\n`コード` は等幅のままです。"</string>
+    <string name="extra_look_answer_color_custom" formatted="false">"カスタム"</string>
+    <string name="extra_look_answer_color_pickertitle" formatted="false">"カラーを選ぶ"</string>
+    <string name="extra_look_answer_color_hue" formatted="false">"色相"</string>
+    <string name="extra_look_answer_color_saturation" formatted="false">"彩度"</string>
+    <string name="extra_look_answer_color_brightness" formatted="false">"明度"</string>
+    <string name="extra_look_answer_color_hex" formatted="false">"16 進数カラー"</string>
+    <string name="extra_look_answer_color_note" formatted="false">"カスタム色はテーマを切り替えても変わりません。上のプレビューが回答の見た目です。"</string>
+    <string name="extra_look_answer_font_pickertitle" formatted="false">"システムフォントを選択"</string>
+    <string name="extra_look_answer_font_pick" formatted="false">"システムフォントを選ぶ"</string>
+    <string name="extra_look_answer_font_search" formatted="false">"フォントを検索"</string>
+    <string name="extra_look_answer_font_loading" formatted="false">"フォントを読み込み中…"</string>
+    <string name="extra_look_answer_font_empty" formatted="false">"フォントが見つかりません。新しい OS でお試しください。"</string>
+    <string name="extra_look_answer_reset" formatted="false">"このグループを初期化"</string>
+    <string name="extra_tablet_show" formatted="false">"サイドバーを表示"</string>
+    <string name="extra_tablet_hide" formatted="false">"サイドバーを隠す"</string>
+    <string name="extra_tablet_hint" formatted="false">"作りたいものを説明、/ でコマンド、@ でファイルや会話"</string>
+    <string name="extra_tablet_force" formatted="false">"横向きを固定"</string>
+    <string name="extra_tablet_force_desc" formatted="false">"タブレットを横向きのまま固定し、回転に従いません。ウィンドウが狭くなると自動で解除します。"</string>
+    <string name="extra_approval_waiting" formatted="false">"承認待ち"</string>
+    <string name="extra_approval_unknowntool" formatted="false">"不明"</string>
+    <string name="extra_approval_escalate" formatted="false">"ツール {tool} が権限の拡張を要求しています"</string>
+    <string name="extra_approval_reasonplaceholder" formatted="false">"拒否理由を入力（任意）"</string>
+    <string name="extra_plan_pending" formatted="false">"計画の承認待ち"</string>
+    <string name="extra_plan_revise" formatted="false">"修正を依頼"</string>
+    <string name="extra_plan_approve" formatted="false">"承認して実行"</string>
+    <string name="extra_plan_norevise" formatted="false">"この計画には「修正を依頼」の選択肢がありません"</string>
+    <string name="extra_question_placeholder" formatted="false">"回答を入力"</string>
+    <string name="extra_question_prev" formatted="false">"前へ"</string>
+    <string name="extra_question_next" formatted="false">"次へ"</string>
+    <string name="extra_question_submitting" formatted="false">"送信中…"</string>
+    <string name="extra_question_incomplete" formatted="false">"先にこの質問に答えてください"</string>
+    <string name="extra_question_collapse" formatted="false">"折りたたむ"</string>
+    <string name="extra_question_expand" formatted="false">"展開"</string>
+    <string name="extra_notif_pending" formatted="false">"対応が必要"</string>
+    <string name="extra_notif_reply" formatted="false">"返信"</string>
+    <string name="extra_notif_approval" formatted="false">"1 回だけ許可"</string>
+    <string name="extra_notif_reject" formatted="false">"拒否"</string>
+    <string name="extra_notif_allowsummaryoff" formatted="false">"未許可。すべての通知が表示されません"</string>
+    <string name="extra_notif_channellive" formatted="false">"ライブ更新"</string>
+    <string name="extra_notif_promotedtitle" formatted="false">"ライブ更新"</string>
+    <string name="extra_notif_promotedon" formatted="false">"オン · 実行中はロック画面とステータスバーに表示"</string>
+    <string name="extra_notif_promotedoff" formatted="false">"システム設定でオフ · タップしてオンにする"</string>
+    <string name="extra_notif_channelkeepalive" formatted="false">"タスク監視"</string>
+    <string name="extra_notif_channelattention" formatted="false">"対応が必要"</string>
+    <string name="extra_notif_channelother" formatted="false">"その他の通知"</string>
+    <string name="extra_notif_channelsummary" formatted="false">"{importance} · {lockscreen}"</string>
+    <string name="extra_notif_channelsummarygroup" formatted="false">"グループ要約"</string>
+    <string name="extra_notif_testsummary" formatted="false">"一度タップすると、5 秒後にサンプル通知が届きます。届かない場合はシステム側で止められています"</string>
+    <string name="extra_notif_channelsoundon" formatted="false">"通知音：あり"</string>
+    <string name="extra_notif_channelsoundoff" formatted="false">"通知音：なし"</string>
+    <string name="extra_notif_channelvibrationon" formatted="false">"バイブ：オン"</string>
+    <string name="extra_notif_channelvibrationoff" formatted="false">"バイブ：オフ"</string>
+    <string name="extra_notif_channelsoundhint" formatted="false">"通知音とバイブはシステム側の設定で、このアプリからは変更できません。「なし」や「オフ」のときは、この項目をタップしてシステム設定で設定してください。"</string>
+    <string name="extra_notif_batteryon" formatted="false">"無制限。バックグラウンドで停止されません"</string>
+    <string name="extra_notif_restrictedon" formatted="false">"システムに制限されています"</string>
+    <string name="extra_notif_restrictedoff" formatted="false">"正常"</string>
+    <string name="extra_notif_hint" formatted="false">"Xiaomi や OPPO などは新しいアプリの「フローティング通知」と「ロック画面通知」を初期状態でオフにします。これはシステムの初期値で、アプリの設定ではありません。"</string>
+    <string name="extra_notif_importancedefault" formatted="false">"標準・通知シェードのみ"</string>
+    <string name="extra_notif_importanceoff" formatted="false">"オフ"</string>
+    <string name="extra_notif_lockscreenpublic" formatted="false">"ロック画面に表示"</string>
+    <string name="extra_notif_lockscreenprivate" formatted="false">"ロック画面では内容を隠す"</string>
+    <string name="extra_notif_lockscreensecret" formatted="false">"ロック画面に表示しない"</string>
+    <string name="extra_notif_lockscreensystem" formatted="false">"システムに従う"</string>
+    <string name="extra_update_notestitle" formatted="false">"更新内容"</string>
+    <string name="extra_update_notesempty" formatted="false">"このバージョンの更新内容はありません"</string>
+    <string name="extra_update_badge_security" formatted="false">"セキュリティ修正"</string>
+    <string name="extra_update_badge_feature" formatted="false">"機能追加"</string>
+    <string name="extra_update_badge_fix" formatted="false">"不具合修正"</string>
+    <string name="extra_updates_summary" formatted="false">"「{updatable}/{total}」台が更新可能"</string>
+    <string name="extra_updates_later" formatted="false">"後で"</string>
+    <string name="extra_updates_updateall" formatted="false">"すべて更新（{count} 台）"</string>
+    <string name="extra_updates_updatealltitle" formatted="false">"すべての外掛を更新しますか？"</string>
+    <string name="extra_updates_updateallbody" formatted="false">"{count} 台のコンピューターの外掛を最新バージョンにまとめて更新します。各台は独立して更新されるので、しばらくお待ちください。"</string>
+    <string name="extra_updates_uptodate" formatted="false">"最新です"</string>
+    <string name="extra_updates_autoupdate" formatted="false">"自動更新"</string>
+    <string name="extra_plugin_offline" formatted="false">"このデバイスは接続されていません。接続すると更新できます。"</string>
+    <string name="extra_plugin_running" formatted="false">"実行中のバージョン"</string>
+    <string name="extra_plugin_disk" formatted="false">"ディスク上のバージョン"</string>
+    <string name="extra_plugin_source" formatted="false">"インストール元"</string>
+    <string name="extra_plugin_source_npm" formatted="false">"プラグインマーケット"</string>
+    <string name="extra_plugin_source_linked" formatted="false">"ローカルディレクトリ"</string>
+    <string name="extra_plugin_source_file" formatted="false">"ローカルのパッケージ"</string>
+    <string name="extra_plugin_source_workspace" formatted="false">"リポジトリのワークスペース"</string>
+    <string name="extra_plugin_source_unknown" formatted="false">"不明"</string>
+    <string name="extra_plugin_reading" formatted="false">"読み取り中…"</string>
+    <string name="extra_plugin_shellchanged" formatted="false">"このバージョンはプラグインの外殻も変更しているため、次にパソコンで DSH を起動したときに反映されます。"</string>
+    <string name="extra_plugin_unsupported" formatted="false">"このホストのプラグインはスマホからの更新に対応していません。パソコンで更新してください。"</string>
+    <string name="extra_plugin_sourcelocked" formatted="false">"「{source}」から入れたプラグインはコードを変更する人しか更新できません。バージョンで上げたい場合は、パソコンのプラグインマーケットでパッケージ名を指定して入れ直してください。"</string>
+    <string name="extra_plugin_check" formatted="false">"プラグインの更新を確認"</string>
+    <string name="extra_plugin_checkshort" formatted="false">"更新を確認"</string>
+    <string name="extra_plugin_applyshort" formatted="false">"更新"</string>
+    <string name="extra_plugin_reconnecting" formatted="false">"プラグインに再接続しています…"</string>
+    <string name="extra_plugin_installing" formatted="false">"ダウンロードしてインストール中…"</string>
+    <string name="extra_plugin_confirmtitle" formatted="false">"プラグインを更新しますか？"</string>
+    <string name="extra_plugin_confirmmessage" formatted="false">"「{name}」のプラグインを最新版に更新します。この更新は「会話の実行中は待つ」保護を飛ばします。実行中の会話には影響しませんが、スマホのリアルタイム出力が数秒途切れ、その後自動で再接続します。"</string>
+    <string name="extra_plugin_confirmaction" formatted="false">"今すぐ更新"</string>
+    <string name="extra_stats_title" formatted="false">"使用状況"</string>
+    <string name="extra_stats_range_today" formatted="false">"今日"</string>
+    <string name="extra_stats_range_yesterday" formatted="false">"昨日"</string>
+    <string name="extra_stats_range_3d" formatted="false">"過去 3 日"</string>
+    <string name="extra_stats_range_7d" formatted="false">"過去 7 日"</string>
+    <string name="extra_stats_range_30d" formatted="false">"過去 30 日"</string>
+    <string name="extra_stats_range_all" formatted="false">"すべて"</string>
+    <string name="extra_stats_sessions_title" formatted="false">"会話"</string>
+    <string name="extra_stats_sessions_count" formatted="false">"{count} 件"</string>
+    <string name="extra_stats_sessions_empty" formatted="false">"この範囲にはまだ会話がありません"</string>
+    <string name="extra_stats_sessions_loadmore" formatted="false">"残り {count} 件 · さらに読み込む"</string>
+    <string name="extra_stats_sessions_untitled" formatted="false">"無題の会話"</string>
+    <string name="extra_stats_sessions_ungrouped" formatted="false">"未分類"</string>
+    <string name="extra_stats_sessions_gonebadge" formatted="false">"削除済み"</string>
+    <string name="extra_stats_sessions_untrackednote" formatted="false">"明細のない {tokens} トークンはカードに含まれていません"</string>
+    <string name="extra_stats_kpi_sessions" formatted="false">"会話"</string>
+    <string name="extra_stats_kpi_billed" formatted="false">"課金 token"</string>
+    <string name="extra_stats_kpi_turns" formatted="false">"ターン"</string>
+    <string name="extra_stats_kpi_hit" formatted="false">"キャッシュ命中"</string>
+    <string name="extra_stats_kpi_active" formatted="false">"所要時間合計"</string>
+    <string name="extra_stats_kpi_days" formatted="false">"記録あり"</string>
+    <string name="extra_stats_kpi_outputsub" formatted="false">"出力 {tokens}"</string>
+    <string name="extra_stats_kpi_stepssub" formatted="false">"{count} ステップ"</string>
+    <string name="extra_stats_kpi_hitsub" formatted="false">"入力のキャッシュ再利用"</string>
+    <string name="extra_stats_kpi_billedsub" formatted="false">"キャッシュ {tokens}"</string>
+    <string name="extra_stats_kpi_dayssub" formatted="false">"{count} 日"</string>
+    <string name="extra_stats_kpi_dayssubhint" formatted="false">"利用のあった日"</string>
+    <string name="extra_stats_composition_title" formatted="false">"コンテキスト構成"</string>
+    <string name="extra_stats_composition_system" formatted="false">"システムプロンプト"</string>
+    <string name="extra_stats_composition_tools" formatted="false">"ツール"</string>
+    <string name="extra_stats_composition_messages" formatted="false">"会話メッセージ"</string>
+    <string name="extra_stats_composition_observed" formatted="false">"{time} 時点"</string>
+    <string name="extra_stats_composition_observedfrom" formatted="false">"{time} 時点 · {title}"</string>
+    <string name="extra_stats_models_title" formatted="false">"モデル使用量"</string>
+    <string name="extra_stats_models_input" formatted="false">"入力 {tokens}"</string>
+    <string name="extra_stats_models_output" formatted="false">"出力 {tokens}"</string>
+    <string name="extra_stats_models_cache" formatted="false">"キャッシュ読み {tokens}"</string>
+    <string name="extra_stats_models_cachewrite" formatted="false">"キャッシュ書き {tokens}"</string>
+    <string name="extra_stats_models_requests" formatted="false">"リクエスト {count}"</string>
+    <string name="extra_stats_chart_daily" formatted="false">"日別の使用量"</string>
+    <string name="extra_stats_chart_input" formatted="false">"入力"</string>
+    <string name="extra_stats_chart_cache" formatted="false">"キャッシュ読取"</string>
+    <string name="extra_stats_chart_output" formatted="false">"出力"</string>
+    <string name="extra_stats_chart_nousage" formatted="false">"この期間にはまだ使用量がありません"</string>
+    <string name="extra_stats_chart_window30" formatted="false">"グラフは直近 30 日のみ"</string>
+    <string name="extra_stats_heat_title" formatted="false">"直近 {count} 週"</string>
+    <string name="extra_stats_heat_total" formatted="false">"直近 {count} 週の合計 {tokens}"</string>
+    <string name="extra_stats_heat_noactivity" formatted="false">"描ける活動記録がまだありません"</string>
+    <string name="extra_stats_heat_less" formatted="false">"少"</string>
+    <string name="extra_stats_heat_more" formatted="false">"多"</string>
+    <string name="extra_stats_span_seconds" formatted="false">"{count}秒"</string>
+    <string name="extra_stats_span_minutes" formatted="false">"{count}分"</string>
+    <string name="extra_stats_span_hoursminutes" formatted="false">"{hours}時間{minutes}分"</string>
+    <string name="extra_stats_span_dayshours" formatted="false">"{days}日{hours}時間"</string>
+    <string name="extra_stats_error_title" formatted="false">"使用状況を取得できませんでした"</string>
+    <string name="extra_stats_error_unavailable" formatted="false">"使用状況を今は読めません"</string>
+    <string name="extra_stats_error_partial" formatted="false">"{count} 台のデバイスから取得できませんでした。下の数字は残りのデバイスのみです"</string>
+    <string name="extra_stats_error_nodevice" formatted="false">"使えるデバイスがまだありません"</string>
+    <string name="extra_overwrite" formatted="false">"自分の版で上書き"</string>
+    <string name="extra_overwrite_hint" formatted="false">"コンピューター上の現在の版を置き換えます"</string>
+    <string name="extra_file_find_close" formatted="false">"検索を閉じる"</string>
+    <string name="extra_file_copied" formatted="false">"コピーしました"</string>
+    <string name="extra_file_preview" formatted="false">"プレビュー"</string>
+    <string name="extra_file_unsupported" formatted="false">"この形式はスマートフォンでは再生できません。カードから「スマートフォンに保存」してから別のアプリで開いてください。"</string>
+    <string name="extra_directory_delete_confirm" formatted="false">"「{name}」を削除しますか？削除すると元に戻せません。"</string>
+    <string name="extra_directory_truncated" formatted="false">"先頭 {count} 件のみ表示しています（ほかにもあります）"</string>
+    <string name="extra_write_action" formatted="false">"ファイルに保存"</string>
+    <string name="extra_write_format" formatted="false">"形式"</string>
+    <string name="extra_write_markdown" formatted="false">"Markdown"</string>
+    <string name="extra_write_text" formatted="false">"テキスト"</string>
+    <string name="extra_write_path" formatted="false">"保存先"</string>
+    <string name="extra_write_saving" formatted="false">"書き込み中…"</string>
+    <string name="extra_write_saved" formatted="false">"保存しました：{name}"</string>
+    <string name="extra_write_card" formatted="false">"ファイルに保存済み · {name}"</string>
+    <string name="extra_write_errexists" formatted="false">"このフォルダに同じ名前のファイルがすでにあります"</string>
+    <string name="extra_write_erroutside" formatted="false">"この場所は書き込める範囲の外です"</string>
+    <string name="extra_write_errmissing" formatted="false">"このフォルダはもうこのパソコンにありません"</string>
+    <string name="extra_write_errnocwd" formatted="false">"このセッションには作業フォルダがないため、保存先に完全なパスが必要です"</string>
+    <string name="extra_write_errtoolarge" formatted="false">"内容が大きすぎます。いくつかに分けてから保存してください"</string>
+    <string name="extra_write_errfailed" formatted="false">"このフォルダに書き込めませんでした。パソコン側の権限を確認してください"</string>
+    <string name="extra_write_erroffline" formatted="false">"このパソコンに接続できないため、ファイルは書き込まれていません"</string>
+    <string name="extra_directory_title" formatted="false">"ディレクトリ"</string>
+    <string name="extra_directory_more" formatted="false">"その他の操作"</string>
+    <string name="extra_directory_reference" formatted="false">"現在のチャットに追加"</string>
+    <string name="extra_directory_referenceinvalid" formatted="false">"このパスは参照できません"</string>
+    <string name="extra_directory_select" formatted="false">"参照を複数選択"</string>
+    <string name="extra_directory_selected" formatted="false">"{count} 件選択中"</string>
+    <string name="extra_directory_addselected" formatted="false">"チャットに追加"</string>
+    <string name="extra_directory_sortname" formatted="false">"名前順に並べ替え"</string>
+    <string name="extra_directory_sortmodified" formatted="false">"更新日時順に並べ替え"</string>
+    <string name="extra_directory_projectroot" formatted="false">"プロジェクトフォルダーに戻る"</string>
+    <string name="extra_directory_showhidden" formatted="false">"隠しファイルを表示"</string>
+    <string name="extra_directory_empty" formatted="false">"このフォルダーは空です"</string>
+    <string name="extra_directory_filterplaceholder" formatted="false">"この階層を名前で絞り込む"</string>
+    <string name="extra_directory_filternone" formatted="false">"この階層に一致する項目はありません"</string>
+    <string name="extra_directory_refresh" formatted="false">"更新"</string>
+    <string name="extra_directory_savetophone" formatted="false">"スマホに保存"</string>
+    <string name="extra_directory_downloadandshare" formatted="false">"ダウンロードして共有"</string>
+    <string name="extra_directory_copypath" formatted="false">"パスをコピー"</string>
+    <string name="extra_directory_rename" formatted="false">"名前を変更"</string>
+    <string name="extra_directory_delete" formatted="false">"削除"</string>
+    <string name="extra_directory_newname" formatted="false">"新しい名前"</string>
+    <string name="extra_directory_pathcopied" formatted="false">"パスをコピーしました"</string>
+    <string name="extra_directory_savedtophone" formatted="false">"スマホに保存しました"</string>
+    <string name="extra_directory_openascode" formatted="false">"ソースを見る"</string>
+    <string name="extra_directory_newfolder" formatted="false">"新しいフォルダー"</string>
+    <string name="extra_directory_foldername" formatted="false">"フォルダー名"</string>
+    <string name="extra_directory_upload" formatted="false">"このフォルダーにアップロード"</string>
+    <string name="extra_directory_uploading" formatted="false">"アップロード中…"</string>
+    <string name="extra_directory_uploaded" formatted="false">"{count} 件のファイルをアップロードしました"</string>
+    <string name="extra_file_failed" formatted="false">"ページを読み込めませんでした"</string>
+    <string name="extra_file_media_failure" formatted="false">"このファイルは再生できませんでした"</string>
+    <string name="extra_media_captions" formatted="false">"一文ずつの字幕"</string>
+    <string name="extra_media_empty" formatted="false">"このファイルの隣に字幕はありません"</string>
+    <string name="extra_media_pause" formatted="false">"一時停止"</string>
+    <string name="extra_file_downloading" formatted="false">"ダウンロード中"</string>
+    <string name="extra_file_find" formatted="false">"検索"</string>
+    <string name="extra_file_find_ph" formatted="false">"検索する文字を入力"</string>
+    <string name="extra_file_find_empty" formatted="false">"該当なし"</string>
+    <string name="extra_file_find_prev" formatted="false">"前の一致"</string>
+    <string name="extra_file_find_next" formatted="false">"次の一致"</string>
+    <string name="extra_file_wrap" formatted="false">"折り返し"</string>
+    <string name="extra_file_copy" formatted="false">"全文をコピー"</string>
+    <string name="extra_file_truncated" formatted="false">"ファイルが大きいため、前半のみ表示しています"</string>
+    <string name="extra_file_no_theme" formatted="false">"大きいファイルのため、シンタックスハイライトを無効にしています"</string>
+    <string name="extra_scene_drag" formatted="false">"ドラッグで回転"</string>
+    <string name="extra_genui_copy" formatted="false">"コピー"</string>
+    <string name="extra_genui_submit" formatted="false">"送信"</string>
+    <string name="extra_genui_input" formatted="false">"入力欄"</string>
+    <string name="extra_genui_selectplaceholder" formatted="false">"選択してください"</string>
+    <string name="extra_genui_quizcorrect" formatted="false">"正解です"</string>
+    <string name="extra_genui_quizwrong" formatted="false">"不正解です"</string>
+    <string name="extra_genui_showsource" formatted="false">"ソースを表示"</string>
+    <string name="extra_genui_hidesource" formatted="false">"ソースを閉じる"</string>
+    <string name="extra_genui_copycsv" formatted="false">"CSV をコピー"</string>
+    <string name="extra_genui_charttotal" formatted="false">"合計"</string>
+    <string name="extra_genui_chartplay" formatted="false">"再生"</string>
+    <string name="extra_genui_popovermore" formatted="false">"詳細を表示"</string>
+    <string name="extra_genui_popoverless" formatted="false">"詳細を閉じる"</string>
+    <string name="extra_jobs_status_running" formatted="false">"実行中"</string>
+    <string name="extra_jobs_status_stopping" formatted="false">"停止中"</string>
+    <string name="extra_jobs_status_completed" formatted="false">"完了"</string>
+    <string name="extra_jobs_status_killed" formatted="false">"キャンセル済み"</string>
+    <string name="extra_jobs_status_failed" formatted="false">"失敗"</string>
+    <string name="extra_jobs_status_unknown" formatted="false">"不明な状態"</string>
+    <string name="extra_jobs_duration_live" formatted="false">"実行中 {duration}"</string>
+    <string name="extra_jobs_duration_done" formatted="false">"所要 {duration}"</string>
+    <string name="extra_jobs_summary_running" formatted="false">"バックグラウンドタスク {count} 件が実行中"</string>
+    <string name="extra_jobs_summary_settled" formatted="false">"バックグラウンドタスク {count} 件（終了）"</string>
+    <string name="extra_jobs_unit_hours" formatted="false">"{hours}時間{minutes}分"</string>
+    <string name="extra_jobs_unit_minutes" formatted="false">"{minutes}分{seconds}秒"</string>
+    <string name="extra_jobs_unit_seconds" formatted="false">"{seconds}秒"</string>
+    <string name="extra_archive_clear" formatted="false">"アーカイブ済みの会話をすべて削除"</string>
+    <string name="extra_archive_clear_title" formatted="false">"アーカイブ済みの会話をすべて削除"</string>
+    <string name="extra_archive_clear_message" formatted="false">"アーカイブ済みの会話は完全に削除され、元に戻せません。"</string>
+    <string name="extra_drawer_search" formatted="false">"会話名を検索"</string>
+    <string name="extra_drawer_scope" formatted="false">"検索範囲"</string>
+    <string name="extra_drawer_a11y" formatted="false">"検索範囲を絞り込む"</string>
+    <string name="extra_drawer_scope_all" formatted="false">"すべてのデバイスとワークスペース"</string>
+    <string name="extra_drawer_scope_pc" formatted="false">"デバイス"</string>
+    <string name="extra_drawer_scope_ws" formatted="false">"ワークスペース"</string>
+    <string name="extra_drawer_scope_search" formatted="false">"デバイスまたはワークスペースを検索"</string>
+    <string name="extra_drawer_scope_empty" formatted="false">"一致するデバイスやワークスペースがありません"</string>
+    <string name="extra_drawer_scope_active" formatted="false">"「{name}」の会話のみ"</string>
+    <string name="extra_drawer_none" formatted="false">"一致する会話がありません"</string>
+    <string name="extra_drawer_note" formatted="false">"タイトルとプロジェクト名を検索します。本文はこの端末で開いてキャッシュした内容のみです。会話を開いて上にスクロールして読み込むか、コンピューターで検索してください。"</string>
+    <string name="extra_drawer_new_chat" formatted="false">"会話"</string>
+    <string name="extra_ws_pin" formatted="false">"プロジェクトをピン留め"</string>
+    <string name="extra_ws_unpin" formatted="false">"ピン留めを解除"</string>
+    <string name="extra_ws_rename" formatted="false">"ワークスペース名を変更"</string>
+    <string name="extra_ws_delete" formatted="false">"プロジェクトを削除"</string>
+    <string name="extra_session_pin" formatted="false">"会話をピン留め"</string>
+    <string name="extra_session_unpin" formatted="false">"ピン留めを解除"</string>
+    <string name="extra_session_copyid" formatted="false">"Session ID をコピー"</string>
+    <string name="extra_session_copied" formatted="false">"Session ID をコピーしました"</string>
+    <string name="extra_session_more" formatted="false">"会話のその他の操作"</string>
+    <string name="extra_session_rename" formatted="false">"名前を変更"</string>
+    <string name="extra_session_duplicated" formatted="false">"Fork コピー"</string>
+    <string name="extra_git_more" formatted="false">"さらに読み込む"</string>
+    <string name="extra_git_tab_overview" formatted="false">"概要"</string>
+    <string name="extra_git_tab_changes" formatted="false">"変更"</string>
+    <string name="extra_git_tab_history" formatted="false">"履歴"</string>
+    <string name="extra_git_tab_branches" formatted="false">"ブランチ"</string>
+    <string name="extra_git_repo_picker_title" formatted="false">"リポジトリを切り替える"</string>
+    <string name="extra_git_repo_picker_truncated" formatted="false">"リポジトリが多いため、先頭の 20 件のみ表示します"</string>
+    <string name="extra_git_repo_notregistered" formatted="false">"このプロジェクトはこのデバイスに登録されていないため、リポジトリを読めません"</string>
+    <string name="extra_git_section_staged" formatted="false">"ステージ済みの変更"</string>
+    <string name="extra_git_section_changed" formatted="false">"変更"</string>
+    <string name="extra_git_action_stageall" formatted="false">"すべてステージ"</string>
+    <string name="extra_git_action_unstageall" formatted="false">"すべてステージ解除"</string>
+    <string name="extra_git_a11y_stagepath" formatted="false">"{path} をステージ"</string>
+    <string name="extra_git_a11y_unstagepath" formatted="false">"{path} のステージを解除"</string>
+    <string name="extra_git_action_commit" formatted="false">"コミット"</string>
+    <string name="extra_git_action_push" formatted="false">"プッシュ"</string>
+    <string name="extra_git_empty_cleantitle" formatted="false">"ワークツリーはクリーンです"</string>
+    <string name="extra_git_composer_placeholder" formatted="false">"コミットメッセージ"</string>
+    <string name="extra_git_ai_writelabel" formatted="false">"AI 作成"</string>
+    <string name="extra_git_ai_choosea11y" formatted="false">"コミットメッセージを書くモデルを選ぶ"</string>
+    <string name="extra_git_fail_nomodels" formatted="false">"このパソコンにはまだモデルが設定されていません"</string>
+    <string name="extra_git_action_newbranch" formatted="false">"ブランチを新規作成"</string>
+    <string name="extra_git_action_create" formatted="false">"作成"</string>
+    <string name="extra_git_branch_nameplaceholder" formatted="false">"新しいブランチ名（例：feat/quick-fix）"</string>
+    <string name="extra_git_branch_current" formatted="false">"現在"</string>
+    <string name="extra_git_branch_switch" formatted="false">"切り替え"</string>
+    <string name="extra_git_branch_readonly" formatted="false">"読み取り専用"</string>
+    <string name="extra_git_section_remote" formatted="false">"リモート"</string>
+    <string name="extra_git_history_emptytitle" formatted="false">"まだコミットはありません"</string>
+    <string name="extra_git_history_nofiles" formatted="false">"このコミットはファイルを変更していません"</string>
+    <string name="extra_git_overview_title" formatted="false">"プロジェクト概要"</string>
+    <string name="extra_git_overview_languages" formatted="false">"言語の内訳"</string>
+    <string name="extra_git_overview_files" formatted="false">"ファイル"</string>
+    <string name="extra_git_overview_lines" formatted="false">"コード行"</string>
+    <string name="extra_git_overview_commits" formatted="false">"コミット"</string>
+    <string name="extra_git_overview_contributors" formatted="false">"コントリビューター"</string>
+    <string name="extra_git_overview_last30d" formatted="false">"過去 30 日"</string>
+    <string name="extra_git_overview_last12w" formatted="false">"過去 12 週"</string>
+    <string name="extra_git_overview_codeandactivity" formatted="false">"コード量と活動"</string>
+    <string name="extra_git_overview_nocode" formatted="false">"集計できるコードがまだありません"</string>
+    <string name="extra_git_overview_stars" formatted="false">"スター"</string>
+    <string name="extra_git_overview_forks" formatted="false">"Fork"</string>
+    <string name="extra_git_overview_watchers" formatted="false">"ウォッチ"</string>
+    <string name="extra_git_diff_binarytitle" formatted="false">"バイナリファイル"</string>
+    <string name="extra_git_diff_nochangetitle" formatted="false">"表示できる変更はありません"</string>
+    <string name="extra_git_diff_renamedonlytitle" formatted="false">"ファイル名だけが変わりました"</string>
+    <string name="extra_git_a11y_prevfile" formatted="false">"前のファイル"</string>
+    <string name="extra_git_a11y_nextfile" formatted="false">"次のファイル"</string>
+    <string name="extra_git_branch_created" formatted="false">"{name} を作成して切り替えました"</string>
+    <string name="extra_git_branch_switched" formatted="false">"{name} に切り替えました"</string>
+    <string name="extra_git_commit_done" formatted="false">"{hash} をコミットしました。まだプッシュしていません"</string>
+    <string name="extra_git_push_done" formatted="false">"プッシュしました"</string>
+    <string name="extra_git_code_dirty" formatted="false">"未コミットの変更があります。コミットするかパソコン側で処理してください"</string>
+    <string name="extra_git_code_nothing_staged" formatted="false">"ステージ済みのファイルはありません"</string>
+    <string name="extra_git_code_no_upstream" formatted="false">"このブランチには上流がありません。パソコン側で一度プッシュして追跡を設定してください"</string>
+    <string name="extra_git_code_conflict" formatted="false">"未解決の衝突があります。パソコン側で処理してください"</string>
+    <string name="extra_git_code_detached" formatted="false">"どのブランチにもいません。パソコン側で処理してください"</string>
+    <string name="extra_git_code_timeout" formatted="false">"操作がタイムアウトしました。しばらくしてからお試しください"</string>
+    <string name="extra_art_title" formatted="false">"今回の成果物"</string>
+    <string name="extra_art_menua11y" formatted="false">"今回の成果物の一覧を開く"</string>
+    <string name="extra_art_group_doc" formatted="false">"文書"</string>
+    <string name="extra_art_group_sheet" formatted="false">"表計算"</string>
+    <string name="extra_art_group_image" formatted="false">"画像"</string>
+    <string name="extra_art_group_media" formatted="false">"音声・動画"</string>
+    <string name="extra_art_group_web" formatted="false">"ウェブ"</string>
+    <string name="extra_art_group_other" formatted="false">"その他"</string>
+    <string name="extra_art_action_copypath" formatted="false">"パスをコピー"</string>
+    <string name="extra_art_action_save" formatted="false">"スマホに保存"</string>
+    <string name="extra_art_meta" formatted="false">"第 {turn} ターン"</string>
+    <string name="extra_art_selectall" formatted="false">"すべて選択"</string>
+    <string name="extra_art_deselect" formatted="false">"選択を解除"</string>
+    <string name="extra_art_pack" formatted="false">"選択した {count} 件をまとめる"</string>
+    <string name="extra_art_packempty" formatted="false">"まとめるファイルを選択"</string>
+    <string name="extra_art_retry" formatted="false">"再試行"</string>
+    <string name="extra_art_cancelpack" formatted="false">"まとめるのを中止"</string>
+    <string name="extra_art_state_missing" formatted="false">"ファイルがありません"</string>
+    <string name="extra_art_state_denied" formatted="false">"読み取り範囲外です"</string>
+    <string name="extra_art_state_unknown" formatted="false">"サイズと時刻を取得できません"</string>
+    <string name="extra_art_saved" formatted="false">"スマホに保存しました"</string>
+    <string name="extra_art_folder" formatted="false">"第 {turn} ターン"</string>
+    <string name="extra_art_other" formatted="false">"その他のファイル"</string>
+    <string name="extra_recent" formatted="false">"最近"</string>
+    <string name="extra_recent_a11y" formatted="false">"最近の写真のプレビュー"</string>
+    <string name="extra_no_mention" formatted="false">"このホストにはメンション補完がないため、@ は使えません"</string>
+    <string name="extra_mention_empty" formatted="false">"一致するファイルや会話はありません"</string>
+    <string name="extra_chat_hint" formatted="false">"メッセージを送信、/ でコマンド、@ でファイルや会話"</string>
+    <string name="extra_selection_ask" formatted="false">"これについて質問"</string>
+    <string name="extra_saved" formatted="false">"保存しました"</string>
+    <string name="extra_note" formatted="false">"メモ"</string>
+    <string name="extra_speak" formatted="false">"読み上げ"</string>
+    <string name="extra_group_by" formatted="false">"グループ化"</string>
+    <string name="extra_group_tree" formatted="false">"作業空間ツリー"</string>
+    <string name="extra_group_projects" formatted="false">"作業空間"</string>
+    <string name="extra_group_sessions" formatted="false">"セッション"</string>
+    <string name="extra_order_by" formatted="false">"並び順"</string>
+    <string name="extra_order_manual" formatted="false">"手動順"</string>
+    <string name="extra_order_updated" formatted="false">"更新が新しい順"</string>
+    <string name="extra_select" formatted="false">"複数選択"</string>
+    <string name="extra_select_hint" formatted="false">"操作する会話またはプロジェクトを選択"</string>
+    <string name="extra_select_projects" formatted="false">"プロジェクト {count} 件を選択中"</string>
+    <string name="extra_select_sessions" formatted="false">"会話 {count} 件を選択中"</string>
+    <string name="extra_select_tag" formatted="false">"タグ"</string>
+    <string name="extra_select_read" formatted="false">"既読"</string>
+    <string name="extra_select_remove" formatted="false">"削除"</string>
+    <string name="extra_batch_remove_title" formatted="false">"これらのプロジェクトを削除"</string>
+    <string name="extra_batch_remove_message" formatted="false">"選択した {count} 件のプロジェクトをまとめて削除しますか？フォルダと既存の会話は削除されません。"</string>
+    <string name="extra_batch_remove_partial" formatted="false">"{count} 件のプロジェクトを削除できませんでした"</string>
+    <string name="extra_favorites_title" formatted="false">"保存したメッセージ"</string>
+    <string name="extra_archive_empty" formatted="false">"アーカイブ済みの会話はありません"</string>
+    <string name="extra_book_title" formatted="false">"ブックマーク"</string>
+    <string name="extra_book_search" formatted="false">"タイトル、メモ、タグ、内容を検索"</string>
+    <string name="extra_book_select" formatted="false">"選択"</string>
+    <string name="extra_book_selected" formatted="false">"{count}件を選択"</string>
+    <string name="extra_book_all" formatted="false">"検索結果を全選択"</string>
+    <string name="extra_book_delete_confirm" formatted="false">"選択した{count}件を削除しますか？元に戻せません。"</string>
+    <string name="extra_book_export" formatted="false">"書き出す"</string>
+    <string name="extra_book_backup" formatted="false">"ブックマークをバックアップ"</string>
+    <string name="extra_book_restore" formatted="false">"バックアップを復元"</string>
+    <string name="extra_book_to_phone" formatted="false">"端末に保存"</string>
+    <string name="extra_book_share" formatted="false">"システム共有"</string>
+    <string name="extra_book_empty" formatted="false">"ブックマークはまだありません"</string>
+    <string name="extra_book_hint" formatted="false">"メッセージやコンテンツのメニューでブックマークを押すと、ここで確認できます。"</string>
+    <string name="extra_book_no_results" formatted="false">"一致するブックマークはありません"</string>
+    <string name="extra_book_detail" formatted="false">"ブックマークの詳細"</string>
+    <string name="extra_book_source" formatted="false">"ソース"</string>
+    <string name="extra_book_time" formatted="false">"保存日時"</string>
+    <string name="extra_book_tags" formatted="false">"タグ"</string>
+    <string name="extra_book_edit" formatted="false">"編集"</string>
+    <string name="extra_book_title_hint" formatted="false">"タイトルを追加"</string>
+    <string name="extra_book_note_hint" formatted="false">"メモを追加"</string>
+    <string name="extra_book_tags_hint" formatted="false">"タグをカンマで区切る"</string>
+    <string name="extra_book_image" formatted="false">"画像"</string>
+    <string name="extra_book_file" formatted="false">"ファイル"</string>
+    <string name="extra_book_all_types" formatted="false">"すべて"</string>
+    <string name="extra_book_text" formatted="false">"テキスト"</string>
+</resources>

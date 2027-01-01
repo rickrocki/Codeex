@@ -1,0 +1,25 @@
+<resources>
+    <string name="pilot_workspace_remove_check" formatted="false">"¿Quitar «%1$s» de la lista de espacios?"</string>
+    <string name="pilot_workspace_new" formatted="false">"Crear espacio de trabajo"</string>
+    <string name="pilot_workspace_name" formatted="false">"Nombre del espacio"</string>
+    <string name="pilot_workspace_files" formatted="false">"Archivos del espacio"</string>
+    <string name="pilot_workspace_remove" formatted="false">"Quitar espacio"</string>
+    <string name="pilot_enter_name" formatted="false">"Escribe un nombre"</string>
+    <string name="pilot_thread_title" formatted="false">"Título del chat"</string>
+    <string name="pilot_session_files" formatted="false">"Archivos de la sesión"</string>
+    <string name="pilot_archive" formatted="false">"Archivar"</string>
+    <string name="pilot_team" formatted="false">"Equipo de agentes"</string>
+    <string name="pilot_persistent" formatted="false">"Persistent se enviará como nivel de razonamiento del modelo."</string>
+    <string name="pilot_outline" formatted="false">"Índice del chat"</string>
+    <string name="pilot_outline_search" formatted="false">"Buscar mensajes o archivos"</string>
+    <string name="pilot_outline_mine" formatted="false">"Mis preguntas"</string>
+    <string name="pilot_results" formatted="false">"Resultados"</string>
+    <string name="pilot_chat_files" formatted="false">"Archivos del chat"</string>
+    <string name="pilot_all_files" formatted="false">"Todos los archivos"</string>
+    <string name="pilot_chat_no_files" formatted="false">"Este chat no tiene archivos"</string>
+    <string name="pilot_goal_remove" formatted="false">"Borrar objetivo"</string>
+    <string name="pilot_goal_change" formatted="false">"Editar objetivo"</string>
+    <string name="pilot_goal_confirm" formatted="false">"¿Borrar el objetivo actual?"</string>
+    <string name="pilot_queued" formatted="false">"En cola · %1$s"</string>
+    <string name="pilot_queue_edit" formatted="false">"Editar mensaje en cola"</string>
+</resources>

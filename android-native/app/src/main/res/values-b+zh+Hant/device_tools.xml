@@ -1,0 +1,21 @@
+<resources>
+    <string name="pilot_device_unavailable" formatted="false">"原裝置無法使用"</string>
+    <string name="pilot_git_moved" formatted="false">"儲存庫位置已變更，請重新選擇"</string>
+    <string name="pilot_git_partial" formatted="false">"電腦只傳回了部分變更"</string>
+    <string name="pilot_inherit_project" formatted="false">"依工作區設定"</string>
+    <string name="pilot_inherit_global" formatted="false">"依全域設定"</string>
+    <string name="pilot_pair_scan" formatted="false">"掃描電腦上的 QR 碼"</string>
+    <string name="pilot_pair_open" formatted="false">"開啟 DeepSeek Harness，點選左下方的手機圖示，掃描配對 QR 碼。"</string>
+    <string name="pilot_pair_camera" formatted="false">"請允許相機權限，或從相簿選取 QR 碼"</string>
+    <string name="pilot_pair_bad_code" formatted="false">"讀不到 QR 碼，請選擇清晰的圖片"</string>
+    <string name="pilot_pair_camera_off" formatted="false">"無法開啟相機，請從相簿選取 QR 碼"</string>
+    <string name="pilot_camera_error" formatted="false">"無法啟動相機"</string>
+    <string name="pilot_pair_connecting" formatted="false">"正在連接電腦…"</string>
+    <string name="pilot_pair_help" formatted="false">"在電腦上開啟配對 QR 碼。請確認手機與電腦在同一區域網路，或電腦已連上公網中繼。QR 碼過期時請重新整理後再掃描。"</string>
+    <string name="pilot_relay" formatted="false">"公網中繼"</string>
+    <string name="pilot_paired" formatted="false">"已連通 · %1$s ms"</string>
+    <string name="pilot_standby" formatted="false">"備用"</string>
+    <string name="pilot_updates" formatted="false">"Pilot 更新與新版本通知"</string>
+    <string name="pilot_issues" formatted="false">"%1$s 項待處理"</string>
+    <string name="pilot_unpair" formatted="false">"要從本機移除「%1$s」的配對嗎？"</string>
+</resources>

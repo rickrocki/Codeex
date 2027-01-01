@@ -1,0 +1,20 @@
+<resources>
+    <string name="pilot_audio_busy" formatted="false">"Hoparlör kullanılamıyor"</string>
+    <string name="pilot_audio_unavailable" formatted="false">"Konuşma sesi oynatılamıyor"</string>
+    <string name="pilot_audio_interrupted" formatted="false">"Ses kesildi"</string>
+    <string name="pilot_speech_empty" formatted="false">"Okunacak metin yok"</string>
+    <string name="pilot_speech_timeout" formatted="false">"Okuma zaman aşımına uğradı. Yeniden deneyin."</string>
+    <string name="pilot_network_missing" formatted="false">"Ağ kullanılamıyor"</string>
+    <string name="pilot_connection_timeout" formatted="false">"Bağlantı zaman aşımına uğradı. Bilgisayarı ve ağı kontrol edin."</string>
+    <string name="pilot_connection_error" formatted="false">"Bilgisayara bağlanılamıyor"</string>
+    <string name="pilot_operation_failed" formatted="false">"İşlem tamamlanamadı. Yeniden deneyin."</string>
+    <string name="pilot_first_connect" formatted="false">"Önce bir bilgisayara bağlanın."</string>
+    <string name="pilot_invalid_address" formatted="false">"Geçersiz web adresi"</string>
+    <string name="pilot_new_chat" formatted="false">"Yeni sohbet"</string>
+    <string name="pilot_new_fork" formatted="false">"Yeni dal"</string>
+    <string name="pilot_wait_upload" formatted="false">"Yüklemenin bitmesini bekleyin."</string>
+    <string name="pilot_missing_attachment" formatted="false">"Eksik ekleri yeniden seçin."</string>
+    <string name="pilot_path_invalid" formatted="false">"Bu yol kullanılamıyor"</string>
+    <string name="pilot_saved_backup" formatted="false">"Favori yedeği kaydedildi"</string>
+    <string name="pilot_restored" formatted="false">"Favoriler geri yüklendi · %1$s"</string>
+</resources>

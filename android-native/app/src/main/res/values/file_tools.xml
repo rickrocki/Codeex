@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_file_save_failed" formatted="false">"无法保存文件"</string>
+    <string name="pilot_file_saved" formatted="false">"文件已保存"</string>
+    <string name="pilot_file_save_album" formatted="false">"已保存到 Pilot 相簿"</string>
+    <string name="pilot_file_open_external" formatted="false">"其他应用打开"</string>
+    <string name="pilot_file_export_failed" formatted="false">"无法导出文件"</string>
+    <string name="pilot_file_blank" formatted="false">"文档没有可显示的内容"</string>
+    <string name="pilot_file_unavailable" formatted="false">"这份文档无法预览"</string>
+    <string name="pilot_file_image_missing" formatted="false">"无法查看图片"</string>
+    <string name="pilot_file_new" formatted="false">"新建文件"</string>
+    <string name="pilot_file_invalid_name" formatted="false">"请输入文件名，不要包含路径"</string>
+    <string name="pilot_file_parent" formatted="false">"上一级"</string>
+    <string name="pilot_file_choose" formatted="false">"选择此目录"</string>
+    <string name="pilot_copy_failed" formatted="false">"复制失败，请缩小选取范围"</string>
+    <string name="pilot_file_transfer" formatted="false">"文件互传"</string>
+    <string name="pilot_file_sent" formatted="false">"已发送到电脑"</string>
+    <string name="pilot_file_to" formatted="false">"发送到"</string>
+    <string name="pilot_file_target" formatted="false">"请选择电脑"</string>
+    <string name="pilot_file_limit" formatted="false">"单个文件不超过 128 MB"</string>
+    <string name="pilot_file_send" formatted="false">"发送文件"</string>
+    <string name="pilot_file_cancel" formatted="false">"取消传输"</string>
+    <string name="pilot_file_in" formatted="false">"来自电脑"</string>
+    <string name="pilot_file_out" formatted="false">"已发到电脑"</string>
+    <string name="pilot_file_none" formatted="false">"暂无文件"</string>
+    <string name="pilot_file_remove" formatted="false">"移除文件"</string>
+    <string name="pilot_file_remove_ask" formatted="false">"要从互传列表移除「%1$s」吗？"</string>
+    <string name="pilot_share_to" formatted="false">"分享到 Pilot"</string>
+    <string name="pilot_add_draft" formatted="false">"添加到草稿"</string>
+    <string name="pilot_upload_draft" formatted="false">"上传并添加到草稿"</string>
+</resources>

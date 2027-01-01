@@ -1,0 +1,16 @@
+<resources>
+    <string name="pilot_link_lan" formatted="false">"區域網路模式"</string>
+    <string name="pilot_link_relay_mode" formatted="false">"中繼模式"</string>
+    <string name="pilot_link_relay" formatted="false">"中繼"</string>
+    <string name="pilot_link_computer" formatted="false">"電腦"</string>
+    <string name="pilot_link_online" formatted="false">"線上"</string>
+    <string name="pilot_link_unknown" formatted="false">"未知"</string>
+    <string name="pilot_link_pair" formatted="false">"需要配對"</string>
+    <string name="pilot_link_read" formatted="false">"僅供檢視"</string>
+    <string name="pilot_link_net" formatted="false">"手機無網路"</string>
+    <string name="pilot_link_recover" formatted="false">"正在重新連線"</string>
+    <string name="pilot_link_down" formatted="false">"未連接"</string>
+    <string name="pilot_link_connecting" formatted="false">"連線中"</string>
+    <string name="pilot_workspace_heading" formatted="false">"工作區"</string>
+    <string name="pilot_workspace_create" formatted="false">"新增工作區"</string>
+</resources>

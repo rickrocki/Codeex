@@ -1,0 +1,11 @@
+<resources>
+    <string name="pilot_now" formatted="false">"방금"</string>
+    <string name="pilot_minutes_ago" formatted="false">"%1$s분 전"</string>
+    <string name="pilot_hours_ago" formatted="false">"%1$s시간 전"</string>
+    <string name="pilot_days_ago" formatted="false">"%1$s일 전"</string>
+    <string name="pilot_minute" formatted="false">"%1$s분"</string>
+    <string name="pilot_hour" formatted="false">"%1$s시간"</string>
+    <string name="pilot_day" formatted="false">"%1$s일"</string>
+    <string name="pilot_duration_min" formatted="false">"%1$s분"</string>
+    <string name="pilot_duration_sec" formatted="false">"%1$s초"</string>
+</resources>

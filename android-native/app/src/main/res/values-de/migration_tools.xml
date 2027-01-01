@@ -1,0 +1,26 @@
+<resources>
+    <string name="pilot_move_count" formatted="false">"Gekoppelte Computer übertragen · %1$s"</string>
+    <string name="pilot_scanned" formatted="false">"Gescannt %1$s/%2$s"</string>
+    <string name="pilot_import_hosts" formatted="false">"Computer importieren · %1$s"</string>
+    <string name="pilot_import_progress" formatted="false">"Import %1$s/%2$s"</string>
+    <string name="pilot_imported" formatted="false">"Import abgeschlossen"</string>
+    <string name="pilot_import_error" formatted="false">"Verbindung fehlgeschlagen (%1$s). Netzwerk prüfen oder QR-Code erneuern."</string>
+    <string name="pilot_cannot_connect" formatted="false">"Verbindung zu %1$s fehlgeschlagen"</string>
+    <string name="pilot_code_expired" formatted="false">"QR-Code abgelaufen"</string>
+    <string name="pilot_move_code" formatted="false">"QR-Code zur Übertragung"</string>
+    <string name="pilot_previous_frame" formatted="false">"Zurück"</string>
+    <string name="pilot_next_frame" formatted="false">"Weiter"</string>
+    <string name="pilot_move_hint" formatted="false">"Innerhalb von 10 Minuten mit dem neuen Handy scannen."</string>
+    <string name="pilot_refresh_code" formatted="false">"QR-Code erneuern"</string>
+    <string name="pilot_cache_local" formatted="false">"Lokaler Cache"</string>
+    <string name="pilot_cache_files" formatted="false">"Cache-Kopien löschen"</string>
+    <string name="pilot_cache_clear" formatted="false">"Lokalen Cache leeren"</string>
+    <string name="pilot_cache_confirm" formatted="false">"Downloads und Chat-Cache löschen. Kopplungen, Entwürfe und Favoriten behalten."</string>
+    <string name="pilot_cache_done" formatted="false">"Cache geleert"</string>
+    <string name="pilot_inbox_host" formatted="false">"Posteingang auf dem Computer"</string>
+    <string name="pilot_inbox" formatted="false">"Computer-Posteingang"</string>
+    <string name="pilot_inbox_files" formatted="false">"Dateien · %1$s · %2$s"</string>
+    <string name="pilot_inbox_cleanup" formatted="false">"Löschbare Dateien entfernen"</string>
+    <string name="pilot_inbox_clear" formatted="false">"Computer-Posteingang leeren"</string>
+    <string name="pilot_inbox_confirm" formatted="false">"%2$s löschbare Dateien auf %1$s entfernen?"</string>
+</resources>

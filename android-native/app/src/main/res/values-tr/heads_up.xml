@@ -1,0 +1,8 @@
+<resources>
+    <string name="pilot_heads_title" formatted="false">"Görev bildirimlerini aç"</string>
+    <string name="pilot_heads_text" formatted="false">"Tamamlanan ve işlem bekleyen görevler için açılır bildirimleri etkinleştirin. Bunu daha sonra bildirim ayarlarında da yapabilirsiniz."</string>
+    <string name="pilot_heads_subtitle" formatted="false">"Açılır bildirimler"</string>
+    <string name="pilot_heads_settings" formatted="false">"İki kanalın da sistem ayarlarında açılır bildirimleri açın."</string>
+    <string name="pilot_heads_later" formatted="false">"Sonra"</string>
+    <string name="pilot_synced" formatted="false">"Eşitlendi"</string>
+</resources>

@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_unread" formatted="false">"Ungelesen"</string>
+    <string name="pilot_waiting_plan" formatted="false">"Plan bestätigen"</string>
+    <string name="pilot_hold_skip" formatted="false">"Zum Überspringen gedrückt halten"</string>
+    <string name="pilot_board" formatted="false">"Sitzungsübersicht"</string>
+    <string name="pilot_search_threads" formatted="false">"Chats oder Arbeitsbereiche suchen"</string>
+    <string name="pilot_recent" formatted="false">"Letzte Chats"</string>
+    <string name="pilot_read_all" formatted="false">"Alle als gelesen markieren"</string>
+    <string name="pilot_expand_all" formatted="false">"Alle anzeigen"</string>
+    <string name="pilot_connect" formatted="false">"Computer verbinden"</string>
+    <string name="pilot_pick_computer" formatted="false">"Computer wählen"</string>
+    <string name="pilot_add_device" formatted="false">"Gerät hinzufügen"</string>
+    <string name="pilot_theme_toggle" formatted="false">"Design wechseln"</string>
+    <string name="pilot_queue_send" formatted="false">"In Warteschlange"</string>
+    <string name="pilot_steer" formatted="false">"Zur laufenden Aufgabe hinzufügen"</string>
+    <string name="pilot_steer_prompt" formatted="false">"Anweisungen ergänzen…"</string>
+    <string name="pilot_prompt" formatted="false">"Was soll Pilot tun?"</string>
+    <string name="pilot_checking" formatted="false">"Zustellung wird geprüft…"</string>
+    <string name="pilot_delivered" formatted="false">"Zugestellt"</string>
+    <string name="pilot_older" formatted="false">"Ältere Nachrichten laden"</string>
+    <string name="pilot_reconnect" formatted="false">"Verbindung wird wiederhergestellt…"</string>
+    <string name="pilot_elapsed" formatted="false">" in %1$s"</string>
+    <string name="pilot_copy_prompt" formatted="false">"Frage kopieren"</string>
+    <string name="pilot_no_steps" formatted="false">"Noch keine Schrittdetails"</string>
+    <string name="pilot_truncated" formatted="false">"Auszug angezeigt"</string>
+    <string name="pilot_copy_code" formatted="false">"Code kopieren"</string>
+    <string name="pilot_copy_table" formatted="false">"Tabelle kopieren"</string>
+    <string name="pilot_leave_fullscreen" formatted="false">"Vollbild verlassen"</string>
+    <string name="pilot_scroll_horizontal" formatted="false">"Horizontal scrollen"</string>
+</resources>

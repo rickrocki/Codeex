@@ -6,7 +6,7 @@ Pilot（原 Codeex）让你在安卓手机上继续电脑里的 Codex 和 DeepSe
 
 [Windows v2.11](https://github.com/rickrocki/Codeex-Updates/releases/tag/windows-v2.11) · [安卓最新版](https://github.com/rickrocki/Codeex-Updates/releases/latest) · [使用说明](docs/distribution/v2.11/README.md) · [参与贡献](CONTRIBUTING.md) · [Pull Requests](https://github.com/rickrocki/Codeex/pulls)
 
-**安卓 v2.18 和 Windows v2.11** 在手机看板查看每个任务已用的时间。直接从看板发任务，新卡片会出现在运行列表末尾。左滑聊天页进入看板，右滑或按系统返回键回到原会话。
+**[安卓 v3.0](android-native/README.md)** 使用 Kotlin 和 Jetpack Compose 构建。 在手机看板查看每个任务已用的时间。直接从看板发任务，新卡片会出现在运行列表末尾。左滑聊天页进入看板，右滑或按系统返回键回到原会话。
 
 **文件互传** 需要 Windows v1.6 和安卓 v1.5 或更高版本。电脑点「文件互传」，选接收手机，直接拖入文件即可发送。手机在聊天页点右上角「⋯ → 文件互传」，安卓 v1.5 至 v1.8 点右侧「互传」。选好电脑后核对发送按钮上的目标名称。传输时可查看速度，短暂断网会自动重试当前分块。
 

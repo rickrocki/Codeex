@@ -1,0 +1,16 @@
+<resources>
+    <string name="pilot_link_lan" formatted="false">"Lokales Netz"</string>
+    <string name="pilot_link_relay_mode" formatted="false">"Relay-Modus"</string>
+    <string name="pilot_link_relay" formatted="false">"Relay"</string>
+    <string name="pilot_link_computer" formatted="false">"Computer"</string>
+    <string name="pilot_link_online" formatted="false">"Online"</string>
+    <string name="pilot_link_unknown" formatted="false">"Unbekannt"</string>
+    <string name="pilot_link_pair" formatted="false">"Koppeln nötig"</string>
+    <string name="pilot_link_read" formatted="false">"Nur lesen"</string>
+    <string name="pilot_link_net" formatted="false">"Handy offline"</string>
+    <string name="pilot_link_recover" formatted="false">"Neu verbinden"</string>
+    <string name="pilot_link_down" formatted="false">"Getrennt"</string>
+    <string name="pilot_link_connecting" formatted="false">"Verbinden"</string>
+    <string name="pilot_workspace_heading" formatted="false">"Arbeitsbereiche"</string>
+    <string name="pilot_workspace_create" formatted="false">"Neuer Arbeitsbereich"</string>
+</resources>

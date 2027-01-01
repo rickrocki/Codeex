@@ -1,0 +1,21 @@
+<resources>
+    <string name="pilot_device_unavailable" formatted="false">"原设备不可用"</string>
+    <string name="pilot_git_moved" formatted="false">"仓库位置已更改，请重新选择"</string>
+    <string name="pilot_git_partial" formatted="false">"电脑仅返回了部分改动"</string>
+    <string name="pilot_inherit_project" formatted="false">"跟随工作区设置"</string>
+    <string name="pilot_inherit_global" formatted="false">"跟随全局设置"</string>
+    <string name="pilot_pair_scan" formatted="false">"扫描电脑上的二维码"</string>
+    <string name="pilot_pair_open" formatted="false">"打开 DeepSeek Harness，点击左下角的手机图标，扫描配对二维码。"</string>
+    <string name="pilot_pair_camera" formatted="false">"请允许相机权限，或从相册中选择二维码"</string>
+    <string name="pilot_pair_bad_code" formatted="false">"无法读取二维码，请选择清晰的图片"</string>
+    <string name="pilot_pair_camera_off" formatted="false">"未能打开相机，请从相册中选择二维码"</string>
+    <string name="pilot_camera_error" formatted="false">"无法启动相机"</string>
+    <string name="pilot_pair_connecting" formatted="false">"正在连接电脑…"</string>
+    <string name="pilot_pair_help" formatted="false">"在电脑端打开配对二维码。请确认手机和电脑在同一局域网，或电脑已连接公网中继。二维码过期时请刷新后再扫。"</string>
+    <string name="pilot_relay" formatted="false">"公网中继"</string>
+    <string name="pilot_paired" formatted="false">"已连通 · %1$s ms"</string>
+    <string name="pilot_standby" formatted="false">"备用"</string>
+    <string name="pilot_updates" formatted="false">"Pilot 更新与新版本提醒"</string>
+    <string name="pilot_issues" formatted="false">"%1$s 项需要处理"</string>
+    <string name="pilot_unpair" formatted="false">"从本机移除「%1$s」的配对？"</string>
+</resources>

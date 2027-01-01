@@ -1,0 +1,21 @@
+<resources>
+    <string name="pilot_device_unavailable" formatted="false">"Dispositivo original no disponible"</string>
+    <string name="pilot_git_moved" formatted="false">"El repositorio cambió de ubicación. Vuelve a elegirlo."</string>
+    <string name="pilot_git_partial" formatted="false">"Solo se recibieron algunos cambios"</string>
+    <string name="pilot_inherit_project" formatted="false">"Usar ajustes del espacio"</string>
+    <string name="pilot_inherit_global" formatted="false">"Usar ajustes globales"</string>
+    <string name="pilot_pair_scan" formatted="false">"Escanea el código QR del equipo"</string>
+    <string name="pilot_pair_open" formatted="false">"Abre DeepSeek Harness, pulsa el teléfono de abajo a la izquierda y escanea el QR."</string>
+    <string name="pilot_pair_camera" formatted="false">"Permite la cámara o elige un código QR de tus fotos."</string>
+    <string name="pilot_pair_bad_code" formatted="false">"QR ilegible. Elige una foto más clara."</string>
+    <string name="pilot_pair_camera_off" formatted="false">"Cámara no disponible. Elige el QR de tus fotos."</string>
+    <string name="pilot_camera_error" formatted="false">"Cámara no disponible"</string>
+    <string name="pilot_pair_connecting" formatted="false">"Conectando al equipo…"</string>
+    <string name="pilot_pair_help" formatted="false">"Abre el QR en el equipo. Conecta ambos dispositivos a la misma red local o el equipo a un relé. Actualiza el QR si caduca."</string>
+    <string name="pilot_relay" formatted="false">"Relé de Internet"</string>
+    <string name="pilot_paired" formatted="false">"Conectado · %1$s ms"</string>
+    <string name="pilot_standby" formatted="false">"Reserva"</string>
+    <string name="pilot_updates" formatted="false">"Actualizaciones y avisos de Pilot"</string>
+    <string name="pilot_issues" formatted="false">"Pendientes · %1$s"</string>
+    <string name="pilot_unpair" formatted="false">"¿Desvincular «%1$s» de este teléfono?"</string>
+</resources>

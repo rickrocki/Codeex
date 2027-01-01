@@ -1,0 +1,26 @@
+<resources>
+    <string name="pilot_move_count" formatted="false">"把这台手机上的 %1$s 台电脑搬过去"</string>
+    <string name="pilot_scanned" formatted="false">"已扫描 %1$s/%2$s"</string>
+    <string name="pilot_import_hosts" formatted="false">"导入 %1$s 台电脑"</string>
+    <string name="pilot_import_progress" formatted="false">"正在导入 %1$s/%2$s"</string>
+    <string name="pilot_imported" formatted="false">"导入完成"</string>
+    <string name="pilot_import_error" formatted="false">"%1$s 台电脑未能连接，请检查网络或刷新二维码"</string>
+    <string name="pilot_cannot_connect" formatted="false">"%1$s 无法连接"</string>
+    <string name="pilot_code_expired" formatted="false">"二维码已过期"</string>
+    <string name="pilot_move_code" formatted="false">"迁移二维码"</string>
+    <string name="pilot_previous_frame" formatted="false">"上一张"</string>
+    <string name="pilot_next_frame" formatted="false">"下一张"</string>
+    <string name="pilot_move_hint" formatted="false">"请用新手机扫码。二维码 10 分钟内有效。"</string>
+    <string name="pilot_refresh_code" formatted="false">"刷新二维码"</string>
+    <string name="pilot_cache_local" formatted="false">"本机缓存"</string>
+    <string name="pilot_cache_files" formatted="false">"清理缓存副本"</string>
+    <string name="pilot_cache_clear" formatted="false">"清理本机缓存"</string>
+    <string name="pilot_cache_confirm" formatted="false">"清除已下载的文件和对话缓存，保留配对、草稿与收藏。"</string>
+    <string name="pilot_cache_done" formatted="false">"缓存已清理"</string>
+    <string name="pilot_inbox_host" formatted="false">"电脑上的收件箱"</string>
+    <string name="pilot_inbox" formatted="false">"电脑收件箱"</string>
+    <string name="pilot_inbox_files" formatted="false">"%1$s 个文件 · %2$s"</string>
+    <string name="pilot_inbox_cleanup" formatted="false">"清理可删除的文件"</string>
+    <string name="pilot_inbox_clear" formatted="false">"清理电脑收件箱"</string>
+    <string name="pilot_inbox_confirm" formatted="false">"将清理 %1$s 上 %2$s 个可删除文件。"</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <string name="pilot_workspace_remove_check" formatted="false">"Retirer « %1$s » de la liste des espaces ?"</string>
+    <string name="pilot_workspace_new" formatted="false">"Créer un espace de travail"</string>
+    <string name="pilot_workspace_name" formatted="false">"Nom de l’espace"</string>
+    <string name="pilot_workspace_files" formatted="false">"Fichiers de l’espace"</string>
+    <string name="pilot_workspace_remove" formatted="false">"Retirer l’espace"</string>
+    <string name="pilot_enter_name" formatted="false">"Saisir un nom"</string>
+    <string name="pilot_thread_title" formatted="false">"Titre de la discussion"</string>
+    <string name="pilot_session_files" formatted="false">"Fichiers de session"</string>
+    <string name="pilot_archive" formatted="false">"Archiver"</string>
+    <string name="pilot_team" formatted="false">"Équipe d’agents"</string>
+    <string name="pilot_persistent" formatted="false">"Persistent sera envoyé comme niveau de raisonnement du modèle."</string>
+    <string name="pilot_outline" formatted="false">"Sommaire de la discussion"</string>
+    <string name="pilot_outline_search" formatted="false">"Rechercher des messages ou fichiers"</string>
+    <string name="pilot_outline_mine" formatted="false">"Mes questions"</string>
+    <string name="pilot_results" formatted="false">"Résultats"</string>
+    <string name="pilot_chat_files" formatted="false">"Fichiers de discussion"</string>
+    <string name="pilot_all_files" formatted="false">"Tous les fichiers"</string>
+    <string name="pilot_chat_no_files" formatted="false">"Aucun fichier dans la discussion"</string>
+    <string name="pilot_goal_remove" formatted="false">"Effacer l’objectif"</string>
+    <string name="pilot_goal_change" formatted="false">"Modifier l’objectif"</string>
+    <string name="pilot_goal_confirm" formatted="false">"Effacer l’objectif actuel ?"</string>
+    <string name="pilot_queued" formatted="false">"En attente · %1$s"</string>
+    <string name="pilot_queue_edit" formatted="false">"Modifier le message en attente"</string>
+</resources>

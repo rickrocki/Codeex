@@ -13,7 +13,7 @@
 
 ## Windows 配套和安卓发布边界
 
-[Windows 安装包和配对说明](windows-distribution.md)由电脑端维护。安卓 v1.7 支持互传目标备注和短暂断网重试。单独发布 Windows 版本时在更新仓库使用 `windows-v版本号` 标签，并保留最新安卓正式版的 Latest 标记。`v1.x` 和 `v2.x` 在更新仓库由安卓工作流分配。
+[Windows 安装包和配对说明](windows-distribution.md)由电脑端维护。安卓 v1.7 支持互传目标备注和短暂断网重试。单独发布 Windows 版本时在更新仓库使用 `windows-v版本号` 标签，并保留最新安卓正式版的 Latest 标记。`v1.x`、`v2.x` 和 `v3.x` 在更新仓库由安卓工作流分配。
 
 Windows 配套构建及隔离验收见 [Windows 安装包维护](windows-distribution.md)。发布说明和附件应提供 Codex 与 DeepSeek 各自的安装及扫码路径。Windows 版单独维护，更新 Windows 或说明文件时无需改动手机更新清单。
 
@@ -22,31 +22,20 @@ Windows 配套构建及隔离验收见 [Windows 安装包维护](windows-distrib
 ## 维护者从 GitHub 发布
 
 1. 合并并复核源码仓库 `main` 的改动，复制完整提交 SHA。打开更新仓库的 [Android 工作流](https://github.com/rickrocki/Codeex-Updates/actions/workflows/android.yml)，选 `main` 和默认的 `check`，先检查下一版。检查不调用签名密钥、不上传安装包，也不发布。
-2. 确认分发授权和变更内容后，重新选择 `Run workflow`，改为 `release`，填入已核对的源码 SHA 和公开更新说明，勾选分发确认。系统根据当前 Latest 自动递增构建号，612 对应 v1.0，622 对应 v1.10，623 对应 v2.0。无需手工改版本常量。
+2. 确认分发授权和变更内容后，重新选择 `Run workflow`，改为 `release`，填入已核对的源码 SHA 和公开更新说明，勾选分发确认。系统根据当前 Latest 自动递增构建号，612 对应 v1.0，622 对应 v1.10，623 对应 v2.0，644 对应 v2.21，645 对应 v3.0。无需手工改版本常量。
 3. 在本次运行的摘要中核对源码提交、版本、构建号和待签包摘要。进入 `Review deployments`，勾选 `codeex-signing` 并批准。两名授权维护者中的任一人可独立操作。不要批准非预期的运行。
 4. 检查发布结果和手机「设置 → 应用更新」。发布流程拒绝覆盖旧标签。若留下草稿，先核实原因及附件，避免重复上传。详情见[发布手册](https://github.com/rickrocki/Codeex-Updates#readme)。
 
 ## 本地构建安卓版本
 
-在有正式签名的电脑运行。构建依赖见 [安卓手册](../android/README.md)。下例使用 v2.8 构建号。保持同一签名和包名，每次发布递增构建号。每个版本单独建一个输出目录。
+v3.0 起使用独立的 [Android Studio 工程](../android-native/README.md)。在源码仓库根目录打开 PowerShell，准备 JDK 17、Android SDK 35 和 Build Tools 35.0.0。
 
 ```powershell
-$next = 631
-$folder = Join-Path $HOME "Documents\Codeex-Release\$next"
-$apk = Join-Path $folder "Codeex-Pilot-v2.8.apk"
-python -B android/build_codeex.py --build $next --output $apk --fetch-tools
-if ($LASTEXITCODE) { throw 'Build failed' }
-python -B android/release_feed.py $apk --notes '本次更新说明'
-if ($LASTEXITCODE) { throw 'Manifest failed' }
+Set-Location android-native
+.\gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleRelease -PpilotBuild=645
+python verify.py --variant release --reports
 ```
 
-本地仅检查构建时，在构建命令中加 `--unsigned`，跳过清单生成。该模式不会初始化、读取或写入签名目录中的密钥，输出不可直接安装或发布。正式更新优先使用受保护的 GitHub 工作流。授权分发时核对 Windows 配套、说明和以下两项手机更新文件。保留清单指定的附件名。
-
-| 附件 | 作用 |
-| --- | --- |
-| `Codeex-Pilot-v2.8.apk` 或对应版本的正式包 | 安卓安装包 |
-| `codeex-update.json` | 由脚本生成，包含版本、对应 APK 文件名、文件大小、SHA-256 和发布说明 |
-
-构建器另存的同名 `.json` 是本地验收报告。它不会替代更新清单。原包、签名文件、个人配置、二维码、备份和中继信息均不上传。公开分发前确认客户端及第三方组件的许可。
+本地输出 `app/build/outputs/apk/release/app-release-unsigned.apk`，用于包名、版本和运行库检查。受保护工作流使用原证书签名，发布 `Codeex-Pilot-v3.0.apk` 和 `codeex-update.json`。后续版本递增构建号并使用对应的文件名。独立预览版有单独的包名和存储空间。
 
 手机取 `https://github.com/<owner>/<repo>/releases/latest/download/codeex-update.json`。安装包只从该仓库同一发布路径获取。解析清单时限制大小与文件名，不接受自定义下载网址。提醒只显示版本信息。发布时若需要修复旧版，使用更大的构建号重新签名发布，应用不会自动降级。

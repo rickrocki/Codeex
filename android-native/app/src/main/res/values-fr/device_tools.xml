@@ -1,0 +1,21 @@
+<resources>
+    <string name="pilot_device_unavailable" formatted="false">"Appareil d’origine indisponible"</string>
+    <string name="pilot_git_moved" formatted="false">"Le dépôt a changé de dossier. Sélectionnez-le à nouveau."</string>
+    <string name="pilot_git_partial" formatted="false">"Seule une partie des modifications est disponible"</string>
+    <string name="pilot_inherit_project" formatted="false">"Utiliser les réglages de l’espace"</string>
+    <string name="pilot_inherit_global" formatted="false">"Utiliser les réglages globaux"</string>
+    <string name="pilot_pair_scan" formatted="false">"Scannez le code QR de l’ordinateur"</string>
+    <string name="pilot_pair_open" formatted="false">"Ouvrez DeepSeek Harness, cliquez sur le téléphone en bas à gauche et scannez le QR code."</string>
+    <string name="pilot_pair_camera" formatted="false">"Autorisez la caméra ou choisissez un QR code dans vos photos."</string>
+    <string name="pilot_pair_bad_code" formatted="false">"QR code illisible. Choisissez une photo plus nette."</string>
+    <string name="pilot_pair_camera_off" formatted="false">"Caméra indisponible. Choisissez le QR code dans vos photos."</string>
+    <string name="pilot_camera_error" formatted="false">"Caméra indisponible"</string>
+    <string name="pilot_pair_connecting" formatted="false">"Connexion à l’ordinateur…"</string>
+    <string name="pilot_pair_help" formatted="false">"Affichez le QR code sur l’ordinateur. Utilisez le même réseau local ou connectez l’ordinateur à un relais. Actualisez tout code expiré."</string>
+    <string name="pilot_relay" formatted="false">"Relais Internet"</string>
+    <string name="pilot_paired" formatted="false">"Connecté · %1$s ms"</string>
+    <string name="pilot_standby" formatted="false">"Secours"</string>
+    <string name="pilot_updates" formatted="false">"Mises à jour et alertes Pilot"</string>
+    <string name="pilot_issues" formatted="false">"À vérifier · %1$s"</string>
+    <string name="pilot_unpair" formatted="false">"Dissocier « %1$s » de ce téléphone ?"</string>
+</resources>

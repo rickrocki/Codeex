@@ -1,0 +1,21 @@
+<resources>
+    <string name="pilot_device_unavailable" formatted="false">"元の端末は利用できません"</string>
+    <string name="pilot_git_moved" formatted="false">"リポジトリが移動しました。選び直してください。"</string>
+    <string name="pilot_git_partial" formatted="false">"一部の変更のみ取得しました"</string>
+    <string name="pilot_inherit_project" formatted="false">"ワークスペース設定に従う"</string>
+    <string name="pilot_inherit_global" formatted="false">"全体設定に従う"</string>
+    <string name="pilot_pair_scan" formatted="false">"パソコンのQRコードをスキャン"</string>
+    <string name="pilot_pair_open" formatted="false">"DeepSeek Harness を開き、左下の携帯アイコンを押してペアリング用 QR コードをスキャンします。"</string>
+    <string name="pilot_pair_camera" formatted="false">"カメラを許可するか写真からQRコードを選択してください"</string>
+    <string name="pilot_pair_bad_code" formatted="false">"QRコードを読み取れません。鮮明な画像を選択してください"</string>
+    <string name="pilot_pair_camera_off" formatted="false">"カメラを開けません。写真からQRコードを選択してください"</string>
+    <string name="pilot_camera_error" formatted="false">"カメラを開けません"</string>
+    <string name="pilot_pair_connecting" formatted="false">"パソコンに接続中…"</string>
+    <string name="pilot_pair_help" formatted="false">"パソコンでペアリング用のQRコードを表示します。同じLANに接続するか、パソコンを中継サーバーに接続してください。期限切れの場合は更新して再スキャンします。"</string>
+    <string name="pilot_relay" formatted="false">"インターネット中継"</string>
+    <string name="pilot_paired" formatted="false">"接続済み · %1$s ms"</string>
+    <string name="pilot_standby" formatted="false">"予備"</string>
+    <string name="pilot_updates" formatted="false">"Pilot の更新と通知"</string>
+    <string name="pilot_issues" formatted="false">"要確認 · %1$s"</string>
+    <string name="pilot_unpair" formatted="false">"この端末から「%1$s」のペアリングを解除しますか？"</string>
+</resources>

@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extra_long_text" formatted="false">"長文字 · {count} 字"</string>
+    <string name="extra_long_edit" formatted="false">"編輯長文字，{count} 字"</string>
+    <string name="extra_long_hint" formatted="false">"補充說明…"</string>
+    <string name="extra_long_title" formatted="false">"編輯長文字"</string>
+    <string name="extra_long_save" formatted="false">"完成"</string>
+    <string name="extra_pilot_goal" formatted="false">"目標"</string>
+    <string name="extra_pilot_continue" formatted="false">"繼續"</string>
+    <string name="extra_pilot_restore" formatted="false">"恢復預設"</string>
+    <string name="extra_pilot_pause" formatted="false">"暫停"</string>
+    <string name="extra_web_find_placeholder" formatted="false">"在頁面中尋找"</string>
+    <string name="extra_web_find_prev" formatted="false">"上一處"</string>
+    <string name="extra_web_find_next" formatted="false">"下一處"</string>
+    <string name="extra_web_find_close" formatted="false">"關閉尋找"</string>
+    <string name="extra_web_home_placeholder" formatted="false">"搜尋或輸入網址"</string>
+    <string name="extra_web_home_recent" formatted="false">"最近造訪"</string>
+    <string name="extra_web_home_topsites" formatted="false">"常造訪"</string>
+    <string name="extra_web_home_shortcut_bookmarks" formatted="false">"書籤"</string>
+    <string name="extra_web_home_shortcut_history" formatted="false">"歷史"</string>
+    <string name="extra_web_home_shortcut_downloads" formatted="false">"下載"</string>
+    <string name="extra_web_home_shortcut_incognito" formatted="false">"無痕"</string>
+    <string name="extra_web_page_reload" formatted="false">"重新載入"</string>
+    <string name="extra_web_page_stop" formatted="false">"停止載入"</string>
+    <string name="extra_web_toolbar_back" formatted="false">"上一頁"</string>
+    <string name="extra_web_toolbar_forward" formatted="false">"下一頁"</string>
+    <string name="extra_web_toolbar_newtab" formatted="false">"新增分頁"</string>
+    <string name="extra_web_toolbar_tabs" formatted="false">"分頁（{count}）"</string>
+    <string name="extra_web_toolbar_menu" formatted="false">"選單"</string>
+    <string name="extra_web_tabs_close" formatted="false">"關閉分頁"</string>
+    <string name="extra_web_tabs_recentlyclosed" formatted="false">"最近關閉"</string>
+    <string name="extra_web_tabs_clearclosed" formatted="false">"清除"</string>
+    <string name="extra_web_tabs_empty" formatted="false">"還沒有開啟的分頁"</string>
+    <string name="extra_web_menu_bookmarks" formatted="false">"書籤"</string>
+    <string name="extra_web_menu_history" formatted="false">"歷史紀錄"</string>
+    <string name="extra_web_menu_downloads" formatted="false">"下載"</string>
+    <string name="extra_web_menu_addbookmark" formatted="false">"新增書籤"</string>
+    <string name="extra_web_menu_bookmarked" formatted="false">"已加入書籤"</string>
+    <string name="extra_web_sheet_empty" formatted="false">"還沒有內容"</string>
+    <string name="extra_web_download_started" formatted="false">"下載中"</string>
+    <string name="extra_web_download_failed" formatted="false">"失敗"</string>
+    <string name="extra_web_menu_share" formatted="false">"分享"</string>
+    <string name="extra_web_menu_find" formatted="false">"在頁面中尋找"</string>
+    <string name="extra_web_menu_reader" formatted="false">"閱讀模式"</string>
+    <string name="extra_web_menu_desktopsite" formatted="false">"桌面版網站"</string>
+    <string name="extra_web_menu_closebrowser" formatted="false">"關閉瀏覽器"</string>
+    <string name="extra_web_menu_backtoapp" formatted="false">"返回 App"</string>
+    <string name="extra_web_home_search" formatted="false">"搜尋「{query}」"</string>
+    <string name="extra_web_link_opennewtab" formatted="false">"在新分頁開啟"</string>
+    <string name="extra_web_link_copy" formatted="false">"複製連結"</string>
+    <string name="extra_web_link_saveimage" formatted="false">"儲存圖片"</string>
+    <string name="extra_web_menu_newprivatetab" formatted="false">"新增無痕分頁"</string>
+    <string name="extra_web_openinsystem" formatted="false">"在系統瀏覽器中開啟"</string>
+    <string name="extra_web_page_copyaddress" formatted="false">"複製網址"</string>
+    <string name="extra_web_page_crashed" formatted="false">"頁面沒有回應了"</string>
+    <string name="extra_web_private_hint" formatted="false">"無痕分頁不記錄瀏覽紀錄"</string>
+    <string name="extra_web_tabs_closeall" formatted="false">"全部關閉"</string>
+    <string name="extra_web_tabs_search" formatted="false">"搜尋分頁"</string>
+    <string name="extra_web_tabs_searchempty" formatted="false">"沒有符合的分頁"</string>
+    <string name="extra_web_suggestion_fill" formatted="false">"填入網址列"</string>
+    <string name="extra_web_action_done" formatted="false">"完成"</string>
+    <string name="extra_web_action_clearall" formatted="false">"清空全部"</string>
+    <string name="extra_web_tabs_segment_tabs" formatted="false">"標籤"</string>
+    <string name="extra_web_tabs_segment_incognito" formatted="false">"無痕"</string>
+    <string name="extra_web_tabs_segment_grid" formatted="false">"宮格"</string>
+    <string name="extra_web_tabs_multiselect" formatted="false">"多選"</string>
+    <string name="extra_web_tabs_exitmultiselect" formatted="false">"退出多選"</string>
+    <string name="extra_web_tabs_selectall" formatted="false">"全選"</string>
+    <string name="extra_web_tabs_pin" formatted="false">"置頂"</string>
+    <string name="extra_web_tabs_unpin" formatted="false">"取消置頂"</string>
+    <string name="extra_web_tabs_closeselected" formatted="false">"關閉選中"</string>
+    <string name="extra_web_action_rename" formatted="false">"重新命名"</string>
+    <string name="extra_web_action_export" formatted="false">"匯出"</string>
+    <string name="extra_web_daily_search" formatted="false">"搜尋書籤或歷史"</string>
+    <string name="extra_web_reader_title" formatted="false">"閱讀設定"</string>
+    <string name="extra_web_reader_fontsize" formatted="false">"字級"</string>
+    <string name="extra_web_reader_fontsize_small" formatted="false">"小"</string>
+    <string name="extra_web_reader_fontsize_medium" formatted="false">"中"</string>
+    <string name="extra_web_reader_fontsize_large" formatted="false">"大"</string>
+    <string name="extra_web_reader_theme" formatted="false">"主題"</string>
+    <string name="extra_web_reader_theme_light" formatted="false">"淺色"</string>
+    <string name="extra_web_reader_theme_sepia" formatted="false">"米色"</string>
+    <string name="extra_web_reader_theme_dark" formatted="false">"深色"</string>
+    <string name="extra_web_reader_width" formatted="false">"寬度"</string>
+    <string name="extra_web_reader_width_narrow" formatted="false">"窄"</string>
+    <string name="extra_web_reader_width_normal" formatted="false">"標準"</string>
+    <string name="extra_web_reader_width_wide" formatted="false">"寬"</string>
+    <string name="extra_web_page_connectioninfo" formatted="false">"連線資訊"</string>
+    <string name="extra_web_page_protocol" formatted="false">"通訊協定"</string>
+    <string name="extra_web_page_host" formatted="false">"主機"</string>
+    <string name="extra_web_page_port" formatted="false">"連接埠"</string>
+    <string name="extra_web_page_connectionnote" formatted="false">"這裡只顯示通訊協定、主機與連接埠，憑證詳情暫不支援"</string>
+    <string name="extra_web_menu_localbrowser" formatted="false">"本機瀏覽器"</string>
+    <string name="extra_web_menu_localbrowserdesc" formatted="false">"僅保存在此裝置，無需登入帳號"</string>
+    <string name="extra_web_daily_searchempty" formatted="false">"沒有符合的紀錄"</string>
+    <string name="extra_web_daily_group_today" formatted="false">"今天"</string>
+    <string name="extra_web_daily_group_yesterday" formatted="false">"昨天"</string>
+    <string name="extra_web_daily_group_earlier" formatted="false">"更早"</string>
+    <string name="extra_web_daily_sort_time" formatted="false">"按時間"</string>
+    <string name="extra_web_daily_sort_title" formatted="false">"按標題"</string>
+    <string name="extra_web_daily_clearconfirm_confirm" formatted="false">"確認清空"</string>
+    <string name="extra_web_find_casesensitive" formatted="false">"區分大小寫"</string>
+    <string name="extra_web_find_wholeword" formatted="false">"全詞比對"</string>
+    <string name="extra_web_tabs_closeallconfirm_title" formatted="false">"關閉全部分頁？"</string>
+    <string name="extra_web_tabs_closeallconfirm_body" formatted="false">"這會關閉所有開啟的分頁，無法復原。"</string>
+    <string name="extra_web_tabs_closeallconfirm_confirm" formatted="false">"全部關閉"</string>
+    <string name="extra_web_tabs_group_create" formatted="false">"新增群組"</string>
+    <string name="extra_web_tabs_group_newname" formatted="false">"新群組 {count}"</string>
+    <string name="extra_web_tabs_group_move" formatted="false">"移到群組"</string>
+    <string name="extra_web_tabs_group_ungrouped" formatted="false">"未分組"</string>
+    <string name="extra_web_tabs_group_delete" formatted="false">"刪除群組"</string>
+    <string name="extra_web_daily_clean_hour" formatted="false">"清除最近 1 小時"</string>
+    <string name="extra_web_daily_clean_day" formatted="false">"清除最近 1 天"</string>
+    <string name="extra_web_daily_clean_sitedelete" formatted="false">"刪除該網站的記錄"</string>
+    <string name="extra_web_daily_cleanconfirm_title" formatted="false">"清除所選記錄？"</string>
+    <string name="extra_web_daily_cleanconfirm_body" formatted="false">"這會刪除所選範圍的記錄，無法復原。"</string>
+    <string name="extra_web_browser" formatted="false">"瀏覽器"</string>
+    <string name="extra_look_group" formatted="false">"側欄頂部"</string>
+    <string name="extra_look_previewtag" formatted="false">"預覽"</string>
+    <string name="extra_look_scopehint" formatted="false">"只改側欄頂上這一處；桌面圖示和 App 名稱不受影響。"</string>
+    <string name="extra_look_logotitle" formatted="false">"Logo 圖片"</string>
+    <string name="extra_look_logotaphint" formatted="false">"點擊圖片更換 logo"</string>
+    <string name="extra_look_logoreset" formatted="false">"還原預設 logo"</string>
+    <string name="extra_look_logopickfailed" formatted="false">"沒能讀取這張圖片，換一張試試"</string>
+    <string name="extra_look_namelabel" formatted="false">"名稱"</string>
+    <string name="extra_look_namehint" formatted="false">"最多 {count} 個字元"</string>
+    <string name="extra_look_namereset" formatted="false">"還原預設名稱"</string>
+    <string name="extra_look_backgroundgroup" formatted="false">"對話背景"</string>
+    <string name="extra_look_backgroundtitle" formatted="false">"對話背景圖"</string>
+    <string name="extra_look_backgroundempty" formatted="false">"點這裡選一張圖"</string>
+    <string name="extra_look_backgroundhint" formatted="false">"點擊圖片更換；不設就用主題底色"</string>
+    <string name="extra_look_backgroundpreview" formatted="false">"長按預覽"</string>
+    <string name="extra_look_backgroundpreviewtitle" formatted="false">"對話頁預覽"</string>
+    <string name="extra_look_backgroundpreviewcomposer" formatted="false">"說點什麼…"</string>
+    <string name="extra_look_backgroundpreviewclose" formatted="false">"關閉預覽"</string>
+    <string name="extra_look_backgroundpreviewsampleuser" formatted="false">"把這張圖鋪進對話頁，大概就是這個樣子。"</string>
+    <string name="extra_look_backgroundpreviewsampleassistant" formatted="false">"頂欄、正文和輸入卡都按真對話頁的位置擺；日間 / 夜間跟著 App 當前的主題走。"</string>
+    <string name="extra_look_backgroundscopelabel" formatted="false">"鋪滿範圍"</string>
+    <string name="extra_look_backgroundscopemessages" formatted="false">"只鋪訊息區"</string>
+    <string name="extra_look_backgroundscopepage" formatted="false">"整頁鋪滿"</string>
+    <string name="extra_look_backgroundfitlabel" formatted="false">"鋪圖方式"</string>
+    <string name="extra_look_backgroundfitcover" formatted="false">"鋪滿裁切"</string>
+    <string name="extra_look_backgroundfitcontain" formatted="false">"完整顯示"</string>
+    <string name="extra_look_backgroundcomposerlabel" formatted="false">"輸入框背景"</string>
+    <string name="extra_look_backgroundcomposerhint" formatted="false">"使用同一張背景圖，沿用鋪圖方式和濃度"</string>
+    <string name="extra_look_backgrounddimlabel" formatted="false">"背景濃度"</string>
+    <string name="extra_look_backgrounddimclear" formatted="false">"清楚"</string>
+    <string name="extra_look_backgrounddimfaint" formatted="false">"更淡"</string>
+    <string name="extra_look_backgrounddimreset" formatted="false">"還原預設濃度"</string>
+    <string name="extra_look_font_group" formatted="false">"介面字級"</string>
+    <string name="extra_look_font_small" formatted="false">"小"</string>
+    <string name="extra_look_font_standard" formatted="false">"標準"</string>
+    <string name="extra_look_font_large" formatted="false">"大"</string>
+    <string name="extra_look_font_xlarge" formatted="false">"超大"</string>
+    <string name="extra_look_theme_group" formatted="false">"介面主題"</string>
+    <string name="extra_look_theme_light" formatted="false">"淺色"</string>
+    <string name="extra_look_theme_dark" formatted="false">"深色"</string>
+    <string name="extra_look_theme_auto" formatted="false">"自動"</string>
+    <string name="extra_look_font_zone_left" formatted="false">"左側欄"</string>
+    <string name="extra_look_font_zone_center" formatted="false">"中間區域"</string>
+    <string name="extra_look_font_zone_right" formatted="false">"右側欄"</string>
+    <string name="extra_look_fontreset" formatted="false">"還原預設字級"</string>
+    <string name="extra_look_fontfollowglobal" formatted="false">"跟隨全局"</string>
+    <string name="extra_look_font_zonehint" formatted="false">"按區域單獨調整（不調就跟著上面的全局字級）"</string>
+    <string name="extra_look_backgroundreset" formatted="false">"還原預設背景"</string>
+    <string name="extra_look_backgroundpickfailed" formatted="false">"沒能讀取這張圖片，換一張試試"</string>
+    <string name="extra_look_answer_group" formatted="false">"回答文字"</string>
+    <string name="extra_look_answer_scope" formatted="false">"正在設定"</string>
+    <string name="extra_look_answer_scope_global" formatted="false">"全域"</string>
+    <string name="extra_look_answer_scope_remote" formatted="false">"遠端對話"</string>
+    <string name="extra_look_answer_scope_local" formatted="false">"本機 Agent"</string>
+    <string name="extra_look_answer_scopehint" formatted="false">"全域 = 兩邊都用；遠端對話 / 本機 Agent = 只改這邊，另一邊不受影響；沒單獨設定的項目跟全域。"</string>
+    <string name="extra_look_answer_size" formatted="false">"回答字級"</string>
+    <string name="extra_look_answer_followglobal" formatted="false">"跟隨全域"</string>
+    <string name="extra_look_answer_followuifont" formatted="false">"跟隨介面字級"</string>
+    <string name="extra_look_answer_color" formatted="false">"文字顏色"</string>
+    <string name="extra_look_answer_color_follow" formatted="false">"跟隨主題"</string>
+    <string name="extra_look_answer_color_nearblack" formatted="false">"近黑"</string>
+    <string name="extra_look_answer_color_darkgray" formatted="false">"深灰"</string>
+    <string name="extra_look_answer_color_warmbrown" formatted="false">"暖褐"</string>
+    <string name="extra_look_answer_color_bluegray" formatted="false">"藍灰"</string>
+    <string name="extra_look_answer_color_darkgreen" formatted="false">"墨綠"</string>
+    <string name="extra_look_answer_weight" formatted="false">"字重"</string>
+    <string name="extra_look_answer_weight_follow" formatted="false">"跟隨主題"</string>
+    <string name="extra_look_answer_weight_normal" formatted="false">"常規"</string>
+    <string name="extra_look_answer_weight_bold" formatted="false">"粗體"</string>
+    <string name="extra_look_answer_family" formatted="false">"字型"</string>
+    <string name="extra_look_answer_family_system" formatted="false">"系統預設"</string>
+    <string name="extra_look_answer_preview" formatted="false">"預覽"</string>
+    <string name="extra_look_answer_sample" formatted="false">"# 回答標題\n\n這是一段回答正文，改動上面的選項看看效果。\n\n- 清單項目一\n- 清單項目二\n\n`程式碼` 仍用等寬字型。"</string>
+    <string name="extra_look_answer_color_custom" formatted="false">"自訂"</string>
+    <string name="extra_look_answer_color_pickertitle" formatted="false">"自訂顏色"</string>
+    <string name="extra_look_answer_color_hue" formatted="false">"色相"</string>
+    <string name="extra_look_answer_color_saturation" formatted="false">"飽和度"</string>
+    <string name="extra_look_answer_color_brightness" formatted="false">"亮度"</string>
+    <string name="extra_look_answer_color_hex" formatted="false">"十六進位色值"</string>
+    <string name="extra_look_answer_color_note" formatted="false">"自訂色固定不隨主題切換；上面預覽就是回答裡的樣子。"</string>
+    <string name="extra_look_answer_font_pickertitle" formatted="false">"選擇系統字型"</string>
+    <string name="extra_look_answer_font_pick" formatted="false">"自選系統字型"</string>
+    <string name="extra_look_answer_font_search" formatted="false">"搜尋字型"</string>
+    <string name="extra_look_answer_font_loading" formatted="false">"正在讀取手機字型…"</string>
+    <string name="extra_look_answer_font_empty" formatted="false">"沒讀到字型；換一台新一點的系統再試。"</string>
+    <string name="extra_look_answer_reset" formatted="false">"還原本群組預設"</string>
+    <string name="extra_tablet_show" formatted="false">"顯示側欄"</string>
+    <string name="extra_tablet_hide" formatted="false">"隱藏側欄"</string>
+    <string name="extra_tablet_hint" formatted="false">"描述你想要建構的內容，/ 呼叫指令，@ 檔案或對話"</string>
+    <string name="extra_tablet_force" formatted="false">"強制橫屏"</string>
+    <string name="extra_tablet_force_desc" formatted="false">"平板保持橫屏，不跟裝置旋轉；折起或分割畫面變窄時自動放開。"</string>
+    <string name="extra_approval_waiting" formatted="false">"等待審批"</string>
+    <string name="extra_approval_unknowntool" formatted="false">"未知"</string>
+    <string name="extra_approval_escalate" formatted="false">"工具 {tool} 請求越權執行"</string>
+    <string name="extra_approval_reasonplaceholder" formatted="false">"填一句拒絕理由（可選）"</string>
+    <string name="extra_plan_pending" formatted="false">"計畫待審"</string>
+    <string name="extra_plan_revise" formatted="false">"要求修改"</string>
+    <string name="extra_plan_approve" formatted="false">"同意執行"</string>
+    <string name="extra_plan_norevise" formatted="false">"這份計畫沒有提供「要求修改」的選項"</string>
+    <string name="extra_question_placeholder" formatted="false">"輸入你的答案"</string>
+    <string name="extra_question_prev" formatted="false">"上一題"</string>
+    <string name="extra_question_next" formatted="false">"下一題"</string>
+    <string name="extra_question_submitting" formatted="false">"提交中…"</string>
+    <string name="extra_question_incomplete" formatted="false">"請先完成這道問題。"</string>
+    <string name="extra_question_collapse" formatted="false">"收起"</string>
+    <string name="extra_question_expand" formatted="false">"展開"</string>
+    <string name="extra_notif_pending" formatted="false">"需要處理"</string>
+    <string name="extra_notif_reply" formatted="false">"回覆"</string>
+    <string name="extra_notif_approval" formatted="false">"允許一次"</string>
+    <string name="extra_notif_reject" formatted="false">"拒絕"</string>
+    <string name="extra_notif_allowsummaryoff" formatted="false">"未允許，所有提醒都不會出現"</string>
+    <string name="extra_notif_channellive" formatted="false">"即時動態"</string>
+    <string name="extra_notif_promotedtitle" formatted="false">"即時動態"</string>
+    <string name="extra_notif_promotedon" formatted="false">"已開啟 · 任務在跑時顯示在鎖定畫面與狀態列"</string>
+    <string name="extra_notif_promotedoff" formatted="false">"系統裡關著 · 點一下去開啟"</string>
+    <string name="extra_notif_channelkeepalive" formatted="false">"任務監控"</string>
+    <string name="extra_notif_channelattention" formatted="false">"需要你處理"</string>
+    <string name="extra_notif_channelother" formatted="false">"其他提醒"</string>
+    <string name="extra_notif_channelsummary" formatted="false">"{importance} · {lockscreen}"</string>
+    <string name="extra_notif_channelsummarygroup" formatted="false">"群組摘要"</string>
+    <string name="extra_notif_testsummary" formatted="false">"點一下，五秒後應收到一則範例提醒；沒到就是系統那層沒放行"</string>
+    <string name="extra_notif_channelsoundon" formatted="false">"提示音：已設"</string>
+    <string name="extra_notif_channelsoundoff" formatted="false">"提示音：無"</string>
+    <string name="extra_notif_channelvibrationon" formatted="false">"震動：開"</string>
+    <string name="extra_notif_channelvibrationoff" formatted="false">"震動：關"</string>
+    <string name="extra_notif_channelsoundhint" formatted="false">"提示音和震動由系統決定，App 這邊改不了。顯示「無」或「關」時，點這一類進去，在系統設定裡自己設一個。"</string>
+    <string name="extra_notif_batteryon" formatted="false">"無限制，背景不會被掐斷"</string>
+    <string name="extra_notif_restrictedon" formatted="false">"被系統限制"</string>
+    <string name="extra_notif_restrictedoff" formatted="false">"正常"</string>
+    <string name="extra_notif_hint" formatted="false">"小米、OPPO 等系統安裝後預設關掉「懸浮通知」和「鎖屏顯示」，這是系統對新應用的預設值，不是 App 的設定。"</string>
+    <string name="extra_notif_importancedefault" formatted="false">"預設，只進通知列"</string>
+    <string name="extra_notif_importanceoff" formatted="false">"已關閉"</string>
+    <string name="extra_notif_lockscreenpublic" formatted="false">"鎖屏顯示"</string>
+    <string name="extra_notif_lockscreenprivate" formatted="false">"鎖屏隱藏內容"</string>
+    <string name="extra_notif_lockscreensecret" formatted="false">"鎖屏不顯示"</string>
+    <string name="extra_notif_lockscreensystem" formatted="false">"鎖屏跟隨系統"</string>
+    <string name="extra_update_notestitle" formatted="false">"更新內容"</string>
+    <string name="extra_update_notesempty" formatted="false">"這一版沒有提供更新說明"</string>
+    <string name="extra_update_badge_security" formatted="false">"安全修復"</string>
+    <string name="extra_update_badge_feature" formatted="false">"功能更新"</string>
+    <string name="extra_update_badge_fix" formatted="false">"問題修復"</string>
+    <string name="extra_updates_summary" formatted="false">"{updatable} 台可更新 · 共 {total} 台"</string>
+    <string name="extra_updates_later" formatted="false">"以後再說"</string>
+    <string name="extra_updates_updateall" formatted="false">"全部更新（{count} 台）"</string>
+    <string name="extra_updates_updatealltitle" formatted="false">"全部更新外掛？"</string>
+    <string name="extra_updates_updateallbody" formatted="false">"將把這 {count} 台電腦上的外掛一起更新到最新版本。各台更新互不影響，過程中請稍候。"</string>
+    <string name="extra_updates_uptodate" formatted="false">"已是最新"</string>
+    <string name="extra_updates_autoupdate" formatted="false">"自動更新"</string>
+    <string name="extra_plugin_offline" formatted="false">"這台裝置沒連上，連上後才能更新。"</string>
+    <string name="extra_plugin_running" formatted="false">"執行中版本"</string>
+    <string name="extra_plugin_disk" formatted="false">"磁碟上版本"</string>
+    <string name="extra_plugin_source" formatted="false">"安裝來源"</string>
+    <string name="extra_plugin_source_npm" formatted="false">"外掛市場"</string>
+    <string name="extra_plugin_source_linked" formatted="false">"本機目錄"</string>
+    <string name="extra_plugin_source_file" formatted="false">"本機安裝檔"</string>
+    <string name="extra_plugin_source_workspace" formatted="false">"儲存庫工作區"</string>
+    <string name="extra_plugin_source_unknown" formatted="false">"未知"</string>
+    <string name="extra_plugin_reading" formatted="false">"讀取中…"</string>
+    <string name="extra_plugin_shellchanged" formatted="false">"這個版本還改了外掛外殼，要等電腦下次啟動 DSH 才生效。"</string>
+    <string name="extra_plugin_unsupported" formatted="false">"此外掛僅支援在電腦上更新。"</string>
+    <string name="extra_plugin_sourcelocked" formatted="false">"「{source}」裝的外掛只能由改程式的人更新；想按版本升級，先在電腦的外掛市場裡按套件名重裝一次。"</string>
+    <string name="extra_plugin_check" formatted="false">"檢查外掛更新"</string>
+    <string name="extra_plugin_checkshort" formatted="false">"檢查更新"</string>
+    <string name="extra_plugin_applyshort" formatted="false">"更新"</string>
+    <string name="extra_plugin_reconnecting" formatted="false">"正在重新連線外掛…"</string>
+    <string name="extra_plugin_installing" formatted="false">"正在下載並安裝…"</string>
+    <string name="extra_plugin_confirmtitle" formatted="false">"更新外掛？"</string>
+    <string name="extra_plugin_confirmmessage" formatted="false">"會把「{name}」上的外掛更新到最新版本。這次更新會跳過「有對話在跑就先等等」的保護：正在跑的對話不受影響，但手機上的即時輸出會斷幾秒，之後自動重新連線。"</string>
+    <string name="extra_plugin_confirmaction" formatted="false">"立即更新"</string>
+    <string name="extra_stats_title" formatted="false">"統計"</string>
+    <string name="extra_stats_range_today" formatted="false">"今天"</string>
+    <string name="extra_stats_range_yesterday" formatted="false">"昨天"</string>
+    <string name="extra_stats_range_3d" formatted="false">"近 3 天"</string>
+    <string name="extra_stats_range_7d" formatted="false">"近 7 天"</string>
+    <string name="extra_stats_range_30d" formatted="false">"近 30 天"</string>
+    <string name="extra_stats_range_all" formatted="false">"全部"</string>
+    <string name="extra_stats_sessions_title" formatted="false">"會話"</string>
+    <string name="extra_stats_sessions_count" formatted="false">"{count} 筆"</string>
+    <string name="extra_stats_sessions_empty" formatted="false">"這個範圍內還沒有會話記錄"</string>
+    <string name="extra_stats_sessions_loadmore" formatted="false">"還有 {count} 筆 · 繼續載入"</string>
+    <string name="extra_stats_sessions_untitled" formatted="false">"未命名會話"</string>
+    <string name="extra_stats_sessions_ungrouped" formatted="false">"未分組"</string>
+    <string name="extra_stats_sessions_gonebadge" formatted="false">"已清理"</string>
+    <string name="extra_stats_sessions_untrackednote" formatted="false">"另有 {tokens} token 無明細，未計入卡片"</string>
+    <string name="extra_stats_kpi_sessions" formatted="false">"會話"</string>
+    <string name="extra_stats_kpi_billed" formatted="false">"計費 token"</string>
+    <string name="extra_stats_kpi_turns" formatted="false">"輪次"</string>
+    <string name="extra_stats_kpi_hit" formatted="false">"快取命中"</string>
+    <string name="extra_stats_kpi_active" formatted="false">"耗時合計"</string>
+    <string name="extra_stats_kpi_days" formatted="false">"有記錄"</string>
+    <string name="extra_stats_kpi_outputsub" formatted="false">"輸出 {tokens}"</string>
+    <string name="extra_stats_kpi_stepssub" formatted="false">"{count} 步"</string>
+    <string name="extra_stats_kpi_hitsub" formatted="false">"輸入裡重用快取"</string>
+    <string name="extra_stats_kpi_billedsub" formatted="false">"快取讀 {tokens}"</string>
+    <string name="extra_stats_kpi_dayssub" formatted="false">"{count} 天"</string>
+    <string name="extra_stats_kpi_dayssubhint" formatted="false">"有量的日子"</string>
+    <string name="extra_stats_composition_title" formatted="false">"上下文構成"</string>
+    <string name="extra_stats_composition_system" formatted="false">"系統提示詞"</string>
+    <string name="extra_stats_composition_tools" formatted="false">"工具"</string>
+    <string name="extra_stats_composition_messages" formatted="false">"對話訊息"</string>
+    <string name="extra_stats_composition_observed" formatted="false">"觀測於 {time}"</string>
+    <string name="extra_stats_composition_observedfrom" formatted="false">"觀測於 {time} · {title}"</string>
+    <string name="extra_stats_models_title" formatted="false">"模型用量"</string>
+    <string name="extra_stats_models_input" formatted="false">"輸入 {tokens}"</string>
+    <string name="extra_stats_models_output" formatted="false">"輸出 {tokens}"</string>
+    <string name="extra_stats_models_cache" formatted="false">"快取讀取 {tokens}"</string>
+    <string name="extra_stats_models_cachewrite" formatted="false">"快取寫入 {tokens}"</string>
+    <string name="extra_stats_models_requests" formatted="false">"請求 {count}"</string>
+    <string name="extra_stats_chart_daily" formatted="false">"每日用量"</string>
+    <string name="extra_stats_chart_input" formatted="false">"輸入"</string>
+    <string name="extra_stats_chart_cache" formatted="false">"快取讀"</string>
+    <string name="extra_stats_chart_output" formatted="false">"輸出"</string>
+    <string name="extra_stats_chart_nousage" formatted="false">"這段時間還沒有用量"</string>
+    <string name="extra_stats_chart_window30" formatted="false">"圖上只畫最近 30 天"</string>
+    <string name="extra_stats_heat_title" formatted="false">"最近 {count} 週"</string>
+    <string name="extra_stats_heat_total" formatted="false">"{count} 週合計 {tokens}"</string>
+    <string name="extra_stats_heat_noactivity" formatted="false">"還沒有可畫的活動記錄"</string>
+    <string name="extra_stats_heat_less" formatted="false">"少"</string>
+    <string name="extra_stats_heat_more" formatted="false">"多"</string>
+    <string name="extra_stats_span_seconds" formatted="false">"{count}秒"</string>
+    <string name="extra_stats_span_minutes" formatted="false">"{count}分"</string>
+    <string name="extra_stats_span_hoursminutes" formatted="false">"{hours}小時{minutes}分"</string>
+    <string name="extra_stats_span_dayshours" formatted="false">"{days}天{hours}小時"</string>
+    <string name="extra_stats_error_title" formatted="false">"統計沒取到"</string>
+    <string name="extra_stats_error_unavailable" formatted="false">"暫時讀不到統計"</string>
+    <string name="extra_stats_error_partial" formatted="false">"{count} 台裝置沒取到資料，下面的數字只含其餘裝置"</string>
+    <string name="extra_stats_error_nodevice" formatted="false">"還沒有可用的裝置"</string>
+    <string name="extra_overwrite" formatted="false">"用我改的覆蓋"</string>
+    <string name="extra_overwrite_hint" formatted="false">"覆蓋電腦上現在那份"</string>
+    <string name="extra_file_find_close" formatted="false">"關閉尋找"</string>
+    <string name="extra_file_copied" formatted="false">"已複製全文"</string>
+    <string name="extra_file_preview" formatted="false">"預覽"</string>
+    <string name="extra_file_unsupported" formatted="false">"這個格式在手機上無法播放。可以先從卡片上「儲存到手機」再用其他 App 開啟。"</string>
+    <string name="extra_directory_delete_confirm" formatted="false">"確定刪除「{name}」嗎？刪除後無法復原。"</string>
+    <string name="extra_directory_truncated" formatted="false">"只列出前 {count} 筆，還有更多"</string>
+    <string name="extra_write_action" formatted="false">"存成檔案"</string>
+    <string name="extra_write_format" formatted="false">"格式"</string>
+    <string name="extra_write_markdown" formatted="false">"Markdown"</string>
+    <string name="extra_write_text" formatted="false">"純文字"</string>
+    <string name="extra_write_path" formatted="false">"儲存到"</string>
+    <string name="extra_write_saving" formatted="false">"正在寫入…"</string>
+    <string name="extra_write_saved" formatted="false">"已儲存：{name}"</string>
+    <string name="extra_write_card" formatted="false">"已存成檔案 · {name}"</string>
+    <string name="extra_write_errexists" formatted="false">"這個目錄裡已經有同名檔案了"</string>
+    <string name="extra_write_erroutside" formatted="false">"這個位置不在能寫的範圍裡"</string>
+    <string name="extra_write_errmissing" formatted="false">"這個目錄已經不在這台電腦上了"</string>
+    <string name="extra_write_errnocwd" formatted="false">"這條對話沒有工作區目錄，落點要給完整路徑"</string>
+    <string name="extra_write_errtoolarge" formatted="false">"這段內容太大了，先拆成幾份再存"</string>
+    <string name="extra_write_errfailed" formatted="false">"沒能寫進這個目錄，看一下這台電腦上的權限"</string>
+    <string name="extra_write_erroffline" formatted="false">"這台電腦現在連不上，檔案沒有寫進去"</string>
+    <string name="extra_directory_title" formatted="false">"目錄"</string>
+    <string name="extra_directory_more" formatted="false">"更多操作"</string>
+    <string name="extra_directory_reference" formatted="false">"加入目前對話"</string>
+    <string name="extra_directory_referenceinvalid" formatted="false">"這個路徑無法加入引用"</string>
+    <string name="extra_directory_select" formatted="false">"多選引用"</string>
+    <string name="extra_directory_selected" formatted="false">"已選 {count} 項"</string>
+    <string name="extra_directory_addselected" formatted="false">"加入對話"</string>
+    <string name="extra_directory_sortname" formatted="false">"依名稱排序"</string>
+    <string name="extra_directory_sortmodified" formatted="false">"依修改時間排序"</string>
+    <string name="extra_directory_projectroot" formatted="false">"返回專案目錄"</string>
+    <string name="extra_directory_showhidden" formatted="false">"顯示隱藏檔案"</string>
+    <string name="extra_directory_empty" formatted="false">"這個資料夾是空的"</string>
+    <string name="extra_directory_filterplaceholder" formatted="false">"輸入名稱篩選這一層"</string>
+    <string name="extra_directory_filternone" formatted="false">"這一層沒有符合的項目"</string>
+    <string name="extra_directory_refresh" formatted="false">"重新整理"</string>
+    <string name="extra_directory_savetophone" formatted="false">"儲存到手機"</string>
+    <string name="extra_directory_downloadandshare" formatted="false">"下載並分享"</string>
+    <string name="extra_directory_copypath" formatted="false">"複製路徑"</string>
+    <string name="extra_directory_rename" formatted="false">"重新命名"</string>
+    <string name="extra_directory_delete" formatted="false">"刪除"</string>
+    <string name="extra_directory_newname" formatted="false">"新檔案名稱"</string>
+    <string name="extra_directory_pathcopied" formatted="false">"路徑已複製"</string>
+    <string name="extra_directory_savedtophone" formatted="false">"已儲存到手機"</string>
+    <string name="extra_directory_openascode" formatted="false">"看原始碼"</string>
+    <string name="extra_directory_newfolder" formatted="false">"新增資料夾"</string>
+    <string name="extra_directory_foldername" formatted="false">"資料夾名稱"</string>
+    <string name="extra_directory_upload" formatted="false">"上傳到這個資料夾"</string>
+    <string name="extra_directory_uploading" formatted="false">"正在上傳…"</string>
+    <string name="extra_directory_uploaded" formatted="false">"已上傳 {count} 個檔案"</string>
+    <string name="extra_file_failed" formatted="false">"頁面沒能載入"</string>
+    <string name="extra_file_media_failure" formatted="false">"這個檔案沒能播放"</string>
+    <string name="extra_media_captions" formatted="false">"逐句字幕"</string>
+    <string name="extra_media_empty" formatted="false">"這一份旁邊沒有字幕"</string>
+    <string name="extra_media_pause" formatted="false">"暫停"</string>
+    <string name="extra_file_downloading" formatted="false">"下載中"</string>
+    <string name="extra_file_find" formatted="false">"尋找"</string>
+    <string name="extra_file_find_ph" formatted="false">"輸入要尋找的文字"</string>
+    <string name="extra_file_find_empty" formatted="false">"沒有符合"</string>
+    <string name="extra_file_find_prev" formatted="false">"上一處"</string>
+    <string name="extra_file_find_next" formatted="false">"下一處"</string>
+    <string name="extra_file_wrap" formatted="false">"換行"</string>
+    <string name="extra_file_copy" formatted="false">"複製全文"</string>
+    <string name="extra_file_truncated" formatted="false">"檔案較大，只顯示前一部分"</string>
+    <string name="extra_file_no_theme" formatted="false">"檔案較大，已關閉語法高亮"</string>
+    <string name="extra_scene_drag" formatted="false">"拖曳旋轉"</string>
+    <string name="extra_genui_copy" formatted="false">"複製"</string>
+    <string name="extra_genui_submit" formatted="false">"送出"</string>
+    <string name="extra_genui_input" formatted="false">"輸入框"</string>
+    <string name="extra_genui_selectplaceholder" formatted="false">"請選擇"</string>
+    <string name="extra_genui_quizcorrect" formatted="false">"答對了"</string>
+    <string name="extra_genui_quizwrong" formatted="false">"答錯了"</string>
+    <string name="extra_genui_showsource" formatted="false">"檢視原始碼"</string>
+    <string name="extra_genui_hidesource" formatted="false">"收合原始碼"</string>
+    <string name="extra_genui_copycsv" formatted="false">"複製 CSV"</string>
+    <string name="extra_genui_charttotal" formatted="false">"總計"</string>
+    <string name="extra_genui_chartplay" formatted="false">"播放"</string>
+    <string name="extra_genui_popovermore" formatted="false">"展開說明"</string>
+    <string name="extra_genui_popoverless" formatted="false">"收起說明"</string>
+    <string name="extra_jobs_status_running" formatted="false">"執行中"</string>
+    <string name="extra_jobs_status_stopping" formatted="false">"正在停止"</string>
+    <string name="extra_jobs_status_completed" formatted="false">"已完成"</string>
+    <string name="extra_jobs_status_killed" formatted="false">"已取消"</string>
+    <string name="extra_jobs_status_failed" formatted="false">"已失敗"</string>
+    <string name="extra_jobs_status_unknown" formatted="false">"未知狀態"</string>
+    <string name="extra_jobs_duration_live" formatted="false">"已執行 {duration}"</string>
+    <string name="extra_jobs_duration_done" formatted="false">"耗時 {duration}"</string>
+    <string name="extra_jobs_summary_running" formatted="false">"{count} 個背景任務執行中"</string>
+    <string name="extra_jobs_summary_settled" formatted="false">"{count} 個背景任務（已結束）"</string>
+    <string name="extra_jobs_unit_hours" formatted="false">"{hours}小時{minutes}分"</string>
+    <string name="extra_jobs_unit_minutes" formatted="false">"{minutes}分{seconds}秒"</string>
+    <string name="extra_jobs_unit_seconds" formatted="false">"{seconds}秒"</string>
+    <string name="extra_archive_clear" formatted="false">"清理所有已封存的對話"</string>
+    <string name="extra_archive_clear_title" formatted="false">"清理所有已封存的對話"</string>
+    <string name="extra_archive_clear_message" formatted="false">"已封存的對話將被永久刪除，無法復原。"</string>
+    <string name="extra_drawer_search" formatted="false">"搜尋會話名稱"</string>
+    <string name="extra_drawer_scope" formatted="false">"搜尋範圍"</string>
+    <string name="extra_drawer_a11y" formatted="false">"篩選搜尋範圍"</string>
+    <string name="extra_drawer_scope_all" formatted="false">"全部裝置與工作區"</string>
+    <string name="extra_drawer_scope_pc" formatted="false">"裝置"</string>
+    <string name="extra_drawer_scope_ws" formatted="false">"工作區"</string>
+    <string name="extra_drawer_scope_search" formatted="false">"搜尋裝置或工作區"</string>
+    <string name="extra_drawer_scope_empty" formatted="false">"沒有符合的裝置或工作區"</string>
+    <string name="extra_drawer_scope_active" formatted="false">"只看「{name}」的會話"</string>
+    <string name="extra_drawer_none" formatted="false">"沒有符合的會話"</string>
+    <string name="extra_drawer_note" formatted="false">"標題和專案名可直接搜尋；正文僅搜尋這台手機開啟並快取的內容。未載入的正文請開啟對話後向上翻載入，或回電腦搜尋。"</string>
+    <string name="extra_drawer_new_chat" formatted="false">"對話"</string>
+    <string name="extra_ws_pin" formatted="false">"置頂專案"</string>
+    <string name="extra_ws_unpin" formatted="false">"取消置頂"</string>
+    <string name="extra_ws_rename" formatted="false">"重新命名工作區"</string>
+    <string name="extra_ws_delete" formatted="false">"刪除專案"</string>
+    <string name="extra_session_pin" formatted="false">"置頂會話"</string>
+    <string name="extra_session_unpin" formatted="false">"取消置頂"</string>
+    <string name="extra_session_copyid" formatted="false">"複製 Session ID"</string>
+    <string name="extra_session_copied" formatted="false">"Session ID 已複製"</string>
+    <string name="extra_session_more" formatted="false">"會話更多操作"</string>
+    <string name="extra_session_rename" formatted="false">"重新命名"</string>
+    <string name="extra_session_duplicated" formatted="false">"Fork 複製"</string>
+    <string name="extra_git_more" formatted="false">"載入更多"</string>
+    <string name="extra_git_tab_overview" formatted="false">"概覽"</string>
+    <string name="extra_git_tab_changes" formatted="false">"變更"</string>
+    <string name="extra_git_tab_history" formatted="false">"歷史"</string>
+    <string name="extra_git_tab_branches" formatted="false">"分支"</string>
+    <string name="extra_git_repo_picker_title" formatted="false">"切換倉庫"</string>
+    <string name="extra_git_repo_picker_truncated" formatted="false">"倉庫較多，這裡只列出前 20 個"</string>
+    <string name="extra_git_repo_notregistered" formatted="false">"這個專案還沒登記到這台裝置，讀不到倉庫"</string>
+    <string name="extra_git_section_staged" formatted="false">"暫存的變更"</string>
+    <string name="extra_git_section_changed" formatted="false">"變更"</string>
+    <string name="extra_git_action_stageall" formatted="false">"全部暫存"</string>
+    <string name="extra_git_action_unstageall" formatted="false">"全部取消暫存"</string>
+    <string name="extra_git_a11y_stagepath" formatted="false">"暫存 {path}"</string>
+    <string name="extra_git_a11y_unstagepath" formatted="false">"取消暫存 {path}"</string>
+    <string name="extra_git_action_commit" formatted="false">"提交"</string>
+    <string name="extra_git_action_push" formatted="false">"推送"</string>
+    <string name="extra_git_empty_cleantitle" formatted="false">"工作區是乾淨的"</string>
+    <string name="extra_git_composer_placeholder" formatted="false">"提交訊息"</string>
+    <string name="extra_git_ai_writelabel" formatted="false">"AI 代寫"</string>
+    <string name="extra_git_ai_choosea11y" formatted="false">"選擇用哪個模型寫提交訊息"</string>
+    <string name="extra_git_fail_nomodels" formatted="false">"這台電腦上還沒有配好的模型"</string>
+    <string name="extra_git_action_newbranch" formatted="false">"新建分支"</string>
+    <string name="extra_git_action_create" formatted="false">"建立"</string>
+    <string name="extra_git_branch_nameplaceholder" formatted="false">"新分支名稱，如 feat/quick-fix"</string>
+    <string name="extra_git_branch_current" formatted="false">"目前"</string>
+    <string name="extra_git_branch_switch" formatted="false">"切換"</string>
+    <string name="extra_git_branch_readonly" formatted="false">"唯讀"</string>
+    <string name="extra_git_section_remote" formatted="false">"遠端"</string>
+    <string name="extra_git_history_emptytitle" formatted="false">"還沒有提交"</string>
+    <string name="extra_git_history_nofiles" formatted="false">"這條提交沒有變更檔案"</string>
+    <string name="extra_git_overview_title" formatted="false">"專案概覽"</string>
+    <string name="extra_git_overview_languages" formatted="false">"語言分布"</string>
+    <string name="extra_git_overview_files" formatted="false">"檔案"</string>
+    <string name="extra_git_overview_lines" formatted="false">"程式碼行"</string>
+    <string name="extra_git_overview_commits" formatted="false">"提交"</string>
+    <string name="extra_git_overview_contributors" formatted="false">"貢獻者"</string>
+    <string name="extra_git_overview_last30d" formatted="false">"近 30 天"</string>
+    <string name="extra_git_overview_last12w" formatted="false">"近 12 週"</string>
+    <string name="extra_git_overview_codeandactivity" formatted="false">"程式碼量與活動"</string>
+    <string name="extra_git_overview_nocode" formatted="false">"還沒有可統計的程式碼"</string>
+    <string name="extra_git_overview_stars" formatted="false">"星標"</string>
+    <string name="extra_git_overview_forks" formatted="false">"Fork"</string>
+    <string name="extra_git_overview_watchers" formatted="false">"關注"</string>
+    <string name="extra_git_diff_binarytitle" formatted="false">"二進位檔案"</string>
+    <string name="extra_git_diff_nochangetitle" formatted="false">"沒有可顯示的變更"</string>
+    <string name="extra_git_diff_renamedonlytitle" formatted="false">"只是改了檔案名稱"</string>
+    <string name="extra_git_a11y_prevfile" formatted="false">"上一個檔案"</string>
+    <string name="extra_git_a11y_nextfile" formatted="false">"下一個檔案"</string>
+    <string name="extra_git_branch_created" formatted="false">"已建立並切換到 {name}"</string>
+    <string name="extra_git_branch_switched" formatted="false">"已切換到 {name}"</string>
+    <string name="extra_git_commit_done" formatted="false">"已提交 {hash}，還沒推送到雲端"</string>
+    <string name="extra_git_push_done" formatted="false">"已推送到雲端"</string>
+    <string name="extra_git_code_dirty" formatted="false">"還有沒提交的變更，先提交或回電腦上處理"</string>
+    <string name="extra_git_code_nothing_staged" formatted="false">"沒有已暫存的檔案"</string>
+    <string name="extra_git_code_no_upstream" formatted="false">"這條分支還沒有上游分支，先在電腦上推一次建立追蹤"</string>
+    <string name="extra_git_code_conflict" formatted="false">"還有沒解決的衝突，回電腦上處理"</string>
+    <string name="extra_git_code_detached" formatted="false">"現在不在任何分支上，回電腦上處理"</string>
+    <string name="extra_git_code_timeout" formatted="false">"操作逾時了，稍後再試"</string>
+    <string name="extra_art_title" formatted="false">"這次的產出"</string>
+    <string name="extra_art_menua11y" formatted="false">"打開這次的產出清單"</string>
+    <string name="extra_art_group_doc" formatted="false">"文件"</string>
+    <string name="extra_art_group_sheet" formatted="false">"試算表"</string>
+    <string name="extra_art_group_image" formatted="false">"圖片"</string>
+    <string name="extra_art_group_media" formatted="false">"影音"</string>
+    <string name="extra_art_group_web" formatted="false">"網頁"</string>
+    <string name="extra_art_group_other" formatted="false">"其他"</string>
+    <string name="extra_art_action_copypath" formatted="false">"複製路徑"</string>
+    <string name="extra_art_action_save" formatted="false">"儲存到手機"</string>
+    <string name="extra_art_meta" formatted="false">"第 {turn} 輪"</string>
+    <string name="extra_art_selectall" formatted="false">"全選"</string>
+    <string name="extra_art_deselect" formatted="false">"取消選擇"</string>
+    <string name="extra_art_pack" formatted="false">"打包選取的 {count} 份"</string>
+    <string name="extra_art_packempty" formatted="false">"選擇要打包的檔案"</string>
+    <string name="extra_art_retry" formatted="false">"重試"</string>
+    <string name="extra_art_cancelpack" formatted="false">"取消打包"</string>
+    <string name="extra_art_state_missing" formatted="false">"檔案不在了"</string>
+    <string name="extra_art_state_denied" formatted="false">"不在可讀範圍"</string>
+    <string name="extra_art_state_unknown" formatted="false">"取不到大小和時間"</string>
+    <string name="extra_art_saved" formatted="false">"已儲存到手機"</string>
+    <string name="extra_art_folder" formatted="false">"第 {turn} 輪"</string>
+    <string name="extra_art_other" formatted="false">"其他檔案"</string>
+    <string name="extra_recent" formatted="false">"預選"</string>
+    <string name="extra_recent_a11y" formatted="false">"最近圖片預選"</string>
+    <string name="extra_no_mention" formatted="false">"這台電腦沒有引用補全服務，@ 暫時不可用"</string>
+    <string name="extra_mention_empty" formatted="false">"沒有符合的檔案或會話"</string>
+    <string name="extra_chat_hint" formatted="false">"傳送訊息或建立任務，/ 呼叫指令，@ 檔案或對話"</string>
+    <string name="extra_selection_ask" formatted="false">"問這句"</string>
+    <string name="extra_saved" formatted="false">"已收藏"</string>
+    <string name="extra_note" formatted="false">"備註"</string>
+    <string name="extra_speak" formatted="false">"朗讀"</string>
+    <string name="extra_group_by" formatted="false">"分組方式"</string>
+    <string name="extra_group_tree" formatted="false">"按工作區樹"</string>
+    <string name="extra_group_projects" formatted="false">"工作區"</string>
+    <string name="extra_group_sessions" formatted="false">"會話"</string>
+    <string name="extra_order_by" formatted="false">"排序方式"</string>
+    <string name="extra_order_manual" formatted="false">"手動排序"</string>
+    <string name="extra_order_updated" formatted="false">"最近更新"</string>
+    <string name="extra_select" formatted="false">"多選"</string>
+    <string name="extra_select_hint" formatted="false">"點選要處理的對話或專案"</string>
+    <string name="extra_select_projects" formatted="false">"已選 {count} 個專案"</string>
+    <string name="extra_select_sessions" formatted="false">"已選 {count} 條對話"</string>
+    <string name="extra_select_tag" formatted="false">"標籤"</string>
+    <string name="extra_select_read" formatted="false">"已讀"</string>
+    <string name="extra_select_remove" formatted="false">"移除"</string>
+    <string name="extra_batch_remove_title" formatted="false">"移除這些專案"</string>
+    <string name="extra_batch_remove_message" formatted="false">"把選中的 {count} 個專案一起移除？目錄和既有會話不會被刪除。"</string>
+    <string name="extra_batch_remove_partial" formatted="false">"{count} 個專案沒有移除成功"</string>
+    <string name="extra_favorites_title" formatted="false">"收藏的訊息"</string>
+    <string name="extra_archive_empty" formatted="false">"沒有已封存的會話"</string>
+    <string name="extra_book_title" formatted="false">"收藏夾"</string>
+    <string name="extra_book_search" formatted="false">"搜尋標題、備註、標籤或內容"</string>
+    <string name="extra_book_select" formatted="false">"選取"</string>
+    <string name="extra_book_selected" formatted="false">"已選 {count} 條"</string>
+    <string name="extra_book_all" formatted="false">"全選結果"</string>
+    <string name="extra_book_delete_confirm" formatted="false">"刪除選取的 {count} 條收藏？此操作無法復原。"</string>
+    <string name="extra_book_export" formatted="false">"匯出"</string>
+    <string name="extra_book_backup" formatted="false">"備份收藏"</string>
+    <string name="extra_book_restore" formatted="false">"還原備份"</string>
+    <string name="extra_book_to_phone" formatted="false">"儲存到手機"</string>
+    <string name="extra_book_share" formatted="false">"系統分享"</string>
+    <string name="extra_book_empty" formatted="false">"還沒有收藏"</string>
+    <string name="extra_book_hint" formatted="false">"在訊息或內容選單中點收藏，就能在這裡查看。"</string>
+    <string name="extra_book_no_results" formatted="false">"沒有符合的收藏"</string>
+    <string name="extra_book_detail" formatted="false">"收藏詳情"</string>
+    <string name="extra_book_source" formatted="false">"來源"</string>
+    <string name="extra_book_time" formatted="false">"收藏時間"</string>
+    <string name="extra_book_tags" formatted="false">"標籤"</string>
+    <string name="extra_book_edit" formatted="false">"編輯"</string>
+    <string name="extra_book_title_hint" formatted="false">"新增標題"</string>
+    <string name="extra_book_note_hint" formatted="false">"新增備註"</string>
+    <string name="extra_book_tags_hint" formatted="false">"用逗號分隔標籤"</string>
+    <string name="extra_book_image" formatted="false">"圖片"</string>
+    <string name="extra_book_file" formatted="false">"檔案"</string>
+    <string name="extra_book_all_types" formatted="false">"全部"</string>
+    <string name="extra_book_text" formatted="false">"文字"</string>
+</resources>

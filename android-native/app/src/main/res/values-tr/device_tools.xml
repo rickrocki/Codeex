@@ -1,0 +1,21 @@
+<resources>
+    <string name="pilot_device_unavailable" formatted="false">"Önceki cihaz kullanılamıyor"</string>
+    <string name="pilot_git_moved" formatted="false">"Depo konumu değişti. Yeniden seçin."</string>
+    <string name="pilot_git_partial" formatted="false">"Değişikliklerin bir kısmı alındı"</string>
+    <string name="pilot_inherit_project" formatted="false">"Çalışma alanı ayarlarını kullan"</string>
+    <string name="pilot_inherit_global" formatted="false">"Genel ayarları kullan"</string>
+    <string name="pilot_pair_scan" formatted="false">"Bilgisayardaki QR kodunu tarayın"</string>
+    <string name="pilot_pair_open" formatted="false">"DeepSeek Harness’te sol alttaki telefon simgesine tıklayın ve eşleştirme QR kodunu tarayın."</string>
+    <string name="pilot_pair_camera" formatted="false">"Kameraya izin verin veya galeriden QR kodu seçin."</string>
+    <string name="pilot_pair_bad_code" formatted="false">"QR kodu okunamadı. Daha net bir fotoğraf seçin."</string>
+    <string name="pilot_pair_camera_off" formatted="false">"Kamera açılamadı. Galeriden QR kodu seçin."</string>
+    <string name="pilot_camera_error" formatted="false">"Kamera açılamadı"</string>
+    <string name="pilot_pair_connecting" formatted="false">"Bilgisayara bağlanılıyor…"</string>
+    <string name="pilot_pair_help" formatted="false">"Bilgisayarda eşleştirme kodunu açın. Cihazları aynı yerel ağa veya bilgisayarı aktarıcıya bağlayın. Süresi geçen kodu yenileyin."</string>
+    <string name="pilot_relay" formatted="false">"İnternet aktarıcısı"</string>
+    <string name="pilot_paired" formatted="false">"Bağlı · %1$s ms"</string>
+    <string name="pilot_standby" formatted="false">"Yedek"</string>
+    <string name="pilot_updates" formatted="false">"Pilot güncellemeleri ve bildirimleri"</string>
+    <string name="pilot_issues" formatted="false">"İşlem gerekiyor · %1$s"</string>
+    <string name="pilot_unpair" formatted="false">"Bu telefonda “%1$s” eşleşmesi kaldırılsın mı?"</string>
+</resources>

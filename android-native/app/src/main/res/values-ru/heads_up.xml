@@ -1,0 +1,8 @@
+<resources>
+    <string name="pilot_heads_title" formatted="false">"Включить баннеры задач"</string>
+    <string name="pilot_heads_text" formatted="false">"Включите баннеры для завершённых задач и задач, требующих внимания. Это можно сделать позже в настройках уведомлений."</string>
+    <string name="pilot_heads_subtitle" formatted="false">"Баннеры уведомлений"</string>
+    <string name="pilot_heads_settings" formatted="false">"Откройте оба канала и включите баннеры в системе."</string>
+    <string name="pilot_heads_later" formatted="false">"Позже"</string>
+    <string name="pilot_synced" formatted="false">"Синхронизировано"</string>
+</resources>

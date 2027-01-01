@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_file_save_failed" formatted="false">"파일을 저장할 수 없습니다"</string>
+    <string name="pilot_file_saved" formatted="false">"파일 저장됨"</string>
+    <string name="pilot_file_save_album" formatted="false">"Pilot 앨범에 저장됨"</string>
+    <string name="pilot_file_open_external" formatted="false">"다른 앱으로 열기"</string>
+    <string name="pilot_file_export_failed" formatted="false">"파일 내보내기 실패"</string>
+    <string name="pilot_file_blank" formatted="false">"표시할 내용이 없습니다"</string>
+    <string name="pilot_file_unavailable" formatted="false">"미리보기 불가"</string>
+    <string name="pilot_file_image_missing" formatted="false">"이미지를 표시할 수 없습니다"</string>
+    <string name="pilot_file_new" formatted="false">"새 파일"</string>
+    <string name="pilot_file_invalid_name" formatted="false">"경로 없이 파일 이름만 입력하세요"</string>
+    <string name="pilot_file_parent" formatted="false">"상위 폴더"</string>
+    <string name="pilot_file_choose" formatted="false">"이 폴더 선택"</string>
+    <string name="pilot_copy_failed" formatted="false">"선택 범위를 줄여 다시 복사하세요"</string>
+    <string name="pilot_file_transfer" formatted="false">"파일 전송"</string>
+    <string name="pilot_file_sent" formatted="false">"컴퓨터로 전송됨"</string>
+    <string name="pilot_file_to" formatted="false">"보낼 곳"</string>
+    <string name="pilot_file_target" formatted="false">"컴퓨터를 선택하세요"</string>
+    <string name="pilot_file_limit" formatted="false">"파일당 최대 128 MB"</string>
+    <string name="pilot_file_send" formatted="false">"파일 보내기"</string>
+    <string name="pilot_file_cancel" formatted="false">"전송 취소"</string>
+    <string name="pilot_file_in" formatted="false">"컴퓨터에서"</string>
+    <string name="pilot_file_out" formatted="false">"컴퓨터로"</string>
+    <string name="pilot_file_none" formatted="false">"파일 없음"</string>
+    <string name="pilot_file_remove" formatted="false">"파일 삭제"</string>
+    <string name="pilot_file_remove_ask" formatted="false">"전송 목록에서 ‘%1$s’을 삭제할까요?"</string>
+    <string name="pilot_share_to" formatted="false">"Pilot에 공유"</string>
+    <string name="pilot_add_draft" formatted="false">"초안에 추가"</string>
+    <string name="pilot_upload_draft" formatted="false">"업로드 후 초안에 추가"</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="pilot_heads_title" formatted="false">"Ativar banners de tarefas"</string>
+    <string name="pilot_heads_text" formatted="false">"Ative banners para tarefas concluídas e pendentes. Você também pode fazer isso depois nas configurações de notificações."</string>
+    <string name="pilot_heads_subtitle" formatted="false">"Banners de notificação"</string>
+    <string name="pilot_heads_settings" formatted="false">"Ative os banners dos dois canais nas configurações do sistema."</string>
+    <string name="pilot_heads_later" formatted="false">"Mais tarde"</string>
+    <string name="pilot_synced" formatted="false">"Sincronizado"</string>
+</resources>

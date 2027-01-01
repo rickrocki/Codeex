@@ -1,0 +1,25 @@
+<resources>
+    <string name="pilot_workspace_remove_check" formatted="false">"Remove “%1$s” from the workspace list?"</string>
+    <string name="pilot_workspace_new" formatted="false">"Create workspace"</string>
+    <string name="pilot_workspace_name" formatted="false">"Workspace name"</string>
+    <string name="pilot_workspace_files" formatted="false">"Workspace files"</string>
+    <string name="pilot_workspace_remove" formatted="false">"Remove workspace"</string>
+    <string name="pilot_enter_name" formatted="false">"Enter a name"</string>
+    <string name="pilot_thread_title" formatted="false">"Chat title"</string>
+    <string name="pilot_session_files" formatted="false">"Session files"</string>
+    <string name="pilot_archive" formatted="false">"Archive"</string>
+    <string name="pilot_team" formatted="false">"Agent team"</string>
+    <string name="pilot_persistent" formatted="false">"Persistent will be sent as the reasoning effort for this model."</string>
+    <string name="pilot_outline" formatted="false">"Chat outline"</string>
+    <string name="pilot_outline_search" formatted="false">"Search messages or files"</string>
+    <string name="pilot_outline_mine" formatted="false">"My questions"</string>
+    <string name="pilot_results" formatted="false">"Search results"</string>
+    <string name="pilot_chat_files" formatted="false">"Chat files"</string>
+    <string name="pilot_all_files" formatted="false">"All files"</string>
+    <string name="pilot_chat_no_files" formatted="false">"No files in this chat"</string>
+    <string name="pilot_goal_remove" formatted="false">"Clear goal"</string>
+    <string name="pilot_goal_change" formatted="false">"Edit goal"</string>
+    <string name="pilot_goal_confirm" formatted="false">"Clear the current goal?"</string>
+    <string name="pilot_queued" formatted="false">"Queued · %1$s"</string>
+    <string name="pilot_queue_edit" formatted="false">"Edit queued message"</string>
+</resources>

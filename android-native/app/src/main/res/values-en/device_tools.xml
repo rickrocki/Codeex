@@ -1,0 +1,21 @@
+<resources>
+    <string name="pilot_device_unavailable" formatted="false">"Original device unavailable"</string>
+    <string name="pilot_git_moved" formatted="false">"Repository moved. Select it again."</string>
+    <string name="pilot_git_partial" formatted="false">"Computer returned only some changes"</string>
+    <string name="pilot_inherit_project" formatted="false">"Use workspace settings"</string>
+    <string name="pilot_inherit_global" formatted="false">"Use global settings"</string>
+    <string name="pilot_pair_scan" formatted="false">"Scan the QR code on your computer"</string>
+    <string name="pilot_pair_open" formatted="false">"Open DeepSeek Harness, click the phone icon at the bottom left and scan the pairing QR code."</string>
+    <string name="pilot_pair_camera" formatted="false">"Allow camera access or choose a QR code from photos."</string>
+    <string name="pilot_pair_bad_code" formatted="false">"QR code unreadable. Choose a clearer photo."</string>
+    <string name="pilot_pair_camera_off" formatted="false">"Camera unavailable. Choose a QR code from photos."</string>
+    <string name="pilot_camera_error" formatted="false">"Camera unavailable"</string>
+    <string name="pilot_pair_connecting" formatted="false">"Connecting to computer…"</string>
+    <string name="pilot_pair_help" formatted="false">"Show the pairing QR code on the computer. Connect both devices to the same local network or connect the computer to a relay. Refresh expired codes before scanning."</string>
+    <string name="pilot_relay" formatted="false">"Internet relay"</string>
+    <string name="pilot_paired" formatted="false">"Connected · %1$s ms"</string>
+    <string name="pilot_standby" formatted="false">"Standby"</string>
+    <string name="pilot_updates" formatted="false">"Pilot updates and alerts"</string>
+    <string name="pilot_issues" formatted="false">"Needs attention · %1$s"</string>
+    <string name="pilot_unpair" formatted="false">"Unpair “%1$s” on this phone?"</string>
+</resources>

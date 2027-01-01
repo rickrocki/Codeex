@@ -1,0 +1,28 @@
+Pilot Android
+
+Project license and original notices
+Pilot.txt
+
+Apache License 2.0
+AndroidX and Jetpack Compose · https://developer.android.com/jetpack
+Kotlin and kotlinx.coroutines · https://github.com/Kotlin/kotlinx.coroutines
+OkHttp 4.12.0 and Okio · https://square.github.io/okhttp/
+AndroidSVG 1.4 · https://github.com/BigBadaboom/androidsvg
+ZXing Core 3.5.3 · https://github.com/zxing/zxing
+
+The public suffix data bundled with OkHttp is covered by MPL 2.0.
+See PublicSuffixList.txt and MPL-2.0.txt.
+
+Markdown and HTML
+commonmark-java 0.24.0, including the table, strikethrough and autolink extensions
+BSD 2-Clause · https://github.com/commonmark/commonmark-java
+autolink-java 0.11.0 · MIT · https://github.com/robinst/autolink-java
+jsoup 1.18.3 · MIT · https://jsoup.org/
+
+Math
+JLaTeXMath Android 0.2.0, unmodified
+https://github.com/noties/jlatexmath-android
+https://repo.maven.apache.org/maven2/ru/noties/jlatexmath-android/0.2.0/
+GPL version 2 or later with a linking exception. See JLaTeXMath.txt and
+JLaTeXMath-COPYING.txt. The font licenses are bundled in
+assets/org/scilab/forge/jlatexmath/fonts/licences/ by the library.
