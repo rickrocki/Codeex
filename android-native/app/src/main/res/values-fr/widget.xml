@@ -1,0 +1,9 @@
+<resources>
+    <string name="widget_status_desc">Affiche le nombre de tâches en cours et celui des tâches qui vous attendent.</string>
+    <string name="widget_status_idle">Aucune tâche en cours</string>
+    <string name="widget_status_name">État des tâches</string>
+    <string name="widget_status_pending">%1$d en attente</string>
+    <string name="widget_status_running">%1$d en cours</string>
+    <string name="widget_status_running_pending">%1$d en cours · %2$d en attente</string>
+    <string name="widget_status_updated">Mis à jour %1$s</string>
+</resources>

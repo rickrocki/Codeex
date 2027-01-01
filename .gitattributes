@@ -6,6 +6,8 @@ lib/impl.js text eol=lf
 *.webp binary
 android/** text=auto eol=lf
 android/android/gradlew.bat text eol=crlf
+android-native/** text=auto eol=lf
+android-native/gradlew.bat text eol=crlf
 *.so binary
 *.jar binary
 *.tflite binary

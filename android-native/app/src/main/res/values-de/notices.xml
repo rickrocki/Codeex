@@ -1,0 +1,4 @@
+<resources>
+    <string name="notice_ask" formatted="false">"Antwort erforderlich"</string>
+    <string name="notice_approval" formatted="false">"Genehmigung ausstehend"</string>
+</resources>

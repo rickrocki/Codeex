@@ -1,0 +1,9 @@
+<resources>
+    <string name="widget_status_desc">Muestra cuántas tareas están en curso y cuántas te esperan.</string>
+    <string name="widget_status_idle">No hay tareas en curso</string>
+    <string name="widget_status_name">Estado de las tareas</string>
+    <string name="widget_status_pending">%1$d esperándote</string>
+    <string name="widget_status_running">%1$d en curso</string>
+    <string name="widget_status_running_pending">%1$d en curso · %2$d esperando</string>
+    <string name="widget_status_updated">Actualizado %1$s</string>
+</resources>

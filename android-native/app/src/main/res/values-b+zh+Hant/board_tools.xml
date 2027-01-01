@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_unread" formatted="false">"未讀"</string>
+    <string name="pilot_waiting_plan" formatted="false">"等你確認計畫"</string>
+    <string name="pilot_hold_skip" formatted="false">"長按略過"</string>
+    <string name="pilot_board" formatted="false">"對話看板"</string>
+    <string name="pilot_search_threads" formatted="false">"搜尋對話或工作區"</string>
+    <string name="pilot_recent" formatted="false">"最近對話"</string>
+    <string name="pilot_read_all" formatted="false">"全部標為已讀"</string>
+    <string name="pilot_expand_all" formatted="false">"全部展開"</string>
+    <string name="pilot_connect" formatted="false">"連接電腦"</string>
+    <string name="pilot_pick_computer" formatted="false">"選擇電腦"</string>
+    <string name="pilot_add_device" formatted="false">"新增裝置"</string>
+    <string name="pilot_theme_toggle" formatted="false">"切換深淺色"</string>
+    <string name="pilot_queue_send" formatted="false">"排入佇列"</string>
+    <string name="pilot_steer" formatted="false">"插入目前工作"</string>
+    <string name="pilot_steer_prompt" formatted="false">"新增指令…"</string>
+    <string name="pilot_prompt" formatted="false">"想讓 Pilot 做什麼？"</string>
+    <string name="pilot_checking" formatted="false">"正在確認傳送狀態…"</string>
+    <string name="pilot_delivered" formatted="false">"已送達"</string>
+    <string name="pilot_older" formatted="false">"載入更早的訊息"</string>
+    <string name="pilot_reconnect" formatted="false">"連線已中斷，正在重新連線"</string>
+    <string name="pilot_elapsed" formatted="false">"，耗時 %1$s"</string>
+    <string name="pilot_copy_prompt" formatted="false">"複製提問"</string>
+    <string name="pilot_no_steps" formatted="false">"暫無步驟詳情"</string>
+    <string name="pilot_truncated" formatted="false">"僅顯示部分內容"</string>
+    <string name="pilot_copy_code" formatted="false">"複製程式碼"</string>
+    <string name="pilot_copy_table" formatted="false">"複製表格"</string>
+    <string name="pilot_leave_fullscreen" formatted="false">"退出全螢幕"</string>
+    <string name="pilot_scroll_horizontal" formatted="false">"水平捲動"</string>
+</resources>

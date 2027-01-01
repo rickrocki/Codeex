@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_unread" formatted="false">"Okunmamış"</string>
+    <string name="pilot_waiting_plan" formatted="false">"Plan onayı bekleniyor"</string>
+    <string name="pilot_hold_skip" formatted="false">"Atlamak için basılı tutun"</string>
+    <string name="pilot_board" formatted="false">"Oturum panosu"</string>
+    <string name="pilot_search_threads" formatted="false">"Sohbet veya çalışma alanı ara"</string>
+    <string name="pilot_recent" formatted="false">"Son sohbetler"</string>
+    <string name="pilot_read_all" formatted="false">"Tümünü okundu işaretle"</string>
+    <string name="pilot_expand_all" formatted="false">"Tümünü göster"</string>
+    <string name="pilot_connect" formatted="false">"Bilgisayar bağla"</string>
+    <string name="pilot_pick_computer" formatted="false">"Bilgisayar seç"</string>
+    <string name="pilot_add_device" formatted="false">"Cihaz ekle"</string>
+    <string name="pilot_theme_toggle" formatted="false">"Temayı değiştir"</string>
+    <string name="pilot_queue_send" formatted="false">"Sıraya ekle"</string>
+    <string name="pilot_steer" formatted="false">"Geçerli göreve ekle"</string>
+    <string name="pilot_steer_prompt" formatted="false">"Talimat ekle…"</string>
+    <string name="pilot_prompt" formatted="false">"Pilot ne yapsın?"</string>
+    <string name="pilot_checking" formatted="false">"Teslim durumu denetleniyor…"</string>
+    <string name="pilot_delivered" formatted="false">"Teslim edildi"</string>
+    <string name="pilot_older" formatted="false">"Önceki mesajları yükle"</string>
+    <string name="pilot_reconnect" formatted="false">"Yeniden bağlanılıyor…"</string>
+    <string name="pilot_elapsed" formatted="false">" · %1$s"</string>
+    <string name="pilot_copy_prompt" formatted="false">"Soruyu kopyala"</string>
+    <string name="pilot_no_steps" formatted="false">"Adım ayrıntısı yok"</string>
+    <string name="pilot_truncated" formatted="false">"İçeriğin bir kısmı gösteriliyor"</string>
+    <string name="pilot_copy_code" formatted="false">"Kodu kopyala"</string>
+    <string name="pilot_copy_table" formatted="false">"Tabloyu kopyala"</string>
+    <string name="pilot_leave_fullscreen" formatted="false">"Tam ekrandan çık"</string>
+    <string name="pilot_scroll_horizontal" formatted="false">"Yatay kaydır"</string>
+</resources>

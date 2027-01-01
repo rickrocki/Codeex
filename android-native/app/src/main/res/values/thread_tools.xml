@@ -1,0 +1,25 @@
+<resources>
+    <string name="pilot_workspace_remove_check" formatted="false">"从工作区列表移除「%1$s」？"</string>
+    <string name="pilot_workspace_new" formatted="false">"创建工作区"</string>
+    <string name="pilot_workspace_name" formatted="false">"工作区名称"</string>
+    <string name="pilot_workspace_files" formatted="false">"工作区文件"</string>
+    <string name="pilot_workspace_remove" formatted="false">"移除工作区"</string>
+    <string name="pilot_enter_name" formatted="false">"输入名称"</string>
+    <string name="pilot_thread_title" formatted="false">"会话标题"</string>
+    <string name="pilot_session_files" formatted="false">"会话文件"</string>
+    <string name="pilot_archive" formatted="false">"归档"</string>
+    <string name="pilot_team" formatted="false">"智能体团队"</string>
+    <string name="pilot_persistent" formatted="false">"Persistent 会作为当前模型的推理等级发送"</string>
+    <string name="pilot_outline" formatted="false">"对话目录"</string>
+    <string name="pilot_outline_search" formatted="false">"搜索消息或文件"</string>
+    <string name="pilot_outline_mine" formatted="false">"我的提问"</string>
+    <string name="pilot_results" formatted="false">"搜索结果"</string>
+    <string name="pilot_chat_files" formatted="false">"对话文件"</string>
+    <string name="pilot_all_files" formatted="false">"全部文件"</string>
+    <string name="pilot_chat_no_files" formatted="false">"暂无对话文件"</string>
+    <string name="pilot_goal_remove" formatted="false">"清除目标"</string>
+    <string name="pilot_goal_change" formatted="false">"修改目标"</string>
+    <string name="pilot_goal_confirm" formatted="false">"确定要清除当前目标吗？"</string>
+    <string name="pilot_queued" formatted="false">"排队中 · %1$s"</string>
+    <string name="pilot_queue_edit" formatted="false">"编辑排队消息"</string>
+</resources>

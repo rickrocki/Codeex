@@ -1,0 +1,9 @@
+<resources>
+    <string name="widget_status_desc">顯示有幾條任務在跑、幾條在等你處理。</string>
+    <string name="widget_status_idle">沒有在跑的任務</string>
+    <string name="widget_status_name">任務狀態</string>
+    <string name="widget_status_pending">%1$d 個在等你</string>
+    <string name="widget_status_running">%1$d 個在跑</string>
+    <string name="widget_status_running_pending">%1$d 個在跑 · %2$d 個在等你</string>
+    <string name="widget_status_updated">更新於 %1$s</string>
+</resources>

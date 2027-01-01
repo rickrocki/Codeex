@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_file_save_failed" formatted="false">"Could not save file"</string>
+    <string name="pilot_file_saved" formatted="false">"File saved"</string>
+    <string name="pilot_file_save_album" formatted="false">"Saved to the Pilot album"</string>
+    <string name="pilot_file_open_external" formatted="false">"Open in another app"</string>
+    <string name="pilot_file_export_failed" formatted="false">"Could not export file"</string>
+    <string name="pilot_file_blank" formatted="false">"Nothing to display in this document"</string>
+    <string name="pilot_file_unavailable" formatted="false">"Preview unavailable"</string>
+    <string name="pilot_file_image_missing" formatted="false">"Cannot display image"</string>
+    <string name="pilot_file_new" formatted="false">"New file"</string>
+    <string name="pilot_file_invalid_name" formatted="false">"Enter a file name without a path."</string>
+    <string name="pilot_file_parent" formatted="false">"Up one level"</string>
+    <string name="pilot_file_choose" formatted="false">"Choose this folder"</string>
+    <string name="pilot_copy_failed" formatted="false">"Select less text and try copying again."</string>
+    <string name="pilot_file_transfer" formatted="false">"File transfer"</string>
+    <string name="pilot_file_sent" formatted="false">"Sent to computer"</string>
+    <string name="pilot_file_to" formatted="false">"Send to"</string>
+    <string name="pilot_file_target" formatted="false">"Choose a computer"</string>
+    <string name="pilot_file_limit" formatted="false">"Up to 128 MB per file"</string>
+    <string name="pilot_file_send" formatted="false">"Send file"</string>
+    <string name="pilot_file_cancel" formatted="false">"Cancel transfer"</string>
+    <string name="pilot_file_in" formatted="false">"From computer"</string>
+    <string name="pilot_file_out" formatted="false">"To computer"</string>
+    <string name="pilot_file_none" formatted="false">"No files yet"</string>
+    <string name="pilot_file_remove" formatted="false">"Remove file"</string>
+    <string name="pilot_file_remove_ask" formatted="false">"Remove “%1$s” from transfers?"</string>
+    <string name="pilot_share_to" formatted="false">"Share to Pilot"</string>
+    <string name="pilot_add_draft" formatted="false">"Add to draft"</string>
+    <string name="pilot_upload_draft" formatted="false">"Upload and add to draft"</string>
+</resources>

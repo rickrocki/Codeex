@@ -1,0 +1,20 @@
+<resources>
+    <string name="pilot_audio_busy" formatted="false">"Altavoz no disponible"</string>
+    <string name="pilot_audio_unavailable" formatted="false">"No se puede reproducir la voz"</string>
+    <string name="pilot_audio_interrupted" formatted="false">"Audio interrumpido"</string>
+    <string name="pilot_speech_empty" formatted="false">"No hay texto para leer"</string>
+    <string name="pilot_speech_timeout" formatted="false">"Se agotó el tiempo. Vuelve a intentarlo."</string>
+    <string name="pilot_network_missing" formatted="false">"Red no disponible"</string>
+    <string name="pilot_connection_timeout" formatted="false">"Tiempo de conexión agotado. Revisa el equipo y la red."</string>
+    <string name="pilot_connection_error" formatted="false">"No se puede conectar al equipo"</string>
+    <string name="pilot_operation_failed" formatted="false">"Error de operación. Vuelve a intentarlo."</string>
+    <string name="pilot_first_connect" formatted="false">"Primero conecta un equipo."</string>
+    <string name="pilot_invalid_address" formatted="false">"Dirección web no válida"</string>
+    <string name="pilot_new_chat" formatted="false">"Nuevo chat"</string>
+    <string name="pilot_new_fork" formatted="false">"Nueva rama"</string>
+    <string name="pilot_wait_upload" formatted="false">"Espera a que termine la subida."</string>
+    <string name="pilot_missing_attachment" formatted="false">"Faltan archivos adjuntos. Selecciónalos de nuevo."</string>
+    <string name="pilot_path_invalid" formatted="false">"No se puede citar esta ruta"</string>
+    <string name="pilot_saved_backup" formatted="false">"Copia de favoritos guardada"</string>
+    <string name="pilot_restored" formatted="false">"Favoritos restaurados · %1$s"</string>
+</resources>

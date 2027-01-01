@@ -1,0 +1,26 @@
+<resources>
+    <string name="pilot_move_count" formatted="false">"將已配對的 %1$s 台電腦移過去"</string>
+    <string name="pilot_scanned" formatted="false">"已掃描 %1$s/%2$s"</string>
+    <string name="pilot_import_hosts" formatted="false">"匯入 %1$s 台電腦"</string>
+    <string name="pilot_import_progress" formatted="false">"正在匯入 %1$s/%2$s"</string>
+    <string name="pilot_imported" formatted="false">"匯入完成"</string>
+    <string name="pilot_import_error" formatted="false">"無法連接 %1$s 台電腦，請檢查網路或重新整理 QR 碼"</string>
+    <string name="pilot_cannot_connect" formatted="false">"%1$s 無法連線"</string>
+    <string name="pilot_code_expired" formatted="false">"QR 碼已過期"</string>
+    <string name="pilot_move_code" formatted="false">"移轉 QR 碼"</string>
+    <string name="pilot_previous_frame" formatted="false">"上一張"</string>
+    <string name="pilot_next_frame" formatted="false">"下一張"</string>
+    <string name="pilot_move_hint" formatted="false">"請用新手機掃描。QR 碼 10 分鐘內有效。"</string>
+    <string name="pilot_refresh_code" formatted="false">"重新整理 QR 碼"</string>
+    <string name="pilot_cache_local" formatted="false">"本機快取"</string>
+    <string name="pilot_cache_files" formatted="false">"清理快取副本"</string>
+    <string name="pilot_cache_clear" formatted="false">"清理本機快取"</string>
+    <string name="pilot_cache_confirm" formatted="false">"移除已下載的檔案和對話快取，保留配對、草稿和收藏。"</string>
+    <string name="pilot_cache_done" formatted="false">"快取已清理"</string>
+    <string name="pilot_inbox_host" formatted="false">"電腦上的收件匣"</string>
+    <string name="pilot_inbox" formatted="false">"電腦收件匣"</string>
+    <string name="pilot_inbox_files" formatted="false">"%1$s 個檔案 · %2$s"</string>
+    <string name="pilot_inbox_cleanup" formatted="false">"清理可刪除的檔案"</string>
+    <string name="pilot_inbox_clear" formatted="false">"清理電腦收件匣"</string>
+    <string name="pilot_inbox_confirm" formatted="false">"將清理 %1$s 上 %2$s 個可刪除檔案。"</string>
+</resources>

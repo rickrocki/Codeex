@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_file_save_failed" formatted="false">"ファイルを保存できません"</string>
+    <string name="pilot_file_saved" formatted="false">"ファイルを保存しました"</string>
+    <string name="pilot_file_save_album" formatted="false">"Pilot アルバムに保存しました"</string>
+    <string name="pilot_file_open_external" formatted="false">"他のアプリで開く"</string>
+    <string name="pilot_file_export_failed" formatted="false">"ファイルをエクスポートできません"</string>
+    <string name="pilot_file_blank" formatted="false">"表示できる内容がありません"</string>
+    <string name="pilot_file_unavailable" formatted="false">"プレビューできません"</string>
+    <string name="pilot_file_image_missing" formatted="false">"画像を表示できません"</string>
+    <string name="pilot_file_new" formatted="false">"新規ファイル"</string>
+    <string name="pilot_file_invalid_name" formatted="false">"パスを含めずにファイル名を入力してください"</string>
+    <string name="pilot_file_parent" formatted="false">"上の階層"</string>
+    <string name="pilot_file_choose" formatted="false">"このフォルダを選択"</string>
+    <string name="pilot_copy_failed" formatted="false">"範囲を小さくしてコピーしてください"</string>
+    <string name="pilot_file_transfer" formatted="false">"ファイル転送"</string>
+    <string name="pilot_file_sent" formatted="false">"パソコンに送信しました"</string>
+    <string name="pilot_file_to" formatted="false">"送信先"</string>
+    <string name="pilot_file_target" formatted="false">"パソコンを選択してください"</string>
+    <string name="pilot_file_limit" formatted="false">"1 ファイルあたり最大 128 MB"</string>
+    <string name="pilot_file_send" formatted="false">"ファイルを送信"</string>
+    <string name="pilot_file_cancel" formatted="false">"転送を中止"</string>
+    <string name="pilot_file_in" formatted="false">"パソコンから"</string>
+    <string name="pilot_file_out" formatted="false">"パソコンへ"</string>
+    <string name="pilot_file_none" formatted="false">"ファイルはありません"</string>
+    <string name="pilot_file_remove" formatted="false">"ファイルを削除"</string>
+    <string name="pilot_file_remove_ask" formatted="false">"「%1$s」を転送リストから削除しますか？"</string>
+    <string name="pilot_share_to" formatted="false">"Pilot に共有"</string>
+    <string name="pilot_add_draft" formatted="false">"下書きに追加"</string>
+    <string name="pilot_upload_draft" formatted="false">"アップロードして下書きに追加"</string>
+</resources>

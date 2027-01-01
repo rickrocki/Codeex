@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extra_long_text" formatted="false">"Длинный текст · {count} символов"</string>
+    <string name="extra_long_edit" formatted="false">"Изменить длинный текст, {count} символов"</string>
+    <string name="extra_long_hint" formatted="false">"Добавить пояснение…"</string>
+    <string name="extra_long_title" formatted="false">"Изменить длинный текст"</string>
+    <string name="extra_long_save" formatted="false">"Готово"</string>
+    <string name="extra_pilot_goal" formatted="false">"Цель"</string>
+    <string name="extra_pilot_continue" formatted="false">"Продолжить"</string>
+    <string name="extra_pilot_restore" formatted="false">"Вернуть по умолчанию"</string>
+    <string name="extra_pilot_pause" formatted="false">"Пауза"</string>
+    <string name="extra_web_find_placeholder" formatted="false">"Поиск на странице"</string>
+    <string name="extra_web_find_prev" formatted="false">"Предыдущее совпадение"</string>
+    <string name="extra_web_find_next" formatted="false">"Следующее совпадение"</string>
+    <string name="extra_web_find_close" formatted="false">"Закрыть поиск"</string>
+    <string name="extra_web_home_placeholder" formatted="false">"Поиск или ввод адреса"</string>
+    <string name="extra_web_home_recent" formatted="false">"Недавние"</string>
+    <string name="extra_web_home_topsites" formatted="false">"Часто посещаемые"</string>
+    <string name="extra_web_home_shortcut_bookmarks" formatted="false">"Закладки"</string>
+    <string name="extra_web_home_shortcut_history" formatted="false">"История"</string>
+    <string name="extra_web_home_shortcut_downloads" formatted="false">"Загрузки"</string>
+    <string name="extra_web_home_shortcut_incognito" formatted="false">"Инкогнито"</string>
+    <string name="extra_web_page_reload" formatted="false">"Обновить"</string>
+    <string name="extra_web_page_stop" formatted="false">"Остановить загрузку"</string>
+    <string name="extra_web_toolbar_back" formatted="false">"Назад"</string>
+    <string name="extra_web_toolbar_forward" formatted="false">"Вперёд"</string>
+    <string name="extra_web_toolbar_newtab" formatted="false">"Новая вкладка"</string>
+    <string name="extra_web_toolbar_tabs" formatted="false">"Вкладки ({count})"</string>
+    <string name="extra_web_toolbar_menu" formatted="false">"Меню"</string>
+    <string name="extra_web_tabs_close" formatted="false">"Закрыть вкладку"</string>
+    <string name="extra_web_tabs_recentlyclosed" formatted="false">"Недавно закрытые"</string>
+    <string name="extra_web_tabs_clearclosed" formatted="false">"Очистить"</string>
+    <string name="extra_web_tabs_empty" formatted="false">"Нет открытых вкладок"</string>
+    <string name="extra_web_menu_bookmarks" formatted="false">"Закладки"</string>
+    <string name="extra_web_menu_history" formatted="false">"История"</string>
+    <string name="extra_web_menu_downloads" formatted="false">"Загрузки"</string>
+    <string name="extra_web_menu_addbookmark" formatted="false">"Добавить закладку"</string>
+    <string name="extra_web_menu_bookmarked" formatted="false">"В закладках"</string>
+    <string name="extra_web_sheet_empty" formatted="false">"Здесь пока пусто"</string>
+    <string name="extra_web_download_started" formatted="false">"Загружается"</string>
+    <string name="extra_web_download_failed" formatted="false">"Ошибка"</string>
+    <string name="extra_web_menu_share" formatted="false">"Поделиться"</string>
+    <string name="extra_web_menu_find" formatted="false">"Найти на странице"</string>
+    <string name="extra_web_menu_reader" formatted="false">"Режим чтения"</string>
+    <string name="extra_web_menu_desktopsite" formatted="false">"Версия для компьютера"</string>
+    <string name="extra_web_menu_closebrowser" formatted="false">"Закрыть браузер"</string>
+    <string name="extra_web_menu_backtoapp" formatted="false">"Вернуться в приложение"</string>
+    <string name="extra_web_home_search" formatted="false">"Искать «{query}»"</string>
+    <string name="extra_web_link_opennewtab" formatted="false">"Открыть в новой вкладке"</string>
+    <string name="extra_web_link_copy" formatted="false">"Копировать ссылку"</string>
+    <string name="extra_web_link_saveimage" formatted="false">"Сохранить изображение"</string>
+    <string name="extra_web_menu_newprivatetab" formatted="false">"Новая приватная вкладка"</string>
+    <string name="extra_web_openinsystem" formatted="false">"Открыть в системном браузере"</string>
+    <string name="extra_web_page_copyaddress" formatted="false">"Копировать адрес"</string>
+    <string name="extra_web_page_crashed" formatted="false">"Страница не отвечает"</string>
+    <string name="extra_web_private_hint" formatted="false">"Приватные вкладки не сохраняются в истории"</string>
+    <string name="extra_web_tabs_closeall" formatted="false">"Закрыть все"</string>
+    <string name="extra_web_tabs_search" formatted="false">"Поиск вкладок"</string>
+    <string name="extra_web_tabs_searchempty" formatted="false">"Нет подходящих вкладок"</string>
+    <string name="extra_web_suggestion_fill" formatted="false">"Вставить в адресную строку"</string>
+    <string name="extra_web_action_done" formatted="false">"Готово"</string>
+    <string name="extra_web_action_clearall" formatted="false">"Очистить всё"</string>
+    <string name="extra_web_tabs_segment_tabs" formatted="false">"Вкладки"</string>
+    <string name="extra_web_tabs_segment_incognito" formatted="false">"Приватная"</string>
+    <string name="extra_web_tabs_segment_grid" formatted="false">"Сетка"</string>
+    <string name="extra_web_tabs_multiselect" formatted="false">"Множественный выбор"</string>
+    <string name="extra_web_tabs_exitmultiselect" formatted="false">"Выйти из множественного выбора"</string>
+    <string name="extra_web_tabs_selectall" formatted="false">"Выбрать все"</string>
+    <string name="extra_web_tabs_pin" formatted="false">"Закрепить"</string>
+    <string name="extra_web_tabs_unpin" formatted="false">"Открепить"</string>
+    <string name="extra_web_tabs_closeselected" formatted="false">"Закрыть выбранные"</string>
+    <string name="extra_web_action_rename" formatted="false">"Переименовать"</string>
+    <string name="extra_web_action_export" formatted="false">"Экспорт"</string>
+    <string name="extra_web_daily_search" formatted="false">"Поиск закладок или истории"</string>
+    <string name="extra_web_reader_title" formatted="false">"Настройки чтения"</string>
+    <string name="extra_web_reader_fontsize" formatted="false">"Размер текста"</string>
+    <string name="extra_web_reader_fontsize_small" formatted="false">"Маленький"</string>
+    <string name="extra_web_reader_fontsize_medium" formatted="false">"Средний"</string>
+    <string name="extra_web_reader_fontsize_large" formatted="false">"Большой"</string>
+    <string name="extra_web_reader_theme" formatted="false">"Тема"</string>
+    <string name="extra_web_reader_theme_light" formatted="false">"Светлая"</string>
+    <string name="extra_web_reader_theme_sepia" formatted="false">"Сепия"</string>
+    <string name="extra_web_reader_theme_dark" formatted="false">"Тёмная"</string>
+    <string name="extra_web_reader_width" formatted="false">"Ширина"</string>
+    <string name="extra_web_reader_width_narrow" formatted="false">"Узкая"</string>
+    <string name="extra_web_reader_width_normal" formatted="false">"Обычная"</string>
+    <string name="extra_web_reader_width_wide" formatted="false">"Широкая"</string>
+    <string name="extra_web_page_connectioninfo" formatted="false">"Сведения о соединении"</string>
+    <string name="extra_web_page_protocol" formatted="false">"Протокол"</string>
+    <string name="extra_web_page_host" formatted="false">"Хост"</string>
+    <string name="extra_web_page_port" formatted="false">"Порт"</string>
+    <string name="extra_web_page_connectionnote" formatted="false">"Здесь показаны только протокол, хост и порт; сведения о сертификате недоступны"</string>
+    <string name="extra_web_menu_localbrowser" formatted="false">"Локальный браузер"</string>
+    <string name="extra_web_menu_localbrowserdesc" formatted="false">"Хранится только на этом устройстве, вход в аккаунт не требуется"</string>
+    <string name="extra_web_daily_searchempty" formatted="false">"Нет подходящих записей"</string>
+    <string name="extra_web_daily_group_today" formatted="false">"Сегодня"</string>
+    <string name="extra_web_daily_group_yesterday" formatted="false">"Вчера"</string>
+    <string name="extra_web_daily_group_earlier" formatted="false">"Ранее"</string>
+    <string name="extra_web_daily_sort_time" formatted="false">"По времени"</string>
+    <string name="extra_web_daily_sort_title" formatted="false">"По заголовку"</string>
+    <string name="extra_web_daily_clearconfirm_confirm" formatted="false">"Очистить"</string>
+    <string name="extra_web_find_casesensitive" formatted="false">"Учитывать регистр"</string>
+    <string name="extra_web_find_wholeword" formatted="false">"Слово целиком"</string>
+    <string name="extra_web_tabs_closeallconfirm_title" formatted="false">"Закрыть все вкладки?"</string>
+    <string name="extra_web_tabs_closeallconfirm_body" formatted="false">"Это закроет все открытые вкладки. Отменить нельзя."</string>
+    <string name="extra_web_tabs_closeallconfirm_confirm" formatted="false">"Закрыть все"</string>
+    <string name="extra_web_tabs_group_create" formatted="false">"Новая группа"</string>
+    <string name="extra_web_tabs_group_newname" formatted="false">"Новая группа {count}"</string>
+    <string name="extra_web_tabs_group_move" formatted="false">"Переместить в группу"</string>
+    <string name="extra_web_tabs_group_ungrouped" formatted="false">"Без группы"</string>
+    <string name="extra_web_tabs_group_delete" formatted="false">"Удалить группу"</string>
+    <string name="extra_web_daily_clean_hour" formatted="false">"Удалить за последний час"</string>
+    <string name="extra_web_daily_clean_day" formatted="false">"Удалить за последний день"</string>
+    <string name="extra_web_daily_clean_sitedelete" formatted="false">"Удалить записи этого сайта"</string>
+    <string name="extra_web_daily_cleanconfirm_title" formatted="false">"Удалить выбранные записи?"</string>
+    <string name="extra_web_daily_cleanconfirm_body" formatted="false">"Это удалит записи за выбранный период. Отменить нельзя."</string>
+    <string name="extra_web_browser" formatted="false">"Браузер"</string>
+    <string name="extra_look_group" formatted="false">"Боковая панель"</string>
+    <string name="extra_look_previewtag" formatted="false">"Предпросмотр"</string>
+    <string name="extra_look_scopehint" formatted="false">"Меняется только верх боковой панели; значок и название приложения остаются прежними."</string>
+    <string name="extra_look_logotitle" formatted="false">"Изображение логотипа"</string>
+    <string name="extra_look_logotaphint" formatted="false">"Нажмите, чтобы сменить логотип"</string>
+    <string name="extra_look_logoreset" formatted="false">"Сброс лого"</string>
+    <string name="extra_look_logopickfailed" formatted="false">"Не удалось прочитать это изображение, попробуйте другое"</string>
+    <string name="extra_look_namelabel" formatted="false">"Название"</string>
+    <string name="extra_look_namehint" formatted="false">"Не более {count} символов"</string>
+    <string name="extra_look_namereset" formatted="false">"Сброс имени"</string>
+    <string name="extra_look_backgroundgroup" formatted="false">"Фон чата"</string>
+    <string name="extra_look_backgroundtitle" formatted="false">"Фоновое изображение чата"</string>
+    <string name="extra_look_backgroundempty" formatted="false">"Нажмите, чтобы выбрать изображение"</string>
+    <string name="extra_look_backgroundhint" formatted="false">"Нажмите на изображение, чтобы сменить; без него используется фон темы"</string>
+    <string name="extra_look_backgroundpreview" formatted="false">"Удерживайте для просмотра"</string>
+    <string name="extra_look_backgroundpreviewtitle" formatted="false">"Просмотр чата"</string>
+    <string name="extra_look_backgroundpreviewcomposer" formatted="false">"Сообщение…"</string>
+    <string name="extra_look_backgroundpreviewclose" formatted="false">"Закрыть просмотр"</string>
+    <string name="extra_look_backgroundpreviewsampleuser" formatted="false">"Примерно так выглядит это изображение за чатом."</string>
+    <string name="extra_look_backgroundpreviewsampleassistant" formatted="false">"Панель, сообщения и поле ввода стоят там же, где и в настоящем чате; светлая или тёмная тема — по настройке приложения."</string>
+    <string name="extra_look_backgroundscopelabel" formatted="false">"Область"</string>
+    <string name="extra_look_backgroundscopemessages" formatted="false">"Сообщения"</string>
+    <string name="extra_look_backgroundscopepage" formatted="false">"Вся страница"</string>
+    <string name="extra_look_backgroundfitlabel" formatted="false">"Масштаб"</string>
+    <string name="extra_look_backgroundfitcover" formatted="false">"Заполнить"</string>
+    <string name="extra_look_backgroundfitcontain" formatted="false">"Целиком"</string>
+    <string name="extra_look_backgroundcomposerlabel" formatted="false">"Фон поля ввода"</string>
+    <string name="extra_look_backgroundcomposerhint" formatted="false">"То же изображение, масштаб и интенсивность"</string>
+    <string name="extra_look_backgrounddimlabel" formatted="false">"Интенсивность фона"</string>
+    <string name="extra_look_backgrounddimclear" formatted="false">"Чётче"</string>
+    <string name="extra_look_backgrounddimfaint" formatted="false">"Бледнее"</string>
+    <string name="extra_look_backgrounddimreset" formatted="false">"Сбросить"</string>
+    <string name="extra_look_font_group" formatted="false">"Размер текста"</string>
+    <string name="extra_look_font_small" formatted="false">"Мелкий"</string>
+    <string name="extra_look_font_standard" formatted="false">"Обычный"</string>
+    <string name="extra_look_font_large" formatted="false">"Крупный"</string>
+    <string name="extra_look_font_xlarge" formatted="false">"XL"</string>
+    <string name="extra_look_theme_group" formatted="false">"Тема"</string>
+    <string name="extra_look_theme_light" formatted="false">"Светлая"</string>
+    <string name="extra_look_theme_dark" formatted="false">"Тёмная"</string>
+    <string name="extra_look_theme_auto" formatted="false">"Авто"</string>
+    <string name="extra_look_font_zone_left" formatted="false">"Левая панель"</string>
+    <string name="extra_look_font_zone_center" formatted="false">"Центральная область"</string>
+    <string name="extra_look_font_zone_right" formatted="false">"Правая панель"</string>
+    <string name="extra_look_fontreset" formatted="false">"Сбросить размер"</string>
+    <string name="extra_look_fontfollowglobal" formatted="false">"Следовать общему"</string>
+    <string name="extra_look_font_zonehint" formatted="false">"Настройка по областям (без неё — общий размер выше)"</string>
+    <string name="extra_look_backgroundreset" formatted="false">"Сбросить фон"</string>
+    <string name="extra_look_backgroundpickfailed" formatted="false">"Не удалось прочитать это изображение, попробуйте другое"</string>
+    <string name="extra_look_answer_group" formatted="false">"Текст ответа"</string>
+    <string name="extra_look_answer_scope" formatted="false">"Настройка"</string>
+    <string name="extra_look_answer_scope_global" formatted="false">"Глобально"</string>
+    <string name="extra_look_answer_scope_remote" formatted="false">"Удалённый чат"</string>
+    <string name="extra_look_answer_scope_local" formatted="false">"Локальный агент"</string>
+    <string name="extra_look_answer_scopehint" formatted="false">"Глобально действует на оба чата; Удалённый чат / Локальный агент меняют только свою сторону, другая не затрагивается; не заданное следует за глобальными настройками."</string>
+    <string name="extra_look_answer_size" formatted="false">"Размер ответа"</string>
+    <string name="extra_look_answer_followglobal" formatted="false">"Следовать глобально"</string>
+    <string name="extra_look_answer_followuifont" formatted="false">"Следовать размеру текста"</string>
+    <string name="extra_look_answer_color" formatted="false">"Цвет текста"</string>
+    <string name="extra_look_answer_color_follow" formatted="false">"Следовать теме"</string>
+    <string name="extra_look_answer_color_nearblack" formatted="false">"Почти чёрный"</string>
+    <string name="extra_look_answer_color_darkgray" formatted="false">"Тёмно-серый"</string>
+    <string name="extra_look_answer_color_warmbrown" formatted="false">"Тёплый коричневый"</string>
+    <string name="extra_look_answer_color_bluegray" formatted="false">"Серо-голубой"</string>
+    <string name="extra_look_answer_color_darkgreen" formatted="false">"Тёмно-зелёный"</string>
+    <string name="extra_look_answer_weight" formatted="false">"Начертание"</string>
+    <string name="extra_look_answer_weight_follow" formatted="false">"Следовать теме"</string>
+    <string name="extra_look_answer_weight_normal" formatted="false">"Обычное"</string>
+    <string name="extra_look_answer_weight_bold" formatted="false">"Жирное"</string>
+    <string name="extra_look_answer_family" formatted="false">"Шрифт"</string>
+    <string name="extra_look_answer_family_system" formatted="false">"Системный по умолчанию"</string>
+    <string name="extra_look_answer_preview" formatted="false">"Предпросмотр"</string>
+    <string name="extra_look_answer_sample" formatted="false">"# Заголовок ответа\n\nЭто текст ответа. Измените настройки выше, чтобы увидеть эффект.\n\n- Пункт 1\n- Пункт 2\n\n`Код` остаётся моноширинным."</string>
+    <string name="extra_look_answer_color_custom" formatted="false">"Пользовательский"</string>
+    <string name="extra_look_answer_color_pickertitle" formatted="false">"Свой цвет"</string>
+    <string name="extra_look_answer_color_hue" formatted="false">"Оттенок"</string>
+    <string name="extra_look_answer_color_saturation" formatted="false">"Насыщенность"</string>
+    <string name="extra_look_answer_color_brightness" formatted="false">"Яркость"</string>
+    <string name="extra_look_answer_color_hex" formatted="false">"hex-код"</string>
+    <string name="extra_look_answer_color_note" formatted="false">"Свой цвет не меняется при смене темы; выше показан вид ответа."</string>
+    <string name="extra_look_answer_font_pickertitle" formatted="false">"Выбрать системный шрифт"</string>
+    <string name="extra_look_answer_font_pick" formatted="false">"Выбрать шрифт"</string>
+    <string name="extra_look_answer_font_search" formatted="false">"Поиск шрифта"</string>
+    <string name="extra_look_answer_font_loading" formatted="false">"Чтение шрифтов устройства…"</string>
+    <string name="extra_look_answer_font_empty" formatted="false">"Шрифты не найдены; попробуйте на более новой системе."</string>
+    <string name="extra_look_answer_reset" formatted="false">"Сбросить эту группу"</string>
+    <string name="extra_tablet_show" formatted="false">"Показать боковую панель"</string>
+    <string name="extra_tablet_hide" formatted="false">"Скрыть боковую панель"</string>
+    <string name="extra_tablet_hint" formatted="false">"Опишите, что хотите сделать, / — команды, @ — файлы или диалоги"</string>
+    <string name="extra_tablet_force" formatted="false">"Только горизонтально"</string>
+    <string name="extra_tablet_force_desc" formatted="false">"Планшет остаётся горизонтальным вместо поворота; ограничение снимается, когда окно становится узким."</string>
+    <string name="extra_approval_waiting" formatted="false">"Ожидает подтверждения"</string>
+    <string name="extra_approval_unknowntool" formatted="false">"Неизвестен"</string>
+    <string name="extra_approval_escalate" formatted="false">"Инструмент {tool} запрашивает повышенные права"</string>
+    <string name="extra_approval_reasonplaceholder" formatted="false">"Укажите причину (необязательно)"</string>
+    <string name="extra_plan_pending" formatted="false">"План ждёт проверки"</string>
+    <string name="extra_plan_revise" formatted="false">"Доработать"</string>
+    <string name="extra_plan_approve" formatted="false">"Одобрить"</string>
+    <string name="extra_plan_norevise" formatted="false">"В этом плане нет варианта «Запросить изменения»"</string>
+    <string name="extra_question_placeholder" formatted="false">"Введите ответ"</string>
+    <string name="extra_question_prev" formatted="false">"Назад"</string>
+    <string name="extra_question_next" formatted="false">"Далее"</string>
+    <string name="extra_question_submitting" formatted="false">"Сдаём…"</string>
+    <string name="extra_question_incomplete" formatted="false">"Сначала ответьте на этот вопрос."</string>
+    <string name="extra_question_collapse" formatted="false">"Свернуть"</string>
+    <string name="extra_question_expand" formatted="false">"Развернуть"</string>
+    <string name="extra_notif_pending" formatted="false">"Требуется действие"</string>
+    <string name="extra_notif_reply" formatted="false">"Ответить"</string>
+    <string name="extra_notif_approval" formatted="false">"Разрешить раз"</string>
+    <string name="extra_notif_reject" formatted="false">"Отклонить"</string>
+    <string name="extra_notif_allowsummaryoff" formatted="false">"Не разрешено, оповещений не будет"</string>
+    <string name="extra_notif_channellive" formatted="false">"Живые обновления"</string>
+    <string name="extra_notif_promotedtitle" formatted="false">"Живые обновления"</string>
+    <string name="extra_notif_promotedon" formatted="false">"Вкл. · показывается на экране блокировки и в строке состояния, пока идут задачи"</string>
+    <string name="extra_notif_promotedoff" formatted="false">"Выкл. в настройках системы · нажмите, чтобы включить"</string>
+    <string name="extra_notif_channelkeepalive" formatted="false">"Мониторинг задач"</string>
+    <string name="extra_notif_channelattention" formatted="false">"Требует внимания"</string>
+    <string name="extra_notif_channelother" formatted="false">"Прочие оповещения"</string>
+    <string name="extra_notif_channelsummary" formatted="false">"{importance} · {lockscreen}"</string>
+    <string name="extra_notif_channelsummarygroup" formatted="false">"Сводка группы"</string>
+    <string name="extra_notif_testsummary" formatted="false">"Нажмите один раз: через пять секунд должно прийти примерное уведомление. Если его нет, система его блокирует."</string>
+    <string name="extra_notif_channelsoundon" formatted="false">"Звук: задан"</string>
+    <string name="extra_notif_channelsoundoff" formatted="false">"Звук: нет"</string>
+    <string name="extra_notif_channelvibrationon" formatted="false">"Вибрация: вкл"</string>
+    <string name="extra_notif_channelvibrationoff" formatted="false">"Вибрация: выкл"</string>
+    <string name="extra_notif_channelsoundhint" formatted="false">"Звук и вибрацию задаёт система, это приложение не может их изменить. Если указано «нет» или «выкл», откройте категорию и задайте в настройках системы."</string>
+    <string name="extra_notif_batteryon" formatted="false">"Без ограничений, фон не отключается"</string>
+    <string name="extra_notif_restrictedon" formatted="false">"Ограничено системой"</string>
+    <string name="extra_notif_restrictedoff" formatted="false">"Норма"</string>
+    <string name="extra_notif_hint" formatted="false">"MIUI, ColorOS и подобные системы по умолчанию отключают «всплывающие уведомления» и «уведомления на экране блокировки» для новых приложений. Это настройка системы, а не приложения."</string>
+    <string name="extra_notif_importancedefault" formatted="false">"Обычная, только в шторке"</string>
+    <string name="extra_notif_importanceoff" formatted="false">"Отключено"</string>
+    <string name="extra_notif_lockscreenpublic" formatted="false">"Видно на экране блокировки"</string>
+    <string name="extra_notif_lockscreenprivate" formatted="false">"Содержимое скрыто на экране блокировки"</string>
+    <string name="extra_notif_lockscreensecret" formatted="false">"Не показывать на экране блокировки"</string>
+    <string name="extra_notif_lockscreensystem" formatted="false">"Как в системе"</string>
+    <string name="extra_update_notestitle" formatted="false">"Что нового"</string>
+    <string name="extra_update_notesempty" formatted="false">"Для этой версии нет описания обновления"</string>
+    <string name="extra_update_badge_security" formatted="false">"Патч безопасности"</string>
+    <string name="extra_update_badge_feature" formatted="false">"Новые функции"</string>
+    <string name="extra_update_badge_fix" formatted="false">"Исправления ошибок"</string>
+    <string name="extra_updates_summary" formatted="false">"Доступно обновление для {updatable} из {total} устройств"</string>
+    <string name="extra_updates_later" formatted="false">"Позже"</string>
+    <string name="extra_updates_updateall" formatted="false">"Обновить все ({count})"</string>
+    <string name="extra_updates_updatealltitle" formatted="false">"Обновить все плагины?"</string>
+    <string name="extra_updates_updateallbody" formatted="false">"Это обновит плагины на всех {count} компьютерах до последней версии. Каждый обновляется независимо — подождите немного."</string>
+    <string name="extra_updates_uptodate" formatted="false">"Актуально"</string>
+    <string name="extra_updates_autoupdate" formatted="false">"Автообновление"</string>
+    <string name="extra_plugin_offline" formatted="false">"Это устройство не подключено. Обновить можно будет после подключения."</string>
+    <string name="extra_plugin_running" formatted="false">"Текущая версия"</string>
+    <string name="extra_plugin_disk" formatted="false">"Версия на диске"</string>
+    <string name="extra_plugin_source" formatted="false">"Источник установки"</string>
+    <string name="extra_plugin_source_npm" formatted="false">"Магазин плагинов"</string>
+    <string name="extra_plugin_source_linked" formatted="false">"Локальная папка"</string>
+    <string name="extra_plugin_source_file" formatted="false">"Локальный пакет"</string>
+    <string name="extra_plugin_source_workspace" formatted="false">"Рабочая область репозитория"</string>
+    <string name="extra_plugin_source_unknown" formatted="false">"Неизвестно"</string>
+    <string name="extra_plugin_reading" formatted="false">"Чтение…"</string>
+    <string name="extra_plugin_shellchanged" formatted="false">"Эта версия меняет и оболочку плагина — изменения вступят в силу при следующем запуске DSH на компьютере."</string>
+    <string name="extra_plugin_unsupported" formatted="false">"Плагин на этом хосте нельзя обновить с телефона. Обновите его на компьютере."</string>
+    <string name="extra_plugin_sourcelocked" formatted="false">"Плагин из «{source}» может обновлять только тот, кто меняет код. Чтобы обновлять по версиям, переустановите его на компьютере по имени пакета в магазине плагинов."</string>
+    <string name="extra_plugin_check" formatted="false">"Проверить обновления плагина"</string>
+    <string name="extra_plugin_checkshort" formatted="false">"Проверить"</string>
+    <string name="extra_plugin_applyshort" formatted="false">"Обновить"</string>
+    <string name="extra_plugin_reconnecting" formatted="false">"Переподключение плагина…"</string>
+    <string name="extra_plugin_installing" formatted="false">"Загрузка и установка…"</string>
+    <string name="extra_plugin_confirmtitle" formatted="false">"Обновить плагин?"</string>
+    <string name="extra_plugin_confirmmessage" formatted="false">"Плагин на «{name}» будет обновлён до последней версии. Обновление пропустит защиту «подождать, пока идёт чат»: текущие чаты не пострадают, но живой вывод на телефоне прервётся на несколько секунд, а затем подключится заново."</string>
+    <string name="extra_plugin_confirmaction" formatted="false">"Обновить сейчас"</string>
+    <string name="extra_stats_title" formatted="false">"Статистика"</string>
+    <string name="extra_stats_range_today" formatted="false">"Сегодня"</string>
+    <string name="extra_stats_range_yesterday" formatted="false">"Вчера"</string>
+    <string name="extra_stats_range_3d" formatted="false">"Последние 3 дня"</string>
+    <string name="extra_stats_range_7d" formatted="false">"Последние 7 дней"</string>
+    <string name="extra_stats_range_30d" formatted="false">"Последние 30 дней"</string>
+    <string name="extra_stats_range_all" formatted="false">"Всё"</string>
+    <string name="extra_stats_sessions_title" formatted="false">"Сеансы"</string>
+    <string name="extra_stats_sessions_count" formatted="false">"{count}"</string>
+    <string name="extra_stats_sessions_empty" formatted="false">"В этом диапазоне пока нет сеансов"</string>
+    <string name="extra_stats_sessions_loadmore" formatted="false">"Ещё {count} · загрузить"</string>
+    <string name="extra_stats_sessions_untitled" formatted="false">"Сеанс без названия"</string>
+    <string name="extra_stats_sessions_ungrouped" formatted="false">"Без группы"</string>
+    <string name="extra_stats_sessions_gonebadge" formatted="false">"Очищен"</string>
+    <string name="extra_stats_sessions_untrackednote" formatted="false">"{tokens} токенов без детализации не входят в карточки"</string>
+    <string name="extra_stats_kpi_sessions" formatted="false">"Сеансы"</string>
+    <string name="extra_stats_kpi_billed" formatted="false">"Оплаченные токены"</string>
+    <string name="extra_stats_kpi_turns" formatted="false">"Ходы"</string>
+    <string name="extra_stats_kpi_hit" formatted="false">"Попадания в кэш"</string>
+    <string name="extra_stats_kpi_active" formatted="false">"Общее время"</string>
+    <string name="extra_stats_kpi_days" formatted="false">"Дни"</string>
+    <string name="extra_stats_kpi_outputsub" formatted="false">"Вывод {tokens}"</string>
+    <string name="extra_stats_kpi_stepssub" formatted="false">"{count} шагов"</string>
+    <string name="extra_stats_kpi_hitsub" formatted="false">"кэш переиспользован"</string>
+    <string name="extra_stats_kpi_billedsub" formatted="false">"чтение кэша {tokens}"</string>
+    <string name="extra_stats_kpi_dayssub" formatted="false">"{count} дней"</string>
+    <string name="extra_stats_kpi_dayssubhint" formatted="false">"дни с расходом"</string>
+    <string name="extra_stats_composition_title" formatted="false">"Состав контекста"</string>
+    <string name="extra_stats_composition_system" formatted="false">"Системный промпт"</string>
+    <string name="extra_stats_composition_tools" formatted="false">"Инструменты"</string>
+    <string name="extra_stats_composition_messages" formatted="false">"Сообщения"</string>
+    <string name="extra_stats_composition_observed" formatted="false">"Наблюдение {time}"</string>
+    <string name="extra_stats_composition_observedfrom" formatted="false">"Наблюдение {time} · {title}"</string>
+    <string name="extra_stats_models_title" formatted="false">"Расход по моделям"</string>
+    <string name="extra_stats_models_input" formatted="false">"Вход {tokens}"</string>
+    <string name="extra_stats_models_output" formatted="false">"Вывод {tokens}"</string>
+    <string name="extra_stats_models_cache" formatted="false">"Чтение кэша {tokens}"</string>
+    <string name="extra_stats_models_cachewrite" formatted="false">"Запись кэша {tokens}"</string>
+    <string name="extra_stats_models_requests" formatted="false">"запросов {count}"</string>
+    <string name="extra_stats_chart_daily" formatted="false">"Расход по дням"</string>
+    <string name="extra_stats_chart_input" formatted="false">"Вход"</string>
+    <string name="extra_stats_chart_cache" formatted="false">"Чтение кэша"</string>
+    <string name="extra_stats_chart_output" formatted="false">"Вывод"</string>
+    <string name="extra_stats_chart_nousage" formatted="false">"За этот период расхода нет"</string>
+    <string name="extra_stats_chart_window30" formatted="false">"На графике только последние 30 дней"</string>
+    <string name="extra_stats_heat_title" formatted="false">"Последние {count} недель"</string>
+    <string name="extra_stats_heat_total" formatted="false">"{count} недель · {tokens}"</string>
+    <string name="extra_stats_heat_noactivity" formatted="false">"Пока нет данных для графика"</string>
+    <string name="extra_stats_heat_less" formatted="false">"Меньше"</string>
+    <string name="extra_stats_heat_more" formatted="false">"Больше"</string>
+    <string name="extra_stats_span_seconds" formatted="false">"{count} с"</string>
+    <string name="extra_stats_span_minutes" formatted="false">"{count} мин"</string>
+    <string name="extra_stats_span_hoursminutes" formatted="false">"{hours} ч {minutes} мин"</string>
+    <string name="extra_stats_span_dayshours" formatted="false">"{days} д {hours} ч"</string>
+    <string name="extra_stats_error_title" formatted="false">"Статистика не получена"</string>
+    <string name="extra_stats_error_unavailable" formatted="false">"Статистика сейчас недоступна"</string>
+    <string name="extra_stats_error_partial" formatted="false">"{count} устройств не ответили; числа ниже — по остальным"</string>
+    <string name="extra_stats_error_nodevice" formatted="false">"Пока нет доступных устройств"</string>
+    <string name="extra_overwrite" formatted="false">"Перезаписать моей версией"</string>
+    <string name="extra_overwrite_hint" formatted="false">"Заменить текущий файл на компьютере"</string>
+    <string name="extra_file_find_close" formatted="false">"Закрыть поиск"</string>
+    <string name="extra_file_copied" formatted="false">"Скопировано"</string>
+    <string name="extra_file_preview" formatted="false">"Предпросмотр"</string>
+    <string name="extra_file_unsupported" formatted="false">"Этот формат не воспроизводится на телефоне. Сначала сохраните его на телефон из карточки, затем откройте в другом приложении."</string>
+    <string name="extra_directory_delete_confirm" formatted="false">"Удалить «{name}»? Это действие нельзя отменить."</string>
+    <string name="extra_directory_truncated" formatted="false">"Показаны только первые {count} записей, есть ещё"</string>
+    <string name="extra_write_action" formatted="false">"Сохранить в файл"</string>
+    <string name="extra_write_format" formatted="false">"Формат"</string>
+    <string name="extra_write_markdown" formatted="false">"Markdown"</string>
+    <string name="extra_write_text" formatted="false">"Обычный текст"</string>
+    <string name="extra_write_path" formatted="false">"Сохранить в"</string>
+    <string name="extra_write_saving" formatted="false">"Запись…"</string>
+    <string name="extra_write_saved" formatted="false">"Сохранено: {name}"</string>
+    <string name="extra_write_card" formatted="false">"Сохранено в файл · {name}"</string>
+    <string name="extra_write_errexists" formatted="false">"В этой папке уже есть файл с таким именем"</string>
+    <string name="extra_write_erroutside" formatted="false">"Это место вне папок, куда разрешено писать"</string>
+    <string name="extra_write_errmissing" formatted="false">"Этой папки больше нет на этом компьютере"</string>
+    <string name="extra_write_errnocwd" formatted="false">"У этой сессии нет рабочей папки, для сохранения нужен полный путь"</string>
+    <string name="extra_write_errtoolarge" formatted="false">"Слишком большой объём для одной записи, сначала разделите его"</string>
+    <string name="extra_write_errfailed" formatted="false">"Не удалось записать в эту папку, проверьте права на этом компьютере"</string>
+    <string name="extra_write_erroffline" formatted="false">"Этот компьютер недоступен, файл не был записан"</string>
+    <string name="extra_directory_title" formatted="false">"Каталог"</string>
+    <string name="extra_directory_more" formatted="false">"Другие действия"</string>
+    <string name="extra_directory_reference" formatted="false">"Добавить в текущий чат"</string>
+    <string name="extra_directory_referenceinvalid" formatted="false">"Невозможно сослаться на этот путь"</string>
+    <string name="extra_directory_select" formatted="false">"Выбрать ссылки"</string>
+    <string name="extra_directory_selected" formatted="false">"Выбрано: {count}"</string>
+    <string name="extra_directory_addselected" formatted="false">"Добавить в чат"</string>
+    <string name="extra_directory_sortname" formatted="false">"Сортировать по имени"</string>
+    <string name="extra_directory_sortmodified" formatted="false">"Сортировать по дате изменения"</string>
+    <string name="extra_directory_projectroot" formatted="false">"Вернуться в папку проекта"</string>
+    <string name="extra_directory_showhidden" formatted="false">"Показать скрытые файлы"</string>
+    <string name="extra_directory_empty" formatted="false">"Эта папка пуста"</string>
+    <string name="extra_directory_filterplaceholder" formatted="false">"Фильтр по имени в этой папке"</string>
+    <string name="extra_directory_filternone" formatted="false">"В этой папке ничего не найдено"</string>
+    <string name="extra_directory_refresh" formatted="false">"Обновить"</string>
+    <string name="extra_directory_savetophone" formatted="false">"Сохранить на телефон"</string>
+    <string name="extra_directory_downloadandshare" formatted="false">"Скачать и поделиться"</string>
+    <string name="extra_directory_copypath" formatted="false">"Копировать путь"</string>
+    <string name="extra_directory_rename" formatted="false">"Переименовать"</string>
+    <string name="extra_directory_delete" formatted="false">"Удалить"</string>
+    <string name="extra_directory_newname" formatted="false">"Новое имя"</string>
+    <string name="extra_directory_pathcopied" formatted="false">"Путь скопирован"</string>
+    <string name="extra_directory_savedtophone" formatted="false">"Сохранено на телефон"</string>
+    <string name="extra_directory_openascode" formatted="false">"Исходный код"</string>
+    <string name="extra_directory_newfolder" formatted="false">"Новая папка"</string>
+    <string name="extra_directory_foldername" formatted="false">"Имя папки"</string>
+    <string name="extra_directory_upload" formatted="false">"Загрузить сюда"</string>
+    <string name="extra_directory_uploading" formatted="false">"Загрузка…"</string>
+    <string name="extra_directory_uploaded" formatted="false">"Загружено файлов: {count}"</string>
+    <string name="extra_file_failed" formatted="false">"Не удалось загрузить страницу"</string>
+    <string name="extra_file_media_failure" formatted="false">"Этот файл не удалось воспроизвести"</string>
+    <string name="extra_media_captions" formatted="false">"Субтитры по строкам"</string>
+    <string name="extra_media_empty" formatted="false">"Рядом с этим файлом нет субтитров"</string>
+    <string name="extra_media_pause" formatted="false">"Пауза"</string>
+    <string name="extra_file_downloading" formatted="false">"Загрузка"</string>
+    <string name="extra_file_find" formatted="false">"Найти"</string>
+    <string name="extra_file_find_ph" formatted="false">"Текст для поиска"</string>
+    <string name="extra_file_find_empty" formatted="false">"Совпадений нет"</string>
+    <string name="extra_file_find_prev" formatted="false">"Предыдущее"</string>
+    <string name="extra_file_find_next" formatted="false">"Следующее"</string>
+    <string name="extra_file_wrap" formatted="false">"Перенос"</string>
+    <string name="extra_file_copy" formatted="false">"Копировать всё"</string>
+    <string name="extra_file_truncated" formatted="false">"Большой файл — показана только первая часть"</string>
+    <string name="extra_file_no_theme" formatted="false">"Большой файл — подсветка синтаксиса отключена"</string>
+    <string name="extra_scene_drag" formatted="false">"Потяните, чтобы повернуть"</string>
+    <string name="extra_genui_copy" formatted="false">"Копировать"</string>
+    <string name="extra_genui_submit" formatted="false">"Отправить"</string>
+    <string name="extra_genui_input" formatted="false">"Поле ввода"</string>
+    <string name="extra_genui_selectplaceholder" formatted="false">"Выберите вариант"</string>
+    <string name="extra_genui_quizcorrect" formatted="false">"Верно"</string>
+    <string name="extra_genui_quizwrong" formatted="false">"Неверно"</string>
+    <string name="extra_genui_showsource" formatted="false">"Показать исходник"</string>
+    <string name="extra_genui_hidesource" formatted="false">"Скрыть исходник"</string>
+    <string name="extra_genui_copycsv" formatted="false">"Копировать CSV"</string>
+    <string name="extra_genui_charttotal" formatted="false">"Всего"</string>
+    <string name="extra_genui_chartplay" formatted="false">"Воспроизвести"</string>
+    <string name="extra_genui_popovermore" formatted="false">"Показать подробности"</string>
+    <string name="extra_genui_popoverless" formatted="false">"Скрыть подробности"</string>
+    <string name="extra_jobs_status_running" formatted="false">"Выполняется"</string>
+    <string name="extra_jobs_status_stopping" formatted="false">"Остановка"</string>
+    <string name="extra_jobs_status_completed" formatted="false">"Готово"</string>
+    <string name="extra_jobs_status_killed" formatted="false">"Отменено"</string>
+    <string name="extra_jobs_status_failed" formatted="false">"Ошибка"</string>
+    <string name="extra_jobs_status_unknown" formatted="false">"Неизвестный статус"</string>
+    <string name="extra_jobs_duration_live" formatted="false">"Идёт уже {duration}"</string>
+    <string name="extra_jobs_duration_done" formatted="false">"Длилось {duration}"</string>
+    <string name="extra_jobs_summary_running" formatted="false">"{count} фоновых задач выполняется"</string>
+    <string name="extra_jobs_summary_settled" formatted="false">"{count} фоновых задач (завершены)"</string>
+    <string name="extra_jobs_unit_hours" formatted="false">"{hours} ч {minutes} мин"</string>
+    <string name="extra_jobs_unit_minutes" formatted="false">"{minutes} мин {seconds} с"</string>
+    <string name="extra_jobs_unit_seconds" formatted="false">"{seconds} с"</string>
+    <string name="extra_archive_clear" formatted="false">"Удалить все архивные сеансы"</string>
+    <string name="extra_archive_clear_title" formatted="false">"Удалить все архивные сеансы"</string>
+    <string name="extra_archive_clear_message" formatted="false">"Архивные сеансы будут удалены навсегда, восстановить их не получится."</string>
+    <string name="extra_drawer_search" formatted="false">"Поиск по названию сеанса"</string>
+    <string name="extra_drawer_scope" formatted="false">"Область поиска"</string>
+    <string name="extra_drawer_a11y" formatted="false">"Фильтр области поиска"</string>
+    <string name="extra_drawer_scope_all" formatted="false">"Все устройства и области"</string>
+    <string name="extra_drawer_scope_pc" formatted="false">"Устройства"</string>
+    <string name="extra_drawer_scope_ws" formatted="false">"Области"</string>
+    <string name="extra_drawer_scope_search" formatted="false">"Поиск устройств или областей"</string>
+    <string name="extra_drawer_scope_empty" formatted="false">"Нет подходящих устройств или областей"</string>
+    <string name="extra_drawer_scope_active" formatted="false">"Только сеансы в \"{name}\""</string>
+    <string name="extra_drawer_none" formatted="false">"Ничего не найдено"</string>
+    <string name="extra_drawer_note" formatted="false">"Поиск по заголовкам и проектам. Текст — только открытый и сохранённый на этом телефоне. Откройте беседу и прокрутите вверх для загрузки или ищите на компьютере."</string>
+    <string name="extra_drawer_new_chat" formatted="false">"Сеанс"</string>
+    <string name="extra_ws_pin" formatted="false">"Закрепить проект"</string>
+    <string name="extra_ws_unpin" formatted="false">"Открепить проект"</string>
+    <string name="extra_ws_rename" formatted="false">"Переименовать рабочую область"</string>
+    <string name="extra_ws_delete" formatted="false">"Удалить рабочую область"</string>
+    <string name="extra_session_pin" formatted="false">"Закрепить сеанс"</string>
+    <string name="extra_session_unpin" formatted="false">"Открепить"</string>
+    <string name="extra_session_copyid" formatted="false">"Копировать Session ID"</string>
+    <string name="extra_session_copied" formatted="false">"Session ID скопирован"</string>
+    <string name="extra_session_more" formatted="false">"Другие действия с сеансом"</string>
+    <string name="extra_session_rename" formatted="false">"Переименовать"</string>
+    <string name="extra_session_duplicated" formatted="false">"Копия fork"</string>
+    <string name="extra_git_more" formatted="false">"Загрузить ещё"</string>
+    <string name="extra_git_tab_overview" formatted="false">"Обзор"</string>
+    <string name="extra_git_tab_changes" formatted="false">"Изменения"</string>
+    <string name="extra_git_tab_history" formatted="false">"История"</string>
+    <string name="extra_git_tab_branches" formatted="false">"Ветки"</string>
+    <string name="extra_git_repo_picker_title" formatted="false">"Переключить репозиторий"</string>
+    <string name="extra_git_repo_picker_truncated" formatted="false">"Репозиториев много — показаны только первые 20"</string>
+    <string name="extra_git_repo_notregistered" formatted="false">"Этот проект не зарегистрирован на этом устройстве, репозиторий недоступен"</string>
+    <string name="extra_git_section_staged" formatted="false">"Изменения в индексе"</string>
+    <string name="extra_git_section_changed" formatted="false">"Изменения"</string>
+    <string name="extra_git_action_stageall" formatted="false">"Добавить всё"</string>
+    <string name="extra_git_action_unstageall" formatted="false">"Убрать всё"</string>
+    <string name="extra_git_a11y_stagepath" formatted="false">"Добавить в индекс {path}"</string>
+    <string name="extra_git_a11y_unstagepath" formatted="false">"Убрать {path} из индекса"</string>
+    <string name="extra_git_action_commit" formatted="false">"Зафиксировать"</string>
+    <string name="extra_git_action_push" formatted="false">"Отправить"</string>
+    <string name="extra_git_empty_cleantitle" formatted="false">"Рабочая область чиста"</string>
+    <string name="extra_git_composer_placeholder" formatted="false">"Сообщение коммита"</string>
+    <string name="extra_git_ai_writelabel" formatted="false">"Текст ИИ"</string>
+    <string name="extra_git_ai_choosea11y" formatted="false">"Выбрать модель для сообщения коммита"</string>
+    <string name="extra_git_fail_nomodels" formatted="false">"На этом компьютере ещё нет настроенных моделей"</string>
+    <string name="extra_git_action_newbranch" formatted="false">"Новая ветка"</string>
+    <string name="extra_git_action_create" formatted="false">"Создать"</string>
+    <string name="extra_git_branch_nameplaceholder" formatted="false">"Имя новой ветки, напр. feat/quick-fix"</string>
+    <string name="extra_git_branch_current" formatted="false">"Текущая"</string>
+    <string name="extra_git_branch_switch" formatted="false">"Переключить"</string>
+    <string name="extra_git_branch_readonly" formatted="false">"Только чтение"</string>
+    <string name="extra_git_section_remote" formatted="false">"Удалённый"</string>
+    <string name="extra_git_history_emptytitle" formatted="false">"Коммитов пока нет"</string>
+    <string name="extra_git_history_nofiles" formatted="false">"Этот коммит не изменил ни одного файла"</string>
+    <string name="extra_git_overview_title" formatted="false">"Обзор проекта"</string>
+    <string name="extra_git_overview_languages" formatted="false">"Языки"</string>
+    <string name="extra_git_overview_files" formatted="false">"Файлы"</string>
+    <string name="extra_git_overview_lines" formatted="false">"Строки"</string>
+    <string name="extra_git_overview_commits" formatted="false">"Коммиты"</string>
+    <string name="extra_git_overview_contributors" formatted="false">"Участники"</string>
+    <string name="extra_git_overview_last30d" formatted="false">"Последние 30 дней"</string>
+    <string name="extra_git_overview_last12w" formatted="false">"Последние 12 недель"</string>
+    <string name="extra_git_overview_codeandactivity" formatted="false">"Код и активность"</string>
+    <string name="extra_git_overview_nocode" formatted="false">"Пока нечего подсчитывать"</string>
+    <string name="extra_git_overview_stars" formatted="false">"Звёзды"</string>
+    <string name="extra_git_overview_forks" formatted="false">"Форки"</string>
+    <string name="extra_git_overview_watchers" formatted="false">"Наблюдатели"</string>
+    <string name="extra_git_diff_binarytitle" formatted="false">"Двоичный файл"</string>
+    <string name="extra_git_diff_nochangetitle" formatted="false">"Нет изменений для показа"</string>
+    <string name="extra_git_diff_renamedonlytitle" formatted="false">"Изменилось только имя файла"</string>
+    <string name="extra_git_a11y_prevfile" formatted="false">"Предыдущий файл"</string>
+    <string name="extra_git_a11y_nextfile" formatted="false">"Следующий файл"</string>
+    <string name="extra_git_branch_created" formatted="false">"Создана и включена {name}"</string>
+    <string name="extra_git_branch_switched" formatted="false">"Переключено на {name}"</string>
+    <string name="extra_git_commit_done" formatted="false">"{hash} зафиксирован, ещё не отправлен"</string>
+    <string name="extra_git_push_done" formatted="false">"Отправлено в облако"</string>
+    <string name="extra_git_code_dirty" formatted="false">"Есть незафиксированные изменения. Зафиксируйте их или обработайте на компьютере"</string>
+    <string name="extra_git_code_nothing_staged" formatted="false">"В индексе ничего нет"</string>
+    <string name="extra_git_code_no_upstream" formatted="false">"У этой ветки нет upstream. Отправьте её раз с компьютера, чтобы задать отслеживание"</string>
+    <string name="extra_git_code_conflict" formatted="false">"Остались неразрешённые конфликты. Обработайте их на компьютере"</string>
+    <string name="extra_git_code_detached" formatted="false">"Вы не на ветке. Обработайте это на компьютере"</string>
+    <string name="extra_git_code_timeout" formatted="false">"Операция превысила время ожидания. Повторите позже"</string>
+    <string name="extra_art_title" formatted="false">"Что получилось в этот раз"</string>
+    <string name="extra_art_menua11y" formatted="false">"Открыть список созданных файлов"</string>
+    <string name="extra_art_group_doc" formatted="false">"Документы"</string>
+    <string name="extra_art_group_sheet" formatted="false">"Таблицы"</string>
+    <string name="extra_art_group_image" formatted="false">"Изображения"</string>
+    <string name="extra_art_group_media" formatted="false">"Аудио и видео"</string>
+    <string name="extra_art_group_web" formatted="false">"Веб"</string>
+    <string name="extra_art_group_other" formatted="false">"Прочее"</string>
+    <string name="extra_art_action_copypath" formatted="false">"Копировать путь"</string>
+    <string name="extra_art_action_save" formatted="false">"Сохранить на телефон"</string>
+    <string name="extra_art_meta" formatted="false">"Раунд {turn}"</string>
+    <string name="extra_art_selectall" formatted="false">"Выбрать все"</string>
+    <string name="extra_art_deselect" formatted="false">"Снять выбор"</string>
+    <string name="extra_art_pack" formatted="false">"Упаковать выбранное ({count})"</string>
+    <string name="extra_art_packempty" formatted="false">"Выберите файлы для упаковки"</string>
+    <string name="extra_art_retry" formatted="false">"Повторить"</string>
+    <string name="extra_art_cancelpack" formatted="false">"Отменить упаковку"</string>
+    <string name="extra_art_state_missing" formatted="false">"Файла больше нет"</string>
+    <string name="extra_art_state_denied" formatted="false">"Вне доступной области"</string>
+    <string name="extra_art_state_unknown" formatted="false">"Размер и время недоступны"</string>
+    <string name="extra_art_saved" formatted="false">"Сохранено на телефон"</string>
+    <string name="extra_art_folder" formatted="false">"Раунд {turn}"</string>
+    <string name="extra_art_other" formatted="false">"Прочие файлы"</string>
+    <string name="extra_recent" formatted="false">"Недавнее"</string>
+    <string name="extra_recent_a11y" formatted="false">"Предпросмотр недавнего снимка"</string>
+    <string name="extra_no_mention" formatted="false">"У этого хоста нет службы упоминаний, @ недоступен"</string>
+    <string name="extra_mention_empty" formatted="false">"Нет подходящих файлов или сеансов"</string>
+    <string name="extra_chat_hint" formatted="false">"Отправьте сообщение или создайте задачу, / — команды, @ — файлы или диалоги"</string>
+    <string name="extra_selection_ask" formatted="false">"Спросить об этом"</string>
+    <string name="extra_saved" formatted="false">"Добавлено"</string>
+    <string name="extra_note" formatted="false">"Заметка"</string>
+    <string name="extra_speak" formatted="false">"Озвучить"</string>
+    <string name="extra_group_by" formatted="false">"Группировать по"</string>
+    <string name="extra_group_tree" formatted="false">"Дерево областей"</string>
+    <string name="extra_group_projects" formatted="false">"Области"</string>
+    <string name="extra_group_sessions" formatted="false">"Сеансы"</string>
+    <string name="extra_order_by" formatted="false">"Сортировать по"</string>
+    <string name="extra_order_manual" formatted="false">"Вручную"</string>
+    <string name="extra_order_updated" formatted="false">"Недавно обновлённые"</string>
+    <string name="extra_select" formatted="false">"Выбор"</string>
+    <string name="extra_select_hint" formatted="false">"Выберите чаты или проекты для действия"</string>
+    <string name="extra_select_projects" formatted="false">"Выбрано проектов: {count}"</string>
+    <string name="extra_select_sessions" formatted="false">"Выбрано чатов: {count}"</string>
+    <string name="extra_select_tag" formatted="false">"Теги"</string>
+    <string name="extra_select_read" formatted="false">"Прочитано"</string>
+    <string name="extra_select_remove" formatted="false">"Удалить"</string>
+    <string name="extra_batch_remove_title" formatted="false">"Удалить эти проекты"</string>
+    <string name="extra_batch_remove_message" formatted="false">"Удалить выбранные проекты ({count})? Папки и существующие чаты сохранятся."</string>
+    <string name="extra_batch_remove_partial" formatted="false">"Не удалось удалить проектов: {count}"</string>
+    <string name="extra_favorites_title" formatted="false">"Сохранённые сообщения"</string>
+    <string name="extra_archive_empty" formatted="false">"В архиве нет сеансов"</string>
+    <string name="extra_book_title" formatted="false">"Закладки"</string>
+    <string name="extra_book_search" formatted="false">"Поиск по названиям, заметкам, тегам и содержимому"</string>
+    <string name="extra_book_select" formatted="false">"Выбрать"</string>
+    <string name="extra_book_selected" formatted="false">"Выбрано: {count}"</string>
+    <string name="extra_book_all" formatted="false">"Выбрать результаты"</string>
+    <string name="extra_book_delete_confirm" formatted="false">"Удалить выбранные закладки ({count})? Это нельзя отменить."</string>
+    <string name="extra_book_export" formatted="false">"Экспорт"</string>
+    <string name="extra_book_backup" formatted="false">"Создать резервную копию"</string>
+    <string name="extra_book_restore" formatted="false">"Восстановить копию"</string>
+    <string name="extra_book_to_phone" formatted="false">"Сохранить на телефон"</string>
+    <string name="extra_book_share" formatted="false">"Поделиться"</string>
+    <string name="extra_book_empty" formatted="false">"Закладок пока нет"</string>
+    <string name="extra_book_hint" formatted="false">"Нажмите закладку в меню сообщения или содержимого, чтобы сохранить её здесь."</string>
+    <string name="extra_book_no_results" formatted="false">"Совпадений нет"</string>
+    <string name="extra_book_detail" formatted="false">"Сведения о закладке"</string>
+    <string name="extra_book_source" formatted="false">"Источник"</string>
+    <string name="extra_book_time" formatted="false">"Сохранено"</string>
+    <string name="extra_book_tags" formatted="false">"Теги"</string>
+    <string name="extra_book_edit" formatted="false">"Изменить"</string>
+    <string name="extra_book_title_hint" formatted="false">"Добавить заголовок"</string>
+    <string name="extra_book_note_hint" formatted="false">"Добавить заметку"</string>
+    <string name="extra_book_tags_hint" formatted="false">"Разделяйте теги запятыми"</string>
+    <string name="extra_book_image" formatted="false">"Изображение"</string>
+    <string name="extra_book_file" formatted="false">"Файл"</string>
+    <string name="extra_book_all_types" formatted="false">"Все"</string>
+    <string name="extra_book_text" formatted="false">"Текст"</string>
+</resources>

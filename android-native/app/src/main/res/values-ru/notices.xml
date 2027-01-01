@@ -1,0 +1,4 @@
+<resources>
+    <string name="notice_ask" formatted="false">"Ждёт ответа"</string>
+    <string name="notice_approval" formatted="false">"Ждёт одобрения"</string>
+</resources>

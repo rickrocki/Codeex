@@ -1,0 +1,600 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extra_long_text" formatted="false">"Uzun metin · {count} karakter"</string>
+    <string name="extra_long_edit" formatted="false">"Uzun metni düzenle, {count} karakter"</string>
+    <string name="extra_long_hint" formatted="false">"Ek açıklama…"</string>
+    <string name="extra_long_title" formatted="false">"Uzun metni düzenle"</string>
+    <string name="extra_long_save" formatted="false">"Bitti"</string>
+    <string name="extra_pilot_goal" formatted="false">"Hedef"</string>
+    <string name="extra_pilot_continue" formatted="false">"Devam et"</string>
+    <string name="extra_pilot_restore" formatted="false">"Varsayılana dön"</string>
+    <string name="extra_pilot_pause" formatted="false">"Duraklat"</string>
+    <string name="extra_web_find_placeholder" formatted="false">"Sayfada bul"</string>
+    <string name="extra_web_find_prev" formatted="false">"Önceki eşleşme"</string>
+    <string name="extra_web_find_next" formatted="false">"Sonraki eşleşme"</string>
+    <string name="extra_web_find_close" formatted="false">"Aramayı kapat"</string>
+    <string name="extra_web_home_placeholder" formatted="false">"Adres veya arama girin"</string>
+    <string name="extra_web_home_recent" formatted="false">"Son ziyaret edilenler"</string>
+    <string name="extra_web_home_topsites" formatted="false">"Sık ziyaret edilenler"</string>
+    <string name="extra_web_home_shortcut_bookmarks" formatted="false">"Yer imleri"</string>
+    <string name="extra_web_home_shortcut_history" formatted="false">"Geçmiş"</string>
+    <string name="extra_web_home_shortcut_downloads" formatted="false">"İndirmeler"</string>
+    <string name="extra_web_home_shortcut_incognito" formatted="false">"Gizli"</string>
+    <string name="extra_web_page_reload" formatted="false">"Yenile"</string>
+    <string name="extra_web_page_stop" formatted="false">"Yüklemeyi durdur"</string>
+    <string name="extra_web_toolbar_back" formatted="false">"Geri"</string>
+    <string name="extra_web_toolbar_forward" formatted="false">"İleri"</string>
+    <string name="extra_web_toolbar_newtab" formatted="false">"Yeni sekme"</string>
+    <string name="extra_web_toolbar_tabs" formatted="false">"Sekmeler ({count})"</string>
+    <string name="extra_web_toolbar_menu" formatted="false">"Menü"</string>
+    <string name="extra_web_tabs_close" formatted="false">"Sekmeyi kapat"</string>
+    <string name="extra_web_tabs_recentlyclosed" formatted="false">"Son kapatılanlar"</string>
+    <string name="extra_web_tabs_clearclosed" formatted="false">"Temizle"</string>
+    <string name="extra_web_tabs_empty" formatted="false">"Açık sekme yok"</string>
+    <string name="extra_web_menu_bookmarks" formatted="false">"Yer imleri"</string>
+    <string name="extra_web_menu_history" formatted="false">"Geçmiş"</string>
+    <string name="extra_web_menu_downloads" formatted="false">"İndirilenler"</string>
+    <string name="extra_web_menu_addbookmark" formatted="false">"Yer imi ekle"</string>
+    <string name="extra_web_menu_bookmarked" formatted="false">"Yer imlerinde"</string>
+    <string name="extra_web_sheet_empty" formatted="false">"Henüz bir şey yok"</string>
+    <string name="extra_web_download_started" formatted="false">"İndiriliyor"</string>
+    <string name="extra_web_download_failed" formatted="false">"Başarısız"</string>
+    <string name="extra_web_menu_share" formatted="false">"Paylaş"</string>
+    <string name="extra_web_menu_find" formatted="false">"Sayfada bul"</string>
+    <string name="extra_web_menu_reader" formatted="false">"Okuyucu modu"</string>
+    <string name="extra_web_menu_desktopsite" formatted="false">"Masaüstü sitesi"</string>
+    <string name="extra_web_menu_closebrowser" formatted="false">"Tarayıcıyı kapat"</string>
+    <string name="extra_web_menu_backtoapp" formatted="false">"Uygulamaya dön"</string>
+    <string name="extra_web_home_search" formatted="false">"“{query}” ara"</string>
+    <string name="extra_web_link_opennewtab" formatted="false">"Yeni sekmede aç"</string>
+    <string name="extra_web_link_copy" formatted="false">"Bağlantıyı kopyala"</string>
+    <string name="extra_web_link_saveimage" formatted="false">"Resmi kaydet"</string>
+    <string name="extra_web_menu_newprivatetab" formatted="false">"Yeni gizli sekme"</string>
+    <string name="extra_web_openinsystem" formatted="false">"Sistem tarayıcısında aç"</string>
+    <string name="extra_web_page_copyaddress" formatted="false">"Adresi kopyala"</string>
+    <string name="extra_web_page_crashed" formatted="false">"Sayfa yanıt vermiyor"</string>
+    <string name="extra_web_private_hint" formatted="false">"Gizli sekmeler geçmişe kaydedilmez"</string>
+    <string name="extra_web_tabs_closeall" formatted="false">"Tümünü kapat"</string>
+    <string name="extra_web_tabs_search" formatted="false">"Sekmelerde ara"</string>
+    <string name="extra_web_tabs_searchempty" formatted="false">"Eşleşen sekme yok"</string>
+    <string name="extra_web_suggestion_fill" formatted="false">"Adres çubuğuna doldur"</string>
+    <string name="extra_web_action_done" formatted="false">"Tamam"</string>
+    <string name="extra_web_action_clearall" formatted="false">"Tümünü temizle"</string>
+    <string name="extra_web_tabs_segment_tabs" formatted="false">"Sekmeler"</string>
+    <string name="extra_web_tabs_segment_incognito" formatted="false">"Gizli"</string>
+    <string name="extra_web_tabs_segment_grid" formatted="false">"Izgara"</string>
+    <string name="extra_web_tabs_multiselect" formatted="false">"Çoklu seçim"</string>
+    <string name="extra_web_tabs_exitmultiselect" formatted="false">"Çoklu seçimden çık"</string>
+    <string name="extra_web_tabs_selectall" formatted="false">"Tümünü seç"</string>
+    <string name="extra_web_tabs_pin" formatted="false">"Sabitle"</string>
+    <string name="extra_web_tabs_unpin" formatted="false">"Sabitlemeyi kaldır"</string>
+    <string name="extra_web_tabs_closeselected" formatted="false">"Seçilenleri kapat"</string>
+    <string name="extra_web_action_rename" formatted="false">"Yeniden adlandır"</string>
+    <string name="extra_web_action_export" formatted="false">"Dışa aktar"</string>
+    <string name="extra_web_daily_search" formatted="false">"Yer imlerinde veya geçmişte ara"</string>
+    <string name="extra_web_reader_title" formatted="false">"Okuma ayarları"</string>
+    <string name="extra_web_reader_fontsize" formatted="false">"Yazı boyutu"</string>
+    <string name="extra_web_reader_fontsize_small" formatted="false">"Küçük"</string>
+    <string name="extra_web_reader_fontsize_medium" formatted="false">"Orta"</string>
+    <string name="extra_web_reader_fontsize_large" formatted="false">"Büyük"</string>
+    <string name="extra_web_reader_theme" formatted="false">"Tema"</string>
+    <string name="extra_web_reader_theme_light" formatted="false">"Açık"</string>
+    <string name="extra_web_reader_theme_sepia" formatted="false">"Sepya"</string>
+    <string name="extra_web_reader_theme_dark" formatted="false">"Koyu"</string>
+    <string name="extra_web_reader_width" formatted="false">"Genişlik"</string>
+    <string name="extra_web_reader_width_narrow" formatted="false">"Dar"</string>
+    <string name="extra_web_reader_width_normal" formatted="false">"Normal"</string>
+    <string name="extra_web_reader_width_wide" formatted="false">"Geniş"</string>
+    <string name="extra_web_page_connectioninfo" formatted="false">"Bağlantı bilgileri"</string>
+    <string name="extra_web_page_protocol" formatted="false">"Protokol"</string>
+    <string name="extra_web_page_host" formatted="false">"Sunucu"</string>
+    <string name="extra_web_page_port" formatted="false">"Port"</string>
+    <string name="extra_web_page_connectionnote" formatted="false">"Burada yalnızca protokol, sunucu ve port gösterilir; sertifika ayrıntıları kullanılamıyor"</string>
+    <string name="extra_web_menu_localbrowser" formatted="false">"Yerel tarayıcı"</string>
+    <string name="extra_web_menu_localbrowserdesc" formatted="false">"Yalnızca bu cihazda saklanır, hesap gerekmez"</string>
+    <string name="extra_web_daily_searchempty" formatted="false">"Eşleşen kayıt yok"</string>
+    <string name="extra_web_daily_group_today" formatted="false">"Bugün"</string>
+    <string name="extra_web_daily_group_yesterday" formatted="false">"Dün"</string>
+    <string name="extra_web_daily_group_earlier" formatted="false">"Daha eski"</string>
+    <string name="extra_web_daily_sort_time" formatted="false">"Zamana göre"</string>
+    <string name="extra_web_daily_sort_title" formatted="false">"Başlığa göre"</string>
+    <string name="extra_web_daily_clearconfirm_confirm" formatted="false">"Temizle"</string>
+    <string name="extra_web_find_casesensitive" formatted="false">"Büyük/küçük harf"</string>
+    <string name="extra_web_find_wholeword" formatted="false">"Tam kelime"</string>
+    <string name="extra_web_tabs_closeallconfirm_title" formatted="false">"Tüm sekmeler kapatılsın mı?"</string>
+    <string name="extra_web_tabs_closeallconfirm_body" formatted="false">"Bu, açık tüm sekmeleri kapatır. Geri alınamaz."</string>
+    <string name="extra_web_tabs_closeallconfirm_confirm" formatted="false">"Tümünü kapat"</string>
+    <string name="extra_web_tabs_group_create" formatted="false">"Yeni grup"</string>
+    <string name="extra_web_tabs_group_newname" formatted="false">"Yeni grup {count}"</string>
+    <string name="extra_web_tabs_group_move" formatted="false">"Gruba taşı"</string>
+    <string name="extra_web_tabs_group_ungrouped" formatted="false">"Grupsuz"</string>
+    <string name="extra_web_tabs_group_delete" formatted="false">"Grubu sil"</string>
+    <string name="extra_web_daily_clean_hour" formatted="false">"Son 1 saati temizle"</string>
+    <string name="extra_web_daily_clean_day" formatted="false">"Son 1 günü temizle"</string>
+    <string name="extra_web_daily_clean_sitedelete" formatted="false">"Bu sitenin kayıtlarını sil"</string>
+    <string name="extra_web_daily_cleanconfirm_title" formatted="false">"Seçilen kayıtlar silinsin mi?"</string>
+    <string name="extra_web_daily_cleanconfirm_body" formatted="false">"Seçilen aralıktaki kayıtlar silinecek. Bu işlem geri alınamaz."</string>
+    <string name="extra_web_browser" formatted="false">"Tarayıcı"</string>
+    <string name="extra_look_group" formatted="false">"Kenar çubuğu üstü"</string>
+    <string name="extra_look_previewtag" formatted="false">"Önizleme"</string>
+    <string name="extra_look_scopehint" formatted="false">"Yalnızca kenar çubuğunun üst kısmı değişir; masaüstü simgesi ve uygulama adı etkilenmez."</string>
+    <string name="extra_look_logotitle" formatted="false">"Logo görseli"</string>
+    <string name="extra_look_logotaphint" formatted="false">"Logoyu değiştir"</string>
+    <string name="extra_look_logoreset" formatted="false">"Varsayılan logoya dön"</string>
+    <string name="extra_look_logopickfailed" formatted="false">"Bu görsel okunamadı, başka bir tane deneyin"</string>
+    <string name="extra_look_namelabel" formatted="false">"Ad"</string>
+    <string name="extra_look_namehint" formatted="false">"En fazla {count} karakter"</string>
+    <string name="extra_look_namereset" formatted="false">"Varsayılan ada dön"</string>
+    <string name="extra_look_backgroundgroup" formatted="false">"Sohbet arka planı"</string>
+    <string name="extra_look_backgroundtitle" formatted="false">"Sohbet arka plan görseli"</string>
+    <string name="extra_look_backgroundempty" formatted="false">"Bir görsel seçmek için buraya dokunun"</string>
+    <string name="extra_look_backgroundhint" formatted="false">"Değiştirmek için görsele dokunun; ayarlanmazsa tema rengi kullanılır"</string>
+    <string name="extra_look_backgroundpreview" formatted="false">"Önizlemek için uzun basın"</string>
+    <string name="extra_look_backgroundpreviewtitle" formatted="false">"Sohbet sayfası önizlemesi"</string>
+    <string name="extra_look_backgroundpreviewcomposer" formatted="false">"Bir şeyler yazın…"</string>
+    <string name="extra_look_backgroundpreviewclose" formatted="false">"Önizlemeyi kapat"</string>
+    <string name="extra_look_backgroundpreviewsampleuser" formatted="false">"Bu görsel sohbet sayfasına yerleştirildiğinde kabaca böyle görünür."</string>
+    <string name="extra_look_backgroundpreviewsampleassistant" formatted="false">"Üst çubuk, gövde ve giriş kartı gerçek sohbet sayfasındaki konumlarına göre yerleştirilir; gündüz / gece görünümü uygulamanın mevcut temasını izler."</string>
+    <string name="extra_look_backgroundscopelabel" formatted="false">"Kaplama alanı"</string>
+    <string name="extra_look_backgroundscopemessages" formatted="false">"Yalnızca mesaj alanı"</string>
+    <string name="extra_look_backgroundscopepage" formatted="false">"Tüm sayfa"</string>
+    <string name="extra_look_backgroundfitlabel" formatted="false">"Yerleştirme biçimi"</string>
+    <string name="extra_look_backgroundfitcover" formatted="false">"Kaplayarak kırp"</string>
+    <string name="extra_look_backgroundfitcontain" formatted="false">"Tam göster"</string>
+    <string name="extra_look_backgroundcomposerlabel" formatted="false">"Giriş kutusu arka planı"</string>
+    <string name="extra_look_backgroundcomposerhint" formatted="false">"Aynı arka plan görselini kullanır; yerleştirme biçimi ve yoğunluk aynı kalır"</string>
+    <string name="extra_look_backgrounddimlabel" formatted="false">"Arka plan yoğunluğu"</string>
+    <string name="extra_look_backgrounddimclear" formatted="false">"Belirgin"</string>
+    <string name="extra_look_backgrounddimfaint" formatted="false">"Daha soluk"</string>
+    <string name="extra_look_backgrounddimreset" formatted="false">"Varsayılan yoğunluğa dön"</string>
+    <string name="extra_look_font_group" formatted="false">"Arayüz yazı boyutu"</string>
+    <string name="extra_look_font_small" formatted="false">"Küçük"</string>
+    <string name="extra_look_font_standard" formatted="false">"Standart"</string>
+    <string name="extra_look_font_large" formatted="false">"Büyük"</string>
+    <string name="extra_look_font_xlarge" formatted="false">"XL"</string>
+    <string name="extra_look_theme_group" formatted="false">"Arayüz teması"</string>
+    <string name="extra_look_theme_light" formatted="false">"Açık"</string>
+    <string name="extra_look_theme_dark" formatted="false">"Koyu"</string>
+    <string name="extra_look_theme_auto" formatted="false">"Otomatik"</string>
+    <string name="extra_look_font_zone_left" formatted="false">"Sol kenar çubuğu"</string>
+    <string name="extra_look_font_zone_center" formatted="false">"Orta alan"</string>
+    <string name="extra_look_font_zone_right" formatted="false">"Sağ kenar çubuğu"</string>
+    <string name="extra_look_fontreset" formatted="false">"Varsayılan yazı boyutuna dön"</string>
+    <string name="extra_look_fontfollowglobal" formatted="false">"Geneli izle"</string>
+    <string name="extra_look_font_zonehint" formatted="false">"Bölgeye göre ayarla (ayarlanmazsa yukarıdaki genel boyutu izler)"</string>
+    <string name="extra_look_backgroundreset" formatted="false">"Varsayılan arka plana dön"</string>
+    <string name="extra_look_backgroundpickfailed" formatted="false">"Bu görsel okunamadı, başka bir tane deneyin"</string>
+    <string name="extra_look_answer_group" formatted="false">"Yanıt metni"</string>
+    <string name="extra_look_answer_scope" formatted="false">"Düzenleniyor"</string>
+    <string name="extra_look_answer_scope_global" formatted="false">"Genel"</string>
+    <string name="extra_look_answer_scope_remote" formatted="false">"Uzak sohbet"</string>
+    <string name="extra_look_answer_scope_local" formatted="false">"Yerel Ajan"</string>
+    <string name="extra_look_answer_scopehint" formatted="false">"Genel iki sohbette de geçerli; Uzak sohbet / Yerel Ajan yalnızca o tarafı değiştirir, diğer taraf etkilenmez; ayrıca ayarlanmayanlar Geneli izler."</string>
+    <string name="extra_look_answer_size" formatted="false">"Yanıt boyutu"</string>
+    <string name="extra_look_answer_followglobal" formatted="false">"Geneli izle"</string>
+    <string name="extra_look_answer_followuifont" formatted="false">"Yazı boyutunu izle"</string>
+    <string name="extra_look_answer_color" formatted="false">"Yazı rengi"</string>
+    <string name="extra_look_answer_color_follow" formatted="false">"Temayı izle"</string>
+    <string name="extra_look_answer_color_nearblack" formatted="false">"Siyaha yakın"</string>
+    <string name="extra_look_answer_color_darkgray" formatted="false">"Koyu gri"</string>
+    <string name="extra_look_answer_color_warmbrown" formatted="false">"Sıcak kahverengi"</string>
+    <string name="extra_look_answer_color_bluegray" formatted="false">"Mavi gri"</string>
+    <string name="extra_look_answer_color_darkgreen" formatted="false">"Koyu yeşil"</string>
+    <string name="extra_look_answer_weight" formatted="false">"Kalınlık"</string>
+    <string name="extra_look_answer_weight_follow" formatted="false">"Temayı izle"</string>
+    <string name="extra_look_answer_weight_normal" formatted="false">"Normal"</string>
+    <string name="extra_look_answer_weight_bold" formatted="false">"Kalın"</string>
+    <string name="extra_look_answer_family" formatted="false">"Yazı tipi"</string>
+    <string name="extra_look_answer_family_system" formatted="false">"Sistem varsayılanı"</string>
+    <string name="extra_look_answer_preview" formatted="false">"Önizleme"</string>
+    <string name="extra_look_answer_sample" formatted="false">"# Yanıt başlığı\n\nBu bir yanıt metnidir. Etkiyi görmek için yukarıdaki seçenekleri değiştirin.\n\n- Madde 1\n- Madde 2\n\n`Kod` eşit aralıklı kalır."</string>
+    <string name="extra_look_answer_color_custom" formatted="false">"Özel"</string>
+    <string name="extra_look_answer_color_pickertitle" formatted="false">"Özel renk"</string>
+    <string name="extra_look_answer_color_hue" formatted="false">"Ton"</string>
+    <string name="extra_look_answer_color_saturation" formatted="false">"Doygunluk"</string>
+    <string name="extra_look_answer_color_brightness" formatted="false">"Parlaklık"</string>
+    <string name="extra_look_answer_color_hex" formatted="false">"Onaltılık değer"</string>
+    <string name="extra_look_answer_color_note" formatted="false">"Özel renk tema değişse de sabit kalır; yukarıdaki önizleme yanıtın görünümüdür."</string>
+    <string name="extra_look_answer_font_pickertitle" formatted="false">"Sistem yazı tipi seç"</string>
+    <string name="extra_look_answer_font_pick" formatted="false">"Yazı tipi seç"</string>
+    <string name="extra_look_answer_font_search" formatted="false">"Yazı tipi ara"</string>
+    <string name="extra_look_answer_font_loading" formatted="false">"Yazı tipleri okunuyor…"</string>
+    <string name="extra_look_answer_font_empty" formatted="false">"Yazı tipi bulunamadı; daha yeni bir sistemde deneyin."</string>
+    <string name="extra_look_answer_reset" formatted="false">"Bu grubu sıfırla"</string>
+    <string name="extra_tablet_show" formatted="false">"Kenar çubuğunu göster"</string>
+    <string name="extra_tablet_hide" formatted="false">"Kenar çubuğunu gizle"</string>
+    <string name="extra_tablet_hint" formatted="false">"Oluşturmak istediğinizi tanımlayın; / ile komut, @ ile dosya veya sohbet"</string>
+    <string name="extra_tablet_force" formatted="false">"Yatay ekrana zorla"</string>
+    <string name="extra_tablet_force_desc" formatted="false">"Tablet yatay kalır, cihaz döndürülünce değişmez; katlanınca veya bölünmüş ekran daralınca otomatik bırakır."</string>
+    <string name="extra_approval_waiting" formatted="false">"Onay bekleniyor"</string>
+    <string name="extra_approval_unknowntool" formatted="false">"Bilinmiyor"</string>
+    <string name="extra_approval_escalate" formatted="false">"{tool} aracı yetki aşan bir yürütme istiyor"</string>
+    <string name="extra_approval_reasonplaceholder" formatted="false">"Bir ret gerekçesi yazın (isteğe bağlı)"</string>
+    <string name="extra_plan_pending" formatted="false">"Plan onayı bekliyor"</string>
+    <string name="extra_plan_revise" formatted="false">"Değişiklik iste"</string>
+    <string name="extra_plan_approve" formatted="false">"Onayla"</string>
+    <string name="extra_plan_norevise" formatted="false">"Bu planda «değişiklik iste» seçeneği sunulmuyor"</string>
+    <string name="extra_question_placeholder" formatted="false">"Yanıtınızı girin"</string>
+    <string name="extra_question_prev" formatted="false">"Önceki soru"</string>
+    <string name="extra_question_next" formatted="false">"Sonraki soru"</string>
+    <string name="extra_question_submitting" formatted="false">"Gönderiliyor…"</string>
+    <string name="extra_question_incomplete" formatted="false">"Lütfen önce bu soruyu tamamlayın."</string>
+    <string name="extra_question_collapse" formatted="false">"Daralt"</string>
+    <string name="extra_question_expand" formatted="false">"Aç"</string>
+    <string name="extra_notif_pending" formatted="false">"İlgilenmeniz gerekiyor"</string>
+    <string name="extra_notif_reply" formatted="false">"Yanıtla"</string>
+    <string name="extra_notif_approval" formatted="false">"Bir kez izin ver"</string>
+    <string name="extra_notif_reject" formatted="false">"Reddet"</string>
+    <string name="extra_notif_allowsummaryoff" formatted="false">"İzin verilmedi, hiçbir bildirim görünmez"</string>
+    <string name="extra_notif_channellive" formatted="false">"Canlı etkinlikler"</string>
+    <string name="extra_notif_promotedtitle" formatted="false">"Canlı etkinlikler"</string>
+    <string name="extra_notif_promotedon" formatted="false">"Açık · görev çalışırken kilit ekranında ve durum çubuğunda gösterilir"</string>
+    <string name="extra_notif_promotedoff" formatted="false">"Sistemde kapalı · açmak için dokunun"</string>
+    <string name="extra_notif_channelkeepalive" formatted="false">"Görev izleme"</string>
+    <string name="extra_notif_channelattention" formatted="false">"İşlem gerekiyor"</string>
+    <string name="extra_notif_channelother" formatted="false">"Diğer bildirimler"</string>
+    <string name="extra_notif_channelsummary" formatted="false">"{importance} · {lockscreen}"</string>
+    <string name="extra_notif_channelsummarygroup" formatted="false">"Gruplanmış"</string>
+    <string name="extra_notif_testsummary" formatted="false">"Bir kez dokunun: beş saniye içinde örnek bir bildirim gelmeli. Gelmiyorsa sistem engelliyordur."</string>
+    <string name="extra_notif_channelsoundon" formatted="false">"Ses: ayarlı"</string>
+    <string name="extra_notif_channelsoundoff" formatted="false">"Ses: yok"</string>
+    <string name="extra_notif_channelvibrationon" formatted="false">"Titreşim: açık"</string>
+    <string name="extra_notif_channelvibrationoff" formatted="false">"Titreşim: kapalı"</string>
+    <string name="extra_notif_channelsoundhint" formatted="false">"Ses ve titreşim sistem tarafından belirlenir, bu uygulama değiştiremez. \"Yok\" veya \"kapalı\" görünüyorsa kategoriye dokunup sistem ayarlarından seçin."</string>
+    <string name="extra_notif_batteryon" formatted="false">"Sınırsız, arka plan kesilmez"</string>
+    <string name="extra_notif_restrictedon" formatted="false">"Sistem tarafından kısıtlanmış"</string>
+    <string name="extra_notif_restrictedoff" formatted="false">"Normal"</string>
+    <string name="extra_notif_hint" formatted="false">"MIUI, OPPO gibi sistemler kurulumdan sonra «açılır bildirim» ve «kilit ekranında göster»i varsayılan olarak kapatır; bu, sistemin yeni uygulamalara yönelik varsayılanıdır, uygulamanın ayarı değildir."</string>
+    <string name="extra_notif_importancedefault" formatted="false">"Varsayılan, yalnızca bildirim çubuğuna düşer"</string>
+    <string name="extra_notif_importanceoff" formatted="false">"Kapalı"</string>
+    <string name="extra_notif_lockscreenpublic" formatted="false">"Kilit ekranında göster"</string>
+    <string name="extra_notif_lockscreenprivate" formatted="false">"Kilit ekranında içeriği gizle"</string>
+    <string name="extra_notif_lockscreensecret" formatted="false">"Kilit ekranında gösterme"</string>
+    <string name="extra_notif_lockscreensystem" formatted="false">"Kilit ekranı sistemi izle"</string>
+    <string name="extra_update_notestitle" formatted="false">"Yenilikler"</string>
+    <string name="extra_update_notesempty" formatted="false">"Bu sürüm için güncelleme notu yok"</string>
+    <string name="extra_update_badge_security" formatted="false">"Güvenlik düzeltmesi"</string>
+    <string name="extra_update_badge_feature" formatted="false">"Yeni özellikler"</string>
+    <string name="extra_update_badge_fix" formatted="false">"Hata düzeltmeleri"</string>
+    <string name="extra_updates_summary" formatted="false">"{total} cihazdan {updatable} tanesi güncellenebilir"</string>
+    <string name="extra_updates_later" formatted="false">"Daha sonra"</string>
+    <string name="extra_updates_updateall" formatted="false">"Tümünü güncelle ({count})"</string>
+    <string name="extra_updates_updatealltitle" formatted="false">"Tüm eklentiler güncellensin mi?"</string>
+    <string name="extra_updates_updateallbody" formatted="false">"Bu, {count} bilgisayardaki eklentileri en son sürüme günceller. Her biri bağımsız güncellenir — lütfen bekleyin."</string>
+    <string name="extra_updates_uptodate" formatted="false">"Güncel"</string>
+    <string name="extra_updates_autoupdate" formatted="false">"Otomatik güncelleme"</string>
+    <string name="extra_plugin_offline" formatted="false">"Bu cihaz bağlı değil; ancak bağlandıktan sonra güncellenebilir."</string>
+    <string name="extra_plugin_running" formatted="false">"Çalışan sürüm"</string>
+    <string name="extra_plugin_disk" formatted="false">"Diskteki sürüm"</string>
+    <string name="extra_plugin_source" formatted="false">"Yükleme kaynağı"</string>
+    <string name="extra_plugin_source_npm" formatted="false">"Eklenti mağazası"</string>
+    <string name="extra_plugin_source_linked" formatted="false">"Yerel klasör"</string>
+    <string name="extra_plugin_source_file" formatted="false">"Yerel yükleme paketi"</string>
+    <string name="extra_plugin_source_workspace" formatted="false">"Depo çalışma alanı"</string>
+    <string name="extra_plugin_source_unknown" formatted="false">"Bilinmiyor"</string>
+    <string name="extra_plugin_reading" formatted="false">"Okunuyor…"</string>
+    <string name="extra_plugin_shellchanged" formatted="false">"Bu sürüm eklenti kabuğunu da değiştirdi; etkin olması için bilgisayarda DSH'nin bir sonraki başlatılmasını beklemek gerekir."</string>
+    <string name="extra_plugin_unsupported" formatted="false">"Bu ana bilgisayarın eklentisi telefonda güncellemeyi desteklemiyor; lütfen bilgisayarda güncelleyin."</string>
+    <string name="extra_plugin_sourcelocked" formatted="false">"«{source}» ile yüklenen eklentiyi yalnızca kodu değiştiren kişi güncelleyebilir; sürüme göre yükseltmek için önce bilgisayardaki eklenti mağazasında paket adıyla bir kez yeniden yükleyin."</string>
+    <string name="extra_plugin_check" formatted="false">"Eklenti güncellemelerini denetle"</string>
+    <string name="extra_plugin_checkshort" formatted="false">"Denetle"</string>
+    <string name="extra_plugin_applyshort" formatted="false">"Güncelle"</string>
+    <string name="extra_plugin_reconnecting" formatted="false">"Eklentiye yeniden bağlanılıyor…"</string>
+    <string name="extra_plugin_installing" formatted="false">"İndirilip yükleniyor…"</string>
+    <string name="extra_plugin_confirmtitle" formatted="false">"Eklenti güncellensin mi?"</string>
+    <string name="extra_plugin_confirmmessage" formatted="false">"«{name}» üzerindeki eklenti en son sürüme güncellenecek. Bu güncelleme «çalışan sohbet varsa önce bekle» korumasını atlar: çalışan sohbetler etkilenmez, ama telefondaki gerçek zamanlı çıktı birkaç saniye kesilir ve ardından otomatik yeniden bağlanır."</string>
+    <string name="extra_plugin_confirmaction" formatted="false">"Hemen güncelle"</string>
+    <string name="extra_stats_title" formatted="false">"İstatistikler"</string>
+    <string name="extra_stats_range_today" formatted="false">"Bugün"</string>
+    <string name="extra_stats_range_yesterday" formatted="false">"Dün"</string>
+    <string name="extra_stats_range_3d" formatted="false">"Son 3 gün"</string>
+    <string name="extra_stats_range_7d" formatted="false">"Son 7 gün"</string>
+    <string name="extra_stats_range_30d" formatted="false">"Son 30 gün"</string>
+    <string name="extra_stats_range_all" formatted="false">"Tümü"</string>
+    <string name="extra_stats_sessions_title" formatted="false">"Oturumlar"</string>
+    <string name="extra_stats_sessions_count" formatted="false">"{count} kayıt"</string>
+    <string name="extra_stats_sessions_empty" formatted="false">"Bu aralıkta henüz oturum kaydı yok"</string>
+    <string name="extra_stats_sessions_loadmore" formatted="false">"{count} kayıt daha · yüklemeye devam et"</string>
+    <string name="extra_stats_sessions_untitled" formatted="false">"Adsız oturum"</string>
+    <string name="extra_stats_sessions_ungrouped" formatted="false">"Gruplanmamış"</string>
+    <string name="extra_stats_sessions_gonebadge" formatted="false">"Temizlendi"</string>
+    <string name="extra_stats_sessions_untrackednote" formatted="false">"Ayrıca ayrıntısı olmayan {tokens} token; kartlara dahil edilmedi"</string>
+    <string name="extra_stats_kpi_sessions" formatted="false">"Oturum"</string>
+    <string name="extra_stats_kpi_billed" formatted="false">"Faturalanan token"</string>
+    <string name="extra_stats_kpi_turns" formatted="false">"Tur"</string>
+    <string name="extra_stats_kpi_hit" formatted="false">"Önbellek isabeti"</string>
+    <string name="extra_stats_kpi_active" formatted="false">"Toplam süre"</string>
+    <string name="extra_stats_kpi_days" formatted="false">"Kayıt olan gün"</string>
+    <string name="extra_stats_kpi_outputsub" formatted="false">"Çıktı {tokens}"</string>
+    <string name="extra_stats_kpi_stepssub" formatted="false">"{count} adım"</string>
+    <string name="extra_stats_kpi_hitsub" formatted="false">"Girişte önbellek"</string>
+    <string name="extra_stats_kpi_billedsub" formatted="false">"Önbellek {tokens}"</string>
+    <string name="extra_stats_kpi_dayssub" formatted="false">"{count} gün"</string>
+    <string name="extra_stats_kpi_dayssubhint" formatted="false">"Kullanım olan günler"</string>
+    <string name="extra_stats_composition_title" formatted="false">"Bağlam bileşimi"</string>
+    <string name="extra_stats_composition_system" formatted="false">"Sistem istemi"</string>
+    <string name="extra_stats_composition_tools" formatted="false">"Araçlar"</string>
+    <string name="extra_stats_composition_messages" formatted="false">"Sohbet mesajları"</string>
+    <string name="extra_stats_composition_observed" formatted="false">"{time} itibarıyla"</string>
+    <string name="extra_stats_composition_observedfrom" formatted="false">"{time} itibarıyla · {title}"</string>
+    <string name="extra_stats_models_title" formatted="false">"Model kullanımı"</string>
+    <string name="extra_stats_models_input" formatted="false">"Giriş {tokens}"</string>
+    <string name="extra_stats_models_output" formatted="false">"Çıktı {tokens}"</string>
+    <string name="extra_stats_models_cache" formatted="false">"Önbellek okuma {tokens}"</string>
+    <string name="extra_stats_models_cachewrite" formatted="false">"Önbellek yazma {tokens}"</string>
+    <string name="extra_stats_models_requests" formatted="false">"istek {count}"</string>
+    <string name="extra_stats_chart_daily" formatted="false">"Günlük kullanım"</string>
+    <string name="extra_stats_chart_input" formatted="false">"Giriş"</string>
+    <string name="extra_stats_chart_cache" formatted="false">"Önbellek okuma"</string>
+    <string name="extra_stats_chart_output" formatted="false">"Çıktı"</string>
+    <string name="extra_stats_chart_nousage" formatted="false">"Bu dönemde henüz kullanım yok"</string>
+    <string name="extra_stats_chart_window30" formatted="false">"Grafik yalnızca son 30 günü gösterir"</string>
+    <string name="extra_stats_heat_title" formatted="false">"Son {count} hafta"</string>
+    <string name="extra_stats_heat_total" formatted="false">"{count} hafta toplamı {tokens}"</string>
+    <string name="extra_stats_heat_noactivity" formatted="false">"Henüz çizilecek etkinlik kaydı yok"</string>
+    <string name="extra_stats_heat_less" formatted="false">"Az"</string>
+    <string name="extra_stats_heat_more" formatted="false">"Çok"</string>
+    <string name="extra_stats_span_seconds" formatted="false">"{count} sn"</string>
+    <string name="extra_stats_span_minutes" formatted="false">"{count} dk"</string>
+    <string name="extra_stats_span_hoursminutes" formatted="false">"{hours} sa {minutes} dk"</string>
+    <string name="extra_stats_span_dayshours" formatted="false">"{days} gün {hours} sa"</string>
+    <string name="extra_stats_error_title" formatted="false">"İstatistikler alınamadı"</string>
+    <string name="extra_stats_error_unavailable" formatted="false">"İstatistikler şu anda okunamıyor"</string>
+    <string name="extra_stats_error_partial" formatted="false">"{count} cihazdan veri alınamadı; aşağıdaki sayılar yalnızca diğer cihazları içerir"</string>
+    <string name="extra_stats_error_nodevice" formatted="false">"Henüz kullanılabilir cihaz yok"</string>
+    <string name="extra_overwrite" formatted="false">"Benim yaptığımla üzerine yaz"</string>
+    <string name="extra_overwrite_hint" formatted="false">"Bilgisayardaki mevcut sürümün üzerine yaz"</string>
+    <string name="extra_file_find_close" formatted="false">"Aramayı kapat"</string>
+    <string name="extra_file_copied" formatted="false">"Tüm metin kopyalandı"</string>
+    <string name="extra_file_preview" formatted="false">"Önizleme"</string>
+    <string name="extra_file_unsupported" formatted="false">"Bu biçim telefonda oynatılamıyor. Önce karttan «Telefona kaydet» deyip başka bir uygulamayla açabilirsiniz."</string>
+    <string name="extra_directory_delete_confirm" formatted="false">"\"{name}\" silinsin mi? Bu işlem geri alınamaz."</string>
+    <string name="extra_directory_truncated" formatted="false">"Yalnızca ilk {count} öğe listelendi, daha fazlası var"</string>
+    <string name="extra_write_action" formatted="false">"Dosyaya dönüştür"</string>
+    <string name="extra_write_format" formatted="false">"Biçim"</string>
+    <string name="extra_write_markdown" formatted="false">"Markdown"</string>
+    <string name="extra_write_text" formatted="false">"Düz metin"</string>
+    <string name="extra_write_path" formatted="false">"Kayıt yeri"</string>
+    <string name="extra_write_saving" formatted="false">"Yazılıyor…"</string>
+    <string name="extra_write_saved" formatted="false">"Kaydedildi: {name}"</string>
+    <string name="extra_write_card" formatted="false">"Dosyaya dönüştürüldü · {name}"</string>
+    <string name="extra_write_errexists" formatted="false">"Bu klasörde aynı adlı bir dosya zaten var"</string>
+    <string name="extra_write_erroutside" formatted="false">"Bu konum yazılabilir kapsamda değil"</string>
+    <string name="extra_write_errmissing" formatted="false">"Bu klasör artık bu bilgisayarda değil"</string>
+    <string name="extra_write_errnocwd" formatted="false">"Bu oturumun çalışma klasörü yok; hedef için tam yol vermelisiniz"</string>
+    <string name="extra_write_errtoolarge" formatted="false">"Bu içerik çok büyük; önce birkaç parçaya bölüp sonra dönüştürün"</string>
+    <string name="extra_write_errfailed" formatted="false">"Bu klasöre yazılamadı; bu bilgisayardaki izinleri kontrol edin"</string>
+    <string name="extra_write_erroffline" formatted="false">"Bu bilgisayara şu anda bağlanılamıyor; dosya yazılmadı"</string>
+    <string name="extra_directory_title" formatted="false">"Dizin"</string>
+    <string name="extra_directory_more" formatted="false">"Daha fazla işlem"</string>
+    <string name="extra_directory_reference" formatted="false">"Geçerli sohbete ekle"</string>
+    <string name="extra_directory_referenceinvalid" formatted="false">"Bu yol referans olarak eklenemiyor"</string>
+    <string name="extra_directory_select" formatted="false">"Çoklu referans seç"</string>
+    <string name="extra_directory_selected" formatted="false">"{count} öğe seçildi"</string>
+    <string name="extra_directory_addselected" formatted="false">"Sohbete ekle"</string>
+    <string name="extra_directory_sortname" formatted="false">"Ada göre sırala"</string>
+    <string name="extra_directory_sortmodified" formatted="false">"Değiştirme zamanına göre sırala"</string>
+    <string name="extra_directory_projectroot" formatted="false">"Proje dizinine dön"</string>
+    <string name="extra_directory_showhidden" formatted="false">"Gizli dosyaları göster"</string>
+    <string name="extra_directory_empty" formatted="false">"Bu klasör boş"</string>
+    <string name="extra_directory_filterplaceholder" formatted="false">"Bu düzeyi ada göre filtrelemek için girin"</string>
+    <string name="extra_directory_filternone" formatted="false">"Bu düzeyde eşleşen öğe yok"</string>
+    <string name="extra_directory_refresh" formatted="false">"Yenile"</string>
+    <string name="extra_directory_savetophone" formatted="false">"Telefona kaydet"</string>
+    <string name="extra_directory_downloadandshare" formatted="false">"İndir ve paylaş"</string>
+    <string name="extra_directory_copypath" formatted="false">"Yolu kopyala"</string>
+    <string name="extra_directory_rename" formatted="false">"Yeniden adlandır"</string>
+    <string name="extra_directory_delete" formatted="false">"Sil"</string>
+    <string name="extra_directory_newname" formatted="false">"Yeni ad"</string>
+    <string name="extra_directory_pathcopied" formatted="false">"Yol kopyalandı"</string>
+    <string name="extra_directory_savedtophone" formatted="false">"Telefona kaydedildi"</string>
+    <string name="extra_directory_openascode" formatted="false">"Kaynak kodu görüntüle"</string>
+    <string name="extra_directory_newfolder" formatted="false">"Yeni klasör"</string>
+    <string name="extra_directory_foldername" formatted="false">"Klasör adı"</string>
+    <string name="extra_directory_upload" formatted="false">"Bu klasöre yükle"</string>
+    <string name="extra_directory_uploading" formatted="false">"Yükleniyor…"</string>
+    <string name="extra_directory_uploaded" formatted="false">"{count} dosya yüklendi"</string>
+    <string name="extra_file_failed" formatted="false">"Sayfa yüklenemedi"</string>
+    <string name="extra_file_media_failure" formatted="false">"Bu dosya oynatılamadı"</string>
+    <string name="extra_media_captions" formatted="false">"Cümle cümle altyazı"</string>
+    <string name="extra_media_empty" formatted="false">"Bunun yanında altyazı yok"</string>
+    <string name="extra_media_pause" formatted="false">"Duraklat"</string>
+    <string name="extra_file_downloading" formatted="false">"İndiriliyor"</string>
+    <string name="extra_file_find" formatted="false">"Bul"</string>
+    <string name="extra_file_find_ph" formatted="false">"Aranacak metni girin"</string>
+    <string name="extra_file_find_empty" formatted="false">"Eşleşme yok"</string>
+    <string name="extra_file_find_prev" formatted="false">"Önceki"</string>
+    <string name="extra_file_find_next" formatted="false">"Sonraki"</string>
+    <string name="extra_file_wrap" formatted="false">"Satır kaydır"</string>
+    <string name="extra_file_copy" formatted="false">"Tüm metni kopyala"</string>
+    <string name="extra_file_truncated" formatted="false">"Dosya büyük, yalnızca ilk bölüm gösteriliyor"</string>
+    <string name="extra_file_no_theme" formatted="false">"Dosya büyük, sözdizimi vurgulama kapatıldı"</string>
+    <string name="extra_scene_drag" formatted="false">"Döndürmek için sürükleyin"</string>
+    <string name="extra_genui_copy" formatted="false">"Kopyala"</string>
+    <string name="extra_genui_submit" formatted="false">"Gönder"</string>
+    <string name="extra_genui_input" formatted="false">"Giriş alanı"</string>
+    <string name="extra_genui_selectplaceholder" formatted="false">"Lütfen seçin"</string>
+    <string name="extra_genui_quizcorrect" formatted="false">"Doğru yanıt"</string>
+    <string name="extra_genui_quizwrong" formatted="false">"Yanlış yanıt"</string>
+    <string name="extra_genui_showsource" formatted="false">"Kaynak kodunu göster"</string>
+    <string name="extra_genui_hidesource" formatted="false">"Kaynak kodunu gizle"</string>
+    <string name="extra_genui_copycsv" formatted="false">"CSV kopyala"</string>
+    <string name="extra_genui_charttotal" formatted="false">"Toplam"</string>
+    <string name="extra_genui_chartplay" formatted="false">"Oynat"</string>
+    <string name="extra_genui_popovermore" formatted="false">"Açıklamayı göster"</string>
+    <string name="extra_genui_popoverless" formatted="false">"Açıklamayı gizle"</string>
+    <string name="extra_jobs_status_running" formatted="false">"Çalışıyor"</string>
+    <string name="extra_jobs_status_stopping" formatted="false">"Durduruluyor"</string>
+    <string name="extra_jobs_status_completed" formatted="false">"Tamamlandı"</string>
+    <string name="extra_jobs_status_killed" formatted="false">"İptal edildi"</string>
+    <string name="extra_jobs_status_failed" formatted="false">"Başarısız"</string>
+    <string name="extra_jobs_status_unknown" formatted="false">"Bilinmeyen durum"</string>
+    <string name="extra_jobs_duration_live" formatted="false">"{duration} süredir çalışıyor"</string>
+    <string name="extra_jobs_duration_done" formatted="false">"Süre {duration}"</string>
+    <string name="extra_jobs_summary_running" formatted="false">"{count} arka plan görevi çalışıyor"</string>
+    <string name="extra_jobs_summary_settled" formatted="false">"{count} arka plan görevi (sona erdi)"</string>
+    <string name="extra_jobs_unit_hours" formatted="false">"{hours} saat {minutes} dk"</string>
+    <string name="extra_jobs_unit_minutes" formatted="false">"{minutes} dk {seconds} sn"</string>
+    <string name="extra_jobs_unit_seconds" formatted="false">"{seconds} sn"</string>
+    <string name="extra_archive_clear" formatted="false">"Tüm arşivlenmiş sohbetleri temizle"</string>
+    <string name="extra_archive_clear_title" formatted="false">"Tüm arşivlenmiş sohbetleri temizle"</string>
+    <string name="extra_archive_clear_message" formatted="false">"Arşivlenmiş sohbetler kalıcı olarak silinecek, geri alınamaz."</string>
+    <string name="extra_drawer_search" formatted="false">"Oturum adı ara"</string>
+    <string name="extra_drawer_scope" formatted="false">"Arama kapsamı"</string>
+    <string name="extra_drawer_a11y" formatted="false">"Arama kapsamını filtrele"</string>
+    <string name="extra_drawer_scope_all" formatted="false">"Tüm cihazlar ve alanlar"</string>
+    <string name="extra_drawer_scope_pc" formatted="false">"Cihazlar"</string>
+    <string name="extra_drawer_scope_ws" formatted="false">"Alanlar"</string>
+    <string name="extra_drawer_scope_search" formatted="false">"Cihaz veya alan ara"</string>
+    <string name="extra_drawer_scope_empty" formatted="false">"Eşleşen cihaz veya alan yok"</string>
+    <string name="extra_drawer_scope_active" formatted="false">"Yalnızca \"{name}\" içindeki oturumlar"</string>
+    <string name="extra_drawer_none" formatted="false">"Eşleşen oturum yok"</string>
+    <string name="extra_drawer_note" formatted="false">"Başlık ve proje adları doğrudan aranabilir; gövde yalnızca bu telefonda açılıp önbelleğe alınmış içerikte aranır. Yüklenmemiş gövde için sohbeti açıp yukarı kaydırın veya bilgisayarda arayın."</string>
+    <string name="extra_drawer_new_chat" formatted="false">"Sohbet"</string>
+    <string name="extra_ws_pin" formatted="false">"Projeyi sabitle"</string>
+    <string name="extra_ws_unpin" formatted="false">"Sabitlemeyi kaldır"</string>
+    <string name="extra_ws_rename" formatted="false">"Çalışma alanını yeniden adlandır"</string>
+    <string name="extra_ws_delete" formatted="false">"Çalışma alanını sil"</string>
+    <string name="extra_session_pin" formatted="false">"Oturumu sabitle"</string>
+    <string name="extra_session_unpin" formatted="false">"Sabitlemeyi kaldır"</string>
+    <string name="extra_session_copyid" formatted="false">"Session ID'yi kopyala"</string>
+    <string name="extra_session_copied" formatted="false">"Session ID kopyalandı"</string>
+    <string name="extra_session_more" formatted="false">"Oturum için daha fazla işlem"</string>
+    <string name="extra_session_rename" formatted="false">"Yeniden adlandır"</string>
+    <string name="extra_session_duplicated" formatted="false">"Fork kopyası"</string>
+    <string name="extra_git_more" formatted="false">"Daha fazla yükle"</string>
+    <string name="extra_git_tab_overview" formatted="false">"Genel bakış"</string>
+    <string name="extra_git_tab_changes" formatted="false">"Değişiklikler"</string>
+    <string name="extra_git_tab_history" formatted="false">"Geçmiş"</string>
+    <string name="extra_git_tab_branches" formatted="false">"Dallar"</string>
+    <string name="extra_git_repo_picker_title" formatted="false">"Depoyu değiştir"</string>
+    <string name="extra_git_repo_picker_truncated" formatted="false">"Çok fazla depo var; yalnızca ilk 20 tanesi listelendi"</string>
+    <string name="extra_git_repo_notregistered" formatted="false">"Bu proje bu cihaza henüz kaydedilmedi, depo okunamıyor"</string>
+    <string name="extra_git_section_staged" formatted="false">"Sahnelenen değişiklikler"</string>
+    <string name="extra_git_section_changed" formatted="false">"Değişiklikler"</string>
+    <string name="extra_git_action_stageall" formatted="false">"Tümünü sahnele"</string>
+    <string name="extra_git_action_unstageall" formatted="false">"Tüm sahnelemeyi kaldır"</string>
+    <string name="extra_git_a11y_stagepath" formatted="false">"{path} dosyasını sahnele"</string>
+    <string name="extra_git_a11y_unstagepath" formatted="false">"{path} sahnelemesini kaldır"</string>
+    <string name="extra_git_action_commit" formatted="false">"Commit'le"</string>
+    <string name="extra_git_action_push" formatted="false">"Push"</string>
+    <string name="extra_git_empty_cleantitle" formatted="false">"Çalışma alanı temiz"</string>
+    <string name="extra_git_composer_placeholder" formatted="false">"Commit mesajı"</string>
+    <string name="extra_git_ai_writelabel" formatted="false">"AI yazsın"</string>
+    <string name="extra_git_ai_choosea11y" formatted="false">"Commit mesajını hangi modelin yazacağını seç"</string>
+    <string name="extra_git_fail_nomodels" formatted="false">"Bu bilgisayarda henüz yapılandırılmış model yok"</string>
+    <string name="extra_git_action_newbranch" formatted="false">"Yeni dal"</string>
+    <string name="extra_git_action_create" formatted="false">"Oluştur"</string>
+    <string name="extra_git_branch_nameplaceholder" formatted="false">"Yeni dal adı, ör. feat/quick-fix"</string>
+    <string name="extra_git_branch_current" formatted="false">"Geçerli"</string>
+    <string name="extra_git_branch_switch" formatted="false">"Geç"</string>
+    <string name="extra_git_branch_readonly" formatted="false">"Salt okunur"</string>
+    <string name="extra_git_section_remote" formatted="false">"Uzak"</string>
+    <string name="extra_git_history_emptytitle" formatted="false">"Henüz commit yok"</string>
+    <string name="extra_git_history_nofiles" formatted="false">"Bu commit hiçbir dosyayı değiştirmedi"</string>
+    <string name="extra_git_overview_title" formatted="false">"Proje genel bakışı"</string>
+    <string name="extra_git_overview_languages" formatted="false">"Dil dağılımı"</string>
+    <string name="extra_git_overview_files" formatted="false">"Dosya"</string>
+    <string name="extra_git_overview_lines" formatted="false">"Kod satırı"</string>
+    <string name="extra_git_overview_commits" formatted="false">"Commit"</string>
+    <string name="extra_git_overview_contributors" formatted="false">"Katkıda bulunanlar"</string>
+    <string name="extra_git_overview_last30d" formatted="false">"Son 30 gün"</string>
+    <string name="extra_git_overview_last12w" formatted="false">"Son 12 hafta"</string>
+    <string name="extra_git_overview_codeandactivity" formatted="false">"Kod hacmi ve etkinlik"</string>
+    <string name="extra_git_overview_nocode" formatted="false">"Henüz sayılacak kod yok"</string>
+    <string name="extra_git_overview_stars" formatted="false">"Yıldız"</string>
+    <string name="extra_git_overview_forks" formatted="false">"Fork"</string>
+    <string name="extra_git_overview_watchers" formatted="false">"İzleyen"</string>
+    <string name="extra_git_diff_binarytitle" formatted="false">"İkili dosya"</string>
+    <string name="extra_git_diff_nochangetitle" formatted="false">"Gösterilecek değişiklik yok"</string>
+    <string name="extra_git_diff_renamedonlytitle" formatted="false">"Yalnızca dosya adı değişti"</string>
+    <string name="extra_git_a11y_prevfile" formatted="false">"Önceki dosya"</string>
+    <string name="extra_git_a11y_nextfile" formatted="false">"Sonraki dosya"</string>
+    <string name="extra_git_branch_created" formatted="false">"{name} oluşturuldu ve geçildi"</string>
+    <string name="extra_git_branch_switched" formatted="false">"{name} dalına geçildi"</string>
+    <string name="extra_git_commit_done" formatted="false">"{hash} commit'lendi, henüz buluta gönderilmedi"</string>
+    <string name="extra_git_push_done" formatted="false">"Buluta gönderildi"</string>
+    <string name="extra_git_code_dirty" formatted="false">"Henüz commit'lenmemiş değişiklikler var; önce commit'leyin ya da bilgisayarda işlem yapın"</string>
+    <string name="extra_git_code_nothing_staged" formatted="false">"Sahnelenmiş dosya yok"</string>
+    <string name="extra_git_code_no_upstream" formatted="false">"Bu dalın henüz upstream dalı yok; izleme kurmak için önce bilgisayarda bir kez push edin"</string>
+    <string name="extra_git_code_conflict" formatted="false">"Çözülmemiş çakışmalar var; bilgisayarda işlem yapın"</string>
+    <string name="extra_git_code_detached" formatted="false">"Şu anda hiçbir dalda değilsiniz; bilgisayarda işlem yapın"</string>
+    <string name="extra_git_code_timeout" formatted="false">"İşlem zaman aşımına uğradı, sonra tekrar deneyin"</string>
+    <string name="extra_art_title" formatted="false">"Bu turun çıktıları"</string>
+    <string name="extra_art_menua11y" formatted="false">"Bu turun çıktı listesini aç"</string>
+    <string name="extra_art_group_doc" formatted="false">"Belgeler"</string>
+    <string name="extra_art_group_sheet" formatted="false">"Tablolar"</string>
+    <string name="extra_art_group_image" formatted="false">"Görseller"</string>
+    <string name="extra_art_group_media" formatted="false">"Ses/video"</string>
+    <string name="extra_art_group_web" formatted="false">"Web sayfaları"</string>
+    <string name="extra_art_group_other" formatted="false">"Diğer"</string>
+    <string name="extra_art_action_copypath" formatted="false">"Yolu kopyala"</string>
+    <string name="extra_art_action_save" formatted="false">"Telefona kaydet"</string>
+    <string name="extra_art_meta" formatted="false">"{turn}. tur"</string>
+    <string name="extra_art_selectall" formatted="false">"Tümünü seç"</string>
+    <string name="extra_art_deselect" formatted="false">"Seçimi kaldır"</string>
+    <string name="extra_art_pack" formatted="false">"Seçilen {count} öğeyi paketle"</string>
+    <string name="extra_art_packempty" formatted="false">"Paketlenecek dosyaları seçin"</string>
+    <string name="extra_art_retry" formatted="false">"Yeniden dene"</string>
+    <string name="extra_art_cancelpack" formatted="false">"Paketlemeyi iptal et"</string>
+    <string name="extra_art_state_missing" formatted="false">"Dosya artık yok"</string>
+    <string name="extra_art_state_denied" formatted="false">"Okunabilir kapsamda değil"</string>
+    <string name="extra_art_state_unknown" formatted="false">"Boyut ve zaman alınamıyor"</string>
+    <string name="extra_art_saved" formatted="false">"Telefona kaydedildi"</string>
+    <string name="extra_art_folder" formatted="false">"{turn}. tur"</string>
+    <string name="extra_art_other" formatted="false">"Diğer dosyalar"</string>
+    <string name="extra_recent" formatted="false">"Son"</string>
+    <string name="extra_recent_a11y" formatted="false">"Son fotoğraf önizlemesi"</string>
+    <string name="extra_no_mention" formatted="false">"Bu ana bilgisayarda referans tamamlama hizmeti yok; @ şu anda kullanılamıyor"</string>
+    <string name="extra_mention_empty" formatted="false">"Eşleşen dosya veya oturum yok"</string>
+    <string name="extra_chat_hint" formatted="false">"Mesaj gönderin veya görev oluşturun; / ile komut, @ ile dosya veya sohbet"</string>
+    <string name="extra_selection_ask" formatted="false">"Bunu sor"</string>
+    <string name="extra_saved" formatted="false">"Yer imlerine eklendi"</string>
+    <string name="extra_note" formatted="false">"Not"</string>
+    <string name="extra_speak" formatted="false">"Sesli oku"</string>
+    <string name="extra_group_by" formatted="false">"Gruplama ölçütü"</string>
+    <string name="extra_group_tree" formatted="false">"Alan ağacı"</string>
+    <string name="extra_group_projects" formatted="false">"Alanlar"</string>
+    <string name="extra_group_sessions" formatted="false">"Oturumlar"</string>
+    <string name="extra_order_by" formatted="false">"Sıralama ölçütü"</string>
+    <string name="extra_order_manual" formatted="false">"Elle sıralama"</string>
+    <string name="extra_order_updated" formatted="false">"Son güncelleme"</string>
+    <string name="extra_select" formatted="false">"Çoklu seçim"</string>
+    <string name="extra_select_hint" formatted="false">"İşlem yapılacak sohbetlere veya projelere dokunun"</string>
+    <string name="extra_select_projects" formatted="false">"{count} proje seçildi"</string>
+    <string name="extra_select_sessions" formatted="false">"{count} sohbet seçildi"</string>
+    <string name="extra_select_tag" formatted="false">"Etiket"</string>
+    <string name="extra_select_read" formatted="false">"Okundu"</string>
+    <string name="extra_select_remove" formatted="false">"Kaldır"</string>
+    <string name="extra_batch_remove_title" formatted="false">"Bu projeleri kaldır"</string>
+    <string name="extra_batch_remove_message" formatted="false">"Seçilen {count} proje birlikte kaldırılsın mı? Klasörler ve mevcut oturumlar silinmez."</string>
+    <string name="extra_batch_remove_partial" formatted="false">"{count} proje kaldırılamadı"</string>
+    <string name="extra_favorites_title" formatted="false">"Yer imli mesajlar"</string>
+    <string name="extra_archive_empty" formatted="false">"Arşivlenmiş oturum yok"</string>
+    <string name="extra_book_title" formatted="false">"Yer imleri"</string>
+    <string name="extra_book_search" formatted="false">"Başlık, not, etiket veya içerikte ara"</string>
+    <string name="extra_book_select" formatted="false">"Seç"</string>
+    <string name="extra_book_selected" formatted="false">"{count} seçildi"</string>
+    <string name="extra_book_all" formatted="false">"Sonuçları seç"</string>
+    <string name="extra_book_delete_confirm" formatted="false">"Seçilen {count} yer imleri silinsin mi? Bu işlem geri alınamaz."</string>
+    <string name="extra_book_export" formatted="false">"Dışa aktar"</string>
+    <string name="extra_book_backup" formatted="false">"Yer imlerini yedekle"</string>
+    <string name="extra_book_restore" formatted="false">"Yedeği geri yükle"</string>
+    <string name="extra_book_to_phone" formatted="false">"Telefona kaydet"</string>
+    <string name="extra_book_share" formatted="false">"Sistem paylaşımı"</string>
+    <string name="extra_book_empty" formatted="false">"Henüz yer imi yok"</string>
+    <string name="extra_book_hint" formatted="false">"Burada saklamak için mesaj veya içerik menüsündeki yer imi düğmesine dokunun."</string>
+    <string name="extra_book_no_results" formatted="false">"Eşleşen yer imi yok"</string>
+    <string name="extra_book_detail" formatted="false">"Yer imi ayrıntıları"</string>
+    <string name="extra_book_source" formatted="false">"Kaynak"</string>
+    <string name="extra_book_time" formatted="false">"Kaydedilme"</string>
+    <string name="extra_book_tags" formatted="false">"Etiketler"</string>
+    <string name="extra_book_edit" formatted="false">"Düzenle"</string>
+    <string name="extra_book_title_hint" formatted="false">"Başlık ekle"</string>
+    <string name="extra_book_note_hint" formatted="false">"Not ekle"</string>
+    <string name="extra_book_tags_hint" formatted="false">"Etiketleri virgülle ayırın"</string>
+    <string name="extra_book_image" formatted="false">"Görsel"</string>
+    <string name="extra_book_file" formatted="false">"Dosya"</string>
+    <string name="extra_book_all_types" formatted="false">"Tümü"</string>
+    <string name="extra_book_text" formatted="false">"Metin"</string>
+</resources>

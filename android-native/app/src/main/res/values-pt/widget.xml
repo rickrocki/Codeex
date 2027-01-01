@@ -1,0 +1,9 @@
+<resources>
+    <string name="widget_status_desc">Mostra quantas tarefas estão em andamento e quantas estão aguardando você.</string>
+    <string name="widget_status_idle">Nenhuma tarefa em andamento</string>
+    <string name="widget_status_name">Status das tarefas</string>
+    <string name="widget_status_pending">%1$d aguardando você</string>
+    <string name="widget_status_running">%1$d em andamento</string>
+    <string name="widget_status_running_pending">%1$d em andamento · %2$d aguardando</string>
+    <string name="widget_status_updated">Atualizado %1$s</string>
+</resources>

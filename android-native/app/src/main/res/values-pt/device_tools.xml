@@ -1,0 +1,21 @@
+<resources>
+    <string name="pilot_device_unavailable" formatted="false">"Dispositivo original indisponível"</string>
+    <string name="pilot_git_moved" formatted="false">"O repositório mudou de local. Selecione-o novamente."</string>
+    <string name="pilot_git_partial" formatted="false">"Apenas parte das alterações foi recebida"</string>
+    <string name="pilot_inherit_project" formatted="false">"Usar ajustes do espaço"</string>
+    <string name="pilot_inherit_global" formatted="false">"Usar ajustes globais"</string>
+    <string name="pilot_pair_scan" formatted="false">"Leia o código QR no computador"</string>
+    <string name="pilot_pair_open" formatted="false">"Abra o DeepSeek Harness, clique no celular no canto inferior esquerdo e leia o código QR."</string>
+    <string name="pilot_pair_camera" formatted="false">"Permita a câmera ou selecione o QR nas fotos."</string>
+    <string name="pilot_pair_bad_code" formatted="false">"QR ilegível. Escolha uma imagem mais nítida."</string>
+    <string name="pilot_pair_camera_off" formatted="false">"Câmera indisponível. Escolha o QR nas fotos."</string>
+    <string name="pilot_camera_error" formatted="false">"Câmera indisponível"</string>
+    <string name="pilot_pair_connecting" formatted="false">"Conectando ao computador…"</string>
+    <string name="pilot_pair_help" formatted="false">"Abra o QR no computador. Conecte os dispositivos à mesma rede local ou o computador a um relay. Atualize o código se expirar."</string>
+    <string name="pilot_relay" formatted="false">"Relay de internet"</string>
+    <string name="pilot_paired" formatted="false">"Conectado · %1$s ms"</string>
+    <string name="pilot_standby" formatted="false">"Reserva"</string>
+    <string name="pilot_updates" formatted="false">"Atualizações e avisos do Pilot"</string>
+    <string name="pilot_issues" formatted="false">"Pendências · %1$s"</string>
+    <string name="pilot_unpair" formatted="false">"Desvincular “%1$s” deste celular?"</string>
+</resources>

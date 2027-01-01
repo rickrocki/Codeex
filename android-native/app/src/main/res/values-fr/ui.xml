@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_actioncard_verb_create" formatted="false">"Créer"</string>
+    <string name="ui_artifacts_action_share" formatted="false">"Partager"</string>
+    <string name="ui_bookmarks_action_save" formatted="false">"Ajouter aux favoris"</string>
+    <string name="ui_bookmarks_attachments" formatted="false">"Pièces jointes"</string>
+    <string name="ui_bookmarks_filter_message" formatted="false">"Message"</string>
+    <string name="ui_browser_devtools_panel_collapse" formatted="false">"Replier"</string>
+    <string name="ui_browser_selection_search" formatted="false">"Rechercher"</string>
+    <string name="ui_browser_tabs_pin" formatted="false">"Épingler"</string>
+    <string name="ui_browser_tabs_unpin" formatted="false">"Désépingler"</string>
+    <string name="ui_chat_approval_allowonce" formatted="false">"Autoriser 1 fois"</string>
+    <string name="ui_chat_approval_deny" formatted="false">"Refuser"</string>
+    <string name="ui_chat_bubble_copyanswer" formatted="false">"Copier la réponse"</string>
+    <string name="ui_chat_bubble_createbranch" formatted="false">"Créer une branche"</string>
+    <string name="ui_chat_bubble_sending" formatted="false">"Envoi…"</string>
+    <string name="ui_chat_composer_addcamera" formatted="false">"Prendre une photo"</string>
+    <string name="ui_chat_composer_addfile" formatted="false">"Ajouter un fichier"</string>
+    <string name="ui_chat_composer_addmedia" formatted="false">"Ajouter un média"</string>
+    <string name="ui_chat_composer_modeldefault" formatted="false">"Choisir un modèle"</string>
+    <string name="ui_chat_composer_send" formatted="false">"Envoyer"</string>
+    <string name="ui_chat_composer_stop" formatted="false">"Arrêter"</string>
+    <string name="ui_chat_effort_title" formatted="false">"Effort de raisonnement"</string>
+    <string name="ui_chat_forward_cancelupload" formatted="false">"Annuler l’envoi"</string>
+    <string name="ui_chat_goal_clear" formatted="false">"Effacer"</string>
+    <string name="ui_chat_header_backhome" formatted="false">"Retour à l\'accueil"</string>
+    <string name="ui_chat_launcher_command_permission" formatted="false">"Autorisation"</string>
+    <string name="ui_chat_launcher_compressedshort" formatted="false">"Compressé"</string>
+    <string name="ui_chat_launcher_filedesc" formatted="false">"Choisir un fichier sur le téléphone"</string>
+    <string name="ui_chat_launcher_rawshort" formatted="false">"Original"</string>
+    <string name="ui_chat_launcher_sectionadd" formatted="false">"Ajouter"</string>
+    <string name="ui_chat_liveactivity_donestatus" formatted="false">"Fini"</string>
+    <string name="ui_chat_liveactivity_running" formatted="false">"En cours"</string>
+    <string name="ui_chat_markdown_wrap" formatted="false">"Retour à la ligne"</string>
+    <string name="ui_chat_permission_fullaccess" formatted="false">"Accès complet"</string>
+    <string name="ui_chat_permission_readonly" formatted="false">"Lecture seule"</string>
+    <string name="ui_chat_permission_workspacewrite" formatted="false">"Écriture dans l\'espace de travail"</string>
+    <string name="ui_chat_process_status_aborted" formatted="false">"Arrêté"</string>
+    <string name="ui_chat_question_submit" formatted="false">"Envoyer"</string>
+    <string name="ui_chat_screen_backtobottom" formatted="false">"Aller en bas"</string>
+    <string name="ui_chat_screen_saved" formatted="false">"Enregistré"</string>
+    <string name="ui_chat_table_open" formatted="false">"Plein écran"</string>
+    <string name="ui_chat_tool_title_sessionsearch" formatted="false">"Rechercher des sessions"</string>
+    <string name="ui_chat_tool_variant_code" formatted="false">"Code"</string>
+    <string name="ui_common_all" formatted="false">"Tout"</string>
+    <string name="ui_common_back" formatted="false">"Retour"</string>
+    <string name="ui_common_backa11y" formatted="false">"Retour"</string>
+    <string name="ui_common_cancel" formatted="false">"Annuler"</string>
+    <string name="ui_common_close" formatted="false">"Fermer"</string>
+    <string name="ui_common_confirm" formatted="false">"OK"</string>
+    <string name="ui_common_delete" formatted="false">"Supprimer"</string>
+    <string name="ui_common_done" formatted="false">"Terminé"</string>
+    <string name="ui_common_edit" formatted="false">"Modifier"</string>
+    <string name="ui_common_gotit" formatted="false">"Compris"</string>
+    <string name="ui_common_next" formatted="false">"Suivant"</string>
+    <string name="ui_common_off" formatted="false">"Désactivé"</string>
+    <string name="ui_common_on" formatted="false">"Activé"</string>
+    <string name="ui_common_refresh" formatted="false">"Actualiser"</string>
+    <string name="ui_common_resume_action" formatted="false">"Reconnecter"</string>
+    <string name="ui_common_retry" formatted="false">"Réessayer"</string>
+    <string name="ui_common_save" formatted="false">"Enregistrer"</string>
+    <string name="ui_devices_action_network" formatted="false">"Réseau"</string>
+    <string name="ui_devices_action_plugins" formatted="false">"Greffons"</string>
+    <string name="ui_devices_channel_lan" formatted="false">"Réseau local"</string>
+    <string name="ui_devices_channel_probing" formatted="false">"Vérification"</string>
+    <string name="ui_devices_delete_title" formatted="false">"Supprimer l\'appareil"</string>
+    <string name="ui_devices_network_cloudflare_connecting" formatted="false">"Connexion"</string>
+    <string name="ui_devices_network_missing" formatted="false">"Non configuré"</string>
+    <string name="ui_devices_network_testtitle" formatted="false">"Test des routes"</string>
+    <string name="ui_devices_network_unreachable" formatted="false">"Injoignable"</string>
+    <string name="ui_devices_paired_title" formatted="false">"Appareils appairés"</string>
+    <string name="ui_devices_scan_albumpick" formatted="false">"Choisir dans les photos"</string>
+    <string name="ui_devices_state_offline" formatted="false">"Hors ligne"</string>
+    <string name="ui_devices_sync_cardtitle" formatted="false">"Nouveau téléphone"</string>
+    <string name="ui_devices_sync_exportto" formatted="false">"Exporter vers le nouveau téléphone"</string>
+    <string name="ui_devices_sync_import" formatted="false">"Importer depuis un autre téléphone"</string>
+    <string name="ui_devices_sync_importfrom" formatted="false">"Importer depuis l’ancien téléphone"</string>
+    <string name="ui_devices_sync_importfromhint" formatted="false">"Scanne le code de l’ancien téléphone pour récupérer ses ordinateurs ici"</string>
+    <string name="ui_devices_title" formatted="false">"Appareils"</string>
+    <string name="ui_dir_add" formatted="false">"Ajouter un espace de travail"</string>
+    <string name="ui_dir_newfolder" formatted="false">"Nouveau dossier"</string>
+    <string name="ui_drawer_action_unarchive" formatted="false">"Désarchiver"</string>
+    <string name="ui_drawer_archived_clearconfirm" formatted="false">"Supprimer"</string>
+    <string name="ui_drawer_attention_status_pending" formatted="false">"En attente"</string>
+    <string name="ui_drawer_logo_stats" formatted="false">"Statistiques"</string>
+    <string name="ui_drawer_sidebar_open" formatted="false">"Ouvrir le panneau latéral"</string>
+    <string name="ui_drawer_view_archived" formatted="false">"Archives"</string>
+    <string name="ui_edgerail_more" formatted="false">"Plus"</string>
+    <string name="ui_edgerail_settings_remove" formatted="false">"Retirer"</string>
+    <string name="ui_extensionmarket_viewall" formatted="false">"Voir tout"</string>
+    <string name="ui_git_action_push" formatted="false">"Pousser"</string>
+    <string name="ui_git_menu_branchtitle" formatted="false">"Changer de branche"</string>
+    <string name="ui_git_status_rename" formatted="false">"Renommé"</string>
+    <string name="ui_host_choice_system" formatted="false">"Suivre le système"</string>
+    <string name="ui_host_field_model" formatted="false">"Modèle"</string>
+    <string name="ui_localagentchat_common_opensettings" formatted="false">"Réglages"</string>
+    <string name="ui_localagentchat_drawer_nomatchingchats" formatted="false">"Aucune discussion correspondante"</string>
+    <string name="ui_misc_schedule_editor_name" formatted="false">"Nom"</string>
+    <string name="ui_misc_share_section_device" formatted="false">"Appareil"</string>
+    <string name="ui_misc_share_tab_new" formatted="false">"Nouvelle discussion"</string>
+    <string name="ui_models_meta_search" formatted="false">"Rechercher des modèles"</string>
+    <string name="ui_models_picker_empty" formatted="false">"Aucun modèle disponible"</string>
+    <string name="ui_netdiag_insight_aidefaultworkspace" formatted="false">"Espace de travail par défaut"</string>
+    <string name="ui_netdiag_retry" formatted="false">"Vérifier à nouveau"</string>
+    <string name="ui_onboarding_devicename_label" formatted="false">"Nom de l\'appareil"</string>
+    <string name="ui_onboarding_herosubtitle" formatted="false">"Télétravail, déplacements professionnels ou vacances : travaillez où et quand vous voulez."</string>
+    <string name="ui_onboarding_highlight_local" formatted="false">"Les discussions à distance et les fichiers restent sur ton ordinateur"</string>
+    <string name="ui_onboarding_highlight_notify" formatted="false">"Reçois une alerte quand une tâche se termine"</string>
+    <string name="ui_onboarding_highlight_stream" formatted="false">"Envoie des messages et regarde le contenu"</string>
+    <string name="ui_onboarding_progress_done_caption" formatted="false">"L’ordinateur reconnaît ce téléphone. Voici le résultat de chaque liaison :"</string>
+    <string name="ui_onboarding_setup_back_detail" formatted="false">"Scanne ce code QR et l\'appairage se fait tout seul."</string>
+    <string name="ui_onboarding_setup_back_title" formatted="false">"Reviens au téléphone et scanne"</string>
+    <string name="ui_onboarding_setup_info_detail" formatted="false">"Utilise ou configures un réseau selon tes moyens. Une fois connecté, la page affiche un QR code ; scanne-le pour terminer l’appairage."</string>
+    <string name="ui_onboarding_setup_info_title" formatted="false">"Configurer le réseau"</string>
+    <string name="ui_onboarding_setup_install_detail" formatted="false">"Ouvre la page des greffons dans DeepSeek Harness, cherche {package} et installe-le."</string>
+    <string name="ui_onboarding_setup_install_title" formatted="false">"Installe d\'abord le greffon mobile sur ton ordinateur"</string>
+    <string name="ui_onboarding_setup_open_title" formatted="false">"Ouvre sa page de réglages"</string>
+    <string name="ui_onboarding_setup_subtitle" formatted="false">"Configure d\'abord le réseau sur l\'ordinateur ; scanne ensuite le QR code affiché avec le téléphone."</string>
+    <string name="ui_onboarding_step_done" formatted="false">"Appairé"</string>
+    <string name="ui_onboarding_step_fill" formatted="false">"Scanner et appairer"</string>
+    <string name="ui_onboarding_step_setup" formatted="false">"Infos d\'appairage"</string>
+    <string name="ui_pair_help_title" formatted="false">"Un souci ?"</string>
+    <string name="ui_pair_scantaptostart" formatted="false">"Touchez pour lancer la caméra"</string>
+    <string name="ui_pluginupdates_entrysummary" formatted="false">"Voir et gérer les versions et mises à jour des plugins par appareil"</string>
+    <string name="ui_pluginupdates_title" formatted="false">"Mises à jour des plugins"</string>
+    <string name="ui_settings_brand_summary" formatted="false">"L\'interface à votre goût"</string>
+    <string name="ui_settings_brand_title" formatted="false">"Personnalisation"</string>
+    <string name="ui_settings_cleanup_inbox_autotitle" formatted="false">"Nettoyage auto"</string>
+    <string name="ui_settings_cleanup_summary" formatted="false">"Cache du téléphone uniquement · les fichiers de l\'ordinateur sont sous Appareils"</string>
+    <string name="ui_settings_closedraweronsession_summary" formatted="false">"Toucher ouvre le chat"</string>
+    <string name="ui_settings_closedraweronsession_title" formatted="false">"Ouvrir le chat au toucher"</string>
+    <string name="ui_settings_devices_summary" formatted="false">"{count} appairés · ajouter, gérer et configurer des hôtes"</string>
+    <string name="ui_settings_drawerswipe_summary" formatted="false">"Désactivé : ouverture par les boutons seulement"</string>
+    <string name="ui_settings_drawerswipe_title" formatted="false">"Balayer pour ouvrir les panneaux"</string>
+    <string name="ui_settings_entertosend_summary" formatted="false">"Entrée envoie aussitôt"</string>
+    <string name="ui_settings_entertosend_title" formatted="false">"Envoi par Entrée"</string>
+    <string name="ui_settings_followreplies_summary" formatted="false">"Suivre les réponses"</string>
+    <string name="ui_settings_followreplies_title" formatted="false">"Suivre les réponses de l’IA"</string>
+    <string name="ui_settings_group_appearance" formatted="false">"Apparence"</string>
+    <string name="ui_settings_group_maintenance" formatted="false">"Mises à jour et maintenance"</string>
+    <string name="ui_settings_group_preferences" formatted="false">"Alertes et saisie"</string>
+    <string name="ui_settings_haptic_summary" formatted="false">"Légère vibration"</string>
+    <string name="ui_settings_haptic_title" formatted="false">"Retour haptique"</string>
+    <string name="ui_settings_language_pagetitle" formatted="false">"Langue de l\'interface"</string>
+    <string name="ui_settings_language_title" formatted="false">"Langue"</string>
+    <string name="ui_settings_lockportrait_summary" formatted="false">"Le téléphone reste en portrait au lieu de suivre la rotation ; valable uniquement dans cette appli, les autres tournent normalement."</string>
+    <string name="ui_settings_lockportrait_title" formatted="false">"Verrouiller le portrait"</string>
+    <string name="ui_settings_permissions_allowsummaryon" formatted="false">"Autorisé, les alertes de tâche s\'affichent"</string>
+    <string name="ui_settings_permissions_allowtitle" formatted="false">"Autoriser les notifications"</string>
+    <string name="ui_settings_permissions_batteryhint" formatted="false">"Sur la page qui s\'ouvre, choisissez « Batterie » et passez-la en « Sans restriction »."</string>
+    <string name="ui_settings_permissions_batteryoff" formatted="false">"Restreinte : écran éteint, les alertes peuvent être retardées ou perdues"</string>
+    <string name="ui_settings_permissions_batterytitle" formatted="false">"Politique de batterie"</string>
+    <string name="ui_settings_permissions_channeldone" formatted="false">"Tâche terminée"</string>
+    <string name="ui_settings_permissions_fixflag" formatted="false">"À régler"</string>
+    <string name="ui_settings_permissions_groupbackground" formatted="false">"Arrière-plan"</string>
+    <string name="ui_settings_permissions_groupchannels" formatted="false">"Catégories de notification"</string>
+    <string name="ui_settings_permissions_groupnotify" formatted="false">"Notifications"</string>
+    <string name="ui_settings_permissions_importancehigh" formatted="false">"Haute, bannière possible"</string>
+    <string name="ui_settings_permissions_importancelow" formatted="false">"Basse, sans déranger"</string>
+    <string name="ui_settings_permissions_restrictedtitle" formatted="false">"Limite système en arrière-plan"</string>
+    <string name="ui_settings_permissions_testaction" formatted="false">"Envoyer"</string>
+    <string name="ui_settings_permissions_testtitle" formatted="false">"Alerte de test"</string>
+    <string name="ui_settings_permissions_title" formatted="false">"Alertes et droits"</string>
+    <string name="ui_settings_restorelastchat_summary" formatted="false">"Reprendre la dernière discussion"</string>
+    <string name="ui_settings_restorelastchat_title" formatted="false">"Dernier chat"</string>
+    <string name="ui_settings_screenalwayson_summary" formatted="false">"Pas de verrouillage automatique ; consomme plus de batterie"</string>
+    <string name="ui_settings_screenalwayson_title" formatted="false">"Garder l’écran allumé"</string>
+    <string name="ui_settings_title" formatted="false">"Réglages"</string>
+    <string name="ui_settings_update_title" formatted="false">"Mise à jour de l\'app"</string>
+    <string name="ui_tasknotifications_failed" formatted="false">"Tâche échouée"</string>
+    <string name="ui_tasknotifications_hint" formatted="false">"Même sans notifications système, les états non lus restent dans la barre latérale."</string>
+    <string name="ui_tasknotifications_title" formatted="false">"Notifications de tâches"</string>
+</resources>

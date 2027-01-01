@@ -1,0 +1,8 @@
+<resources>
+    <string name="pilot_heads_title" formatted="false">"Aufgabenbanner aktivieren"</string>
+    <string name="pilot_heads_text" formatted="false">"Aktiviere Banner für abgeschlossene Aufgaben und Aufgaben, die deine Aufmerksamkeit erfordern. Das geht auch später in den Benachrichtigungseinstellungen."</string>
+    <string name="pilot_heads_subtitle" formatted="false">"Benachrichtigungsbanner"</string>
+    <string name="pilot_heads_settings" formatted="false">"Aktiviere Banner für beide Kanäle in den Systemeinstellungen."</string>
+    <string name="pilot_heads_later" formatted="false">"Später"</string>
+    <string name="pilot_synced" formatted="false">"Synchronisiert"</string>
+</resources>

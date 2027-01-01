@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_file_save_failed" formatted="false">"Não foi possível salvar o arquivo"</string>
+    <string name="pilot_file_saved" formatted="false">"Arquivo salvo"</string>
+    <string name="pilot_file_save_album" formatted="false">"Salvo no álbum Pilot"</string>
+    <string name="pilot_file_open_external" formatted="false">"Abrir em outro app"</string>
+    <string name="pilot_file_export_failed" formatted="false">"Falha na exportação"</string>
+    <string name="pilot_file_blank" formatted="false">"Nenhum conteúdo para exibir"</string>
+    <string name="pilot_file_unavailable" formatted="false">"Prévia indisponível"</string>
+    <string name="pilot_file_image_missing" formatted="false">"Não foi possível exibir a imagem"</string>
+    <string name="pilot_file_new" formatted="false">"Novo arquivo"</string>
+    <string name="pilot_file_invalid_name" formatted="false">"Digite o nome sem o caminho."</string>
+    <string name="pilot_file_parent" formatted="false">"Subir um nível"</string>
+    <string name="pilot_file_choose" formatted="false">"Escolher esta pasta"</string>
+    <string name="pilot_copy_failed" formatted="false">"Selecione menos texto e tente copiar de novo."</string>
+    <string name="pilot_file_transfer" formatted="false">"Transferir arquivos"</string>
+    <string name="pilot_file_sent" formatted="false">"Enviado ao computador"</string>
+    <string name="pilot_file_to" formatted="false">"Enviar para"</string>
+    <string name="pilot_file_target" formatted="false">"Escolha um computador"</string>
+    <string name="pilot_file_limit" formatted="false">"Até 128 MB por arquivo"</string>
+    <string name="pilot_file_send" formatted="false">"Enviar arquivo"</string>
+    <string name="pilot_file_cancel" formatted="false">"Cancelar transferência"</string>
+    <string name="pilot_file_in" formatted="false">"Do computador"</string>
+    <string name="pilot_file_out" formatted="false">"Para o computador"</string>
+    <string name="pilot_file_none" formatted="false">"Nenhum arquivo"</string>
+    <string name="pilot_file_remove" formatted="false">"Remover arquivo"</string>
+    <string name="pilot_file_remove_ask" formatted="false">"Remover “%1$s” das transferências?"</string>
+    <string name="pilot_share_to" formatted="false">"Compartilhar com Pilot"</string>
+    <string name="pilot_add_draft" formatted="false">"Adicionar ao rascunho"</string>
+    <string name="pilot_upload_draft" formatted="false">"Enviar e adicionar ao rascunho"</string>
+</resources>

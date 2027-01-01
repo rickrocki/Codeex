@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_actioncard_verb_create" formatted="false">"만들기"</string>
+    <string name="ui_artifacts_action_share" formatted="false">"공유"</string>
+    <string name="ui_bookmarks_action_save" formatted="false">"북마크"</string>
+    <string name="ui_bookmarks_attachments" formatted="false">"첨부 파일"</string>
+    <string name="ui_bookmarks_filter_message" formatted="false">"메시지"</string>
+    <string name="ui_browser_devtools_panel_collapse" formatted="false">"접기"</string>
+    <string name="ui_browser_selection_search" formatted="false">"검색"</string>
+    <string name="ui_browser_tabs_pin" formatted="false">"고정"</string>
+    <string name="ui_browser_tabs_unpin" formatted="false">"고정 해제"</string>
+    <string name="ui_chat_approval_allowonce" formatted="false">"한 번 허용"</string>
+    <string name="ui_chat_approval_deny" formatted="false">"거부"</string>
+    <string name="ui_chat_bubble_copyanswer" formatted="false">"답변 복사"</string>
+    <string name="ui_chat_bubble_createbranch" formatted="false">"브랜치 만들기"</string>
+    <string name="ui_chat_bubble_sending" formatted="false">"전송 중…"</string>
+    <string name="ui_chat_composer_addcamera" formatted="false">"사진 촬영"</string>
+    <string name="ui_chat_composer_addfile" formatted="false">"파일 추가"</string>
+    <string name="ui_chat_composer_addmedia" formatted="false">"미디어 추가"</string>
+    <string name="ui_chat_composer_modeldefault" formatted="false">"모델 선택"</string>
+    <string name="ui_chat_composer_send" formatted="false">"보내기"</string>
+    <string name="ui_chat_composer_stop" formatted="false">"중지"</string>
+    <string name="ui_chat_effort_title" formatted="false">"추론 수준"</string>
+    <string name="ui_chat_forward_cancelupload" formatted="false">"업로드 취소"</string>
+    <string name="ui_chat_goal_clear" formatted="false">"지우기"</string>
+    <string name="ui_chat_header_backhome" formatted="false">"홈으로 돌아가기"</string>
+    <string name="ui_chat_launcher_command_permission" formatted="false">"권한"</string>
+    <string name="ui_chat_launcher_compressedshort" formatted="false">"압축"</string>
+    <string name="ui_chat_launcher_filedesc" formatted="false">"휴대폰에서 파일을 선택합니다"</string>
+    <string name="ui_chat_launcher_rawshort" formatted="false">"원본"</string>
+    <string name="ui_chat_launcher_sectionadd" formatted="false">"추가"</string>
+    <string name="ui_chat_liveactivity_donestatus" formatted="false">"완료"</string>
+    <string name="ui_chat_liveactivity_running" formatted="false">"실행 중"</string>
+    <string name="ui_chat_markdown_wrap" formatted="false">"줄 바꿈"</string>
+    <string name="ui_chat_permission_fullaccess" formatted="false">"전체 권한"</string>
+    <string name="ui_chat_permission_readonly" formatted="false">"보기 전용"</string>
+    <string name="ui_chat_permission_workspacewrite" formatted="false">"작업 공간 내 수정"</string>
+    <string name="ui_chat_process_status_aborted" formatted="false">"중지됨"</string>
+    <string name="ui_chat_question_submit" formatted="false">"제출"</string>
+    <string name="ui_chat_screen_backtobottom" formatted="false">"맨 아래로"</string>
+    <string name="ui_chat_screen_saved" formatted="false">"저장됨"</string>
+    <string name="ui_chat_table_open" formatted="false">"전체 화면"</string>
+    <string name="ui_chat_tool_title_sessionsearch" formatted="false">"세션 검색"</string>
+    <string name="ui_chat_tool_variant_code" formatted="false">"코드"</string>
+    <string name="ui_common_all" formatted="false">"전체"</string>
+    <string name="ui_common_back" formatted="false">"이전"</string>
+    <string name="ui_common_backa11y" formatted="false">"이전"</string>
+    <string name="ui_common_cancel" formatted="false">"취소"</string>
+    <string name="ui_common_close" formatted="false">"닫기"</string>
+    <string name="ui_common_confirm" formatted="false">"확인"</string>
+    <string name="ui_common_delete" formatted="false">"삭제"</string>
+    <string name="ui_common_done" formatted="false">"완료"</string>
+    <string name="ui_common_edit" formatted="false">"편집"</string>
+    <string name="ui_common_gotit" formatted="false">"알겠습니다"</string>
+    <string name="ui_common_next" formatted="false">"다음"</string>
+    <string name="ui_common_off" formatted="false">"꺼짐"</string>
+    <string name="ui_common_on" formatted="false">"켜짐"</string>
+    <string name="ui_common_refresh" formatted="false">"새로 고침"</string>
+    <string name="ui_common_resume_action" formatted="false">"다시 연결"</string>
+    <string name="ui_common_retry" formatted="false">"다시 시도"</string>
+    <string name="ui_common_save" formatted="false">"저장"</string>
+    <string name="ui_devices_action_network" formatted="false">"네트워크"</string>
+    <string name="ui_devices_action_plugins" formatted="false">"플러그인"</string>
+    <string name="ui_devices_channel_lan" formatted="false">"LAN"</string>
+    <string name="ui_devices_channel_probing" formatted="false">"확인 중"</string>
+    <string name="ui_devices_delete_title" formatted="false">"기기 삭제"</string>
+    <string name="ui_devices_network_cloudflare_connecting" formatted="false">"연결 중"</string>
+    <string name="ui_devices_network_missing" formatted="false">"설정 안 됨"</string>
+    <string name="ui_devices_network_testtitle" formatted="false">"경로 검사"</string>
+    <string name="ui_devices_network_unreachable" formatted="false">"연결 안 됨"</string>
+    <string name="ui_devices_paired_title" formatted="false">"페어링된 기기"</string>
+    <string name="ui_devices_scan_albumpick" formatted="false">"앨범에서 선택"</string>
+    <string name="ui_devices_state_offline" formatted="false">"오프라인"</string>
+    <string name="ui_devices_sync_cardtitle" formatted="false">"새 휴대폰으로 옮기기"</string>
+    <string name="ui_devices_sync_exportto" formatted="false">"새 휴대폰으로 내보내기"</string>
+    <string name="ui_devices_sync_import" formatted="false">"다른 휴대폰에서 가져오기"</string>
+    <string name="ui_devices_sync_importfrom" formatted="false">"이전 휴대폰에서 가져오기"</string>
+    <string name="ui_devices_sync_importfromhint" formatted="false">"이전 휴대폰의 코드를 스캔해 그 컴퓨터들을 이쪽으로 가져옵니다"</string>
+    <string name="ui_devices_title" formatted="false">"기기 관리"</string>
+    <string name="ui_dir_add" formatted="false">"워크스페이스 추가"</string>
+    <string name="ui_dir_newfolder" formatted="false">"새 폴더"</string>
+    <string name="ui_drawer_action_unarchive" formatted="false">"보관 해제"</string>
+    <string name="ui_drawer_archived_clearconfirm" formatted="false">"삭제"</string>
+    <string name="ui_drawer_attention_status_pending" formatted="false">"처리 대기"</string>
+    <string name="ui_drawer_logo_stats" formatted="false">"통계"</string>
+    <string name="ui_drawer_sidebar_open" formatted="false">"사이드바 열기"</string>
+    <string name="ui_drawer_view_archived" formatted="false">"보관됨"</string>
+    <string name="ui_edgerail_more" formatted="false">"더 보기"</string>
+    <string name="ui_edgerail_settings_remove" formatted="false">"삭제"</string>
+    <string name="ui_extensionmarket_viewall" formatted="false">"모두 보기"</string>
+    <string name="ui_git_action_push" formatted="false">"푸시"</string>
+    <string name="ui_git_menu_branchtitle" formatted="false">"브랜치 전환"</string>
+    <string name="ui_git_status_rename" formatted="false">"이름 변경"</string>
+    <string name="ui_host_choice_system" formatted="false">"시스템 설정 따르기"</string>
+    <string name="ui_host_field_model" formatted="false">"모델"</string>
+    <string name="ui_localagentchat_common_opensettings" formatted="false">"설정으로"</string>
+    <string name="ui_localagentchat_drawer_nomatchingchats" formatted="false">"일치하는 대화 없음"</string>
+    <string name="ui_misc_schedule_editor_name" formatted="false">"이름"</string>
+    <string name="ui_misc_share_section_device" formatted="false">"기기"</string>
+    <string name="ui_misc_share_tab_new" formatted="false">"새 대화"</string>
+    <string name="ui_models_meta_search" formatted="false">"모델 검색"</string>
+    <string name="ui_models_picker_empty" formatted="false">"사용할 수 있는 모델이 없습니다"</string>
+    <string name="ui_netdiag_insight_aidefaultworkspace" formatted="false">"기본 작업 공간"</string>
+    <string name="ui_netdiag_retry" formatted="false">"다시 검사"</string>
+    <string name="ui_onboarding_devicename_label" formatted="false">"기기 이름"</string>
+    <string name="ui_onboarding_herosubtitle" formatted="false">"원격 근무, 출장과 여행, 언제 어디서나 일할 수 있습니다."</string>
+    <string name="ui_onboarding_highlight_local" formatted="false">"원격 대화와 파일은 사용자의 컴퓨터에 남습니다"</string>
+    <string name="ui_onboarding_highlight_notify" formatted="false">"작업이 끝나면 알림"</string>
+    <string name="ui_onboarding_highlight_stream" formatted="false">"메시지를 주고받고 내용 확인"</string>
+    <string name="ui_onboarding_progress_done_caption" formatted="false">"컴퓨터가 이 휴대폰을 인식했습니다. 각 회로 결과는 다음과 같습니다."</string>
+    <string name="ui_onboarding_setup_back_detail" formatted="false">"그 QR 코드를 스캔하면 페어링이 자동으로 완료됩니다."</string>
+    <string name="ui_onboarding_setup_back_title" formatted="false">"휴대폰으로 스캔"</string>
+    <string name="ui_onboarding_setup_info_detail" formatted="false">"자신의 수준에 맞게 네트워크를 사용하거나 직접 구성하세요. 연결되면 페이지에 QR 코드가 나타나고, 휴대폰으로 스캔하면 페어링이 완료됩니다."</string>
+    <string name="ui_onboarding_setup_info_title" formatted="false">"네트워크 설정"</string>
+    <string name="ui_onboarding_setup_install_detail" formatted="false">"DeepSeek Harness의 플러그인 페이지를 열고 {package}를 검색해 설치합니다."</string>
+    <string name="ui_onboarding_setup_install_title" formatted="false">"컴퓨터에 모바일 플러그인 설치"</string>
+    <string name="ui_onboarding_setup_open_title" formatted="false">"해당 설정 페이지 열기"</string>
+    <string name="ui_onboarding_setup_subtitle" formatted="false">"먼저 컴퓨터에서 네트워크를 설정한 뒤, 거기에 표시되는 QR 코드를 휴대폰으로 스캔하세요."</string>
+    <string name="ui_onboarding_step_done" formatted="false">"페어링 완료"</string>
+    <string name="ui_onboarding_step_fill" formatted="false">"스캔하여 페어링"</string>
+    <string name="ui_onboarding_step_setup" formatted="false">"페어링 정보 확인"</string>
+    <string name="ui_pair_help_title" formatted="false">"문제가 있나요?"</string>
+    <string name="ui_pair_scantaptostart" formatted="false">"탭하여 카메라 시작"</string>
+    <string name="ui_pluginupdates_entrysummary" formatted="false">"기기별 플러그인 버전과 업데이트 보기 및 관리"</string>
+    <string name="ui_pluginupdates_title" formatted="false">"플러그인 업데이트"</string>
+    <string name="ui_settings_brand_summary" formatted="false">"원하는 대로 꾸며 보세요"</string>
+    <string name="ui_settings_brand_title" formatted="false">"개인 설정"</string>
+    <string name="ui_settings_cleanup_inbox_autotitle" formatted="false">"자동 정리"</string>
+    <string name="ui_settings_cleanup_summary" formatted="false">"기기 캐시만 · 컴퓨터 파일은 기기에서 정리"</string>
+    <string name="ui_settings_closedraweronsession_summary" formatted="false">"탭하면 바로 열기"</string>
+    <string name="ui_settings_closedraweronsession_title" formatted="false">"탭하면 대화 열기"</string>
+    <string name="ui_settings_devices_summary" formatted="false">"페어링된 기기 {count}대 · 추가, 관리 및 호스트 설정"</string>
+    <string name="ui_settings_drawerswipe_summary" formatted="false">"끄면 버튼으로만 열고 닫기"</string>
+    <string name="ui_settings_drawerswipe_title" formatted="false">"스와이프로 사이드바 열기"</string>
+    <string name="ui_settings_entertosend_summary" formatted="false">"Enter로 바로 전송"</string>
+    <string name="ui_settings_entertosend_title" formatted="false">"Enter로 전송"</string>
+    <string name="ui_settings_followreplies_summary" formatted="false">"답변을 자동으로 따라감"</string>
+    <string name="ui_settings_followreplies_title" formatted="false">"AI 답변 따라가기"</string>
+    <string name="ui_settings_group_appearance" formatted="false">"모양"</string>
+    <string name="ui_settings_group_maintenance" formatted="false">"업데이트 및 유지 관리"</string>
+    <string name="ui_settings_group_preferences" formatted="false">"알림 및 입력"</string>
+    <string name="ui_settings_haptic_summary" formatted="false">"동작할 때 살짝 진동"</string>
+    <string name="ui_settings_haptic_title" formatted="false">"햅틱 피드백"</string>
+    <string name="ui_settings_language_pagetitle" formatted="false">"인터페이스 언어"</string>
+    <string name="ui_settings_language_title" formatted="false">"언어"</string>
+    <string name="ui_settings_lockportrait_summary" formatted="false">"휴대폰을 세로 화면으로 고정하고 회전을 따르지 않습니다. 이 앱에서만 적용되며 다른 앱은 정상적으로 회전합니다."</string>
+    <string name="ui_settings_lockportrait_title" formatted="false">"세로 모드 고정"</string>
+    <string name="ui_settings_permissions_allowsummaryon" formatted="false">"허용됨. 작업 알림이 표시됩니다"</string>
+    <string name="ui_settings_permissions_allowtitle" formatted="false">"알림 허용"</string>
+    <string name="ui_settings_permissions_batteryhint" formatted="false">"열린 화면에서 \"배터리\"를 선택하고 \"제한 없음\"으로 바꾸세요."</string>
+    <string name="ui_settings_permissions_batteryoff" formatted="false">"제한됨. 화면이 꺼지면 알림이 늦거나 오지 않을 수 있습니다"</string>
+    <string name="ui_settings_permissions_batterytitle" formatted="false">"배터리 정책"</string>
+    <string name="ui_settings_permissions_channeldone" formatted="false">"작업 완료"</string>
+    <string name="ui_settings_permissions_fixflag" formatted="false">"확인 필요"</string>
+    <string name="ui_settings_permissions_groupbackground" formatted="false">"백그라운드"</string>
+    <string name="ui_settings_permissions_groupchannels" formatted="false">"알림 카테고리"</string>
+    <string name="ui_settings_permissions_groupnotify" formatted="false">"알림"</string>
+    <string name="ui_settings_permissions_importancehigh" formatted="false">"중요, 배너 표시 가능"</string>
+    <string name="ui_settings_permissions_importancelow" formatted="false">"낮음, 방해하지 않음"</string>
+    <string name="ui_settings_permissions_restrictedtitle" formatted="false">"시스템 백그라운드 제한"</string>
+    <string name="ui_settings_permissions_testaction" formatted="false">"보내기"</string>
+    <string name="ui_settings_permissions_testtitle" formatted="false">"테스트 알림"</string>
+    <string name="ui_settings_permissions_title" formatted="false">"알림 및 권한"</string>
+    <string name="ui_settings_restorelastchat_summary" formatted="false">"지난 대화로 시작"</string>
+    <string name="ui_settings_restorelastchat_title" formatted="false">"마지막 대화 복원"</string>
+    <string name="ui_settings_screenalwayson_summary" formatted="false">"사용 중 자동 꺼짐 없음, 배터리 소모 증가"</string>
+    <string name="ui_settings_screenalwayson_title" formatted="false">"화면 켜짐 유지"</string>
+    <string name="ui_settings_title" formatted="false">"설정"</string>
+    <string name="ui_settings_update_title" formatted="false">"앱 업데이트"</string>
+    <string name="ui_tasknotifications_failed" formatted="false">"작업 실패"</string>
+    <string name="ui_tasknotifications_hint" formatted="false">"시스템 알림을 꺼도 사이드바의 읽지 않음 상태는 유지됩니다."</string>
+    <string name="ui_tasknotifications_title" formatted="false">"작업 알림"</string>
+</resources>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="widget_status_desc">실행 중인 작업과 처리 대기 중인 작업 수를 표시합니다.</string>
+    <string name="widget_status_idle">실행 중인 작업이 없습니다</string>
+    <string name="widget_status_name">작업 상태</string>
+    <string name="widget_status_pending">%1$d개 대기 중</string>
+    <string name="widget_status_running">%1$d개 실행 중</string>
+    <string name="widget_status_running_pending">%1$d개 실행 중 · %2$d개 대기 중</string>
+    <string name="widget_status_updated">%1$s 업데이트됨</string>
+</resources>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="pilot_audio_busy" formatted="false">"スピーカーを使えません"</string>
+    <string name="pilot_audio_unavailable" formatted="false">"読み上げ音声を再生できません"</string>
+    <string name="pilot_audio_interrupted" formatted="false">"音声出力が中断されました"</string>
+    <string name="pilot_speech_empty" formatted="false">"読み上げる内容がありません"</string>
+    <string name="pilot_speech_timeout" formatted="false">"読み上げがタイムアウトしました。再試行してください"</string>
+    <string name="pilot_network_missing" formatted="false">"ネットワークを利用できません"</string>
+    <string name="pilot_connection_timeout" formatted="false">"接続がタイムアウトしました。パソコンとネットワークを確認してください"</string>
+    <string name="pilot_connection_error" formatted="false">"パソコンに接続できません"</string>
+    <string name="pilot_operation_failed" formatted="false">"操作を完了できません。もう一度お試しください。"</string>
+    <string name="pilot_first_connect" formatted="false">"先にパソコンに接続してください"</string>
+    <string name="pilot_invalid_address" formatted="false">"無効なアドレス"</string>
+    <string name="pilot_new_chat" formatted="false">"新しい会話"</string>
+    <string name="pilot_new_fork" formatted="false">"新しい分岐"</string>
+    <string name="pilot_wait_upload" formatted="false">"アップロードの完了をお待ちください"</string>
+    <string name="pilot_missing_attachment" formatted="false">"端末にない添付ファイルを再選択してください"</string>
+    <string name="pilot_path_invalid" formatted="false">"このパスは参照できません"</string>
+    <string name="pilot_saved_backup" formatted="false">"お気に入りをバックアップしました"</string>
+    <string name="pilot_restored" formatted="false">"お気に入り %1$s 件を復元しました"</string>
+</resources>

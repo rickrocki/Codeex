@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_file_save_failed" formatted="false">"Dosya kaydedilemedi"</string>
+    <string name="pilot_file_saved" formatted="false">"Dosya kaydedildi"</string>
+    <string name="pilot_file_save_album" formatted="false">"Pilot albümüne kaydedildi"</string>
+    <string name="pilot_file_open_external" formatted="false">"Başka uygulamada aç"</string>
+    <string name="pilot_file_export_failed" formatted="false">"Dosya dışa aktarılamadı"</string>
+    <string name="pilot_file_blank" formatted="false">"Gösterilecek içerik yok"</string>
+    <string name="pilot_file_unavailable" formatted="false">"Önizleme kullanılamıyor"</string>
+    <string name="pilot_file_image_missing" formatted="false">"Görsel gösterilemiyor"</string>
+    <string name="pilot_file_new" formatted="false">"Yeni dosya"</string>
+    <string name="pilot_file_invalid_name" formatted="false">"Yol içermeyen bir dosya adı girin."</string>
+    <string name="pilot_file_parent" formatted="false">"Üst klasör"</string>
+    <string name="pilot_file_choose" formatted="false">"Bu klasörü seç"</string>
+    <string name="pilot_copy_failed" formatted="false">"Daha az metin seçip tekrar kopyalayın."</string>
+    <string name="pilot_file_transfer" formatted="false">"Dosya aktarımı"</string>
+    <string name="pilot_file_sent" formatted="false">"Bilgisayara gönderildi"</string>
+    <string name="pilot_file_to" formatted="false">"Gönderilecek cihaz"</string>
+    <string name="pilot_file_target" formatted="false">"Bilgisayar seçin"</string>
+    <string name="pilot_file_limit" formatted="false">"Dosya başına en fazla 128 MB"</string>
+    <string name="pilot_file_send" formatted="false">"Dosya gönder"</string>
+    <string name="pilot_file_cancel" formatted="false">"Aktarımı iptal et"</string>
+    <string name="pilot_file_in" formatted="false">"Bilgisayardan"</string>
+    <string name="pilot_file_out" formatted="false">"Bilgisayara"</string>
+    <string name="pilot_file_none" formatted="false">"Dosya yok"</string>
+    <string name="pilot_file_remove" formatted="false">"Dosyayı kaldır"</string>
+    <string name="pilot_file_remove_ask" formatted="false">"“%1$s” aktarım listesinden kaldırılsın mı?"</string>
+    <string name="pilot_share_to" formatted="false">"Pilot ile paylaş"</string>
+    <string name="pilot_add_draft" formatted="false">"Taslağa ekle"</string>
+    <string name="pilot_upload_draft" formatted="false">"Yükle ve taslağa ekle"</string>
+</resources>

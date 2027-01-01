@@ -1,0 +1,16 @@
+<resources>
+    <string name="pilot_link_lan" formatted="false">"Local network"</string>
+    <string name="pilot_link_relay_mode" formatted="false">"Relay mode"</string>
+    <string name="pilot_link_relay" formatted="false">"Relay"</string>
+    <string name="pilot_link_computer" formatted="false">"Computer"</string>
+    <string name="pilot_link_online" formatted="false">"Online"</string>
+    <string name="pilot_link_unknown" formatted="false">"Unknown"</string>
+    <string name="pilot_link_pair" formatted="false">"Pairing required"</string>
+    <string name="pilot_link_read" formatted="false">"View only"</string>
+    <string name="pilot_link_net" formatted="false">"Phone offline"</string>
+    <string name="pilot_link_recover" formatted="false">"Reconnecting"</string>
+    <string name="pilot_link_down" formatted="false">"Disconnected"</string>
+    <string name="pilot_link_connecting" formatted="false">"Connecting"</string>
+    <string name="pilot_workspace_heading" formatted="false">"Workspaces"</string>
+    <string name="pilot_workspace_create" formatted="false">"New workspace"</string>
+</resources>

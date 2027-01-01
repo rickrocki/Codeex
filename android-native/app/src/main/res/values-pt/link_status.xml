@@ -1,0 +1,16 @@
+<resources>
+    <string name="pilot_link_lan" formatted="false">"Rede local"</string>
+    <string name="pilot_link_relay_mode" formatted="false">"Modo relay"</string>
+    <string name="pilot_link_relay" formatted="false">"Relay"</string>
+    <string name="pilot_link_computer" formatted="false">"Computador"</string>
+    <string name="pilot_link_online" formatted="false">"Online"</string>
+    <string name="pilot_link_unknown" formatted="false">"Desconhecido"</string>
+    <string name="pilot_link_pair" formatted="false">"Parear"</string>
+    <string name="pilot_link_read" formatted="false">"Só leitura"</string>
+    <string name="pilot_link_net" formatted="false">"Celular offline"</string>
+    <string name="pilot_link_recover" formatted="false">"Reconectando"</string>
+    <string name="pilot_link_down" formatted="false">"Desconectado"</string>
+    <string name="pilot_link_connecting" formatted="false">"Conectando"</string>
+    <string name="pilot_workspace_heading" formatted="false">"Espaços de trabalho"</string>
+    <string name="pilot_workspace_create" formatted="false">"Novo espaço"</string>
+</resources>

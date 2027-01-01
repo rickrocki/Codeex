@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_unread" formatted="false">"未読"</string>
+    <string name="pilot_waiting_plan" formatted="false">"プランの確認待ち"</string>
+    <string name="pilot_hold_skip" formatted="false">"長押しでスキップ"</string>
+    <string name="pilot_board" formatted="false">"セッション一覧"</string>
+    <string name="pilot_search_threads" formatted="false">"会話やワークスペースを検索"</string>
+    <string name="pilot_recent" formatted="false">"最近の会話"</string>
+    <string name="pilot_read_all" formatted="false">"すべて既読にする"</string>
+    <string name="pilot_expand_all" formatted="false">"すべて表示"</string>
+    <string name="pilot_connect" formatted="false">"パソコンに接続"</string>
+    <string name="pilot_pick_computer" formatted="false">"パソコンを選択"</string>
+    <string name="pilot_add_device" formatted="false">"端末を追加"</string>
+    <string name="pilot_theme_toggle" formatted="false">"テーマを切り替え"</string>
+    <string name="pilot_queue_send" formatted="false">"キューに追加"</string>
+    <string name="pilot_steer" formatted="false">"現在のタスクに追加"</string>
+    <string name="pilot_steer_prompt" formatted="false">"指示を追加…"</string>
+    <string name="pilot_prompt" formatted="false">"Pilot に何を頼みますか？"</string>
+    <string name="pilot_checking" formatted="false">"送信状況を確認中…"</string>
+    <string name="pilot_delivered" formatted="false">"送信済み"</string>
+    <string name="pilot_older" formatted="false">"以前のメッセージを読み込む"</string>
+    <string name="pilot_reconnect" formatted="false">"再接続しています…"</string>
+    <string name="pilot_elapsed" formatted="false">"（%1$s）"</string>
+    <string name="pilot_copy_prompt" formatted="false">"質問をコピー"</string>
+    <string name="pilot_no_steps" formatted="false">"ステップの詳細はありません"</string>
+    <string name="pilot_truncated" formatted="false">"一部のみ表示"</string>
+    <string name="pilot_copy_code" formatted="false">"コードをコピー"</string>
+    <string name="pilot_copy_table" formatted="false">"表をコピー"</string>
+    <string name="pilot_leave_fullscreen" formatted="false">"全画面表示を終了"</string>
+    <string name="pilot_scroll_horizontal" formatted="false">"横にスクロール"</string>
+</resources>

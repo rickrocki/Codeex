@@ -1,0 +1,11 @@
+<resources>
+    <string name="pilot_now" formatted="false">"Agora"</string>
+    <string name="pilot_minutes_ago" formatted="false">"há %1$s min"</string>
+    <string name="pilot_hours_ago" formatted="false">"há %1$s h"</string>
+    <string name="pilot_days_ago" formatted="false">"há %1$s d"</string>
+    <string name="pilot_minute" formatted="false">"%1$s min"</string>
+    <string name="pilot_hour" formatted="false">"%1$s h"</string>
+    <string name="pilot_day" formatted="false">"%1$s d"</string>
+    <string name="pilot_duration_min" formatted="false">"%1$s min"</string>
+    <string name="pilot_duration_sec" formatted="false">"%1$s s"</string>
+</resources>

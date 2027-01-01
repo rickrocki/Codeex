@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_unread" formatted="false">"읽지 않음"</string>
+    <string name="pilot_waiting_plan" formatted="false">"계획 확인 대기 중"</string>
+    <string name="pilot_hold_skip" formatted="false">"길게 눌러 건너뛰기"</string>
+    <string name="pilot_board" formatted="false">"세션 보드"</string>
+    <string name="pilot_search_threads" formatted="false">"대화 또는 작업 공간 검색"</string>
+    <string name="pilot_recent" formatted="false">"최근 대화"</string>
+    <string name="pilot_read_all" formatted="false">"모두 읽음으로 표시"</string>
+    <string name="pilot_expand_all" formatted="false">"모두 보기"</string>
+    <string name="pilot_connect" formatted="false">"컴퓨터 연결"</string>
+    <string name="pilot_pick_computer" formatted="false">"컴퓨터 선택"</string>
+    <string name="pilot_add_device" formatted="false">"기기 추가"</string>
+    <string name="pilot_theme_toggle" formatted="false">"테마 변경"</string>
+    <string name="pilot_queue_send" formatted="false">"대기열에 추가"</string>
+    <string name="pilot_steer" formatted="false">"현재 작업에 추가"</string>
+    <string name="pilot_steer_prompt" formatted="false">"지시 추가…"</string>
+    <string name="pilot_prompt" formatted="false">"Pilot에게 무엇을 맡길까요?"</string>
+    <string name="pilot_checking" formatted="false">"전송 상태 확인 중…"</string>
+    <string name="pilot_delivered" formatted="false">"전송됨"</string>
+    <string name="pilot_older" formatted="false">"이전 메시지 불러오기"</string>
+    <string name="pilot_reconnect" formatted="false">"다시 연결하는 중…"</string>
+    <string name="pilot_elapsed" formatted="false">" · %1$s 소요"</string>
+    <string name="pilot_copy_prompt" formatted="false">"질문 복사"</string>
+    <string name="pilot_no_steps" formatted="false">"단계 세부정보 없음"</string>
+    <string name="pilot_truncated" formatted="false">"일부 내용만 표시"</string>
+    <string name="pilot_copy_code" formatted="false">"코드 복사"</string>
+    <string name="pilot_copy_table" formatted="false">"표 복사"</string>
+    <string name="pilot_leave_fullscreen" formatted="false">"전체 화면 종료"</string>
+    <string name="pilot_scroll_horizontal" formatted="false">"가로 스크롤"</string>
+</resources>

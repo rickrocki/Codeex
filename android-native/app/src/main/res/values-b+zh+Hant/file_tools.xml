@@ -1,0 +1,30 @@
+<resources>
+    <string name="pilot_file_save_failed" formatted="false">"無法儲存檔案"</string>
+    <string name="pilot_file_saved" formatted="false">"檔案已儲存"</string>
+    <string name="pilot_file_save_album" formatted="false">"已儲存至 Pilot 相簿"</string>
+    <string name="pilot_file_open_external" formatted="false">"用其他應用程式開啟"</string>
+    <string name="pilot_file_export_failed" formatted="false">"無法匯出檔案"</string>
+    <string name="pilot_file_blank" formatted="false">"文件沒有可顯示的內容"</string>
+    <string name="pilot_file_unavailable" formatted="false">"無法預覽此文件"</string>
+    <string name="pilot_file_image_missing" formatted="false">"無法檢視圖片"</string>
+    <string name="pilot_file_new" formatted="false">"新增檔案"</string>
+    <string name="pilot_file_invalid_name" formatted="false">"請輸入檔名，不要包含路徑"</string>
+    <string name="pilot_file_parent" formatted="false">"上一層"</string>
+    <string name="pilot_file_choose" formatted="false">"選取此目錄"</string>
+    <string name="pilot_copy_failed" formatted="false">"複製失敗，請縮小選取範圍"</string>
+    <string name="pilot_file_transfer" formatted="false">"檔案互傳"</string>
+    <string name="pilot_file_sent" formatted="false">"已傳送至電腦"</string>
+    <string name="pilot_file_to" formatted="false">"傳送至"</string>
+    <string name="pilot_file_target" formatted="false">"請選擇電腦"</string>
+    <string name="pilot_file_limit" formatted="false">"每個檔案不超過 128 MB"</string>
+    <string name="pilot_file_send" formatted="false">"傳送檔案"</string>
+    <string name="pilot_file_cancel" formatted="false">"取消傳輸"</string>
+    <string name="pilot_file_in" formatted="false">"來自電腦"</string>
+    <string name="pilot_file_out" formatted="false">"已傳送至電腦"</string>
+    <string name="pilot_file_none" formatted="false">"暫無檔案"</string>
+    <string name="pilot_file_remove" formatted="false">"移除檔案"</string>
+    <string name="pilot_file_remove_ask" formatted="false">"要從互傳列表移除「%1$s」嗎？"</string>
+    <string name="pilot_share_to" formatted="false">"分享到 Pilot"</string>
+    <string name="pilot_add_draft" formatted="false">"加入草稿"</string>
+    <string name="pilot_upload_draft" formatted="false">"上傳並加入草稿"</string>
+</resources>
