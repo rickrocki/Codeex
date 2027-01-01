@@ -23,6 +23,7 @@ import app.codeex.mobile.state.*
 import kotlinx.coroutines.*
 
 import androidx.compose.animation.core.*
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.foundation.text.KeyboardOptions
@@ -146,6 +147,14 @@ fun Board(preview:Boolean=false) {
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val list = rememberLazyListState()
+    val clippedRow = remember(list) {
+        derivedStateOf {
+            val info = list.layoutInfo
+            info.visibleItemsInfo.lastOrNull()?.takeIf {
+                it.size <= info.viewportSize.height && it.offset + it.size > info.viewportEndOffset
+            }?.key
+        }
+    }
     val rows = boardSessions(p.rows,p.boardJobs)
     val group = BoardRows.group(rows.filter { query.isNullOrBlank() || it.title.contains(query.trim(),true) ||
         p.boardDescription(it).contains(query.trim(),true) })
@@ -203,9 +212,7 @@ fun Board(preview:Boolean=false) {
                             }
                         }
                     }
-                    itemsIndexed(group.unread, key = { _, row -> row.key.storage }) { index, row ->
-                        BoardRow(row, index < group.unread.lastIndex)
-                    }
+                    sessionRows(group.unread, clippedRow)
                 }
                 if (all.isNotEmpty()) {
                     item("recent") {
@@ -218,7 +225,7 @@ fun Board(preview:Boolean=false) {
                             }
                         }
                     }
-                    itemsIndexed(all, key = { _, row -> row.key.storage }) { index, row -> BoardRow(row, index < all.lastIndex) }
+                    sessionRows(all, clippedRow)
                 } else if (group.working.isEmpty() && group.unread.isEmpty()) {
                     item {
                         Column(Modifier.fillParentMaxSize(), horizontalAlignment = Alignment.CenterHorizontally,
@@ -236,6 +243,19 @@ fun Board(preview:Boolean=false) {
                 }
             }
         }
+    }
+}
+
+private fun LazyListScope.sessionRows(rows: List<Conversation>, clippedRow: State<Any?>) {
+    itemsIndexed(rows, key = { _, row -> row.key.storage }) { index, row ->
+        val key = row.key.storage
+        // Keep the full scroll range, but don't place a cut-off row above the composer.
+        Box(Modifier.layout { measurable, constraints ->
+            val item = measurable.measure(constraints)
+            layout(item.width, item.height) {
+                if (key != clippedRow.value) item.placeRelative(0, 0)
+            }
+        }) { BoardRow(row, index < rows.lastIndex) }
     }
 }
 

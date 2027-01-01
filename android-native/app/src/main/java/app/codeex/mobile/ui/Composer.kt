@@ -158,6 +158,7 @@ fun Composer(boardPreview: Boolean = false) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ProjectSelectors() {
     val tr = LocalWords.current
@@ -169,8 +170,8 @@ internal fun ProjectSelectors() {
         "darwin" -> R.drawable.ic_apple16
         else -> R.drawable.ic_windows16
     }
-    Row(Modifier.fillMaxWidth().padding(start = 9.dp, end = 12.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(Modifier.fillMaxWidth().padding(start = 9.dp, end = 12.dp, bottom = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Row(Modifier.widthIn(max = 155.dp).height(38.dp).flatTap { p.panel = Panel.Host },
             verticalAlignment = Alignment.CenterVertically) {
             Glyph(icon, 13, C.text)
@@ -179,12 +180,11 @@ internal fun ProjectSelectors() {
             Spacer(Modifier.width(5.dp))
             Glyph(R.drawable.ic_chevrondownoutline14, 11)
         }
-        Spacer(Modifier.width(24.dp))
-        Row(Modifier.widthIn(max = (pilotWindowWidth().dp * .28f).coerceIn(90.dp,148.dp)).height(38.dp).flatTap { p.panel = Panel.Workspace },
+        Row(Modifier.heightIn(min = 38.dp).flatTap { p.panel = Panel.Workspace },
             verticalAlignment = Alignment.CenterVertically) {
             Glyph(R.drawable.ic_folderoutline18, 15, C.text)
             Spacer(Modifier.width(4.dp))
-            Label(p.workspaceRow?.title ?: tr(R.string.ui_netdiag_insight_aidefaultworkspace), 12, C.text, FontWeight.Medium, Modifier.weight(1f, false), 1)
+            Label(p.workspaceRow?.title ?: tr(R.string.ui_netdiag_insight_aidefaultworkspace), 12, C.text, FontWeight.Medium, Modifier.weight(1f, false))
             Spacer(Modifier.width(5.dp))
             Glyph(R.drawable.ic_chevrondownoutline14, 11)
         }

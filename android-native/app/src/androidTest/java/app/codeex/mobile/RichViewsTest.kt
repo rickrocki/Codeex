@@ -17,6 +17,8 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -469,6 +471,42 @@ class RichViewsTest {
                 assertTrue(response.obj("answer").rows("answers").single().optBoolean("skipConfirmed"))
                 assertTrue(result.isEmpty())
             }
+        } finally { inst.runOnMainSync { activity.finish() } }
+    }
+
+    @Test fun boardWrapsLongWorkspaceAndOnlyPlacesCompleteRecentRows() {
+        val activity = inst.startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+        val height = mutableStateOf(206.dp)
+        val host = Device(json("instanceId" to "board", "deviceId" to "phone", "name" to "Codex"))
+        val folder = Workspace.parse(host.id, json("id" to "project", "title" to "远程中继安卓客户端与桌面端的联调测试工作区".repeat(2)))
+        val rows = (1..3).map { i ->
+            Conversation(ThreadKey(host.id,"codex-$i"),"Recent $i",folder.id,"",1000L-i,false,null,"")
+        }
+        try {
+            inst.runOnMainSync {
+                val p = ViewModelProvider(activity)[Pilot::class.java]
+                activity.setContent {
+                    if (!p.ready) return@setContent
+                    LaunchedEffect(Unit) {
+                        p.devices.add(host)
+                        p.owner = host.id
+                        p.catalogs[host.id] = Catalog(rows,listOf(folder))
+                    }
+                    PilotTheme(p) {
+                        CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1f)) {
+                            Column(Modifier.systemBarsPadding().width(320.dp)) {
+                                Box(Modifier.height(height.value)) { Board(preview = true) }
+                                ProjectSelectors()
+                            }
+                        }
+                    }
+                }
+            }
+            find("Recent 2")
+            assertTrue(find(folder.title).height() > find(host.name).height())
+            assertFalse(nodes().any { it.contentDescription?.startsWith("Recent 3,") == true })
+            inst.runOnMainSync { height.value = 252.dp }
+            find("Recent 3")
         } finally { inst.runOnMainSync { activity.finish() } }
     }
 
