@@ -38,7 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import org.json.JSONArray
 
 @Composable
-fun Composer() {
+fun Composer(boardPreview: Boolean = false) {
     val tr = LocalWords.current
     val p = P
     val c = C
@@ -46,35 +46,41 @@ fun Composer() {
     val density = LocalDensity.current
     val hasKeyboard = WindowInsets.ime.getBottom(density) > 0
     val tablet=LocalWideHome.current
+    val session = if (boardPreview) null else p.selected
+    val address = p.draftIdFor(session)
+    val attachments = p.draftAttachments[address].orEmpty()
+    val permission = p.permissionFor(session)
+    val choices = p.permissionChoicesFor(session)
+    val running = !boardPreview && p.running
+    val suggestion = if (boardPreview) "" else p.suggestion
     Column(Modifier.widthIn(max = if(tablet) 804.dp else 780.dp).fillMaxWidth().padding(horizontal = 12.dp)
         .padding(bottom = if (hasKeyboard) 8.dp else 22.dp)) {
-        val card = p.pendingCard
+        val card = if (boardPreview) null else p.pendingCard
         if (card != null) {
             QuestionDock(card)
             return@Column
         }
-        if (p.selected == null) ProjectSelectors() else SessionControls()
+        if (session == null) ProjectSelectors() else SessionControls()
         val border = RoundedCornerShape(24.dp)
-        val progress = p.attachmentProgress
+        val progress = p.progressByDraft[address]
         Box(Modifier.fillMaxWidth().shadow(2.dp,border,ambientColor=Color(0xff41414b),spotColor=Color(0xff41414b))
             .clip(border).background(c.card).border(1.dp,c.divider,border)) {
             if(p.options.enabled("backgroundComposer")) Wallpaper(Modifier.matchParentSize())
             Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 12.dp)) {
                 if (progress != null) LinearProgressIndicator({ progress }, Modifier.fillMaxWidth().padding(horizontal = 14.dp))
-                if (p.attachments.isNotEmpty()) {
-                    val address = p.draftId
+                if (attachments.isNotEmpty()) {
                     key(address) {
-                        DraftAttachments(address,p.attachments,p.draftPhotos) { removed ->
+                        DraftAttachments(address,attachments,p.draftPhotos) { removed ->
                             val latest = p.draftAttachments[address].orEmpty()
                             if (removed in latest) p.setAttachments(address,latest.filterNot { it === removed })
                         }
                     }
                 }
-                key(p.draftId) { DraftEditor() }
+                key(address) { DraftEditor(address,boardPreview,running,suggestion) }
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp).heightIn(min = 36.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    val token = p.draftToken?.takeIf { it.draft == p.draftId && it.source == p.composerText }
+                    val token = p.draftToken?.takeIf { !boardPreview && it.draft == address && it.source == p.composerText }
                     Action(if (p.panel == Panel.Attach || token?.slash == true) R.drawable.ic_closeoutline16 else R.drawable.ic_plusoutline16,
                         tr(R.string.ui_chat_launcher_sectionadd), 16, c.text, 28, Modifier.background(c.soft, CircleShape)) {
                         focus.clearFocus()
@@ -82,34 +88,34 @@ fun Composer() {
                         else p.panel = if (p.panel == Panel.Attach) Panel.None else Panel.Attach
                     }
                     Spacer(Modifier.width(5.dp))
-                    val icon = when (p.permission) {
+                    val icon = when (permission) {
                         "read-only" -> R.drawable.ic_permissionreadonly
                         "danger-full-access" -> R.drawable.ic_permissionfullaccess
                         else -> R.drawable.ic_permissionworkspacewrite
                     }
-                    if(p.permissionChoices.isNotEmpty() && tablet && LocalChatWidth.current>=510.dp) {
+                    if(choices.isNotEmpty() && tablet && LocalChatWidth.current>=510.dp) {
                         Row(Modifier.height(34.dp).widthIn(max=182.dp).flatTap {
                             focus.clearFocus()
                             p.selected?.let {p.loadInfo(it)}
                             p.panel=Panel.Permission
                         },verticalAlignment=Alignment.CenterVertically) {
                             Glyph(icon,17,c.sub,tr(R.string.ui_chat_launcher_command_permission))
-                            val title=when(p.permission) {
+                            val title=when(permission) {
                                 "read-only" -> tr(R.string.ui_chat_permission_readonly)
                                 "danger-full-access" -> tr(R.string.ui_chat_permission_fullaccess)
                                 else -> tr(R.string.ui_chat_permission_workspacewrite)
                             }
-                            Label(p.permissionChoices.firstOrNull {it.value==p.permission}?.label?.ifEmpty {title}?:title,
+                            Label(choices.firstOrNull {it.value==permission}?.label?.ifEmpty {title}?:title,
                                 12,c.sub,modifier=Modifier.weight(1f,false).padding(horizontal=5.dp),lines=1)
                             Glyph(R.drawable.ic_chevrondownoutline14,11)
                         }
-                    } else if (p.permissionChoices.isNotEmpty()) Action(icon, tr(R.string.ui_chat_launcher_command_permission), 17, c.sub, 34) {
+                    } else if (choices.isNotEmpty()) Action(icon, tr(R.string.ui_chat_launcher_command_permission), 17, c.sub, 34) {
                         focus.clearFocus()
                         p.selected?.let { p.loadInfo(it) }
                         p.panel = Panel.Permission
                     }
                     Spacer(Modifier.weight(1f))
-                    val selected = p.model
+                    val selected = p.modelFor(session)
                     val modelWidth=(LocalChatWidth.current-(if(tablet && LocalChatWidth.current>=510.dp) 340.dp else 175.dp))
                         .coerceIn(84.dp,189.dp)
                     Row(Modifier.widthIn(max = modelWidth).heightIn(min = 36.dp).flatTap {
@@ -126,9 +132,8 @@ fun Composer() {
                         Glyph(R.drawable.ic_chevrondownoutline14, 12)
                     }
                     Spacer(Modifier.width(10.dp))
-                    val canSend = (p.draft.isNotBlank() || p.suggestion.isNotBlank() || p.attachments.isNotEmpty()) &&
+                    val canSend = (!p.drafts[address].isNullOrBlank() || suggestion.isNotBlank() || attachments.isNotEmpty()) &&
                         !p.sending && progress == null && p.owner.isNotEmpty()
-                    val running = p.running
                     val stop = running && !canSend && progress == null && !p.sending
                     val haptic = LocalHapticFeedback.current
                     Box(Modifier.size(34.dp).clip(CircleShape)
@@ -187,39 +192,41 @@ internal fun ProjectSelectors() {
 }
 
 @Composable
-private fun DraftEditor() {
+private fun DraftEditor(address: String, preview: Boolean, running: Boolean, hint: String) {
     val tr = LocalWords.current
     val p = P
-    val value = p.composerText
-    val span = p.longDraft
-    if (span != null) LongTextCard(p.draftId,p.draft,span,p::editLongDraft)
-    val hint = p.suggestion
+    val draft = p.drafts[address].orEmpty()
+    val span = p.longDraftFor(address)
+    val value = span?.outside(draft) ?: draft
+    if (span != null) LongTextCard(address,draft,span,p::editLongDraft)
     val enabled = p.options.enabled("enter")
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
     var field by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     var focused by remember { mutableStateOf(false) }
-    val address = p.draftId
-    LaunchedEffect(p.focusDraft,address) {
-        if (p.focusDraft == address) {
-            focus.requestFocus()
-            keyboard?.show()
-            p.focusDraft = null
+    // A drag must not steal focus or clear the active chat's completion token.
+    if (!preview) {
+        LaunchedEffect(p.focusDraft,address) {
+            if (p.focusDraft == address) {
+                focus.requestFocus()
+                keyboard?.show()
+                p.focusDraft = null
+            }
         }
-    }
-    DisposableEffect(address) {
-        onDispose { if (p.draftToken?.draft == address) p.draftToken = null }
-    }
-    LaunchedEffect(field,focused) {
-        p.draftToken = if (focused && field.selection.collapsed && field.composition == null)
-            DraftToken.active(address,field.text,field.selection.end) else null
+        DisposableEffect(address) {
+            onDispose { if (p.draftToken?.draft == address) p.draftToken = null }
+        }
+        LaunchedEffect(field,focused) {
+            p.draftToken = if (focused && field.selection.collapsed && field.composition == null)
+                DraftToken.active(address,field.text,field.selection.end) else null
+        }
     }
     var delayed by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(value,span) {
         if (field.text != value) {
             val position = p.insertedCaret?.takeIf { it.first == address }?.second ?: value.length
-            p.insertedCaret = null
+            if (!preview) p.insertedCaret = null
             field = TextFieldValue(value, TextRange(position.coerceIn(0,value.length)))
         }
     }
@@ -233,8 +240,8 @@ private fun DraftEditor() {
     }
     val showHint = if (span != null) tr(R.string.extra_long_hint) else hint.ifBlank {
         when {
-            p.running -> tr(R.string.pilot_steer_prompt)
-            p.selected != null -> LocalWords.current(R.string.extra_chat_hint)
+            running -> tr(R.string.pilot_steer_prompt)
+            !preview && p.selected != null -> LocalWords.current(R.string.extra_chat_hint)
             LocalWideHome.current -> LocalWords.current(R.string.extra_tablet_hint)
             else -> tr(R.string.pilot_prompt)
         }
@@ -271,6 +278,7 @@ private fun DraftEditor() {
                     true
                 } else false
             },
+        enabled = !preview,
         maxLines = 8,
         textStyle = TextStyle(fontSize = 15.sp, lineHeight = 22.sp, color = C.text,
             platformStyle = PlatformTextStyle(includeFontPadding = false)),

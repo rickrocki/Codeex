@@ -13,15 +13,20 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.codeex.mobile.core.*
 import app.codeex.mobile.state.Pilot
+import app.codeex.mobile.state.Panel
 import app.codeex.mobile.ui.*
 import com.dsh.mobile.MainActivity
 import java.io.File
+import kotlin.math.roundToInt
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -279,6 +284,105 @@ class RichViewsTest {
             drag(0f,.35f)
             assertEquals(listOf("1","-1","close"),actions.toList())
         } finally {inst.runOnMainSync {activity.finish()};photo.delete()}
+    }
+
+    @Test fun homeDragKeepsChatStillAndUsesOneBoardWithItsOwnDraft() {
+        val activity = inst.startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+        val view = activity.window.decorView
+        val key = ThreadKey("synthetic","swipe")
+        lateinit var vm: Pilot
+        lateinit var chat: LayoutCoordinates
+        var board: LayoutCoordinates? = null
+        fun awaitFrame(condition: () -> Boolean) {
+            val limit = SystemClock.uptimeMillis()+6000
+            while (SystemClock.uptimeMillis()<limit) {
+                var ready = false
+                inst.runOnMainSync { ready = condition() }
+                if (ready) return
+                SystemClock.sleep(30)
+            }
+            fail("Swipe did not reach the expected frame")
+        }
+        fun drag(from: Float, to: Float, held: () -> Unit) {
+            val start = SystemClock.uptimeMillis()
+            fun touch(action: Int, fraction: Float) {
+                val e = MotionEvent.obtain(start,SystemClock.uptimeMillis(),action,view.width*fraction,view.height*.45f,0)
+                e.source = InputDevice.SOURCE_TOUCHSCREEN
+                inst.sendPointerSync(e)
+                e.recycle()
+                SystemClock.sleep(30)
+            }
+            touch(MotionEvent.ACTION_DOWN,from)
+            touch(MotionEvent.ACTION_MOVE,(from+to)/2)
+            touch(MotionEvent.ACTION_MOVE,to)
+            try { held() } finally { touch(MotionEvent.ACTION_UP,to) }
+        }
+        try {
+            inst.runOnMainSync { vm = ViewModelProvider(activity)[Pilot::class.java] }
+            awaitFrame { vm.ready }
+            inst.runOnMainSync {
+                vm.panel = Panel.None
+                vm.owner = key.device
+                vm.chats.select(key)
+                vm.drafts[key.storage] = "CHAT"
+                vm.drafts[vm.draftIdFor(null)] = "BOARD"
+                activity.setContent {
+                    PilotTheme(vm) {
+                        BoardSwipe(vm.selected == null,true) { isBoard,preview ->
+                            Box(Modifier.fillMaxSize().onGloballyPositioned { if (isBoard) board=it else chat=it }) {
+                                Home(isBoard,preview)
+                            }
+                        }
+                    }
+                }
+            }
+            find("CHAT")
+            drag(.2f,.65f) {
+                inst.waitForIdleSync()
+                inst.runOnMainSync {
+                    assertEquals(0f,chat.positionInRoot().x,.5f)
+                    assertEquals(Panel.None,vm.panel)
+                }
+            }
+            awaitFrame { vm.panel == Panel.Drawer }
+            find("DeepSeek")
+            inst.runOnMainSync {
+                assertEquals(0f,chat.positionInRoot().x,.5f)
+                vm.back()
+            }
+            find("CHAT")
+            lateinit var incoming: LayoutCoordinates
+            lateinit var partial: Bitmap
+            var offset = 0
+            drag(.85f,.23f) {
+                awaitFrame { board?.let { it.positionInRoot().x in view.width*.25f..view.width*.6f } == true }
+                inst.runOnMainSync {
+                    incoming = checkNotNull(board)
+                    offset = incoming.positionInRoot().x.roundToInt()
+                    assertEquals(key,vm.selected)
+                    assertEquals(Panel.None,vm.panel)
+                }
+                assertFalse(nodes().any { it.text?.toString()=="BOARD" })
+                partial = checkNotNull(inst.uiAutomation.takeScreenshot())
+            }
+            val editor = find("BOARD")
+            inst.runOnMainSync {
+                assertSame(incoming,board)
+                assertEquals(key,vm.boardOrigin)
+                assertEquals("CHAT",vm.drafts[key.storage])
+            }
+            // The preview already contains text at the final editor height, not an empty spacer.
+            try {
+                var darkest = 255
+                var lightest = 0
+                for (y in editor.top until editor.bottom) for (x in editor.left until minOf(editor.right,view.width/3)) {
+                    val tone = partial.getPixel(x+offset,y) and 255
+                    darkest = minOf(darkest,tone)
+                    lightest = maxOf(lightest,tone)
+                }
+                assertTrue("Board draft missing during drag", lightest-darkest > 80)
+            } finally { partial.recycle() }
+        } finally { inst.runOnMainSync { activity.finish() } }
     }
 
     @Test fun harnessAndCodexSkipOnlyAfterAFullForegroundHold() {

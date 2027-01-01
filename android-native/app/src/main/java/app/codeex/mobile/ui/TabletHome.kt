@@ -27,11 +27,14 @@ internal fun AdaptiveHome() {
     val p=P
     val widthDp=pilotWindowWidth()
     val wide=widthDp>=600
+    val board = p.selected == null && !p.draftMode
     val middle=if(p.options.contains("middle")) "middle" else "font"
     if(!wide) {
         LaunchedEffect(Unit) {p.tabletSidebar=true;p.tabletFiles=false}
         CompositionLocalProvider(LocalChatWidth provides widthDp.dp) {
-            Scale(p.options.scale(middle)) {Home()}
+            BoardSwipe(board, p.options.enabled("swipe")) { page, preview ->
+                Scale(p.options.scale(middle)) { Home(page, preview) }
+            }
         }
         return
     }
@@ -90,7 +93,7 @@ internal fun AdaptiveHome() {
                     )
                 }) {
                 CompositionLocalProvider(LocalWideHome provides true,LocalChatWidth provides chatWidth) {
-                    Scale(p.options.scale(middle)) {Home()}
+                    Scale(p.options.scale(middle)) {Home(board)}
                 }
             }
             if(files && right>=268.dp) {
