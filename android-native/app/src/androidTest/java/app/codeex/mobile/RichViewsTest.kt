@@ -153,6 +153,8 @@ class RichViewsTest {
                     process=if (index == 0) listOf(json("kind" to "activity","summary" to "检查输入事件")) else emptyList())
             })
         }
+        val action = "正在运行 PowerShell 命令"
+        val live = LiveMessage(running=true,turn=1,progress=action,startedAt=System.currentTimeMillis()-130_000)
         val current = mutableStateOf(page(false))
         val generation = mutableIntStateOf(0)
         fun count(label: String) = nodes().count { it.text?.toString() == label || it.contentDescription?.toString() == label }
@@ -170,7 +172,9 @@ class RichViewsTest {
                 activity.setContent {
                     PilotTheme(vm) {
                         Box(Modifier.fillMaxSize().background(C.background).systemBarsPadding()) {
-                            key(generation.intValue) { ConversationPage(current.value) }
+                            key(generation.intValue) {
+                                ConversationPage(current.value,if (current.value.rows.last().status=="running") live else LiveMessage())
+                            }
                         }
                     }
                 }
@@ -181,16 +185,28 @@ class RichViewsTest {
             assertTrue("Unexpected paragraph gap $gap",gap in 16f..30f)
             assertEquals(0,count("运行中"))
             assertEquals(0,count("复制回答"))
+            assertTrue(find(action).top >= bottom.bottom)
+            fun timer() = nodes().mapNotNull { it.text?.toString() }.single { it.matches(Regex("02:[0-5][0-9]")) }
+            val initial = timer()
+            val deadline = SystemClock.uptimeMillis()+3500
+            while (timer()==initial && SystemClock.uptimeMillis()<deadline) SystemClock.sleep(100)
+            assertNotEquals(initial,timer())
             snap("progress-running")
             inst.runOnMainSync { current.value = page(true) }
             find(answer)
             find(summary)
             checkCollapsed()
+            assertEquals(0,count(action))
             snap("progress-done")
             tap(find(summary))
-            find(first)
-            find(second)
-            find("检查输入事件",partial=true)
+            val firstLine = find(first)
+            val secondLine = find(second)
+            val step = find("检查输入事件",partial=true)
+            assertEquals(1,count(summary))
+            assertTrue(find(summary).bottom <= firstLine.top)
+            assertTrue(firstLine.bottom <= secondLine.top)
+            assertTrue(secondLine.bottom <= step.top)
+            assertTrue(step.bottom <= find(answer).top)
             snap("progress-expanded")
             assertEquals(1,count("复制回答"))
             tap(find(summary))
@@ -200,6 +216,19 @@ class RichViewsTest {
             find(first)
             inst.runOnMainSync { generation.intValue++ }
             find(summary)
+            checkCollapsed()
+            val longTurn = page(true)
+            val more = List(40) { i -> Message("extra$i",10L+i,1,false,"进度 $i",0,status="completed") }
+            inst.runOnMainSync {
+                current.value = longTurn.copy(rows=longTurn.rows.dropLast(1)+more+longTurn.rows.last())
+            }
+            inst.waitForIdleSync()
+            tap(find(summary))
+            val start = find(first)
+            val header = find(summary)
+            assertTrue("Expected heading $header above progress $start",header.bottom <= start.top)
+            tap(find(summary))
+            find(answer)
             checkCollapsed()
         } finally { inst.runOnMainSync { activity.finish() } }
     }

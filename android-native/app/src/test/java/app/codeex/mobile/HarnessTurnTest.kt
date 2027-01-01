@@ -4,6 +4,9 @@ import app.codeex.mobile.core.*
 import org.junit.Assert.*
 import org.junit.Test
 
+internal fun Transcript.visible(expanded: Set<String> = emptySet()) =
+    items(expanded).filterNot { it.header }.map { it.message }
+
 class HarnessTurnTest {
     private val key=ThreadKey("sample","session")
     private fun frame(seq:Int, type:String, data:Json=json()) =
@@ -68,7 +71,12 @@ class HarnessTurnTest {
         val done = transcript(listOf(prompt,first,second,answer,row(8,"late"),next),runningTurn=5)
         assertEquals(listOf("check","done","another"),done.visible().map { it.text })
         assertEquals(answer.id,done.foldedUnder[second.id])
-        assertEquals(listOf("check","reading","testing","done","late","another"),
+        val opened = done.items(setOf(answer.id))
+        assertTrue(opened[1].header)
+        assertEquals(answer.id,opened[1].message.id)
+        assertEquals(3,done.progressCount(answer.id))
+        assertEquals(1,opened.count { it.header })
+        assertEquals(listOf("check","reading","testing","late","done","another"),
             done.visible(setOf(answer.id)).map { it.text })
         assertEquals("done",done.visible().single { it.status=="completed" && !it.user }.text)
     }

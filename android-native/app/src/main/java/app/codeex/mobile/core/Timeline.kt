@@ -35,10 +35,26 @@ class Transcript(
     val progress: Set<String>,
     val foldedUnder: Map<String,String>
 ) {
-    fun visible(expanded: Set<String> = emptySet()) = rows.filter { row ->
-        val summary = foldedUnder[row.id]
-        summary == null || summary in expanded
+    private val children = rows.filter { it.id in foldedUnder }.groupBy { foldedUnder.getValue(it.id) }
+
+    fun progressCount(id: String) = children[id].orEmpty().size
+
+    // Keep the heading separate so the reverse list can anchor it when a long turn opens.
+    fun items(expanded: Set<String> = emptySet()) = buildList {
+        for (row in rows) {
+            if (row.id in foldedUnder) continue
+            if (!row.user && row.id !in progress && (row.elapsed >= 0 || row.status.isNotEmpty() ||
+                    row.process.isNotEmpty() || row.changes.isNotEmpty())) {
+                add(TranscriptItem(row,header=true))
+                if (row.id in expanded) children[row.id]?.forEach { add(TranscriptItem(it)) }
+            }
+            add(TranscriptItem(row))
+        }
     }
+}
+
+data class TranscriptItem(val message: Message, val header: Boolean = false) {
+    val id get() = if (header) null else message.id
 }
 
 fun transcript(rows: List<Message>, activity: List<Json> = emptyList(), runningTurn: Int? = null): Transcript {
