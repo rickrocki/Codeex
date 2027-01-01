@@ -12,14 +12,16 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 class DesktopInteropTest {
-    @get:Rule val directory = TemporaryFolder()
+    // Give both runtimes the same real workspace path. Windows runners can
+    // expose TEMP as an 8.3 alias while the desktop resolves long paths.
+    @get:Rule val directory = TemporaryFolder(File("build").absoluteFile)
 
     private fun desktop(mixed: Boolean = false, git: Boolean = false, events:Boolean=false,
                         scenario: suspend CoroutineScope.(File,Device,MobileClient)->Unit) = runBlocking {
         val fixture = File("../../test/android-native/desktop.cjs")
         assumeTrue("The desktop interop suite runs in a Codeex checkout with Node dependencies.",
             fixture.isFile && File("../../node_modules").isDirectory)
-        val home = directory.root
+        val home = directory.root.toPath().toRealPath().toFile()
         File(home,"interop-test").createNewFile()
         if (mixed) File(home,"mixed").createNewFile()
         if (git) File(home,"git-test").createNewFile()
