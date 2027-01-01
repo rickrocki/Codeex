@@ -53,8 +53,8 @@ data class LiveMessage(
         val step = data.optInt("step",step)
         if (turn > 0 && turn < this.turn && index == 0L) return this
         if (turn == this.turn && step < this.step && type == "assistant/chunk") return this
-        val harness = sessionId?.startsWith("codex-") != true
-        val reset = harness && (type == "turn/start" || turn != this.turn)
+        val codex = sessionId?.startsWith("codex-") == true
+        val reset = type == "turn/start" || turn != this.turn
         val base = if (!reset) this else copy(startedAt = 0, streamedQuestion = null, streamedAnswer = null,
             outcome = "", endedAt = 0, draft = "", steps = emptyList())
         val next = base.copy(seq = maxOf(seq, index), turn = turn,
@@ -64,7 +64,7 @@ data class LiveMessage(
             "turn/start" -> next.copy(running = true, draft = "", progress = "", pending = null, step = 0,
                 startedAt = data.optLong("startedAt",data.optLong("turnStartedAt",payload.optLong("time"))),steps=emptyList())
             "user/message" -> next.copy(needsHistory = true,
-                streamedQuestion = if (harness) payload.streamedQuestion() ?: next.streamedQuestion else null)
+                streamedQuestion = payload.streamedQuestion() ?: next.streamedQuestion)
             "turn/end", "turn/failed", "turn/cancelled" ->
                 next.copy(running = false, needsHistory = true, complete = true, pending = null, progress="",
                     endedAt = payload.optLong("time",data.optLong("endedAt")),
@@ -78,10 +78,12 @@ data class LiveMessage(
                 val text = message.rows("content").filter { it.str("type") == "text" }
                     .joinToString("\n") { it.str("text") }.ifEmpty { message.str("text") }
                 // Only a settled text message can become a reply. A draft or a tool preamble cannot.
-                val answer = if (harness && index > 0 && text.isNotBlank() && !data.optBoolean("interrupted") &&
+                val final = codex && data.optLong("codeexFinal") == index
+                val answer = if ((!codex || final) && index > 0 && text.isNotBlank() && !data.optBoolean("interrupted") &&
                     message.rows("content").none { it.str("type") == "tool-call" })
                     json("role" to "assistant", "text" to text, "turn" to turn, "seq" to index,
-                        "time" to payload.optLong("time")) else null
+                        "time" to payload.optLong("time"), "codeexFinal" to true.takeIf { final },
+                        "id" to message.str("id").takeIf { final && it.isNotBlank() }) else null
                 next.copy(draft = text.ifBlank { next.draft }, needsHistory = true, streamedAnswer = answer)
             }
             "assistant/chunk", "assistant/delta", "assistant/message-chunk", "message/chunk",

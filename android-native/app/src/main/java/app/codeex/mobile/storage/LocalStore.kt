@@ -196,7 +196,6 @@ class LocalStore(private val context: Context) : SQLiteOpenHelper(context, "pilo
     // The service and activity have separate SQLite helpers. Recheck the cursor
     // inside the write transaction so an older in-flight read cannot win.
     internal fun cachePage(key: ThreadKey, next: Page, background: Boolean = false) {
-        if (key.codex) return savePage(key,next.snapshot())
         val saved = writableDatabase.transaction {
             val previous = runCatching { page(key) }.getOrNull()
             if (previous != null && !next.canReplace(previous)) return@transaction false

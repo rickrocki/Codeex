@@ -21,6 +21,9 @@ internal val Page.hasStreamedAnswer get() = historyTail()?.source?.optBoolean("f
 
 internal fun Page.canReplace(previous: Page): Boolean {
     if (previous.rows.isEmpty()) return true
+    // A rebuilt transcript can restart its sequence. Only full snapshots
+    // have generation IDs. Stream-only pages must still pass the cursor checks.
+    if (generation.isNotBlank() && previous.generation.isNotBlank() && generation != previous.generation) return true
     if (latest < previous.latest) return false
     val old = previous.historyTail() ?: return true
     val next = historyTail() ?: return false
@@ -42,11 +45,17 @@ internal fun Page.coversStream(live: LiveMessage, row: Conversation? = null): Bo
     return hasStreamedAnswer
 }
 
+// Codex stamps items in milliseconds but can report turn completion in whole seconds.
+private fun Json.fitsEnd(end: Long): Boolean {
+    val at = timeMillis(optLong("time"))
+    return at <= end || optBoolean("codeexFinal") && end % 1000L == 0L && at / 1000L == end / 1000L
+}
+
 // A monitor refresh can arrive before or instead of the matching turn/end.
 internal fun LiveMessage.confirmEnd(row: Conversation?): LiveMessage {
     if (outcome.isNotBlank() || row == null || row.running || row.endedTurn != turn ||
         row.outcome != "completed" || streamedAnswer == null ||
-        row.endedAt < timeMillis(streamedAnswer.optLong("time"))) return this
+        !streamedAnswer.fitsEnd(row.endedAt)) return this
     return copy(running = false, complete = true, outcome = "completed", endedAt = row.endedAt)
 }
 
@@ -55,13 +64,14 @@ internal fun LiveMessage.confirmEnd(row: Conversation?): LiveMessage {
 internal fun Page.withStreamedReply(
     key: ThreadKey, live: LiveMessage, outbox: Collection<PendingSend>
 ): Page? {
-    if (key.codex || live.running || live.outcome != "completed" || live.pending != null) return null
+    if (live.running || live.outcome != "completed" || live.pending != null) return null
     val answer = live.streamedAnswer ?: return null
+    if (key.codex != answer.optBoolean("codeexFinal")) return null
     val turn = live.turn
     val seq = answer.optLong("seq")
     val end = timeMillis(live.endedAt)
     if (answer.optInt("turn") != turn || seq <= 0 || latest > live.seq ||
-        end < timeMillis(answer.optLong("time")) || end <= 0) return null
+        !answer.fitsEnd(end) || end <= 0) return null
     val tail = historyTail()
     if (tail != null && (tail.turn > turn || tail.seq > seq ||
         tail.turn == turn && tail.status in setOf("completed","error","aborted","max-tokens"))) return null
@@ -69,7 +79,7 @@ internal fun Page.withStreamedReply(
     val known = rows.lastOrNull { it.user && it.turn == turn }
     // Joining after turn/start can miss the user event. Only the single
     // acknowledged send is eligible, never a queued or unconfirmed attempt.
-    val send = if (question == null && known == null) outbox.singleOrNull {
+    val send = if (!key.codex && question == null && known == null) outbox.singleOrNull {
         val sentAt = it.created + it.clockOffset
         it.key == key && it.state == Delivery.Accepted && !it.command && it.after < seq &&
             sentAt in (timeMillis(live.startedAt) - 5000)..timeMillis(answer.optLong("time")) &&

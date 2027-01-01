@@ -10,7 +10,7 @@ import kotlinx.coroutines.sync.withPermit
 
 /** One per active pairing, owned by the monitor's network generation. No write
  * requests, read receipts or notification preferences belong to this reader. */
-internal class DshInbox(
+internal class ReplyInbox(
     private val scope: CoroutineScope,
     private val api: MobileClient,
     private val cached: (ThreadKey) -> Page?,
@@ -36,7 +36,7 @@ internal class DshInbox(
 
     @Synchronized
     fun watch(key: ThreadKey, tentative: Boolean = false) {
-        if (key.codex || key.device != api.device.id) return
+        if (key.device != api.device.id) return
         feeds[key]?.takeIf { it.job.isActive }?.let {
             if (!tentative) it.expiry?.cancel()
             return
@@ -52,7 +52,7 @@ internal class DshInbox(
                         if (finished.outcome != "completed" || finished.streamedAnswer == null) return@collect
                         try {
                             val page = cached(key) ?: Page()
-                            val pending = if (finished.streamedQuestion == null) outbox(key) else emptyList()
+                            val pending = if (!key.codex && finished.streamedQuestion == null) outbox(key) else emptyList()
                             val next = page.withStreamedReply(key,finished,pending) ?: return@collect
                             ensureActive()
                             save(key,next)

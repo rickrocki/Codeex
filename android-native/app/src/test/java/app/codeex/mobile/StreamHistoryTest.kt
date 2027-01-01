@@ -96,4 +96,26 @@ class StreamHistoryTest {
         val restored = Page().withStreamedReply(key,complete,listOf(send))!!
         assertEquals(15558L,transcript(restored.rows).items().single { it.header }.message.elapsed)
     }
+
+    @Test fun codexCachesOnlyTheMarkedFinalAnswerWithTheMatchingReceiptAndClock() {
+        val thread = ThreadKey("host","codex-demo")
+        val prompt = question.copyWith("data" to question.obj("data").copyWith("clientMessageId" to "phone"))
+        val live = start.reduce(prompt,thread.session)
+        val final = answer().apply {
+            put("time",now+10400)
+            obj("data").put("codeexFinal",8)
+        }
+        fun page(message: Json, stop: Json = end()) = Page().withStreamedReply(thread,
+            live.reduce(message,thread.session).reduce(stop,thread.session),emptyList())
+        assertNull(page(answer()))
+        assertNull(page(final.copyWith("seq" to 9)))
+        assertNull(page(final,end("error")))
+        assertNull(page(final.copyWith("time" to now+11000)))
+        val completed = page(final)!!
+        assertTrue(completed.hasStreamedAnswer)
+        assertEquals("phone",completed.rows.first().clientId)
+        assertEquals(6000L,completed.rows.last().elapsed)
+        assertTrue(completed.rows.last().source.optBoolean("codeexFinal"))
+        assertNull(Page().withStreamedReply(key,live.reduce(final,thread.session).reduce(end(),thread.session),emptyList()))
+    }
 }

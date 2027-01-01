@@ -225,12 +225,43 @@ class DesktopInteropTest {
         assertFalse(api.socketReady)
     }
 
+    @Test fun codexReplyIsCachedInTheBackgroundWithOneDeliveryAndNoOpenChat() = desktop { home,device,api ->
+        val workspace = api.catalog(Catalog()).workspaces.first { it.title=="旅行计划" }
+        val created = api.post("/session/new",json("workspaceId" to workspace.id,"requestId" to newId()))
+        val key = ThreadKey(device.id,created.getString("sessionId"))
+        assertTrue(key.codex)
+        val disk = java.util.concurrent.atomic.AtomicReference<Page>()
+        val received = CompletableDeferred<Page>()
+        val inbox = ReplyInbox(this,api,{ disk.get() },{ emptyList() }) { owner,page ->
+            val saved = Page.parse(owner,page.snapshot())
+            disk.set(saved)
+            received.complete(saved)
+        }
+        inbox.watch(key,tentative=true)
+        try {
+            delay(300)
+            val send = PendingSend.create(key,"后台测试",null,ActivityState())
+            assertEquals(Delivery.Accepted,deliver(HostDelivery(api),send,{}).state)
+            val page = withTimeout(10000) { received.await() }
+            val end = page.historyTail()!!.source.obj("turnLifecycle").getLong("endedAt")
+            val row = Conversation(key,"","","",end,false,null,"",endedAt=end,endedTurn=1,outcome="completed")
+            assertTrue(inbox.finish(row).await())
+            assertEquals("已添加到清单。",page.historyTail()?.text)
+            assertEquals(1000L,page.historyTail()?.elapsed)
+            assertEquals(1,page.rows.count(send::matches))
+            assertEquals(1,File(home,"turns.txt").readLines().size)
+            val full = Page.parse(key,api.history(key,fresh=true)).merge(page)
+            assertFalse(full.hasStreamedAnswer)
+            assertEquals(page.rows.map { it.text },full.rows.map { it.text })
+        } finally { inbox.forget(key) }
+    }
+
     @Test fun backgroundHarnessReaderSavesBeforeChatOpensEvenWhenHistoryFails() =
         desktop(mixed=true,events=true,localHistory=true) { home,device,api ->
             val key = ThreadKey(device.id,"session-recovery")
             val disk = java.util.concurrent.atomic.AtomicReference<Page>()
             val received = CompletableDeferred<Page>()
-            val inbox = DshInbox(this,api,{ disk.get() },{ emptyList() }) { owner,page ->
+            val inbox = ReplyInbox(this,api,{ disk.get() },{ emptyList() }) { owner,page ->
                 assertEquals(key,owner)
                 disk.set(Page.parse(owner,page.snapshot()))
                 received.complete(page)
@@ -267,7 +298,7 @@ class DesktopInteropTest {
                 "content" to listOf(json("type" to "text","text" to "问题"))))
             val row = Conversation(key,"","","",start,false,null,"",endedAt=start+39318L,endedTurn=2,outcome="completed")
             var disk = Page()
-            val inbox = DshInbox(this,api,{ disk },{ emptyList() }) { _,page -> disk = page }
+            val inbox = ReplyInbox(this,api,{ disk },{ emptyList() }) { _,page -> disk = page }
             val result = inbox.finish(row)
             delay(150)
             assertFalse(result.isCompleted)
