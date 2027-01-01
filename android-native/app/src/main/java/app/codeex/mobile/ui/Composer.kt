@@ -290,8 +290,7 @@ private fun DraftEditor(address: String, preview: Boolean, running: Boolean, hin
                 if (value.isEmpty()) {
                     val suggestion = hint.isNotEmpty()
                     Label(showHint, if (suggestion) 15 else 14, if (C.dark) C.muted else Color(0xff939ba6),
-                        modifier = if (suggestion) Modifier.flatTap { acceptPrediction() }.padding(top=1.dp,bottom=5.dp)
-                            else Modifier.padding(top=1.dp),
+                        modifier = Modifier.padding(top = 1.dp, bottom = if (suggestion) 5.dp else 0.dp),
                         height = 22, lines = 3)
                 }
                 inner()
