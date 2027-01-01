@@ -59,11 +59,20 @@ internal suspend fun readWithRecovery(
         remove("rev")
         remove("pilotSince")
     }
+    // Older Harness plugins can serve a normal page even when the larger
+    // Pilot projection fails. Never apply a full page as an incremental one.
+    val plain = args.str("sessionId").startsWith("session-") && args.optInt("pilotSync") == 1 &&
+        !args.has("afterSeq") && !args.has("beforeSeq") && args.has("limit")
     for (attempt in 0..pauses.size) {
         try {
             return if (attempt == 0) request(args, false) else request(fresh, true)
         } catch (problem: HostError) {
-            if (attempt == pauses.size || problem.status != 503 && problem.code != "e2ee-bad-envelope") throw problem
+            if (attempt == pauses.size) throw problem
+            if (plain && problem.status in 500..504 && !problem.definitelyOffline()) {
+                fresh.remove("pilotSync")
+                fresh.put("limit",fresh.optInt("limit").coerceAtMost(60))
+            }
+            else if (problem.status != 503 && problem.code != "e2ee-bad-envelope") throw problem
             delay(pauses[attempt])
         }
     }

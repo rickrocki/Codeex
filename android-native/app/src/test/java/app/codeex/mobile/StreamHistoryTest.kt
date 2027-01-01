@@ -55,15 +55,45 @@ class StreamHistoryTest {
         assertNull(Page().withStreamedReply(ThreadKey("host","codex-id"),direct.reduce(end()),emptyList()))
     }
 
+    @Test fun backgroundSnapshotsCannotBeRolledBackByAnOlderChatOrMaskANewerCompletion() {
+        val live = start.reduce(question).reduce(batch)
+        val page = Page().withStreamedReply(key,live,emptyList())!!
+        val old = Page(latest=9)
+        val row = Conversation(key,"","","",now,false,null,"",endedAt=now+10000,endedTurn=2,outcome="completed")
+        assertFalse(old.canReplace(page))
+        assertTrue(page.canReplace(old))
+        val full = Page.parse(key,page.snapshot().copyWith().apply { rows("items").last().remove("fromStream") })
+        assertFalse(page.canReplace(full))
+        assertTrue(full.canReplace(page))
+        assertTrue(full.coversStream(LiveMessage(seq=10),row))
+        assertTrue(page.coversStream(LiveMessage(seq=10),row.copy(running=true,startedAt=now+4000)))
+        assertFalse(page.coversStream(LiveMessage(seq=10),row.copy(running=true,startedAt=now+11000)))
+        assertFalse(page.coversStream(LiveMessage(seq=10),row.copy(endedTurn=3,endedAt=now+40000)))
+    }
+
     @Test fun joiningMidTurnUsesOnlyOneAcknowledgedPromptAndNeverResends() {
         val send = PendingSend(key,json("clientMessageId" to "id"),"提问",now,Delivery.Accepted)
         val live = LiveMessage().reduce(batch)
         val page = Page().withStreamedReply(key,live,listOf(send))!!
         assertEquals(listOf("提问","最终回复"),page.rows.map { it.text })
-        assertEquals(10000L,page.historyTail()?.elapsed)
+        assertEquals(-1L,page.historyTail()?.elapsed)
         assertTrue(deliveryMatches(key,page.rows,listOf(send)).containsKey("id"))
         val uncertain = send.copy(state=Delivery.Uncertain)
         val answerOnly = Page().withStreamedReply(key,live,listOf(uncertain))!!
         assertTrue(deliveryMatches(key,answerOnly.rows,listOf(uncertain)).isEmpty())
+    }
+
+    @Test fun joiningLateNeverCombinesAPhoneTimestampWithTheHostEnd() {
+        val endTime = now + 15558
+        val send = PendingSend(key,json("clientMessageId" to "id"),"提问",now-128000,Delivery.Accepted)
+        val final = answer().put("time",now+14212)
+        val stop = end().put("time",endTime)
+        val late = LiveMessage().reduce(final).reduce(stop)
+        val page = Page().withStreamedReply(key,late,listOf(send))!!
+        assertEquals(-1L,Page.parse(key,page.snapshot()).historyTail()?.elapsed)
+        val complete = LiveMessage().reduce(event("turn/start",4,json("turn" to 2)).put("time",now))
+            .reduce(question).reduce(final).reduce(stop)
+        val restored = Page().withStreamedReply(key,complete,listOf(send))!!
+        assertEquals(15558L,transcript(restored.rows).items().single { it.header }.message.elapsed)
     }
 }

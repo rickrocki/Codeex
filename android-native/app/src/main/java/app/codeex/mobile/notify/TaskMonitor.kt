@@ -59,11 +59,15 @@ class TaskMonitor : Service() {
                 coroutineScope {
                     for (device in hosts) launch {
                         MobileClient(device,network.cellular).use { api ->
+                            val inbox = DshInbox(this,api,store::page,
+                                { key -> store.pending().filter { it.key == key } },
+                                { key,page -> store.cachePage(key,page,background=true) })
+                            launch { DshInbox.submissions.collect { inbox.watch(it,tentative=true) } }
                             MonitorFeed().watch(fetch = { args -> api.get("/monitor",args) }) { data,offline ->
                                 publishLock.withLock {
                                     ensureActive()
                                     if (offline) unavailable.add(device.id) else unavailable.remove(device.id)
-                                    if (data != null) update(device.id,data)
+                                    if (data != null) update(device.id,data,inbox,this)
                                     indicator.update(scope,previous,unavailable.size == hosts.size)
                                     if (data != null) runCatching {
                                         StatusWidget.publish(this@TaskMonitor,previous.mapValues { LiveSession.from(it.value) })
@@ -80,7 +84,7 @@ class TaskMonitor : Service() {
         return START_STICKY
     }
 
-    private fun update(owner: String, data: Json) {
+    private fun update(owner: String, data: Json, inbox: DshInbox, deviceScope: CoroutineScope) {
         if (data.optBoolean("stale") || data.optJSONArray("items") == null) return
         val rules = TaskRules.parse(store.prefs.getString("alertRules",null))
         val activeIds = mutableSetOf<String>()
@@ -98,6 +102,18 @@ class TaskMonitor : Service() {
                 Alerts.clear(this,key)
             }
             val signal = taskSignal(before,row)
+            val reply = if (key.codex) null else {
+                val running = row.optBoolean("running")
+                val stopped = !running && before?.optBoolean("running") == true
+                if (running) inbox.watch(key)
+                if (!running && waiting.isEmpty() && (signal?.event == TaskEvent.Completed ||
+                        stopped && ended.str("status") == "completed")) {
+                    inbox.finish(Conversation.parse(owner,row,emptyList()))
+                } else {
+                    if (stopped && waiting.isEmpty()) inbox.forget(key)
+                    null
+                }
+            }
             if (signal == null) {
                 if (row.optBoolean("running") && waiting.isEmpty() && oldStamp.isNotEmpty())
                     store.prefs.edit().remove(ledger).apply()
@@ -107,10 +123,24 @@ class TaskMonitor : Service() {
             store.prefs.edit().putString(ledger,signal.stamp).apply()
             if (!rules.enabled(signal.event,key,row.str("workspaceId"),
                     store.prefs.getBoolean(signal.event.setting,true))) continue
-            Alerts.send(this,key,signal.text,waiting.isNotEmpty(),row)
+            if (reply == null) Alerts.send(this,key,signal.text,waiting.isNotEmpty(),row)
+            else deviceScope.launch {
+                // Do not hold up another session's approval while a slow host
+                // publishes the final page. Do not re-alert an already read turn.
+                withTimeoutOrNull(2000) { reply.await() }
+                publishLock.withLock {
+                    val latest = previous[key] ?: return@withLock
+                    val last = latest.obj("lastTurn")
+                    if (store.prefs.getString(ledger,null) == signal.stamp &&
+                        last.optLong("endedAt") == ended.optLong("endedAt") &&
+                        (last.optLong("readAt") <= 0 || last.optLong("readAt") < last.optLong("endedAt")))
+                        Alerts.send(this@TaskMonitor,key,signal.text,false,row)
+                }
+            }
         }
         for (key in previous.keys.toList()) if (key.device == owner && key.session !in activeIds) {
             previous.remove(key)
+            inbox.forget(key)
             Alerts.clear(this,key)
         }
     }

@@ -107,7 +107,7 @@ fun transcript(rows: List<Message>, activity: List<Json> = emptyList(), runningT
     return Transcript(rendered,progress,foldedUnder)
 }
 
-private val Message.hasBody: Boolean get() = text.isNotBlank() || files.isNotEmpty() ||
+internal val Message.hasBody: Boolean get() = text.isNotBlank() || files.isNotEmpty() ||
     blocks.any { it.str("type") in setOf("image","file","attachment") } || kind in setOf(
         "turn-error","turn-aborted","max-tokens","command","compaction","notice","warning")
 

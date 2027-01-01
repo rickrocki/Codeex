@@ -19,10 +19,27 @@ internal fun Json.streamedQuestion(): Json? {
 
 internal val Page.hasStreamedAnswer get() = historyTail()?.source?.optBoolean("fromStream") == true
 
-internal fun Page.coversStream(live: LiveMessage): Boolean {
+internal fun Page.canReplace(previous: Page): Boolean {
+    if (previous.rows.isEmpty()) return true
+    if (latest < previous.latest) return false
+    val old = previous.historyTail() ?: return true
+    val next = historyTail() ?: return false
+    if (next.seq < old.seq) return false
+    if (next.seq != old.seq || old.status != "completed") return true
+    if (hasStreamedAnswer && old.elapsed >= 0 && next.elapsed < 0) return false
+    return next.status == "completed" && (previous.hasStreamedAnswer || !hasStreamedAnswer)
+}
+
+internal fun Page.coversStream(live: LiveMessage, row: Conversation? = null): Boolean {
     if (live.running) return live.draft.isNotBlank()
     val tail = historyTail() ?: return false
-    return hasStreamedAnswer && tail.turn >= live.turn && latest >= live.seq
+    if (tail.turn < live.turn || latest < live.seq || tail.user || tail.status != "completed") return false
+    // The catalog can still be showing the same turn as running when a
+    // completed page arrives. Only a newer turn invalidates that page.
+    val end = timeMillis(tail.source.obj("turnLifecycle").optLong("endedAt"))
+    if (row?.running == true && timeMillis(row.startedAt) > end) return false
+    if (row != null && (row.endedAt > 0 || row.endedTurn != null)) return containsReply(row)
+    return hasStreamedAnswer
 }
 
 // A monitor refresh can arrive before or instead of the matching turn/end.
@@ -36,7 +53,7 @@ internal fun LiveMessage.confirmEnd(row: Conversation?): LiveMessage {
 /** A stream is evidence for this reply only. Force a full read next time so
  * missing process details and earlier messages can still be filled in. */
 internal fun Page.withStreamedReply(
-    key: ThreadKey, live: LiveMessage, outbox: Collection<PendingSend>, clock: Long = 0
+    key: ThreadKey, live: LiveMessage, outbox: Collection<PendingSend>
 ): Page? {
     if (key.codex || live.running || live.outcome != "completed" || live.pending != null) return null
     val answer = live.streamedAnswer ?: return null
@@ -62,8 +79,11 @@ internal fun Page.withStreamedReply(
         json("id" to "sent-${it.id}", "clientMessageId" to it.id, "role" to "user",
             "time" to it.created + it.clockOffset, "text" to it.text)
     }
+    // Only host events from this turn share the end event's clock. An outbox
+    // timestamp includes queuing time and the pairing's potentially stale offset.
     val start = sequenceOf(live.startedAt, known?.source?.obj("turnLifecycle")?.optLong("startedAt"),
-        clock, known?.time, prompt?.optLong("time")).filterNotNull().map(::timeMillis).firstOrNull { it in 1..end }
+        known?.takeIf { it.seq > 0 }?.time, question?.optLong("time"))
+        .filterNotNull().map(::timeMillis).firstOrNull { it in 1..timeMillis(answer.optLong("time")) }
     val life = json("turn" to turn, "state" to live.outcome, "seq" to live.seq,
         "startedAt" to start, "endedAt" to end)
     val previousAnswer = rows.lastOrNull { !it.user && it.seq == seq }

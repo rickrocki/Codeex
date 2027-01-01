@@ -33,6 +33,7 @@ data class Conversation(
     val turnStartedAt: Long = 0, val endedAt: Long = 0, val boardId: String = "", val submitting: Boolean = false,
     val endedTurn: Int? = null, val outcome: String = ""
 ) {
+    val showUnread get() = unread && !archived && !running && waiting.isEmpty()
     val waiting get() = when (interaction.ifBlank { pending?.str("kind", "type").orEmpty() }) {
         "question", "question/requested" -> "等你回答"
         "plan-review" -> "等你确认计划"

@@ -228,7 +228,7 @@ fun Sidebar(embedded:Boolean=false, reveal: (() -> Float)? = null) {
                                         val tag = p.options.text("tag-project-$slot")
                                         Label(project.title,14,c.text,FontWeight.SemiBold,Modifier.weight(1f),1)
                                         if (tag.isNotBlank()) Label(tag,10,c.accent,modifier=Modifier.widthIn(max=60.dp),lines=1)
-                                        if (sub.any { it.running || it.unread }) Box(Modifier.size(7.dp).background(c.success,CircleShape))
+                                        if (sub.any { it.showUnread }) Box(Modifier.size(7.dp).background(c.success,CircleShape))
                                         if (!picks.enabled) {
                                             if(open) ProjectMore(project,order)
                                             Action(R.drawable.ic_newchatoutline16,tr(R.string.ui_misc_share_tab_new),15,c.sub,if(open) 20 else 31) {
@@ -339,7 +339,7 @@ internal fun SideConversation(row: Conversation, recent: Boolean,picks: PickRows
                 choosing -> Tick(picks?.sessions?.containsKey(row.key) == true)
                 row.waiting.isNotEmpty() -> Glyph(R.drawable.ic_stateattentionfill16, 14, Color(0xffd39021))
                 row.running -> CircularProgressIndicator(Modifier.size(10.dp), strokeWidth = 1.5.dp)
-                row.unread -> Box(Modifier.size(7.dp).background(c.success, CircleShape))
+                row.showUnread -> Box(Modifier.size(7.dp).background(c.success, CircleShape))
                 row.pinned -> Glyph(R.drawable.ic_pinfill16, 12)
             }
         }

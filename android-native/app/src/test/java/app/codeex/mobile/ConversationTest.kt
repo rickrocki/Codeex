@@ -304,6 +304,19 @@ class ConversationTest {
         assertFalse(original.has("fresh"))
     }
 
+    @Test fun olderHarnessCanReturnAPlainHistoryPageWithoutTheSyncProjection() = runBlocking {
+        val request = json("sessionId" to "session-one","pilotSync" to 1,"limit" to 200)
+        val result = readWithRecovery(request,listOf(0L)) { args, retry ->
+            if (!retry) throw HostError(503, json("error" to "host-unavailable"))
+            assertFalse(args.has("pilotSync"))
+            assertEquals(60,args.optInt("limit"))
+            assertEquals(1,args.optInt("fresh"))
+            assertEquals("session-one",args.str("sessionId"))
+            json("ok" to true)
+        }
+        assertTrue(request.has("pilotSync") && result.optBoolean("ok"))
+    }
+
     @Test fun fileReferencesAndImageBlocksSurviveCaching() {
         val message = json("id" to "m","seq" to 1,
             "presentedFiles" to listOf(json("path" to "C:\\report.docx")),
