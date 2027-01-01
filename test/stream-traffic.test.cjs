@@ -83,6 +83,46 @@ const runStream = async (frames) => {
   return res;
 };
 
+test('DSH 只补发日志中同一条回复的正常结束，迟到的原帧不重复收尾', async () => {
+  const message = {type:'assistant/message',seq:12,data:{turn:3,step:1,
+    message:{role:'assistant',content:[{type:'text',text:'完成'}]}}};
+  const step = {type:'step/end',seq:13,data:{turn:3,step:1}};
+  const end = {type:'turn/end',seq:14,time:1234,data:{turn:3,reason:{kind:'completed'}}};
+  const wrap = event => ({payload:{type:'session/event',sessionId,event}});
+  for (const boundary of [end, {...end,data:{...end.data,turn:4}}, {...end,type:'user/message'},
+      {...end,data:{turn:3,reason:{kind:'error'}}}]) {
+    const res = response();
+    let beforeOriginal;
+    const ctx = ctxWith(async function*() {
+      yield wrap(message);
+      yield wrap(step);
+      await new Promise(resolve => setTimeout(resolve, 240));
+      beforeOriginal = dataFrames(res).filter(row => row.type === 'turn/end');
+      yield wrap(end);
+    });
+    ctx.apiProxy.sessions.history = async () => ({result:{ok:true,value:{events:[message,step,boundary]}}});
+    await handleStream(ctx, request(`/api/mobile/v1/session/stream?sessionId=${sessionId}`), res);
+    assert.deepEqual(beforeOriginal, boundary === end ? [end] : []);
+    assert.equal(dataFrames(res).filter(row => row.type === 'turn/end').length, 1);
+  }
+});
+
+test('DSH 最终回复和已核实的结束事件打成同一批，手机无需等待另一帧', async () => {
+  const answer = {type:'assistant/message',seq:8,time:10,data:{turn:2,step:1,
+    message:{role:'assistant',content:[{type:'text',text:'已完成'}]}}};
+  const step = {type:'step/end',seq:9,time:11,data:{turn:2,step:1}};
+  const end = {type:'turn/end',seq:10,time:12,data:{turn:2,reason:{kind:'completed'}}};
+  const events = [answer,step,end];
+  const ctx = ctxWith(muxOf(events.map(event => ({payload:{type:'session/event',sessionId,event}}))));
+  ctx.apiProxy.sessions.history = async () => ({result:{ok:true,value:{events}}});
+  const res = response();
+  await handleStream(ctx, request(`/api/mobile/v1/session/stream?sessionId=${sessionId}&frameBatch=1`), res);
+  const frames = contentFrames(res).filter(row => row.type !== 'session/turn-facts');
+  assert.equal(frames.length, 1);
+  assert.equal(frames[0].type, 'batch');
+  assert.deepEqual(frames[0].events.map(e => [e.type,e.seq]), events.map(e => [e.type,e.seq]));
+});
+
 test('同一步同一块的增量合并成一帧，正文一字不少', async () => {
   const parts = ['第一段', '第二段', '第三段', '第四段'];
   const res = await runStream(parts.map((text) => textDelta(text)));

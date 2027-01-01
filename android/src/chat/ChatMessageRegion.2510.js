@@ -203,6 +203,10 @@ module.exports = function(H) {
       r35 = r6.retry;
       r33 = r6.pendingQuestion;
       r5[25] = r33;
+      if (r33 || H.pilot.codeexTurnEnded(r56, r81)) {
+        r39 = false;
+        if (!r33) r5[7] = r37 = false;
+      }
       r6 = r27[8];
       r6 = Reflect.apply(r28, r1, [r6]);
       r6 = r6.useT;

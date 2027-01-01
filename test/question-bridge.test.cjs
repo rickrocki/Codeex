@@ -453,6 +453,50 @@ test('手机没在看这个会话时照旧转发：纯桌面的竞速一字不�
   watch();
 });
 
+test('DSH 空返回、空答、未确认跳过都保留原卡，重新连接后仍可明确跳过', async () => {
+  for (const fallback of [undefined, {answers:[]}, {answers:[{id:'q1', selected:[], custom:' '}]}]) {
+    const {ctx, frames, watch} = setup();
+    const held = runHook(ctx, ask(), async () => fallback);
+    await flush();
+    const {rpcId} = questions.pendingCardOf('s-1');
+    const leave = questions.attachSession('s-1', () => {});
+    leave();
+    watch('s-1');
+    assert.equal(frames[0].rpcId, rpcId);
+    const post = async answer => {
+      const res = jsonResponse();
+      await questions.handleQuestionRespond(ctx, jsonRequest({rpcId, sessionId:'s-1',
+        answer:{answers:[{id:'q1', selected:[], ...answer}]}}), res);
+      return res.status;
+    };
+    for (const answer of [{}, {custom:'  '}, {custom:'（跳过）'}, {selected:['']}, {selected:['无效']}]) {
+      assert.equal(await post(answer), 400);
+      assert.equal(questions.pendingCardOf('s-1').rpcId, rpcId);
+    }
+    const skip = {custom:'（跳过）', skipConfirmed:true};
+    assert.equal(await post(skip), 200);
+    assert.deepEqual(await held, {answers:[{id:'q1', selected:[], custom:'（跳过）'}]});
+    assert.equal(await post(skip), 200);
+    assert.equal(frames.filter(f => f.type === 'question/resolved').length, 1);
+    watch();
+  }
+});
+
+test('DSH 多选和自填回答按原顺序交给宿主', async () => {
+  const {ctx} = setup();
+  const request = ask();
+  request.questions[0].multiSelect = true;
+  request.questions.push({id:'other', question:'备注'});
+  const held = runHook(ctx, request, HOLD);
+  const {rpcId} = questions.pendingCardOf('s-1');
+  const answers = [{id:'q1',selected:['8787','9000']}, {id:'other',selected:[],custom:'保留'}];
+  const res = jsonResponse();
+  await questions.handleQuestionRespond(ctx, jsonRequest({rpcId,sessionId:'s-1',
+    answer:{answers:answers.slice().reverse()}}), res);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await held, {answers});
+});
+
 test('请求被取消：卡收掉，钩子按 abort 抛出（别假装成空回答）', async () => {
   const { ctx, frames, watch } = setup();
   watch('s-1');

@@ -71,7 +71,8 @@ function codeexAnswerFrame(api, session, frame) {
   const current = globalThis[Symbol.for('app.codeex.currentChat')];
   if (!current || current[0] !== api || current[1] !== session || !current[4]) return;
   const data = frame.data;
-  const stream = current[6];
+  // Only Codex guarantees one increment of step per assistant message.
+  const stream = session.startsWith('codex-') && current[6];
   if (stream && data && Number.isSafeInteger(data.turn) && Number.isSafeInteger(data.step)) {
     if (frame.type === 'assistant/message' && (!stream.turn || data.turn > stream.turn ||
         (data.turn === stream.turn && data.step > stream.step))) {
@@ -94,10 +95,48 @@ function codeexAnswerFrame(api, session, frame) {
              data && data.reason && data.reason.kind !== 'completed')) current[4](0, 0);
 }
 
+// Harness writes step/end and sometimes usage between the answer and
+// turn/end. Multiple messages can share that lifecycle, so match the last
+// answer in the turn, never the first paragraph of progress.
+function codeexFinalRows(session, rows) {
+  const codex = session && session.startsWith('codex-');
+  const finals = new Map();
+  for (const row of rows) {
+    const item = row.kind === 'message' && row.item;
+    if (!item || item.kind || !Number.isSafeInteger(item.turn)) continue;
+    const end = item.turnLifecycle;
+    if (item.role === 'user' || item.role === 'assistant') finals.delete(item.turn);
+    if (item.role === 'assistant' && item.text && Number.isSafeInteger(item.seq) &&
+        end?.state === 'completed' && end.turn === item.turn && Number.isSafeInteger(end.seq) &&
+        (codex ? end.seq === item.seq + 1 : end.seq > item.seq)) finals.set(item.turn, item.seq);
+  }
+  return finals;
+}
+
+// The dock can append an optimistic answer after the actual stream tail.
+// Its synthetic seq must never be used as a history cursor.
+function codeexLastMessage(messages) {
+  for (let index = (messages?.length || 0) - 1; index >= 0; index--) {
+    const row = messages[index];
+    if (!(row?.kind === 'question-reply' && row.pending)) return row;
+  }
+}
+
+// A stale running hint from the list must not recreate the footer after
+// this turn ended. A new user message or a different turn takes precedence.
+function codeexTurnEnded(messages, runningTurn) {
+  const tail = codeexLastMessage(messages);
+  const end = tail?.turnLifecycle;
+  return !!end && !tail.pending && !tail.pendingState && Number.isSafeInteger(tail.turn) &&
+    end.turn === tail.turn && (runningTurn == null || end.turn === runningTurn) &&
+    end.seq >= tail.seq && ['completed', 'aborted', 'error', 'max-tokens'].includes(end.state);
+}
+
 // Rearrange only the list projection. The transcript, message IDs, cursors
 // and native process disclosure still refer to the original turn.
 function codeexCompletedRows(session, rows) {
-  if (!session || !session.startsWith('codex-')) return rows;
+  if (!session) return rows;
+  const finals = codeexFinalRows(session, rows);
   let result = null;
   let start = -1;
   let turn = null;
@@ -124,7 +163,7 @@ function codeexCompletedRows(session, rows) {
     const end = item.turnLifecycle;
     if (item.role !== 'assistant' || item.kind || !item.text || !Number.isSafeInteger(item.seq)) return;
     if (active ? !Reflect.get(item, 'codeexFinal') || (end && end.state !== 'running') :
-        !end || end.state !== 'completed' || end.turn !== turn || end.seq !== item.seq + 1) return;
+        finals.get(turn) !== item.seq) return;
     if (additions.length || row.conclusion === true) {
       if (!result) result = rows.slice();
       if (additions.length) {
@@ -158,10 +197,7 @@ function codeexCompletedRows(session, rows) {
 // messages, search matches, or part of a copied answer. One observer per
 // visible chat, independent of list virtualization and the message stream.
 function codeexActivityScope(env, child) {
-  const id = env[3];
-  // Keep the list mounted when the first send gives a draft its Codex ID.
-  // A new wrapper here would reset FlatList and its scroll measurements.
-  if (id && !id.startsWith('codex-')) return child;
+  // Keep the list mounted when the first send gives a draft its session ID.
   const key = Symbol.for('app.codeex.activity');
   const react = env[0];
   const ui = env[1];
@@ -204,6 +240,7 @@ function codeexActivityScope(env, child) {
       const args = props.value;
       const api = args[2];
       const session = args[3];
+      const codex = session && session.startsWith('codex-');
       const messages = args[4];
       const running = args[5];
       const visible = !!session && args[6];
@@ -225,6 +262,7 @@ function codeexActivityScope(env, child) {
       const folds = react.useMemo(function codeexTurnFolds() {
         const closed = new Map();
         const finals = new Map();
+        const completed = codeexFinalRows(session, rows);
         let active = null;
         let activeTurn = null;
         let streaming = 0;
@@ -247,11 +285,8 @@ function codeexActivityScope(env, child) {
                 Number.isSafeInteger(item.seq) && (!end || end.state === 'running')) streaming = item.seq;
             if (item.role === 'user' && item.seq >= streaming) streaming = 0;
           }
-          // Transcript.finish appends turn/end immediately after the answer.
-          // An older partial page, failure or interrupted turn stays readable.
-          if (item.role === 'assistant' && !item.kind && item.text && end &&
-              Number.isSafeInteger(item.turn) && Number.isSafeInteger(item.seq) &&
-              end.state === 'completed' && end.turn === item.turn && end.seq === item.seq + 1 &&
+          if (item.role === 'assistant' && !item.kind && Number.isSafeInteger(item.seq) &&
+              completed.get(item.turn) === item.seq &&
               closed.has(item.turn)) {
             if (closed.get(item.turn) === open) finishedOpen = true;
             else finals.set(item.turn, item.seq);
@@ -259,7 +294,7 @@ function codeexActivityScope(env, child) {
         });
         if (streaming && active !== open) finals.set(activeTurn, streaming);
         return [finals, active, finishedOpen, streaming];
-      }, [rows, open, running, boundary, question]);
+      }, [session, rows, open, running, boundary, question]);
       // Close a previously opened strip once. A deliberate tap to inspect
       // progress during a long answer must survive subsequent tokens.
       react.useLayoutEffect(function codeexCloseOnAnswer() {
@@ -274,8 +309,9 @@ function codeexActivityScope(env, child) {
       }, [api, session, folds[1], folds[2], open, setOpen]);
       const first = messages[0] && messages[0].seq || 1;
       const firstId = messages[0] && messages[0].id;
-      const tail = messages.length && messages[messages.length - 1].seq;
-      const lastId = messages.length && messages[messages.length - 1].id;
+      const lastMessage = codex ? messages[messages.length - 1] : codeexLastMessage(messages);
+      const tail = lastMessage?.seq || 0;
+      const lastId = lastMessage?.id;
       const chatKey = Symbol.for('app.codeex.currentChat');
       const checkKey = Symbol.for('app.codeex.resumeCheck');
       const stream = react.useMemo(function codeexChatStream() { return {}; }, [api, session]);
@@ -283,6 +319,7 @@ function codeexActivityScope(env, child) {
       // turn each committed assistant row advances step once (including an
       // image). A partial page gives a lower bound, never a reason to rewind.
       react.useLayoutEffect(function codeexRetireInsertedDraft() {
+        if (!codex) return;
         const last = messages[messages.length - 1];
         if (!visible || !running || !last || !Number.isSafeInteger(last.turn) ||
             !Number.isSafeInteger(last.seq) || last.turn < stream.turn) return;
@@ -349,6 +386,36 @@ function codeexActivityScope(env, child) {
       }, [session]);
       react.useEffect(function codeexActivityWatch() {
         if (!api || !visible || !focus[0] || !messages.length) return;
+        if (!codex) {
+          const check = globalThis[checkKey];
+          const last = lastMessage;
+          if (!check && (!running || question || !tail || last.role !== 'assistant' || last.kind || !last.text)) return;
+          const controller = new AbortController();
+          // Most streams deliver turn/end with the answer. Only check the
+          // head if it is late, or when verifying an existing connection.
+          const timer = setTimeout(async () => {
+            try {
+              const url = '/api/mobile/v1/session/head?resume=1&sessionId=' + encodeURIComponent(session);
+              const result = await api.request(api.base(url), {method:'GET', priority:'sync',
+                headers:api.headers(false), signal:controller.signal});
+              const head = await api.unwrap(result);
+              const current = globalThis[chatKey];
+              if (controller.signal.aborted || current?.[6] !== stream || current[2] !== tail) return;
+              const known = head?.known && typeof head.running === 'boolean';
+              if (check) {
+                check(!!known && !question && !head.pending && head.seq === tail &&
+                  head.turn === last?.turn &&
+                  head.running === !!running, api, session);
+              } else if (known && !head.pending && !head.running && head.seq >= tail &&
+                  head.turn === last.turn && stream.resync) {
+                await stream.resync();
+              }
+            } catch {
+              if (!controller.signal.aborted && check) check(false, api, session);
+            }
+          }, check ? 0 : 180);
+          return () => { clearTimeout(timer); controller.abort(); };
+        }
         const controller = new AbortController();
         const signal = controller.signal;
         let timer, repair;
@@ -496,7 +563,7 @@ function codeexActivityScope(env, child) {
           clearTimeout(repair);
           controller.abort();
         };
-      }, [session, api, visible, focus[0], running, first, firstId, tail, lastId, predict, stream]);
+      }, [session, api, visible, focus[0], running, first, firstId, tail, lastId, predict, stream, !!question]);
       const state = data[0];
       const provider = {};
       const entries = state && state[0] === api && state[1] === session ? state[2] : null;
@@ -520,7 +587,7 @@ function codeexActivityScope(env, child) {
 
 function codeexAfterMessage(child, item, original) {
   const shared = globalThis[Symbol.for('app.codeex.activity')];
-  if (!shared || !item.seq || !original.sessionId || !original.sessionId.startsWith('codex-')) return child;
+  if (!shared || !item.seq || !original.sessionId) return child;
   const props = {};
   props.sessionId = original.sessionId;
   props.seq = item.seq;
@@ -559,6 +626,7 @@ if (typeof module !== "undefined") module.exports = {
   codeexPinStop,
   codeexControlRequest,
   codeexAnswerFrame,
+  codeexTurnEnded,
   codeexCompletedRows,
   codeexActivityScope,
   codeexAfterMessage,

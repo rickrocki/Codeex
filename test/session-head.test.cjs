@@ -91,6 +91,21 @@ test('宿主日志里有消息：回最后一行的 seq / known:true，且不读
   }
 });
 
+test('DSH 恢复时以同一份日志确认回合结束，保留正文水位，下一轮开始后不沿用旧状态', async t => {
+  const events = [messageEvent(40), messageEvent(42, 'assistant'),
+    {type:'step/end', seq:43, data:{turn:1}}, {type:'usage', seq:44, data:{turn:1}},
+    {type:'turn/end', seq:45, data:{turn:1, reason:{kind:'completed'}}}];
+  const host = await serve({sessionsHistory: () => okValue({events, hasMore:true})});
+  t.after(host.close);
+  const read = async () => (await fetch(host.url('?sessionId=resume-dsh&resume=1'))).json();
+  assert.deepEqual(await read(), {ok:true, seq:42, known:true, turn:1, running:false, pending:false});
+  assert.equal(host.calls.length, 1);
+  events.push({type:'turn/start', seq:46, data:{turn:2}});
+  assert.deepEqual(await read(), {ok:true, seq:42, known:true, turn:2, running:true, pending:false});
+  events.splice(2);
+  assert.deepEqual(await read(), {ok:true, seq:42, known:true});
+});
+
 test('尾巴里只有非消息事件：不拿事件 seq 冒充，如实回 known:false', async () => {
   const host = await serve({
     sessionsHistory: () => okValue({

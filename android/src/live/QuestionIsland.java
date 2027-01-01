@@ -1,7 +1,6 @@
 package com.dsh.mobile;
 
 import android.animation.ValueAnimator;
-import android.app.KeyguardManager;
 import android.app.Notification;
 import android.os.Build;
 import android.os.Handler;
@@ -38,13 +37,6 @@ public final class QuestionIsland implements Runnable {
         return null;
     }
 
-    private static boolean titlesAllowed(TaskKeepAliveService service) {
-        if (!"multi".equals(TaskKeepAliveService.access$getLiveTextLines$cp())) return false;
-        if (!TaskKeepAliveService.access$getLivePrivacy$cp()) return true;
-        KeyguardManager lock = service.getSystemService(KeyguardManager.class);
-        return lock != null && !lock.isKeyguardLocked();
-    }
-
     public static synchronized void decorate(TaskKeepAliveService service, Map<?, ?> states,
             int pending, boolean live, Notification.Builder builder) {
         if (current != null && current.owner.get() != service) current = null;
@@ -64,18 +56,14 @@ public final class QuestionIsland implements Runnable {
         long now = SystemClock.elapsedRealtime();
         String language = service.getResources().getConfiguration().getLocales().get(0).getLanguage();
         boolean zh = "zh".equals(language);
-        boolean titles = titlesAllowed(service);
-        tasks.update(states, now, zh, titles);
+        tasks.update(states, now, zh);
         if (tasks.count == 0 && tasks.expiry == 0) return;
         boolean question = tasks.mode == LiveTasks.ASK;
         boolean complete = tasks.mode == LiveTasks.DONE;
         boolean event = question || complete;
         long wake = tasks.count == 0 ? 0 : tasks.expiry; // The monitor releases the last turn.
-        if (titles || event) {
-            if (event || !"custom".equals(TaskKeepAliveService.access$getLiveTextMode$cp())) {
-                builder.setContentText(tasks.summary);
-            }
-            if (titles) builder.setStyle(new Notification.BigTextStyle().bigText(tasks.body));
+        if (event || !"custom".equals(TaskKeepAliveService.access$getLiveTextMode$cp())) {
+            builder.setContentText(tasks.summary);
         }
         if (event) {
             int frame = FRAMES.length - 1;

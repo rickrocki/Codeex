@@ -1,4 +1,4 @@
-// Only the visible Codex chat can keep its message stream. App visibility,
+// Only the visible chat can keep its message stream. App visibility,
 // read receipts, the device list and the native task monitor stay on the
 // original lifecycle, including while the chat is checking its cursor.
 function codeexChatLifecycle(app, props, callbacks) {
@@ -45,7 +45,7 @@ function codeexChatLifecycle(app, props, callbacks) {
     codeexCancelCheck();
     const chat = globalThis[chatKey];
     if (!chat || !chat[2] || chat[1] !== props.sessionId || !props.streamConnectedRef.current ||
-        typeof chat[1] !== 'string' || !chat[1].startsWith('codex-')) return leave();
+        typeof chat[1] !== 'string' || (!chat[1].startsWith('codex-') && !chat[6])) return leave();
 
     // The activity request can finish before the native network check.
     // Accept either order, once per background trip.
