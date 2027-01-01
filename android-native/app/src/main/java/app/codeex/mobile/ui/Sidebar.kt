@@ -33,15 +33,26 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import kotlin.math.roundToInt
 
+internal val DrawerInset = 18.dp
+internal fun drawerWidth(available: Dp) = minOf(available * .70f, 332.dp)
+
+@Composable
+internal fun DrawerOverlay(reveal: (() -> Float)? = null) {
+    val options = P.options
+    Scale(options.scale(if (options.contains("left")) "left" else "font")) {
+        Sidebar(reveal = reveal)
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class,ExperimentalLayoutApi::class)
 @Composable
-fun Sidebar(embedded:Boolean=false) {
+fun Sidebar(embedded:Boolean=false, reveal: (() -> Float)? = null) {
     val tr = LocalWords.current
     val p = P
     val c = C
     val shape = RoundedCornerShape(24.dp)
-    val show = remember { Animatable(if (!embedded && p.options.enabled("motion")) 0f else 1f) }
-    LaunchedEffect(Unit) { show.animateTo(1f, tween(210)) }
+    val show = remember { Animatable(if (!embedded && reveal == null && p.options.enabled("motion")) 0f else 1f) }
+    LaunchedEffect(Unit) { if (show.value < 1f) show.animateTo(1f, tween(210)) }
     val list = rememberLazyListState()
     val codex = p.drawerService ?: p.codex
     val devices = p.devices.filter { p.enabled(it.id) }.mapNotNull { device ->
@@ -94,12 +105,16 @@ fun Sidebar(embedded:Boolean=false) {
             choose=false; tools=false; filter=true
         }
     }
-    val dim=if(embedded) Modifier else Modifier.background(Color(0x40223752)).flatTap {p.panel=Panel.None}
+    val dim=if(embedded) Modifier else Modifier.drawBehind {
+        drawRect(Color(0x40223752), alpha = reveal?.invoke() ?: show.value)
+    }.flatTap {p.panel=Panel.None}
     Box(Modifier.fillMaxSize().then(dim)) {
-        BoxWithConstraints(Modifier.fillMaxHeight().pilotInsets(false).padding(start=18.dp,end=if(embedded) 18.dp else 0.dp,
+        BoxWithConstraints(Modifier.fillMaxHeight().pilotInsets(false).padding(start=DrawerInset,end=if(embedded) 18.dp else 0.dp,
             top=if(embedded) 18.dp else 6.dp,bottom=18.dp)) {
-            val width = if(embedded) maxWidth else minOf((maxWidth + 18.dp) * .70f, 332.dp)
-            Box(Modifier.width(width).fillMaxHeight().graphicsLayer { translationX = size.width * (show.value - 1f) }
+            val width = if(embedded) maxWidth else drawerWidth(maxWidth + DrawerInset)
+            Box(Modifier.width(width).fillMaxHeight().graphicsLayer {
+                translationX = (size.width + DrawerInset.toPx()) * ((reveal?.invoke() ?: show.value) - 1f)
+            }
                 .shadow(11.dp, shape, ambientColor = c.shadow, spotColor = c.shadow)
                 .background(if(embedded) {if(c.dark)c.sidebar else Color(0xfff8fbfe)}
                     else if (c.dark) Color(0xe3232732) else Color(0xe8e4edf4))

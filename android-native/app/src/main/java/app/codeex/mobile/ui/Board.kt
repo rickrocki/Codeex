@@ -56,8 +56,7 @@ fun PilotApp() {
                 Route.Pair -> Unit
             }
             if (p.panel != Panel.None && p.panel != Panel.Drawer) Overlay()
-            if (p.panel == Panel.Drawer && (p.route!=Route.Home || pilotWindowWidth()<600))
-                Scale(p.options.scale(if (p.options.contains("left")) "left" else "font")) { Sidebar() }
+            if (p.panel == Panel.Drawer && p.route != Route.Home) DrawerOverlay()
         }
         if (!p.needsSetup && p.route != Route.Pair) p.incoming?.let { IncomingShareSheet(it) }
         if (!p.needsSetup && p.route != Route.Pair) NotificationGuide()
@@ -65,45 +64,29 @@ fun PilotApp() {
 }
 
 @Composable
-internal fun Home() {
+internal fun Home(board: Boolean, preview: Boolean = false) {
     val p = P
     val tablet=LocalWideHome.current
-    val board = p.selected == null && !p.draftMode
     val image=if(!board) brandBitmap("backgroundFile") else null
     val full=p.options.text("backgroundScope")=="page"
     val welcome=tablet && board && !p.tabletBoard
-    val blur = if(tablet) 0.dp else when (p.panel) {
-        Panel.Drawer, Panel.More, Panel.Outline -> 10.dp
-        else -> 0.dp
-    }
-    val swipeEnabled = p.options.enabled("swipe") && !tablet
-    Box(Modifier.fillMaxSize().then(if (blur > 0.dp) Modifier.blur(blur) else Modifier)) {
-        BoardSwipe(board,swipeEnabled,preview = {
-            BoardLight()
-            Column(Modifier.fillMaxSize().pilotInsets().imePadding()) {
-                Header(true)
-                Box(Modifier.weight(1f)) { Board(preview=true) }
-                ProjectSelectors()
-                Spacer(Modifier.height(136.dp))
-            }
-        }) {
-            if (board && !welcome && p.rows.isNotEmpty()) BoardLight()
-            if(full && image!=null) Wallpaper(Modifier.matchParentSize(),image)
-            Column(Modifier.fillMaxSize()
-                .pilotInsets().padding(top=if(tablet) 12.dp else 0.dp).imePadding(),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                if (board && !welcome) BoardHeader() else Header(board)
-                Box(Modifier.widthIn(max = if(tablet) Dp.Infinity else 900.dp).fillMaxWidth().weight(1f)) {
-                    if(!full && image!=null) Wallpaper(Modifier.matchParentSize(),image)
-                    if(welcome) WideWelcome() else if (board) Board() else ConversationPage()
-                    val token = p.draftToken
-                    if (p.panel == Panel.None && p.pendingCard == null && token != null &&
-                        token.draft == p.draftId && token.source == p.composerText) {
-                        DraftCompletions(token,Modifier.align(Alignment.BottomCenter))
-                    }
+    Box(Modifier.fillMaxSize().background(C.background)) {
+        if (board && !welcome && p.rows.isNotEmpty()) BoardLight()
+        if(full && image!=null) Wallpaper(Modifier.matchParentSize(),image)
+        Column(Modifier.fillMaxSize()
+            .pilotInsets().padding(top=if(tablet) 12.dp else 0.dp).imePadding(),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            if (board && !welcome) BoardHeader() else Header(board)
+            Box(Modifier.widthIn(max = if(tablet) Dp.Infinity else 900.dp).fillMaxWidth().weight(1f)) {
+                if(!full && image!=null) Wallpaper(Modifier.matchParentSize(),image)
+                if(welcome) WideWelcome() else if (board) Board(preview) else ConversationPage()
+                val token = p.draftToken
+                if (!preview && p.panel == Panel.None && p.pendingCard == null && token != null &&
+                    token.draft == p.draftId && token.source == p.composerText) {
+                    DraftCompletions(token,Modifier.align(Alignment.BottomCenter))
                 }
-                CompositionLocalProvider(LocalChatImage provides image) { Composer() }
             }
+            CompositionLocalProvider(LocalChatImage provides image) { Composer(boardPreview = preview) }
         }
     }
 }
@@ -184,7 +167,9 @@ fun Board(preview:Boolean=false) {
         }
     }
     val entrance = remember { Animatable(if (motion) 0f else 1f) }
-    LaunchedEffect(Unit) { entrance.animateTo(1f, tween(285, easing = LinearOutSlowInEasing)) }
+    LaunchedEffect(Unit) {
+        if (motion) entrance.animateTo(1f, tween(285, easing = LinearOutSlowInEasing))
+    }
     Column(Modifier.fillMaxSize().graphicsLayer {
         alpha = entrance.value
         translationY = (1f - entrance.value) * 8.dp.toPx() + ((if (active) 1f else 0f)-search.value)*36.dp.toPx()

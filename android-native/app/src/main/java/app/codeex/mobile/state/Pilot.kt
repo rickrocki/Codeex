@@ -101,7 +101,8 @@ class Pilot(application: Application) : AndroidViewModel(application) {
     private val saving = mutableSetOf<String>()
     val drafts = mutableStateMapOf<String, String>()
     private val longDrafts = mutableStateMapOf<String,LongDraft>()
-    val longDraft get() = longDrafts[draftId]
+    internal fun longDraftFor(address: String) = longDrafts[address]
+    val longDraft get() = longDraftFor(draftId)
     val composerText get() = longDraft?.outside(draft) ?: draft
     val models = mutableStateMapOf<String, Models>()
     val picks = mutableStateMapOf<String, ChatModel>()
@@ -280,19 +281,30 @@ class Pilot(application: Application) : AndroidViewModel(application) {
     val rows get() = devices.filter { enabled(it.id) }.flatMap { catalogs[it.id]?.sessions.orEmpty() }
     val conversation get() = selected?.let { key -> catalogs[key.device]?.sessions?.firstOrNull { it.key == key }
         ?: archives[key.device]?.firstOrNull { it.key == key } }
-    val codex get() = selected?.codex ?: workspaceRow?.codex ?: device?.codex ?: true
-    val draftId get() = selected?.storage ?: "$owner/new/$workspace"
+    private fun isCodex(key: ThreadKey?) = key?.codex ?: workspaceRow?.codex ?: device?.codex ?: true
+    val codex get() = isCodex(selected)
+    internal fun draftIdFor(key: ThreadKey?) = key?.storage ?: "$owner/new/$workspace"
+    val draftId get() = draftIdFor(selected)
     val draft get() = drafts[draftId].orEmpty()
     val attachments get() = draftAttachments[draftId].orEmpty()
-    val catalogModels get() = models[draftId] ?: models[owner]?.takeIf { it.selected?.let { m -> (m.provider == "codex") == codex } != false }
-        ?: models.entries.firstOrNull { (k, v) -> k.startsWith("$owner/") && (v.selected?.provider == "codex") == codex }?.value
-    val model get() = picks[draftId] ?: catalogModels?.selected
-    val permission get() = permissions[draftId] ?: info[selected]?.permission ?: catalogModels?.permissions.orEmpty()
-    val permissionChoices get() = when {
-        selected != null -> info[selected]?.allowed.orEmpty()
-        catalogModels?.permissions.isNullOrEmpty() -> emptyList()
+    // The incoming board can read its own composer without changing the active chat.
+    private fun modelsFor(key: ThreadKey?): Models? {
+        models[draftIdFor(key)]?.let { return it }
+        val codex = isCodex(key)
+        return models[owner]?.takeIf { it.selected?.let { m -> (m.provider == "codex") == codex } != false }
+            ?: models.entries.firstOrNull { (k, v) -> k.startsWith("$owner/") && (v.selected?.provider == "codex") == codex }?.value
+    }
+    internal fun modelFor(key: ThreadKey?) = picks[draftIdFor(key)] ?: modelsFor(key)?.selected
+    internal fun permissionFor(key: ThreadKey?) = permissions[draftIdFor(key)] ?: info[key]?.permission ?: modelsFor(key)?.permissions.orEmpty()
+    internal fun permissionChoicesFor(key: ThreadKey?) = when {
+        key != null -> info[key]?.allowed.orEmpty()
+        modelsFor(key)?.permissions.isNullOrEmpty() -> emptyList()
         else -> SessionInfo.defaults
     }
+    val catalogModels get() = modelsFor(selected)
+    val model get() = modelFor(selected)
+    val permission get() = permissionFor(selected)
+    val permissionChoices get() = permissionChoicesFor(selected)
     val teamAvailable get() = !codex && (info[selected]?.team != null ||
         statuses[owner]?.optBoolean("teamAvailable") == true)
     val needsSetup get() = devices.isEmpty() && !options.enabled("onboarded")
