@@ -119,9 +119,26 @@ test('local CLI: create, stream, restart, resume original history and interrupt'
   assert.deepEqual(seen.filter(s => s !== 'assistant/chunk'), ['turn/start', 'user/message', 'assistant/message', 'turn/end']);
   await close();
   start();
-  const list = await invoke('list', {});
-  assert.equal(list.items.length, 1);
-  assert.equal(list.items[0].sessionId, sessionId);
+  // A Windows cold start can outlast the catalog's first-read budget.
+  // Wait for the same session to be observable, not just the first snapshot.
+  async function afterRestart() {
+    const catalog = runtimeOf(ctx).catalog;
+    let list;
+    await until(async () => {
+      list = await invoke('list', {});
+      if (list.items.some(item => item.sessionId === sessionId)) return true;
+      if (catalog.error) throw catalog.error;
+      if (catalog.refreshing) {
+        t.diagnostic('Waiting for the in-flight cold catalog read');
+        await catalog.refreshing;
+      }
+      return false;
+    }, 'The original session never became visible after restart');
+    assert.equal(list.items.length, 1);
+    assert.equal(list.items[0].sessionId, sessionId);
+    return list;
+  }
+  await afterRestart();
   const snapshot = () => buildMessagesSnapshot(ctx, sessionId);
   const history = await snapshot();
   assert.equal(history.ok, true);
@@ -137,7 +154,7 @@ test('local CLI: create, stream, restart, resume original history and interrupt'
   await close();
   await fs.promises.rename(newCwd, path.join(root, 'renamed-project'));
   start();
-  const missing = await invoke('list', {});
+  const missing = await afterRestart();
   assert.match(missing.items[0].projections.values.title, /只读续聊/);
   await send('interrupt fixture', 'third');
   await until(() => requests.length >= 3, 'no interrupt target');

@@ -235,27 +235,37 @@ namespace Codeex {
     DateTime nextWatch;
     readonly string switchName=Layout.Signal(Process.GetCurrentProcess().Id);
     System.Threading.EventWaitHandle automaticSwitch, manualSwitch, postponed, available, checkSoon;
-    bool AutoUpdate { get { return Ui<CheckBox>("AutoUpdate").IsChecked==true; } }
+    string updateStatus;
+    bool AutoUpdate {get{return !File.Exists(WindowsUpdate.Disabled);}}
     void InitUpdates() {
-      Label("UpdateVersion").Text="Windows v"+WindowsUpdate.Current.ToString(2)+"   ·   x64";
-      var enabled=Ui<CheckBox>("AutoUpdate");
-      enabled.IsChecked=!File.Exists(WindowsUpdate.Disabled);
-      if(File.Exists(WindowsUpdate.Failed)) {
-        Label("UpdateStatus").Text="上次更新未完成，仍在使用原版。可以手动重试。";
-      } else if (!AutoUpdate) Label("UpdateStatus").Text="自动更新已关闭，可随时手动检查。";
-      enabled.Click+=(s,e)=>{
-        try {
-          WindowsUpdate.Prepare();
-          if(AutoUpdate) File.Delete(WindowsUpdate.Disabled);
-          else File.WriteAllText(WindowsUpdate.Disabled,"");
-          Label("UpdateStatus").Text=AutoUpdate ? "自动更新已开启。" : "自动更新已关闭。";
-        } catch {
-          enabled.IsChecked=!enabled.IsChecked;
-          Label("UpdateStatus").Text="未能保存更新设置。";
-        }
-      };
-      Btn("CheckUpdate").Click+=(s,e)=>CheckUpdate(true);
-      Btn("InstallUpdate").Click+=(s,e)=>ApplyUpdate(true);
+      updateStatus=File.Exists(WindowsUpdate.Failed) ? "上次更新未完成，仍在使用原版。可以手动重试。" :
+        AutoUpdate ? "关闭工作台后会在空闲时检查更新。" : "自动更新已关闭，可随时手动检查。";
+    }
+    object UpdateRequest(System.Collections.Generic.Dictionary<string,object> p) {
+      string action=TextOf(p,"action");
+      if(action!="" && action!="status" && (!WorkspaceActive || quitting || closingService))
+        throw new OperationCanceledException();
+      switch(action) {
+        case "auto":
+          if(!p.ContainsKey("enabled") || !(p["enabled"] is bool))throw new PanelError("请选择自动更新状态。");
+          try {
+            WindowsUpdate.Prepare();
+            if(Flag(p,"enabled")) File.Delete(WindowsUpdate.Disabled);
+            else File.WriteAllText(WindowsUpdate.Disabled,"");
+            updateStatus=AutoUpdate ? "自动更新已开启。" : "自动更新已关闭。";
+          }catch{throw new PanelError("未能保存更新设置。");}
+          break;
+        case "check":CheckUpdate(true);break;
+        case "install":
+          if(pendingUpdate==null)throw new PanelError("请先检查更新。");
+          Confirm("安装已验证的正式版？本地服务会短暂重启，手机将在服务就绪后自动重连。");
+          ApplyUpdate(true);
+          break;
+        case "":case "status":break;
+        default:throw new PanelError("无效的更新请求。");
+      }
+      return new{version=WindowsUpdate.Current.ToString(2),autoUpdate=AutoUpdate,
+        checking,installing,available=pendingUpdate!=null,status=updateStatus};
     }
     void UpdateTick() {
       if (Control.Trial) return;
@@ -266,7 +276,7 @@ namespace Codeex {
         available=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.ManualReset,switchName+".Idle");
         checkSoon=new System.Threading.EventWaitHandle(false,System.Threading.EventResetMode.AutoReset,switchName+".Check");
       }
-      if (!busy && !checking && !installing && !window.IsVisible && transfer==null && AutoUpdate) available.Set();
+      if (!ExitPending && !busy && !checking && !installing && !WorkspaceVisible && desktopPending==0 && transfer==null && AutoUpdate) available.Set();
       else available.Reset();
       if (manualSwitch.WaitOne(0)) { YieldForUpdate(true); return; }
       if (automaticSwitch.WaitOne(0)) { YieldForUpdate(false); return; }
@@ -279,19 +289,17 @@ namespace Codeex {
         if(watcher!=null) { watcher.Dispose(); watcher=null; }
         watcher=Layout.Launch(Layout.Verified(Control.Home,record,"Pilot.Updater.exe"),
                              "--watch "+Process.GetCurrentProcess().Id);
-      } catch { Label("UpdateStatus").Text="更新服务暂不可用，稍后自动重试。"; }
+      } catch { updateStatus="更新服务暂不可用，稍后自动重试。"; }
     }
     async void YieldForUpdate(bool manual) {
-      if (quitting || busy || transfer!=null || checking || (!manual && (!AutoUpdate || window.IsVisible))) {
+      if (ExitPending || quitting || busy || transfer!=null || checking || (!manual && (!AutoUpdate || WorkspaceVisible || desktopPending!=0))) {
         postponed.Set(); return;
       }
       quitting=true;
-      Ui<FrameworkElement>("Body").IsEnabled=false;
       try {
         await Task.Run(()=>Control.Request("/codeex/stop",new {update=true, protocol=Layout.Protocol}));
       } catch {
         quitting=false;
-        Ui<FrameworkElement>("Body").IsEnabled=!busy && latest!=null;
         postponed.Set();
         return;
       }
@@ -303,44 +311,39 @@ namespace Codeex {
       if (checking || installing || quitting) return;
       checking=true;
       pendingUpdate=null;
-      Btn("InstallUpdate").Visibility=Visibility.Collapsed;
-      Btn("CheckUpdate").IsEnabled=false;
-      var status=Label("UpdateStatus");
-      status.Text="正在检查 GitHub 正式版…";
+      updateStatus="正在检查 GitHub 正式版…";
       try {
         var release=await Task.Run(()=>WindowsUpdate.Latest());
         if (quitting || (!manual && !AutoUpdate)) return;
         string version="v"+release.Version.ToString(2);
         if(release.Version<=WindowsUpdate.Current) {
-          status.Text=release.Version==WindowsUpdate.Current ? "已是最新版本。GitHub 正式版为 "+version+"。" :
+          updateStatus=release.Version==WindowsUpdate.Current ? "已是最新版本。GitHub 正式版为 "+version+"。" :
             "当前版本高于 GitHub 正式版 "+version+"，无需更新。";
           return;
         }
         string size=(release.Length/1048576.0).ToString("0.0")+" MB";
-        status.Text="发现 "+version+"（"+size+"），正在准备下载…";
+        updateStatus="发现 "+version+"（"+size+"），正在准备下载…";
         var progress=new Progress<int>(percent=>{
           if (!checking || quitting || (!manual && !AutoUpdate)) return;
-          status.Text=percent>=100 ? "正在校验 "+version+" 安装包…" :
+          updateStatus=percent>=100 ? "正在校验 "+version+" 安装包…" :
             "正在下载 "+version+" · "+percent+"%（共 "+size+"）";
         });
         await Task.Run(()=>release.Download(progress));
         if (quitting || (!manual && !AutoUpdate)) return;
         pendingUpdate=release;
         if (AutoUpdate && checkSoon!=null) checkSoon.Set();
-        status.Text=version+" 已校验。"+(AutoUpdate ? "关闭面板后将在手机空闲时自动切换。" : "可立即安装。");
-        Btn("InstallUpdate").Visibility=Visibility.Visible;
-      } catch (InvalidDataException) { status.Text="未找到可验证的正式安装包，已保留当前版本。"; }
-        catch (WindowsUpdate.NetworkError error) { status.Text=error.Message; }
-        catch { status.Text="更新未完成，请检查网络和可用空间。"; }
-      finally { checking=false; Btn("CheckUpdate").IsEnabled=true; }
+        updateStatus=version+" 已校验。"+(AutoUpdate ? "关闭面板后将在手机空闲时自动切换。" : "可立即安装。");
+      } catch (InvalidDataException) { updateStatus="未找到可验证的正式安装包，已保留当前版本。"; }
+        catch (WindowsUpdate.NetworkError error) { updateStatus=error.Message; }
+        catch { updateStatus="更新未完成，请检查网络和可用空间。"; }
+      finally { checking=false; }
     }
     async void ApplyUpdate(bool manual) {
       var update=pendingUpdate;
-      if (update==null || checking || installing || quitting) return;
-      var status=Label("UpdateStatus");
-      if (transfer!=null || busy) { status.Text="请等待当前操作完成。"; return; }
+      if (ExitPending || update==null || checking || installing || quitting) return;
+      if (transfer!=null || busy) { updateStatus="请等待当前操作完成。"; return; }
       installing=true;
-      status.Text="正在准备新版，Codex 可以保持运行…";
+      updateStatus="正在准备新版，Codex 可以保持运行…";
       try {
         int code=await Task.Run(()=>{
           using(var p=update.Apply(Process.GetCurrentProcess().Id,manual)) {
@@ -348,9 +351,9 @@ namespace Codeex {
             return p.ExitCode;
           }
         });
-        if(!quitting) status.Text=code==3 ? "手机任务、待答问题或传输尚未结束，稍后可重试。" :
+        if(!quitting) updateStatus=code==3 ? "手机任务、待答问题或传输尚未结束，稍后可重试。" :
           "暂未切换，请稍后再试。";
-      } catch { status.Text="未能启动更新，已保留原版。请重新检查。"; }
+      } catch { updateStatus="未能启动更新，已保留原版。请重新检查。"; }
       finally { installing=false; }
     }
   }

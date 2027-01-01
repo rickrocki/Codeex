@@ -19,7 +19,7 @@ using System.Windows.Media.Imaging;
 [assembly: AssemblyTitle("Pilot 安装程序")]
 [assembly: AssemblyProduct("Pilot")]
 #endif
-[assembly: AssemblyVersion("2.11.0.0")]
+[assembly: AssemblyVersion("3.11.0.0")]
 
 namespace Codeex {
   internal sealed class Setup {
@@ -46,51 +46,37 @@ namespace Codeex {
       Refresh();
       w.Closing+=(s,e)=>e.Cancel=working;
       Ui<Button>("Primary").Click+=(s,e)=>{
-        var steer=Ui<CheckBox>("Steer").IsChecked==true;
-        var auto=Ui<CheckBox>("Auto").IsChecked==true;
         if(engine.CanUpdate || engine.CanRepair) {
-          bool link=engine.CanLink;
-          string note=link?"将把当前用户的 CODEX_CLI_PATH 切换到随包转发器，供手机和电脑共用会话。旧转发器会保留。":"";
-          if(!Confirm("手动迁移前，请退出旧版托盘服务。Codex 可以保持运行。已配对设备和中继配置将保留。"+note+"继续吗？")) return;
-          Work(()=>engine.ManualUpdate(link),"Windows 配套已更新并启动。下次正常启动 Codex 时会使用新桥接。");
-        } else if(engine.Installed) {
-          Work(()=>engine.Start(false),"请在配对窗口中点「显示二维码」，用自己的手机扫码。");
-        } else {
-          Work(()=>{engine.Install(steer,auto);engine.Start(false);},
-            "安装完成。请在配对窗口中点「显示二维码」。当前任务结束后，完全退出并重新打开 Codex。");
-        }
+          if(!Confirm("请先等手机任务和文件传输结束，再从托盘退出旧版 Pilot。Codex 可保持运行。确认保留配对和中继并更新？"))return;
+          Work(()=>{engine.ManualUpdate(false);engine.Start(false);},"已更新并请求打开工作台。原有手机配对和中继已保留。");
+        } else if(engine.CanRemove) Work(()=>engine.Start(false),"已请求打开工作台。");
+        else Refresh();
       };
-      Ui<Button>("Remove").Click+=(s,e)=>{
-        if(!Confirm("请先从托盘退出 Pilot，在任务结束后完全退出 Codex。移除插件和服务会保留配对及中继设置。继续吗？"))return;
-        Work(engine.Remove,"已移除本安装程序添加的 Codex 配套。重新打开 Codex 后生效。");
-      };
-      Ui<Button>("Deep").Click+=(s,e)=>Deep(false);
-      Ui<Button>("Restore").Click+=(s,e)=>Deep(true);
+      Ui<Button>("Deep").Click+=(s,e)=>Harness(false);
+      Ui<Button>("Restore").Click+=(s,e)=>Harness(true);
+    }
+    void Harness(bool restore) {
+      if(working)return;
+      var text=restore
+        ? "请先退出 DeepSeek Harness。确认恢复首次接入前的桌面配置？原有手机配对和中继会保留。"
+        : "请先退出 DeepSeek Harness。确认安装或更新 Pilot 接入模块？首次接入会备份原配置，原有手机配对和中继会保留。";
+      if(!Confirm(text))return;
+      Work(()=>engine.DeepSeek(restore),restore
+        ? "已还原接入前的配置。请重开 DeepSeek Harness。"
+        : "接入模块已安装。请重开 DeepSeek Harness，再在 Pilot Desktop 中选择 DeepSeek。");
     }
     bool Confirm(string text) {
       return MessageBox.Show(w,text,"Pilot",MessageBoxButton.OKCancel,MessageBoxImage.Information,
         MessageBoxResult.Cancel)==MessageBoxResult.OK;
     }
-    void Deep(bool restore) {
-      if(!Confirm(restore?"请先退出 DeepSeek Harness。还原接入 Pilot 前的桌面配置吗？":
-        "请先退出 DeepSeek Harness。备份桌面配置并改用 Pilot 连接手机吗？")) return;
-      Work(()=>engine.DeepSeek(restore),restore?"已还原桌面配置。请重开 DeepSeek Harness。":
-        "已安装 DeepSeek 配套。重开 DeepSeek Harness，在手机面板中单独扫码。");
-    }
     void Refresh() {
-      bool installed=engine.Installed;
-      Ui<Button>("Primary").Content=(engine.CanUpdate || engine.CanRepair)?"更新 Codex 配套":installed?"打开扫码配对":"安装 Codex 配套";
-      Ui<Button>("Remove").Visibility=engine.CanRemove?Visibility.Visible:Visibility.Collapsed;
-      Ui<StackPanel>("Options").Visibility=installed?Visibility.Collapsed:Visibility.Visible;
-      Ui<TextBlock>("CodexHint").Text=(engine.CanUpdate || engine.CanRepair)?"更新至 Pilot v2.11。手动安装前请退出旧版托盘服务，Codex 可以保持运行。":
-        installed?"检测到本机已安装 Pilot。原有设备和连接设置将保留。":
-        engine.HasDesktop?"安装本地插件和连接服务。手机和电脑在同一网络时可以直接扫码。":
-        "请先安装并登录 Windows 版 Codex，再重新打开本安装程序。";
-      var steer=Ui<CheckBox>("Steer");
-      steer.IsEnabled=!engine.HasOverride;
-      if(!steer.IsEnabled)steer.IsChecked=false;
-      Ui<TextBlock>("SteerHint").Text=steer.IsEnabled?"设置当前用户的 CODEX_CLI_PATH，由转发器调用原版 Codex。":
-        "检测到现有 CODEX_CLI_PATH，保留原设置并跳过实时追加。";
+      bool update=engine.CanUpdate || engine.CanRepair;
+      bool ready=!update && engine.CanRemove;
+      Ui<Button>("Primary").Content=update?"更新 Pilot Desktop":ready?"打开 Pilot Desktop":"未找到可升级的安装";
+      Ui<Button>("Primary").IsEnabled=update || ready;
+      Ui<TextBlock>("CodexHint").Text=update?"检测到现有 Pilot。请先从系统托盘退出旧版 Pilot，Codex 可保持运行。":
+        ready?"本机已安装本地试用版。可从开始菜单或托盘再次打开。":
+        "请使用安装原版 Pilot 的 Windows 账户。未识别到兼容安装，本次不会新建连接或改动原有数据。";
     }
     async void Work(Action action,string done) {
       if(working)return;

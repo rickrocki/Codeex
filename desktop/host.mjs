@@ -181,6 +181,16 @@ function mobileBusy(runtime) {
     runtime.sidebarWrites.size || runtime.pendingInputs.size);
 }
 
+// Only work managed by this supervisor blocks an ordinary tray exit.
+// Desktop-only conversations can continue in the independent Codex process.
+export function trayExitStatus(runtime, inFlight = 0) {
+  const transferring = runtime.transfers.busy();
+  const queued = Array.from(runtime.control.waiting.values()).some(batch => batch.length);
+  const pending = !!(runtime.cards.size || runtime.asyncQuestions.sessions.size || queued);
+  const idle = !(inFlight || mobileBusy(runtime) || transferring || pending);
+  return {idle, active: runtime.active.size, transferring, pending};
+}
+
 // Do not detach a phone-owned turn or drop a pending answer. A compatible
 // desktop keeps the shared app-server alive with its own connection.
 export function canSwitch(runtime, desktop, protocol, inFlight = 0) {
@@ -198,7 +208,7 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
   const routes = new Map(), upgrades = new Map(), errors = new Set(), releases = [];
   const key = randomBytes(32).toString('hex');
   const lock = await lockHome();
-  let ready = false, closing = false, ctx;
+  let ready = false, closing = false, ctx, connectedDeviceIds;
   let inFlight = 0;
   // The installer publishes the selector only after probing this exact
   // worker. No phone request can write to a candidate before that commit.
@@ -233,6 +243,37 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
       if (staging() && !url.startsWith(internal) && !(admin &&
           (url === '/codeex/update-status' || url === '/codeex/stop' || url === '/api/relay/status')))
         return failure(res, 503);
+      if (admin && url === '/codeex/island' && req.method === 'GET') {
+        const engine = new URL(req.url,'http://127.0.0.1').searchParams.get('engine');
+        return reply(res, await require('./workbench.cjs').island(ctx,engine));
+      }
+      if (admin && url === '/codeex/workbench' && req.method === 'POST') {
+        const {readRawBody} = require('../lib/shared/http-util.js');
+        const maxBytes = 15 * 1024 * 1024;
+        if (Number(req.headers['content-length']) > maxBytes) {
+          req.resume();
+          return reply(res,{ok:false,error:'指令与附件过大，请拆分发送。'});
+        }
+        // Decode UTF-8 only after joining chunks. A long paste may split a
+        // Chinese file name or instruction in the middle of a character.
+        const raw = await readRawBody(req,maxBytes);
+        let request;
+        try { if(raw) request = JSON.parse(raw.toString('utf8')); } catch {}
+        if (!request || typeof request.op !== 'string') return failure(res, 400);
+        const write = !['list','history','options','cache','search','imagePreview'].includes(request.op);
+        if (write) inFlight++;
+        try {
+          const data = request.engine === 'deepseek'
+            ? await require('../lib/mobile/desktop-pipe.js').forward(request)
+            : await require('./workbench.cjs').dispatch(ctx,request);
+          return reply(res,{ok:true, data});
+        } catch (e) {
+          return reply(res,{ok:false,error:e.desktopMessage || (e.name==='CodexError' ? e.message : '读取失败，请检查本机 Codex 或刷新会话。')});
+        } finally { if (write) inFlight--; }
+      }
+      if (admin && url === '/codeex/exit-status' && req.method === 'GET') {
+        return reply(res, trayExitStatus(runtimeOf(ctx), inFlight));
+      }
       if (admin && url === '/codeex/update-status' && req.method === 'GET') {
         const runtime = runtimeOf(ctx);
         const status = await runtime.diagnostics();
@@ -244,7 +285,7 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
           idle: canSwitch(runtime, desktop, updateProtocol, inFlight) });
       }
       if (admin && url === '/codeex/panel' && req.method === 'GET') {
-        return reply(res, await panel(route => query({ port: server.address().port, key }, route), json(settings)));
+        return reply(res, await panel(route => query({ port: server.address().port, key }, route), json(settings), connectedDeviceIds));
       }
       if (admin && url === '/codeex/transfer' && req.method === 'POST') {
         const { readJsonBody } = require('../lib/shared/http-util.js');
@@ -266,7 +307,8 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
         const options = await input(req);
         if (options.update && !canSwitch(runtime, await runtime.desktop.status(true), options.protocol, inFlight))
           return failure(res, 409);
-        if (mobileBusy(runtime) || !ready) return failure(res, 409);
+        if (!ready || (options.tray ? !trayExitStatus(runtime, inFlight).idle : mobileBusy(runtime)))
+          return failure(res, 409);
         ready = false;
         res.once('finish', () => setImmediate(onStop || shutdown));
         reply(res, { ok: true });
@@ -310,7 +352,7 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
     await once(server, 'listening');
     const port = server.address().port;
     ctx = context(port, routes, upgrades, releases, errors, allowTest);
-    applyCodeex(ctx, { ...engine, independent: true });
+    applyCodeex(ctx, { ...engine, independent: true, staging, observeMux: read => { connectedDeviceIds = read; } });
     // A candidate update can inspect the shared queue, but only the selected
     // service may submit a deferred turn.
     runtimeOf(ctx).control.canDeliver = () => ready && !closing && !staging();

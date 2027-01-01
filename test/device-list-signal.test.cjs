@@ -29,6 +29,14 @@ const { createMirrorPusher } = require('../lib/mirror/pusher.cjs');
 const { listSignal: sharedListSignal } = require('../lib/shared/list-signal.js');
 const { handleDeviceStream } = require('../lib/mobile/events.js');
 
+// A flush drains pending microtasks but cannot guarantee that the cache
+// directory read finished. Wait for the already-dispatched tick's own frame.
+// Never call tick again, so missing signals and duplicate frames still fail.
+async function frameReady(predicate) {
+  const deadline = Date.now() + 1500;
+  while (!predicate() && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 5));
+  await flush();
+}
 const flush = async (turns = 64) => {
   for (let i = 0; i < turns; i += 1) await new Promise((resolve) => setImmediate(resolve));
 };
@@ -219,7 +227,7 @@ test('会话清单变化经变更信号总线送到手机那条设备级 SSE 连
     await flush();
     // 清单独立推进后，启动已先广播首帧；保留它，再验证tick不会重复同一版本。
     h.tick(500);
-    await flush();
+    await frameReady(()=>payloadsOf(res).some(p=>p.type==='device/list-changed'));
 
     const first = payloadsOf(res).find((payload) => payload.type === 'device/list-changed');
     assert.ok(first, '会话状态变了，设备级流必须推出一条 device/list-changed，否则手机只能等兜底轮询');
@@ -239,7 +247,7 @@ test('会话清单变化经变更信号总线送到手机那条设备级 SSE 连
     ctl.emit('session/projection', { sessionId: 'session-1' });
     await flush();
     h.tick(500);
-    await flush();
+    await frameReady(()=>payloadsOf(res).filter(p=>p.type==='device/list-changed').length>before);
     const frames = payloadsOf(res).filter((payload) => payload.type === 'device/list-changed');
     assert.equal(frames.length, before + 1, '会话跑完这件事没有到达手机');
     assert.notEqual(frames[frames.length - 1].revision, first.revision, '两次广播的指纹相同，App 会把它当成同一次变更');
@@ -290,7 +298,7 @@ test('工作区单独变化也推一帧 device/workspaces-changed（局域网直
   try {
     await flush();
     h.tick(500);
-    await flush();
+    await frameReady(()=>workspaceFrames().length>0);
     const first = workspaceFrames();
     assert.equal(first.length, 1, '连上后必须补一帧当前工作区 revision，否则断流窗口里的改动补不回来');
     assert.ok(first[0].revision.length > 0);
@@ -300,7 +308,7 @@ test('工作区单独变化也推一帧 device/workspaces-changed（局域网直
     ctl.emit('host/workspace');
     await flush();
     h.tick(500);
-    await flush();
+    await frameReady(()=>workspaceFrames().length>1);
     const frames = workspaceFrames();
     assert.equal(frames.length, 2, '桌面端新增工作区必须落到手机上，不能只等兜底轮询');
     assert.notEqual(frames[1].revision, frames[0].revision);

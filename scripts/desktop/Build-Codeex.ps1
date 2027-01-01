@@ -1,6 +1,6 @@
 # Build from local sources. Creates one self-contained WPF panel and tray icon.
 [CmdletBinding()]
-param([Parameter(Mandatory)][string]$Output,[switch]$Preview)
+param([Parameter(Mandatory)][string]$Output)
 $ErrorActionPreference='Stop'
 $source=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $target=[IO.Path]::GetFullPath($Output)
@@ -47,22 +47,16 @@ try {
       } finally { $g.Dispose(); $frame.Dispose(); $bytes.Dispose() }
     }
   } finally { $writer.Dispose() }
-  $argsList=@('/nologo','/optimize+','/target:winexe','/platform:anycpu','/codepage:65001',
-    "/out:$target","/win32icon:$ico","/resource:$logo,icon.png","/resource:$source\desktop\Window.xaml,Window.xaml",
+  $argsList=@('/nologo','/optimize+','/target:winexe','/platform:x64','/codepage:65001',
+    "/out:$target","/win32icon:$ico","/resource:$logo,icon.png","/resource:$source\desktop\ExitPrompt.xaml,ExitPrompt.xaml",
     '/r:System.Web.Extensions.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Xaml.dll',
     "/r:$wpf\WindowsBase.dll","/r:$wpf\PresentationCore.dll","/r:$wpf\PresentationFramework.dll",
+    "/r:$folder\Microsoft.Web.WebView2.Core.dll","/r:$folder\Microsoft.Web.WebView2.Wpf.dll","$source\desktop\PilotDesktop.cs","$source\desktop\TrayExit.cs","$source\desktop\PilotIsland.cs","$source\desktop\IslandPipe.cs","$source\desktop\CaptureArea.cs",
     "$source\desktop\Installation.cs","$source\desktop\ReleaseLayout.cs","$source\desktop\Codeex.cs","$source\desktop\Transfer.cs","$source\desktop\WindowsUpdate.cs")
   & $csc @argsList
   if ($LASTEXITCODE -or !(Test-Path -LiteralPath $target)) { throw 'Failed to compile the Codeex panel.' }
 } finally {
   $image.Dispose()
   if (Test-Path -LiteralPath $ico) { Remove-Item -LiteralPath $ico }
-}
-if ($Preview) {
-  $p=Start-Process -FilePath $target -WindowStyle Hidden -Wait -PassThru -WorkingDirectory $folder -ArgumentList '--preview',('.\') -RedirectStandardError "$folder\build.err"
-  if ($p.ExitCode) { Get-Content -LiteralPath "$folder\build.err" -Encoding utf8 -TotalCount 3; throw 'Preview failed.' }
-  foreach($name in 'Home','Transfer','Device','Relay','Update') {
-    if (!(Test-Path -LiteralPath (Join-Path $folder "$name.png"))) { throw 'Missing preview.' }
-  }
 }
 (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
