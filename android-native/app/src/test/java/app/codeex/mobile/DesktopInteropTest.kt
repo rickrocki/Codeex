@@ -16,7 +16,7 @@ class DesktopInteropTest {
     // expose TEMP as an 8.3 alias while the desktop resolves long paths.
     @get:Rule val directory = TemporaryFolder(File("build").absoluteFile)
 
-    private fun desktop(mixed: Boolean = false, git: Boolean = false, events:Boolean=false, localHistory:Boolean=false,
+    private fun desktop(mixed: Boolean = false, git: Boolean = false, events:Boolean=false, localHistory:Boolean=false,localAgent:Boolean=false,
                         scenario: suspend CoroutineScope.(File,Device,MobileClient)->Unit) = runBlocking {
         val fixture = File("../../test/android-native/desktop.cjs")
         assumeTrue("The desktop interop suite runs in a Codeex checkout with Node dependencies.",
@@ -27,6 +27,7 @@ class DesktopInteropTest {
         if (git) File(home,"git-test").createNewFile()
         if (events) File(home,"mixed-events").createNewFile()
         if (localHistory) File(home,"local-history").createNewFile()
+        if (localAgent) File(home,"local-agent").createNewFile()
         val log = File(home,"server.log")
         val host = ProcessBuilder("node",fixture.absolutePath, home.absolutePath)
             .redirectErrorStream(true).redirectOutput(log).start()
@@ -225,6 +226,35 @@ class DesktopInteropTest {
         assertFalse(api.socketReady)
     }
 
+    @Test fun singlePairingControlsTheSameHarnessSessionAndReadsOnlyItsLocalFrames() = desktop(localAgent=true) { home, device, api ->
+        val cat=api.catalog(Catalog())
+        assertEquals(2,cat.sessions.count { it.key.codex })
+        val key=cat.sessions.single { it.key.session=="session-local-demo" }.key
+        assertEquals(device.id,key.device)
+        assertEquals("local-dsh",cat.sessions.single{it.key==key}.workspace)
+        val model=Models.parse(api.get("/session/models",json("engine" to "deepseek"))).selected
+        assertEquals("deepseek-flash",model?.model)
+        val disk = java.util.concurrent.atomic.AtomicReference<Page>()
+        val inbox=ReplyInbox(this,api,{disk.get()},{emptyList()}) { _,page -> disk.set(page) }
+        try {
+            inbox.watch(key)
+            val send=PendingSend.create(key,"第一条",model,ActivityState())
+            assertEquals(Delivery.Accepted,deliver(HostDelivery(api),send,{}).state)
+            assertTrue(HostDelivery(api).delivered(key,send.id))
+            withTimeout(10000) { while(disk.get()?.historyTail()?.text!="本地回复 1") delay(60) }
+            withTimeout(10000) { while(disk.get()?.historyTail()?.status!="completed") delay(60) }
+            assertEquals(1700L,disk.get().historyTail()?.elapsed)
+            val second=PendingSend.create(key,"第二条",model,ActivityState())
+            assertEquals(Delivery.Accepted,deliver(HostDelivery(api),second,{}).state)
+            withTimeout(10000) { while(disk.get()?.historyTail()?.turn!=2 || disk.get()?.historyTail()?.status!="completed") delay(60) }
+            val full=Page.parse(key,api.history(key,fresh=true))
+            assertEquals(listOf("第一条","本地回复 1","第二条","本地回复 2"),full.rows.map {it.text})
+            assertEquals(full.rows.map {it.text},disk.get().rows.map {it.text})
+            assertEquals(2,deliveryMatches(key,full.rows,listOf(send,second)).size)
+            assertEquals(2,File(home,"local-prompts").readLines().size)
+        } finally {inbox.forget(key)}
+    }
+
     @Test fun codexReplyIsCachedInTheBackgroundWithOneDeliveryAndNoOpenChat() = desktop { home,device,api ->
         val workspace = api.catalog(Catalog()).workspaces.first { it.title=="旅行计划" }
         val created = api.post("/session/new",json("workspaceId" to workspace.id,"requestId" to newId()))
@@ -235,7 +265,7 @@ class DesktopInteropTest {
         val inbox = ReplyInbox(this,api,{ disk.get() },{ emptyList() }) { owner,page ->
             val saved = Page.parse(owner,page.snapshot())
             disk.set(saved)
-            received.complete(saved)
+            if (saved.historyTail()?.status == "completed") received.complete(saved)
         }
         inbox.watch(key,tentative=true)
         try {
@@ -264,7 +294,7 @@ class DesktopInteropTest {
             val inbox = ReplyInbox(this,api,{ disk.get() },{ emptyList() }) { owner,page ->
                 assertEquals(key,owner)
                 disk.set(Page.parse(owner,page.snapshot()))
-                received.complete(page)
+                if (page.historyTail()?.status == "completed") received.complete(page)
             }
             inbox.watch(key,tentative=true)
             inbox.watch(key)

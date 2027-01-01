@@ -103,9 +103,15 @@ class ChatStore(
     private fun recoverReply(key: ThreadKey) {
         val row = conversation()?.takeIf { it.key == key }
         val finished = live.confirmEnd(row)
-        val next = current.withStreamedReply(key, finished, pending.values) ?: return
-        live = finished.copy(draft = "", progress = "")
-        activity = activity.copy(running = false, pending = false)
+        val next = current.withStreamedReply(key, finished, pending.values,saveBody=true) ?: return
+        if (finished.complete) {
+            live = finished.copy(draft = "", progress = "")
+            activity = activity.copy(running = false, pending = false)
+        }
+        acceptStreamPage(key,next)
+    }
+
+    private fun acceptStreamPage(key: ThreadKey,next: Page) {
         current = next
         pages[key] = next
         loading = false
@@ -249,7 +255,13 @@ class ChatStore(
                                     reconnect = 0
                                     val old = live
                                     live = live.reduce(frame, key.session)
+                                    if (old === live || live.turn != old.turn || !live.complete) {
+                                        val revised = current.closeRecordedTurn(key,frame)
+                                        if (revised !== current) acceptStreamPage(key,revised)
+                                    }
                                     if (old === live) return@launch
+                                    if (live.streamedAnswer != null && live.streamedAnswer !== old.streamedAnswer &&
+                                        !live.complete) recoverReply(key)
                                     if (live.running) historyFailed = false
                                     if (old.projection !== live.projection) projected(key,live.projection)
                                     if (frame.str("type")=="session/resync-required") invalidate(key)

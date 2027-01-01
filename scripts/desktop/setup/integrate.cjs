@@ -109,17 +109,27 @@ function deepseek(action) {
   try {
     const current=fs.existsSync(record)?json(record):null;
     if(action==='restore') check(current,35);
+    let preserveProfile=false;
     if(current) {
       check(/^[a-f0-9-]{36}$/.test(current.id),32);
       for(const key of settings) {
         const original=safePath(join(backup,current.id),key);
-        check(hash(join(profile,key))===current.after[key] && hash(original)===current.before[key],32);
+        check(hash(original)===current.before[key],32);
+        if(hash(join(profile,key))!==current.after[key]) preserveProfile=true;
       }
       for(const target of targets) for(const [rel,expected] of Object.entries(current.files)) {
         check(hash(safePath(target,rel))===expected,32);
       }
     } else {
       check(!targets.some(p=>fs.existsSync(p)),32);
+    }
+    // Other DSH bundles may have changed since initial installation. Update
+    // only verified Pilot-owned files, never overwrite new user configuration.
+    if(preserveProfile) {
+      const now=json(file);
+      check(action!=='restore' && now.dependencies?.[name]===spec &&
+        now.dsh?.profile?.bundles?.filter(n=>n===name).length===1 &&
+        !now.dsh.profile.bundles.includes(legacy),32);
     }
     if(action==='restore') {
       for(const key of settings) set(join(profile,key),current.before[key]===null?null:data(join(backup,current.id,key)));
@@ -184,8 +194,8 @@ function deepseek(action) {
       }
     }
     for(const key of settings) {
-      if(result[key]) set(join(profile,key),result[key]);
-      after[key]=hash(join(profile,key));
+      if(!preserveProfile && result[key]) set(join(profile,key),result[key]);
+      after[key]=preserveProfile?current.after[key]:hash(join(profile,key));
     }
     set(record,JSON.stringify({id,files,before,after}));
   } catch(e) {

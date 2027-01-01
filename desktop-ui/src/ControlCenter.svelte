@@ -129,7 +129,7 @@
       <i style:background={p[3]}><svelte:component this={p[2]} size={15}/></i>{p[1]}
      </button>
     {/each}
-    <span class="hub-version">Pilot Desktop　3.11</span>
+    <span class="hub-version">Pilot Desktop　3.12</span>
    </div>
   {/if}
   <div class="hub-body">
@@ -145,7 +145,7 @@
     {#if page==='general'}
      <div class="hub-hero">
       <img src="./icon.png" alt=""/><div><strong>Pilot Desktop</strong><small>{engine==='deepseek'?'DeepSeek Harness':'Codex'}　·　Windows x64</small></div>
-      <button class="hub-btn push" on:click={()=>navigate('update')}>v3.11 <ChevronRight size={14}/></button>
+      <button class="hub-btn push" on:click={()=>navigate('update')}>v3.12 <ChevronRight size={14}/></button>
      </div>
      <h3>外观</h3>
      <div class="hub-group">
@@ -189,7 +189,7 @@
     {:else if page==='transfer'}
      <FileShelf {devices} bind:this={shelf}/>
     {:else if page==='update'}
-     <div class="hub-hero"><img src="./icon.png" alt=""/><div><strong>Pilot Desktop</strong><small>版本 {update?.version||'3.11'} · Windows x64</small></div></div>
+     <div class="hub-hero"><img src="./icon.png" alt=""/><div><strong>Pilot Desktop</strong><small>版本 {update?.version||'3.12'} · Windows x64</small></div></div>
      {#if update}
       <h3>软件更新</h3>
       <div class="hub-group">
@@ -234,7 +234,7 @@
        </div>
       {/if}
       {#if devices.length}<p>在线表示手机与本机保持长连接。手机也可以通过短请求通信。</p>{/if}
-      <p>这里管理 Codex 手机连接。DeepSeek 的手机配对由 Harness 管理。</p>
+      <p>扫描一次 Pilot 配对二维码即可连接 Codex 和已接入的 DeepSeek Harness。</p>
      {:else if page==='security'}
       <p>更改权限或解除配对会断开该手机的当前连接。只有完全权限的手机可以传输文件。</p>
       {#each devices as phone (phone.id)}

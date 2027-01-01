@@ -85,7 +85,7 @@ const unavailable = () => ({ result: { ok: false, error: {
   code: 'codex-only', message: '此设备只连接 Codex。请切换到已配对的 DSH 设备。'
 } } });
 function codexBase() {
-  // CodexRuntime contributes the entire catalog. Never ask DSH for fallback.
+  // A missing optional provider must not block the Codex catalog.
   const empty = async () => ok({ items: [] });
   const wait = async function* (_, signal) {
     if (signal && !signal.aborted) await new Promise(done =>
@@ -264,7 +264,8 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
         if (write) inFlight++;
         try {
           const data = request.engine === 'deepseek'
-            ? await require('../lib/mobile/desktop-pipe.js').forward(request)
+            ? await (require('../lib/mobile/agent-registry.js').get(ctx,'deepseek')?.workbench(request)
+              ?? require('../lib/mobile/desktop-pipe.js').forward(request))
             : await require('./workbench.cjs').dispatch(ctx,request);
           return reply(res,{ok:true, data});
         } catch (e) {
@@ -352,7 +353,12 @@ export async function start({ engine = {}, log = () => {}, allowTest = false, on
     await once(server, 'listening');
     const port = server.address().port;
     ctx = context(port, routes, upgrades, releases, errors, allowTest);
-    applyCodeex(ctx, { ...engine, independent: true, staging, observeMux: read => { connectedDeviceIds = read; } });
+    if ((!allowTest && process.platform === 'win32') || engine.harness) {
+      const driver = require('../lib/mobile/local-agents.js').installHarness(ctx,ctx.get('apiProxy'),engine.harness);
+      releases.push(driver.close);
+    }
+    applyCodeex(ctx, { ...engine, independent: true, localOnly: !allowTest || !!engine.localOnly,
+      staging, observeMux: read => { connectedDeviceIds = read; } });
     // A candidate update can inspect the shared queue, but only the selected
     // service may submit a deferred turn.
     runtimeOf(ctx).control.canDeliver = () => ready && !closing && !staging();

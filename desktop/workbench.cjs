@@ -377,10 +377,12 @@ function codexIsland(rt,state,running,waiting) {
   return {ok:true,tasks,ended};
 }
 
-async function harnessIsland(state) {
+async function harnessIsland(ctx,state) {
   // Keep the existing pipe compatible with older Harness installs. Retain
   // only the projected tasks, never the full directory or its custom text.
-  const data=await require('../lib/mobile/desktop-pipe.js').forward({op:'list',engine:'deepseek',ifList:state.key});
+  const request={op:'list',engine:'deepseek',ifList:state.key};
+  const agent=require('../lib/mobile/agent-registry.js').harnessOf(ctx);
+  const data=await (agent?.workbench(request) ?? require('../lib/mobile/desktop-pipe.js').forward(request));
   if (data?.unchanged && data.listKey===state.key && state.last) return state.last;
   if (!Array.isArray(data?.rows)) return {ok:false};
   const tasks=[];
@@ -399,7 +401,7 @@ async function island(ctx,engine) {
   if (!islands.has(ctx)) islands.set(ctx,{codex:{observed:new Map(),ended:[]},deepseek:{}});
   const state=islands.get(ctx)[engine];
   if (state.pending) return state.pending;
-  const job=engine==='deepseek' ? harnessIsland(state) : list(runtimeOf(ctx),{},state);
+  const job=engine==='deepseek' ? harnessIsland(ctx,state) : list(runtimeOf(ctx),{},state);
   state.pending=job.catch(()=>({ok:false})).finally(()=>{state.pending=null;});
   return state.pending;
 }
