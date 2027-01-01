@@ -24,6 +24,18 @@ test('Codex and Harness share registration without probing the plugin context', 
   assert.equal(registry.harnessOf(ctx),undefined);
 });
 
+test('desktop task indicator reads the same registered agent as the mobile monitor',async t=>{
+  const ctx={};
+  t.after(registry.attach(ctx,'deepseek',{workbench:async request=>{
+    assert.equal(request.engine,'deepseek');
+    assert.equal(request.op,'list');
+    return {listKey:'test',rows:[{id:'dsh:session-active',running:true,waiting:false}]};
+  }}));
+  const snapshot=await require('../desktop/workbench.cjs').island(ctx,'deepseek');
+  assert.equal(snapshot.ok,true);
+  assert.deepEqual(snapshot.tasks.map(t=>t.id),['dsh:session-active']);
+});
+
 test('installed Codex history never fetches conversation pages from the app server',async()=>{
   let calls=0;
   const rt={localOnly:true,client:{call(){calls++;throw Error('unexpected remote history');}}};
