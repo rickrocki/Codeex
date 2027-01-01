@@ -91,6 +91,55 @@ test('the first sync page keeps the start of a Harness turn beyond the visible w
   } finally { sync.close(); }
 });
 
+test('packed v0 drafts preserve the final reply, sequence numbers and previous page without RPC', async t => {
+  const { ctx, file } = fixture(t);
+  const legacy = file.replace('.v4.', '.');
+  const deltas = ['text-chunks', 'reasoning-chunks', 'tool-call-chunks'].map((type, i) => ({
+    type, seq0: 3 + 500 * i, data: {
+      dt: Array(499).fill(1), [i === 2 ? 'args' : 'texts']: Array(500).fill('draft'),
+    },
+  }));
+  fs.writeFileSync(legacy, Buffer.concat([
+    frame({ ...header, version: 0 }, start, user, { type: 'assistant/chunk', seq: 2 }),
+    frame(...deltas), frame({ ...answer, seq: 1503 }, { ...end, seq: 1504 }),
+  ]));
+  const page = await localHistory(ctx, payload);
+  assert.deepEqual(page.events.map(e => e.seq), [0, 1, 1503, 1504]);
+  assert.equal(page.cursor, 1504);
+  const earlier = await localHistory(ctx, { ...payload, beforeSeq: 1503 });
+  assert.deepEqual(earlier.events, [start, user]);
+  const result = await read(ctx);
+  assert.equal(result.lastSeq, 1504);
+  assert.equal(result.items.at(-1).text, '本地回复');
+  assert.equal(ctx.calls, 0);
+});
+
+test('migrating a cached v3 session selects v4 and never falls back to an obsolete file', async t => {
+  const { ctx, file } = fixture(t);
+  const older = file.replace('.v4.', '.v3.');
+  fs.writeFileSync(older, frame({ ...header, version: 3 }, start, user));
+  assert.equal((await localHistory(ctx, payload)).cursor, 1);
+  fs.writeFileSync(file, frame(header, start, user, answer, end));
+  assert.equal((await localHistory(ctx, payload)).cursor, 3);
+  fs.truncateSync(file, 10);
+  assert.equal(await localHistory(ctx, payload), undefined);
+});
+
+test('legacy reader rejects gaps, malformed chunks and mismatched headers', async t => {
+  const { ctx, file } = fixture(t);
+  const legacy = file.replace('.v4.', '.');
+  const packed = { type: 'text-chunks', seq0: 1, data: { texts: ['part'], dt: [] } };
+  for (const bad of [{ ...packed, seq0: 2 }, { ...packed, data: { texts: [], dt: [] } },
+    { ...packed, data: { texts: ['a','b'], dt: [] } }, { ...packed, type: 'unknown-chunks' }]) {
+    fs.writeFileSync(legacy, frame({ ...header, version: 0 }, start, bad, answer));
+    assert.equal(await localHistory(ctx, payload), undefined);
+  }
+  fs.writeFileSync(legacy, frame(header, start, user));
+  assert.equal(await localHistory(ctx, payload), undefined);
+  fs.writeFileSync(file, frame(header, start, packed, answer));
+  assert.equal(await localHistory(ctx, payload), undefined);
+});
+
 test('partial, malformed or regressing logs fall back instead of committing a partial window', async t => {
   const { ctx, file } = fixture(t);
   for (const bytes of [frame(header, start, answer), frame({ ...header, id: 'other' }, start),

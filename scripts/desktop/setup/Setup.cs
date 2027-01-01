@@ -19,7 +19,7 @@ using System.Windows.Media.Imaging;
 [assembly: AssemblyTitle("Pilot 安装程序")]
 [assembly: AssemblyProduct("Pilot")]
 #endif
-[assembly: AssemblyVersion("3.12.0.0")]
+[assembly: AssemblyVersion("3.13.0.0")]
 
 namespace Codeex {
   internal sealed class Setup {

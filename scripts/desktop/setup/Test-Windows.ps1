@@ -16,7 +16,7 @@ $env:GIT_TERMINAL_PROMPT='0'
 $env:CODEX_CLI_PATH=$null
 [void][IO.Directory]::CreateDirectory($env:CODEX_HOME)
 $before=[Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')
-$setup="$Build\Pilot-Windows-v3.12-x64.exe"
+$setup="$Build\Pilot-Windows-v3.13-x64.exe"
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Drawing
 $assembly=[Reflection.Assembly]::LoadFile($setup)
 $mode=[Reflection.BindingFlags]'Instance,NonPublic,Public'
@@ -243,7 +243,7 @@ foreach ($previous in $PreviousSetup) {
   } else {
     $stableBridge=(Get-FileHash -LiteralPath "$Build\payload\entry\Pilot.Bridge.exe").Hash
   }
-  if ($after.package -ne 'Pilot-Windows-v3.12' -or $after.service -eq $record.service -or
+  if ($after.package -ne 'Pilot-Windows-v3.13' -or $after.service -eq $record.service -or
       !$after.steering -or $env:CODEX_CLI_PATH -ne "$homeRoot\core-v1\Pilot.Bridge.exe" -or
       !(Test-Path -LiteralPath $override) -or (Test-Path -LiteralPath "$Sandbox\Menu\Codeex.lnk") -or
       (Test-Path -LiteralPath "$Sandbox\Startup\Codeex.lnk") -or !(Test-Path -LiteralPath "$Sandbox\Menu\Pilot.lnk") -or
@@ -259,7 +259,7 @@ foreach ($previous in $PreviousSetup) {
     throw 'Could not verify the previous version backup.'
   }
   } finally {
-    if($after.package -eq 'Pilot-Windows-v3.12' -and $after.service -match '^service-\d{8}-\d{6}-\d{3}$'){
+    if($after.package -eq 'Pilot-Windows-v3.13' -and $after.service -match '^service-\d{8}-\d{6}-\d{3}$'){
       Start-Process -WindowStyle Hidden -Wait -FilePath "$current\Pilot.exe" -WorkingDirectory $current -ArgumentList '--shutdown'
     }
   }
