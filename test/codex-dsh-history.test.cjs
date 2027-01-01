@@ -101,9 +101,16 @@ test('only ordinary visible sessions at their current storage location are eligi
   entry.location.kind = 'sqlite';
   assert.equal(await localHistory(ctx, payload), undefined);
   entry.location.kind = 'jsonl';
-  entry.location.path = path.join(path.dirname(file), '..', '..', '..', 'session.v4.jsonl.zstd');
+  const external = path.join(process.env.DSH_HOME, 'outside', id);
+  fs.mkdirSync(external, { recursive: true });
+  entry.location.path = path.join(external, path.basename(file));
+  fs.copyFileSync(file, entry.location.path);
   assert.equal(await localHistory(ctx, payload), undefined);
   entry.location.path = file;
+  if (process.platform === 'win32') {
+    process.env.DSH_HOME = process.env.DSH_HOME.toUpperCase();
+    assert.equal((await localHistory(ctx, payload)).cursor, 1);
+  }
   summary.origin = 'subagent';
   assert.equal(await localHistory(ctx, payload), undefined);
   delete summary.origin;
