@@ -21,7 +21,7 @@ internal class CompletionRead(val sequence: Long, val endedAt: Long) {
     fun retryDelay(page: Page, pending: Boolean): Long? {
         val tail = page.historyTail()
         val end = tail?.source?.optJSONObject("turnLifecycle")?.optLong("endedAt") ?: 0
-        if (!pending && page.latest >= sequence && tail != null && (!tail.user || tail.status != "completed") &&
+        if (!pending && !page.hasStreamedAnswer && page.latest >= sequence && tail != null && (!tail.user || tail.status != "completed") &&
             tail.status in setOf("completed", "aborted", "error", "max-tokens") &&
             (endedAt <= 0 || timeMillis(end) >= endedAt)) return null
         return when (attempts++) {

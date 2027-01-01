@@ -12,7 +12,6 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.*
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.*
@@ -28,7 +27,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import kotlin.math.roundToInt
@@ -58,12 +56,10 @@ fun Sidebar(embedded:Boolean=false, reveal: (() -> Float)? = null) {
     val devices = p.devices.filter { p.enabled(it.id) }.mapNotNull { device ->
         (p.catalogs[device.id] ?: Catalog()).forService(codex,device.codex)?.let { device to it }
     }
-    val host = if (codex) {
-        p.drawerDevice.takeIf { id -> devices.any { it.first.id == id } }
-            ?: p.owner.takeIf { id -> devices.any { it.first.id == id } }
-            ?: devices.firstOrNull()?.first?.id.orEmpty()
-    } else ""
-    val visible = devices.filter { host.isEmpty() || it.first.id == host }
+    val host = p.drawerDevice.takeIf { id -> devices.any { it.first.id == id } }
+        ?: p.owner.takeIf { id -> devices.any { it.first.id == id } }
+        ?: devices.firstOrNull()?.first?.id.orEmpty()
+    val visible = devices.filter { it.first.id == host }
     var expanded by remember(codex,host) { mutableStateOf(false) }
     val all = visible.flatMap { it.second.sessions }
     val mode = DrawerMode.from(p.options.text("groupMode"))
@@ -139,17 +135,17 @@ fun Sidebar(embedded:Boolean=false, reveal: (() -> Float)? = null) {
                                 val tab = RoundedCornerShape(10.dp)
                                 Box(Modifier.weight(1f).height(44.dp).semantics { selected = active }
                                     .combinedClickable(onClick = {
-                                        if (active && codex && devices.size > 1) choose = true else {
+                                        if (active && devices.size > 1) choose = true else {
                                             p.drawerService = value
                                             choose = false
                                         }
-                                    }, onLongClick = { if (active && codex && devices.size > 1) choose = true }).padding(1.dp, 4.dp),
+                                    }, onLongClick = { if (active && devices.size > 1) choose = true }).padding(1.dp, 4.dp),
                                     contentAlignment = Alignment.Center) {
                                     Row(Modifier.fillMaxSize().then(if (active) Modifier.shadow(2.dp, tab)
                                         .background(c.card.copy(alpha = .90f)) else Modifier),
                                         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                                         Label(label, 13, c.text, if (active) FontWeight.SemiBold else FontWeight.Medium, lines = 1)
-                                        if (active && codex && devices.size > 1) Glyph(R.drawable.ic_chevrondownoutline14, 10)
+                                        if (active && devices.size > 1) Glyph(R.drawable.ic_chevrondownoutline14, 10)
                                     }
                                 }
                             }
@@ -181,11 +177,11 @@ fun Sidebar(embedded:Boolean=false, reveal: (() -> Float)? = null) {
                         items(recent, key = { "recent-${it.key.storage}" }) { SideConversation(it, true) }
                         for ((current,catalog) in visible) {
                             item("host-${current.id}") {
-                                if (codex) WorkspaceHeader(current,collapsed[current.id]==true) {
+                                WorkspaceHeader(current,codex,collapsed[current.id]==true) {
                                     collapsed[current.id]=collapsed[current.id]!=true
-                                } else HostDivider(current,false)
+                                }
                             }
-                            if (codex && collapsed[current.id]==true) continue
+                            if (collapsed[current.id]==true) continue
                             if (flat) {
                                 val rows = catalog.sessions.filterNot { it.archived }.sortedWith(
                                     compareByDescending<Conversation> { it.pinned }.thenByDescending { it.updated })
@@ -264,7 +260,7 @@ fun Sidebar(embedded:Boolean=false, reveal: (() -> Float)? = null) {
                             .navigationBarsPadding().padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 8.dp)
                             .heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
                             val connectionHost = devices.firstOrNull { it.first.id==host }?.first
-                            if (codex && connectionHost!=null) LinkSummary(connectionHost) {tools=!tools}
+                            if (connectionHost!=null) LinkSummary(connectionHost) {tools=!tools}
                             else Row(Modifier.weight(1f).flatTap {tools=!tools},verticalAlignment=Alignment.CenterVertically) {
                                 if(p.options.text("brandLogo").isNotBlank()) {
                                     BrandMark(26)
@@ -310,43 +306,6 @@ fun Sidebar(embedded:Boolean=false, reveal: (() -> Float)? = null) {
         }
     }
     if(search.choosing) ScopePicker(search,devices)
-}
-
-@Composable
-private fun HostDivider(host: Device, codex: Boolean) {
-    val tr = LocalWords.current
-    val p = P
-    val conn = p.connections[host.id]
-    val tint = if (conn == null) C.muted else C.success
-    Line(color = C.divider.copy(alpha = .62f))
-    Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).padding(top = 7.dp).padding(start = 7.dp, end = 2.dp).flatTap {
-        p.target = host.id
-        p.show(Route.Network)
-    }, verticalAlignment = Alignment.CenterVertically) {
-        val icon = when (host.credentials.str("hostPlatform")) {
-            "linux" -> R.drawable.ic_linux16
-            "darwin" -> R.drawable.ic_apple16
-            else -> R.drawable.ic_windows16
-        }
-        Glyph(icon, 13)
-        Column(Modifier.weight(1f).padding(start = 6.dp)) {
-            Label(host.name, 14, weight = FontWeight.SemiBold, lines = 1)
-            Label(conn?.route?.label ?: if (p.errors[host.id] != null) tr(R.string.ui_devices_state_offline) else tr(R.string.ui_devices_network_cloudflare_connecting), 11, C.sub, lines = 1)
-        }
-        if (conn != null) Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Label("${conn.latencyMs} ms", 9)
-            Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
-                repeat(12) { Box(Modifier.size(1.5.dp, 3.dp).background(tint)) }
-            }
-        }
-        Spacer(Modifier.width(6.dp))
-        Action(R.drawable.ic_projectaddoutline16, tr(R.string.ui_dir_add), 17, box = 31) {
-            p.target = host.id
-            p.drawerService = codex
-            p.panel = if (codex) Panel.CreateWorkspace else Panel.PickDirectory
-        }
-    }
-    Line(color = C.divider.copy(alpha = .62f))
 }
 
 @OptIn(ExperimentalFoundationApi::class)

@@ -74,7 +74,7 @@ private fun Indicator(name: String, online: Boolean?) {
 }
 
 @Composable
-internal fun WorkspaceHeader(host: Device,collapsed: Boolean,onToggle:()->Unit) {
+internal fun WorkspaceHeader(host: Device,codex: Boolean,collapsed: Boolean,onToggle:()->Unit) {
     val p=P
     val tr=LocalWords.current
     Row(Modifier.fillMaxWidth().heightIn(min=42.dp).padding(start=4.dp),verticalAlignment=Alignment.CenterVertically) {
@@ -83,10 +83,10 @@ internal fun WorkspaceHeader(host: Device,collapsed: Boolean,onToggle:()->Unit) 
             Label(tr(R.string.pilot_workspace_heading),14,C.text,FontWeight.SemiBold)
             if (collapsed) Glyph(R.drawable.ic_chevronrightoutline14,14,C.text)
         }
-        Action(R.drawable.ic_projectaddoutline16,tr(R.string.pilot_workspace_create),16,C.accent,36) {
+        Action(R.drawable.ic_projectaddoutline16,tr(if (codex) R.string.pilot_workspace_create else R.string.ui_dir_add),16,C.accent,36) {
             p.target=host.id
-            p.drawerService=true
-            p.panel=Panel.CreateWorkspace
+            p.drawerService=codex
+            p.panel=if (codex) Panel.CreateWorkspace else Panel.PickDirectory
         }
     }
 }

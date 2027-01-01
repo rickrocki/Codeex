@@ -30,7 +30,8 @@ data class Conversation(
     val archived: Boolean = false, val pinned: Boolean = false, val unread: Boolean = false,
     val interaction: String = "", val progress: String = "",
     val startedAt: Long = 0, val failure: String = "",
-    val turnStartedAt: Long = 0, val endedAt: Long = 0, val boardId: String = "", val submitting: Boolean = false
+    val turnStartedAt: Long = 0, val endedAt: Long = 0, val boardId: String = "", val submitting: Boolean = false,
+    val endedTurn: Int? = null, val outcome: String = ""
 ) {
     val waiting get() = when (interaction.ifBlank { pending?.str("kind", "type").orEmpty() }) {
         "question", "question/requested" -> "等你回答"
@@ -58,7 +59,9 @@ data class Conversation(
                 row.str("pendingInteraction"), row.str("progressText"),
                 row.optLong("runningSince",row.optLong("turnStartedAt")),
                 row.obj("lastTurnError").str("message", "code", fallback = row.str("lastTurnError")),
-                row.optLong("turnStartedAt"),timeMillis(row.obj("lastTurn").optLong("endedAt"))
+                row.optLong("turnStartedAt"),timeMillis(row.obj("lastTurn").optLong("endedAt")),
+                endedTurn = (row.obj("lastTurn").opt("turn") as? Number)?.toInt(),
+                outcome = row.obj("lastTurn").str("status")
             )
         }
     }
@@ -243,6 +246,11 @@ data class Page(
     }
 
     fun merge(previous: Page, older: Boolean = false): Page {
+        if (!older && previous.hasStreamedAnswer) {
+            val reply = previous.historyTail()!!
+            if (latest < previous.latest || rows.none { it.seq > reply.seq ||
+                    it.seq == reply.seq && !it.user && it.status == "completed" }) return previous
+        }
         if (previous.rows.isEmpty() || (generation.isNotEmpty() && previous.generation.isNotEmpty() &&
                 previous.generation != generation)) return this
         if (!older && latest < previous.latest && generation.isNotEmpty()) return previous

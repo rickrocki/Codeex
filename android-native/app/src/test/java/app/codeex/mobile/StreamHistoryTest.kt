@@ -1,0 +1,69 @@
+package app.codeex.mobile
+
+import app.codeex.mobile.core.*
+import org.junit.Assert.*
+import org.junit.Test
+
+class StreamHistoryTest {
+    private val key = ThreadKey("host","session-test")
+    private val now = 1798800000000L
+    private fun event(type: String, seq: Int, data: Json) =
+        json("type" to type,"seq" to seq,"time" to now+seq*1000,"data" to data)
+    private fun answer(turn: Int = 2) = event("assistant/message",8,json("turn" to turn,
+        "message" to json("text" to "最终回复")))
+    private fun end(outcome: String = "completed") = event("turn/end",10,json("turn" to 2,
+        "reason" to json("kind" to outcome)))
+    private val start = LiveMessage().reduce(event("turn/start",4,json("turn" to 2)))
+    private val question = event("user/message",5,json("source" to json("kind" to "user"),"text" to "提问"))
+    private val batch = json("type" to "batch","seq" to 10,
+        "events" to listOf(answer(),event("step/end",9,json("turn" to 2)),end()))
+
+    @Test fun completedTurnSurvivesStaleReadsAndIsReplacedByFullHistoryOnce() {
+        val live = start.reduce(question).reduce(batch)
+        val page = Page().withStreamedReply(key,live,emptyList())!!
+        assertTrue(page.coversStream(live))
+        assertEquals(6000L,page.historyTail()?.elapsed)
+        assertEquals(1,transcript(page.rows).items().count { it.header })
+        assertNull(page.withStreamedReply(key,live,emptyList()))
+        val cached = Page.parse(key,page.snapshot())
+        assertTrue(cached.coversStream(LiveMessage(seq=10)))
+        assertSame(cached,Page(latest=9).merge(cached))
+        assertNotNull(CompletionRead(10,now+10000).retryDelay(cached,false))
+        val restored = Page.parse(key,json("lastSeq" to 10,"pilotGeneration" to "v2",
+            "items" to page.rows.map { it.source.copyWith("fromStream" to false,"id" to "full-${it.seq}") }))
+            .merge(cached)
+        assertFalse(restored.hasStreamedAnswer)
+        assertEquals(listOf("提问","最终回复"),restored.rows.map { it.text })
+        assertNull(CompletionRead(10,now+10000).retryDelay(restored,false))
+        assertFalse(page.coversStream(live.reduce(event("turn/start",11,json("turn" to 3)))))
+    }
+
+    @Test fun onlyAnExplicitEndForTheSameTurnCanSettleAFullReply() {
+        val direct = start.reduce(answer())
+        val row = Conversation(key,"","","",now,false,null,"",endedTurn=2,endedAt=now+10000,outcome="completed")
+        assertTrue(direct.confirmEnd(row).complete)
+        assertFalse(direct.confirmEnd(row.copy(endedTurn=1)).complete)
+        assertFalse(direct.confirmEnd(row.copy(outcome="failed")).complete)
+        assertFalse(direct.confirmEnd(row.copy(endedAt=now)).complete)
+        val preamble = event("assistant/message",8,json("turn" to 2,"message" to json("content" to
+            listOf(json("type" to "text","text" to "准备调用工具"),json("type" to "tool-call")))))
+        for (live in listOf(direct,direct.reduce(end("error")),direct.reduce(end("aborted")),
+            start.reduce(preamble).reduce(end()),start.reduce(answer(1)).reduce(end()),
+            start.reduce(event("assistant/chunk",6,json("text" to "未完成"))).reduce(end()))) {
+            assertNull(Page().withStreamedReply(key,live,emptyList()))
+        }
+        assertNull(Page().withStreamedReply(ThreadKey("host","codex-id"),direct.reduce(end()),emptyList()))
+    }
+
+    @Test fun joiningMidTurnUsesOnlyOneAcknowledgedPromptAndNeverResends() {
+        val send = PendingSend(key,json("clientMessageId" to "id"),"提问",now,Delivery.Accepted)
+        val live = LiveMessage().reduce(batch)
+        val page = Page().withStreamedReply(key,live,listOf(send))!!
+        assertEquals(listOf("提问","最终回复"),page.rows.map { it.text })
+        assertEquals(10000L,page.historyTail()?.elapsed)
+        assertTrue(deliveryMatches(key,page.rows,listOf(send)).containsKey("id"))
+        val uncertain = send.copy(state=Delivery.Uncertain)
+        val answerOnly = Page().withStreamedReply(key,live,listOf(uncertain))!!
+        assertTrue(deliveryMatches(key,answerOnly.rows,listOf(uncertain)).isEmpty())
+    }
+}

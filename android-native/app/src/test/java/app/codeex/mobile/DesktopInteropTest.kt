@@ -225,6 +225,28 @@ class DesktopInteropTest {
         assertFalse(api.socketReady)
     }
 
+    @Test fun harnessStreamRecoversWhenHistoryStaysUnavailable() =
+        desktop(mixed=true,events=true,localHistory=true) { _,device,api ->
+            val key = ThreadKey(device.id,"session-recovery")
+            val done = CompletableDeferred<LiveMessage>()
+            val reader = launch {
+                var current = LiveMessage()
+                api.stream("/session/stream",key.params().put("lastSeq",0).put("frameBatch",1)) { _,frame ->
+                    current = current.reduce(frame,key.session)
+                    if (current.complete) done.complete(current)
+                }
+            }
+            try {
+                assertTrue(runCatching { api.history(key) }.exceptionOrNull() is HostError)
+                val live = withTimeout(10000) { done.await() }
+                val page = Page().withStreamedReply(key,live,emptyList())!!
+                assertEquals(listOf("测试提问","已收到完整回复"),page.rows.map { it.text })
+                assertEquals("demo",page.rows.first().clientId)
+                assertEquals(14452L,page.rows.last().elapsed)
+                assertFalse(page.snapshot().toString().contains("内部"))
+            } finally { reader.cancelAndJoin() }
+        }
+
     @Test fun mixedProviderEncryptedStreamReplaysHistoryBeforeLiveControls() = desktop(mixed=true,events=true) { _,device,api ->
         val key=ThreadKey(device.id,"notes-1")
         val seen=mutableListOf<Pair<String,LiveMessage>>()
