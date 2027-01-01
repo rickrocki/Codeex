@@ -2,9 +2,9 @@
 
 安装与配对请看 [Windows 使用说明](distribution/v2.11/README.md)。Windows 安装程序包含独立 Codex 服务、本地插件、可选的同账户转发器，以及独立的 DeepSeek Harness 接入模块。手机端不包含在 Windows EXE 内。
 
-## 使用 Windows v2.11 更新电脑端
+## 更新 Windows 电脑端
 
-1. 下载 [Windows v2.11 x64 安装程序](https://github.com/rickrocki/Codeex-Updates/releases/download/windows-v2.11/Pilot-Windows-v2.11-x64.exe)。等手机任务、待答问题和文件传输结束，退出系统托盘里的 Codeex 或 Pilot。Codex 可以保持运行。
+1. 下载 [Windows v3.11 x64 安装程序](https://gitee.com/sinsimito/codeex-updates/releases/download/windows-v3.11/Pilot-Windows-v3.11-x64.exe)。等手机任务、待答问题和文件传输结束，退出系统托盘里的 Codeex 或 Pilot。Codex 可以保持运行。
 2. 运行安装程序，点击「更新 Codex 配套」。原有配对和转发器设置会保留，已打开的 Codex 沿用原桥接，下一次正常启动 Codex 时会自动选用新版。源码安装继续使用原有维护入口。
 3. 如果使用 DeepSeek，退出 DeepSeek Harness，点击「安装 DeepSeek 配套」后重新打开 Harness。
 4. 在手机发起任务，电脑进入同一对话并追加指令。再换电脑发起，手机追加。启用转发器后，两边都应保留原对话和当前任务。
@@ -87,4 +87,4 @@ Windows v1.10 起会把手机创建的项目登记到本机 Codex 的项目列�
 
 正在使用的旧桥接保持原样。清理时只删除有安装清单、摘要匹配且已释放的过期文件。缺少清单的旧版目录和外部改动的文件予以保留。通信协议不兼容时暂停切换，禁止强制退出 Codex。
 
-Windows 读取正式发布的 windows-v主版本.次版本 标签，优先选择 Pilot-Windows-v主版本.次版本-x64.exe。旧版按 Codeex 文件名和产品元数据验证配套安装包，发布时同时提供构建脚本生成的兼容入口。更新时需同步提高安装包、托盘和更新进程的程序集版本。发布前核对 GitHub 提供的 SHA-256 与本地文件一致。不要给 Windows 发布设置 Latest，避免干扰安卓更新。程序没有独立的发布者签名，发布账户和仓库权限需要严格保护。
+Windows 托盘和后台更新服务从 Gitee 读取 `windows-v主版本.次版本` 正式版，用同标签的 `pilot-windows.json` 校验 Pilot 安装包的文件名、大小和 SHA-256，再核对程序名称与版本。旧版按 Codeex 文件名和产品元数据验证配套安装包，发布时同时提供构建脚本生成的兼容入口。更新时需同步提高安装包、托盘和更新进程的程序集版本。发布前核对 GitHub 提供的 SHA-256 与本地文件一致。不要给 Windows 发布设置 Latest，避免干扰安卓更新。程序没有独立的发布者签名，发布账户和仓库权限需要严格保护。

@@ -11,10 +11,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class UpdateJob extends JobService {
     static final int JOB = 0x434558, NOTICE = 0x434559;
     static final String CHANNEL = "codeex.new_releases";
-    static final String DEFAULT_REPO = "rickrocki/Codeex-Updates";
-    // Pre-v1 settings pointed at test feeds. Retain them without treating
-    // them as the stable feed. Preserve the existing notification choice.
-    static final String SOURCE_KEY = "releaseRepo";
+    static final String DEFAULT_REPO = "sinsimito/codeex-updates";
+    // Never reinterpret an old GitHub repository path as a Gitee source.
+    static final String SOURCE_KEY = "giteeRepo";
     static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private static final AtomicBoolean busy = new AtomicBoolean(false);
     private Future<?> task;
@@ -75,7 +74,7 @@ public final class UpdateJob extends JobService {
             nm.notify(NOTICE,notice);
             saved.edit().putInt("notified",latest.code).apply();
         } catch (Exception ignored) {
-            // A foreground check can report connectivity issues. Never log a URL or a temporary GitHub redirect.
+            // A foreground check can report connectivity issues. Never log a URL or a temporary Gitee redirect.
         }
     }
 

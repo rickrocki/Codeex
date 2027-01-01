@@ -18,18 +18,21 @@ namespace Codeex {
   // Only this repository can supply executables. Never follow a URL from
   // a release body, a paired phone, a relay, or the Android update manifest.
   internal sealed class WindowsUpdate {
-    const string Repo = "rickrocki/Codeex-Updates";
+    const string Repo = "sinsimito/codeex-updates";
     public class Asset {
       public string name {get;set;}
-      public string state {get;set;}
-      public string digest {get;set;}
+    }
+    public class Manifest {
+      public int schema {get;set;}
+      public string tag {get;set;}
+      public string name {get;set;}
+      public string sha256 {get;set;}
       public long size {get;set;}
-      public long id {get;set;}
     }
     public class Release {
       public string tag_name {get;set;}
       public bool draft {get;set;}
-      public bool prerelease {get;set;}
+      public bool? prerelease {get;set;}
       public Asset[] assets {get;set;}
     }
     internal static readonly Version Current = Assembly.GetExecutingAssembly().GetName().Version;
@@ -38,27 +41,34 @@ namespace Codeex {
     internal static readonly string Failed = Path.Combine(Folder,"failed");
     internal Version Version;
     internal string Name, Checksum, Tag;
-    internal long Length, AssetId;
+    internal long Length;
+    const string Feed = "pilot-windows.json";
+    string AssetUrl(string item) {
+      return "https://gitee.com/"+Repo+"/releases/download/"+Tag+"/"+item;
+    }
+    internal void ReadManifest(string json) {
+      var data = new JavaScriptSerializer().Deserialize<Manifest>(json);
+      if (data==null || data.schema!=1 || data.tag!=Tag || data.name!=Name ||
+          data.size<=0 || data.size>100L*1024*1024 ||
+          !Regex.IsMatch(data.sha256 ?? "",@"\A[0-9a-f]{64}\z")) throw new InvalidDataException();
+      Checksum=data.sha256;
+      Length=data.size;
+    }
     internal string Filename { get { return Path.Combine(Folder,Name); } }
-    internal static WindowsUpdate SelectRelease(string json) {
-      var releases = new JavaScriptSerializer().Deserialize<Release[]>(json);
+    internal static WindowsUpdate SelectRelease(Release[] releases) {
       WindowsUpdate best = null;
       foreach (var r in releases) {
-        if (r == null || r.draft || r.prerelease || r.assets == null) continue;
-        var match = Regex.Match(r.tag_name ?? "",@"\Awindows-v([1-9]\d{0,3}\.(?:0|[1-9]\d{0,3}))\z");
+        if (r == null || r.draft || r.prerelease!=false || r.assets == null) continue;
+        var match = Regex.Match(r.tag_name ?? "",@"\Awindows-v([1-9][0-9]{0,3}\.(?:0|[1-9][0-9]{0,3}))\z");
         if (!match.Success) continue;
         string number = match.Groups[1].Value;
         var version = new Version(number + ".0.0");
         if (best != null && best.Version >= version) continue;
-        string suffix = "-Windows-v" + number + "-x64.exe";
-        var file = r.assets.SingleOrDefault(a => a != null && a.name == "Pilot" + suffix && a.state == "uploaded")
-            ?? r.assets.SingleOrDefault(a => a != null && a.name == "Codeex" + suffix && a.state == "uploaded");
-        if (file == null || file.size <= 0 || file.size > 256L*1024*1024 ||
-            !Regex.IsMatch(file.digest ?? "",@"\Asha256:[0-9a-f]{64}\z")) continue;
-        best = new WindowsUpdate { Name=file.name, Tag=r.tag_name, Version=version,
-          Checksum=file.digest.Substring(7), Length=file.size, AssetId=file.id };
+        string name = "Pilot-Windows-v" + number + "-x64.exe";
+        if (!r.assets.Any(a => a != null && a.name == name) ||
+            !r.assets.Any(a => a != null && a.name == Feed)) continue;
+        best = new WindowsUpdate { Name=name, Tag=r.tag_name, Version=version };
       }
-      if (best == null) throw new InvalidDataException();
       return best;
     }
     internal sealed class NetworkError : IOException {
@@ -82,21 +92,21 @@ namespace Codeex {
           next=DateTimeOffset.FromUnixTimeSeconds(reset).UtcDateTime;
         var when=next.HasValue && next.Value>DateTime.UtcNow
           ? "，请在 "+next.Value.ToLocalTime().ToString("HH:mm:ss")+" 后重试。" : "，请稍后重试。";
-        return new NetworkError("GitHub 当前出口的请求次数已达上限"+when,true,next);
+        return new NetworkError("Gitee 当前出口的请求次数已达上限"+when,true,next);
       }
       if (code>0)
-        return new NetworkError("GitHub 请求失败（HTTP "+code+"）。",code==407 || code==408 || code>=500);
+        return new NetworkError("Gitee 请求失败（HTTP "+code+"）。",code==407 || code==408 || code>=500);
       switch (status) {
         case WebExceptionStatus.Timeout:
-          return new NetworkError("连接 GitHub 超时。",true);
+          return new NetworkError("连接 Gitee 超时。",true);
         case WebExceptionStatus.NameResolutionFailure:
         case WebExceptionStatus.ProxyNameResolutionFailure:
-          return new NetworkError("无法解析 GitHub 或代理的地址。",true);
+          return new NetworkError("无法解析 Gitee 或代理的地址。",true);
         case WebExceptionStatus.TrustFailure:
         case WebExceptionStatus.SecureChannelFailure:
-          return new NetworkError("无法验证 GitHub 的安全连接。",false);
+          return new NetworkError("无法验证 Gitee 的安全连接。",false);
         default:
-          return new NetworkError("无法连接 GitHub，请检查网络或代理。",true);
+          return new NetworkError("无法连接 Gitee，请检查网络或代理。",true);
       }
     }
 
@@ -137,8 +147,7 @@ namespace Codeex {
       var uri = new Uri(url);
       for (int hop=0;hop<4;hop++) {
         if (uri.Scheme != "https" || !uri.IsDefaultPort || uri.UserInfo.Length != 0 ||
-            !(hop==0 ? (uri.Host=="api.github.com" || (asset && uri.Host=="github.com")) :
-              asset && (uri.Host=="release-assets.githubusercontent.com" || uri.Host=="objects.githubusercontent.com")))
+            !(uri.Host=="gitee.com" || (hop>0 && asset && uri.Host=="foruda.gitee.com")))
           throw new InvalidDataException();
         var req = (HttpWebRequest)WebRequest.Create(uri);
         if (direct) req.Proxy=null; // Request-local only, including permitted asset redirects.
@@ -174,8 +183,21 @@ namespace Codeex {
     internal static WindowsUpdate Latest() {
       ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
       using (var buffer = new MemoryStream()) {
-        Fetch("https://api.github.com/repos/"+Repo+"/releases?per_page=100",buffer,2097152,false);
-        return SelectRelease(Encoding.UTF8.GetString(buffer.ToArray()));
+        for (int page=1;page<=5;page++) {
+          buffer.SetLength(0);
+          Fetch("https://gitee.com/api/v5/repos/"+Repo+"/releases?per_page=100&page="+page,buffer,2097152,false);
+          var releases=new JavaScriptSerializer().Deserialize<Release[]>(Encoding.UTF8.GetString(buffer.ToArray()));
+          if (releases==null) throw new InvalidDataException();
+          var chosen=SelectRelease(releases);
+          if (chosen!=null) {
+            buffer.SetLength(0);
+            Fetch(chosen.AssetUrl(Feed),buffer,32768,true);
+            chosen.ReadManifest(Encoding.UTF8.GetString(buffer.ToArray()));
+            return chosen;
+          }
+          if (releases.Length<100) break;
+        }
+        throw new InvalidDataException();
       }
     }
     internal void Verify(string path) {
@@ -206,13 +228,7 @@ namespace Codeex {
       string part=Path.Combine(Folder,Guid.NewGuid().ToString("N")+".part");
       try {
         using (var target=new FileStream(part,FileMode.CreateNew,FileAccess.Write,FileShare.None)) {
-          try {
-            Fetch("https://api.github.com/repos/"+Repo+"/releases/assets/"+AssetId,target,Length,true,progress);
-          } catch(NetworkError) {
-            target.SetLength(0);
-            target.Position=0;
-            Fetch("https://github.com/"+Repo+"/releases/download/"+Tag+"/"+Name,target,Length,true,progress);
-          }
+          Fetch(AssetUrl(Name),target,Length,true,progress);
           target.Flush(true);
         }
         Verify(part);
@@ -306,14 +322,14 @@ namespace Codeex {
       Btn("InstallUpdate").Visibility=Visibility.Collapsed;
       Btn("CheckUpdate").IsEnabled=false;
       var status=Label("UpdateStatus");
-      status.Text="正在检查 GitHub 正式版…";
+      status.Text="正在检查 Gitee 正式版…";
       try {
         var release=await Task.Run(()=>WindowsUpdate.Latest());
         if (quitting || (!manual && !AutoUpdate)) return;
         string version="v"+release.Version.ToString(2);
         if(release.Version<=WindowsUpdate.Current) {
-          status.Text=release.Version==WindowsUpdate.Current ? "已是最新版本。GitHub 正式版为 "+version+"。" :
-            "当前版本高于 GitHub 正式版 "+version+"，无需更新。";
+          status.Text=release.Version==WindowsUpdate.Current ? "已是最新版本。Gitee 正式版为 "+version+"。" :
+            "当前版本高于 Gitee 正式版 "+version+"，无需更新。";
           return;
         }
         string size=(release.Length/1048576.0).ToString("0.0")+" MB";
