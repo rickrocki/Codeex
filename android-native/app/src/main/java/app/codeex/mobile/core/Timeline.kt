@@ -29,13 +29,39 @@ internal fun ActivityState.confirmsEnd(live: LiveMessage, page: Page): Boolean {
         lastSeq >= tail.seq && (live.turn == 0 || live.turn == observedTurn)
 }
 
-/** History carries the most recent steps on the opening user message.
- * Display those on the final response while keeping the original page intact. */
-fun transcript(rows: List<Message>, activity: List<Json> = emptyList()): List<Message> {
+/** Only the presentation is folded. Keep the original rows addressable by search and bookmarks. */
+class Transcript(
+    private val rows: List<Message>,
+    val progress: Set<String>,
+    val foldedUnder: Map<String,String>
+) {
+    fun visible(expanded: Set<String> = emptySet()) = rows.filter { row ->
+        val summary = foldedUnder[row.id]
+        summary == null || summary in expanded
+    }
+}
+
+fun transcript(rows: List<Message>, activity: List<Json> = emptyList(), runningTurn: Int? = null): Transcript {
     val anchored = activity.associateBy { it.optLong("seq") }
     val byTurn = rows.filter { it.source.has("turn") || it.turn > 0 }.groupBy { it.turn }
-    val details = byTurn.mapValues { (_, entries) ->
-        val last = entries.lastOrNull { !it.user && it.hasBody } ?: entries.lastOrNull { !it.user }
+    val progress = mutableSetOf<String>()
+    val foldedUnder = mutableMapOf<String,String>()
+    val details = byTurn.mapValues { (turn, entries) ->
+        val replies = entries.filterNot { it.user }
+        val state = entries.lastOrNull { it.status.isNotEmpty() }?.status.orEmpty()
+        val running = state == "running" || state.isEmpty() && turn == runningTurn
+        val answer = replies.lastOrNull { it.source.optBoolean("codeexFinal") && it.hasBody }
+            ?: replies.lastOrNull { it.kind.isEmpty() && it.text.isNotBlank() }
+        val last = if (running) null else
+            replies.lastOrNull { it.kind in setOf("turn-error","turn-aborted","max-tokens") }
+                ?: answer ?: replies.lastOrNull { it.hasBody } ?: replies.lastOrNull()
+        val completed = state == "completed" || state.isEmpty() && entries.any { it.elapsed >= 0 }
+        for (row in replies) {
+            if (row === last || row.kind.isNotEmpty() || !row.hasBody) continue
+            progress += row.id
+            if (completed && last != null && last === answer && row.text.isNotBlank()) foldedUnder[row.id] = last.id
+        }
+        if (last == null) return@mapValues null
         val summaries = entries.mapNotNull { entry ->
             val text = anchored[entry.seq]?.str("text")?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
             json("id" to "summary/${entry.seq}", "kind" to "activity","summary" to text,"seq" to entry.seq)
@@ -44,18 +70,25 @@ fun transcript(rows: List<Message>, activity: List<Json> = emptyList()): List<Me
             step.str("callId","id",fallback = "${step.str("kind")}/${step.str("seq")}/${step.str("index")}/${step.str("summary")}")
         }
         val changes = entries.flatMap { it.changes }.distinctBy { it.str("path","name","file") }
-        Triple(last?.id,steps,changes)
+        last.copy(process=steps,changes=changes,status=state,
+            elapsed=entries.lastOrNull { it.elapsed >= 0 }?.elapsed ?: -1)
     }
-    return rows.mapNotNull { row ->
+    val rendered = rows.mapNotNull { row ->
         if (row.user) return@mapNotNull row
-        val info = details[row.turn].takeIf { row.source.has("turn") || row.turn > 0 }
-        val last = info == null || row.id == info.first
-        if (!last && !row.hasBody) return@mapNotNull null
-        if (last && !row.hasBody && row.status.isEmpty() && info?.second.isNullOrEmpty() && info?.third.isNullOrEmpty())
-            return@mapNotNull null
-        if (last && info != null) row.copy(process=info.second,changes=info.third)
-        else if (last) row else row.copy(status="",elapsed=-1,process=emptyList(),changes=emptyList())
+        if (!row.source.has("turn") && row.turn <= 0) {
+            if (row.status == "running") progress += row.id
+            return@mapNotNull row.takeIf {
+                it.hasBody || it.status.isNotEmpty() || it.process.isNotEmpty() || it.changes.isNotEmpty()
+            }
+        }
+        val summary = details[row.turn]
+        if (row.id == summary?.id) return@mapNotNull summary.takeIf {
+            it.hasBody || it.status.isNotEmpty() || it.process.isNotEmpty() || it.changes.isNotEmpty()
+        }
+        if (!row.hasBody) return@mapNotNull null
+        row.copy(status="",elapsed=-1,process=emptyList(),changes=emptyList())
     }
+    return Transcript(rendered,progress,foldedUnder)
 }
 
 private val Message.hasBody: Boolean get() = text.isNotBlank() || files.isNotEmpty() ||
