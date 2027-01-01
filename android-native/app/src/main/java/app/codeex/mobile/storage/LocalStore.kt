@@ -15,6 +15,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import org.json.JSONArray
 import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.BufferOverflow
 
 class LocalStore(private val context: Context) : SQLiteOpenHelper(context, "pilot-native.db", null, 2) {
     val uploads=object:UploadJournal {
@@ -191,6 +193,19 @@ class LocalStore(private val context: Context) : SQLiteOpenHelper(context, "pilo
 
     fun savePage(key: ThreadKey, data: Json) = put("page", key.storage, data.toString())
 
+    // The service and activity have separate SQLite helpers. Recheck the cursor
+    // inside the write transaction so an older in-flight read cannot win.
+    internal fun cachePage(key: ThreadKey, next: Page, background: Boolean = false) {
+        val saved = writableDatabase.transaction {
+            val previous = runCatching { page(key) }.getOrNull()
+            if (previous != null && !next.canReplace(previous)) return@transaction false
+            val page = if (previous != null && background) next.merge(previous) else next
+            savePage(key,page.snapshot())
+            true
+        }
+        if (saved && background) updates.tryEmit(key)
+    }
+
     fun draft(id: String, text: String, block: LongDraft? = null) {
         writableDatabase.transaction {
             put("draft",id,text)
@@ -268,5 +283,8 @@ class LocalStore(private val context: Context) : SQLiteOpenHelper(context, "pilo
 
     fun removePending(id: String) = put("send", id, "")
 
-    private companion object { const val PART = 192 * 1024 }
+    internal companion object {
+        private const val PART = 192 * 1024
+        val updates = MutableSharedFlow<ThreadKey>(extraBufferCapacity=32, onBufferOverflow=BufferOverflow.DROP_OLDEST)
+    }
 }

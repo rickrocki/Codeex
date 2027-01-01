@@ -100,7 +100,9 @@ suspend fun MobileClient.catalog(last: Catalog, fresh:Boolean=false): Catalog {
 
 suspend fun MobileClient.history(key: ThreadKey, before: Long = 0, fresh: Boolean = false): Json {
     check(device.id == key.device)
-    val q = key.params().put("limit", 60)
+    // On completion include the matching user row and turn/start even when
+    // several tool calls have pushed them outside the normal 60-event page.
+    val q = key.params().put("limit", if (fresh && before == 0L) 200 else 60)
     if (before > 0) q.put("beforeSeq", before) else q.put("pilotSync", 1)
     if (fresh) q.put("fresh",1)
     return verifiedHistory(q) { get("/session/messages",it) }

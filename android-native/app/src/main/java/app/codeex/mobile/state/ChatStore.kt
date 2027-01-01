@@ -94,7 +94,7 @@ class ChatStore(
 
     fun completed(key: ThreadKey, endedAt: Long = 0, sequence: Long = live.seq) {
         if (key != selected) return
-        if (!key.codex) recoverReply(key)
+        recoverReply(key)
         completion = CompletionRead(maxOf(sequence, completion?.sequence ?: 0L),
             maxOf(endedAt, completion?.endedAt ?: 0L))
         invalidate(key)
@@ -103,7 +103,7 @@ class ChatStore(
     private fun recoverReply(key: ThreadKey) {
         val row = conversation()?.takeIf { it.key == key }
         val finished = live.confirmEnd(row)
-        val next = current.withStreamedReply(key, finished, pending.values, row?.turnStartedAt ?: 0) ?: return
+        val next = current.withStreamedReply(key, finished, pending.values) ?: return
         live = finished.copy(draft = "", progress = "")
         activity = activity.copy(running = false, pending = false)
         current = next
@@ -111,7 +111,7 @@ class ChatStore(
         loading = false
         historyFailed = false
         // Save the visible turn before removing the matching send from disk.
-        scope.launch(disk) { runCatching { store.savePage(key,next.snapshot()) } }
+        scope.launch(disk) { runCatching { store.cachePage(key,next) } }
         clearDelivered(key,next)
     }
 
@@ -127,16 +127,29 @@ class ChatStore(
         val token = ++generation
         reader = scope.launch {
             supervisorScope {
-                val cached = if (current.rows.isEmpty()) async(disk) { runCatching { store.page(key) }.getOrNull() } else null
-                launch {
-                    val page = cached?.await()
-                    if (page != null && token == generation && current.rows.isEmpty() && loading) {
-                        current = page
-                        loading = false
-                        pages[key] = page
+                suspend fun readCache() {
+                    val page = withContext(disk) { runCatching { store.page(key) }.getOrNull() } ?: return
+                    if (token != generation || !page.canReplace(current)) return
+                    if (page.latest == current.latest && !current.hasStreamedAnswer &&
+                        current.historyTail()?.status == "completed") return
+                    val next = page.merge(current)
+                    current = next
+                    loading = false
+                    pages[key] = next
+                    clearDelivered(key,next)
+                    val tail = next.historyTail()
+                    if (next.latest >= live.seq && tail?.status == "completed" && tail.turn >= live.turn) {
+                        historyFailed = false
+                        live = live.copy(seq = next.latest, turn = tail.turn, running = false,
+                            draft = "", progress = "", needsHistory = false)
                     }
                 }
-                val first = CompletableDeferred<Unit>()
+                // A notification can open an already mounted chat before or
+                // after the service commits its last page. Cover both orders.
+                launch(start=CoroutineStart.UNDISPATCHED) {
+                    LocalStore.updates.collect { if (it == key) readCache() }
+                }
+                val cached = launch { readCache() }
                 val checkHead = Channel<Unit>(Channel.CONFLATED)
                 launch {
                     var failures = 0
@@ -154,7 +167,8 @@ class ChatStore(
                             }
                             if (token != generation) break
                             if (revision != null && changed[key] == revision) changed.remove(key)
-                            val next = if (previous === page) current else page.merge(current)
+                            val next = if (previous === page || !page.canReplace(current)) current
+                                else page.merge(current)
                             current = next
                             pages[key] = next
                             val closed = !next.isTurnRunning(live,activity,null)
@@ -166,19 +180,21 @@ class ChatStore(
                             }
                             clearDelivered(key, next)
                             if (previous !== next) launch(disk) {
-                                runCatching { store.savePage(key,next.snapshot()) }
+                                runCatching { store.cachePage(key,next) }
                             }
                             historyFailed = false
                             failures = 0
                         } catch (e: CancellationException) { throw e }
                         catch (_: Exception) {
                             if (token != generation) break
-                            val caughtUp = !key.codex && current.coversStream(live) && (live.running || !hasPending(key))
-                            historyFailed = !caughtUp && (failures > 0 || current.rows.isEmpty())
+                            val row = conversation()?.takeIf { it.key == key }
+                            val caughtUp = current.coversStream(live,row) && (live.running || !hasPending(key))
+                            val receivingTurn = receiving && !live.complete &&
+                                (live.running || live.streamedQuestion != null && live.outcome.isEmpty())
+                            historyFailed = !caughtUp && !receivingTurn && failures > 0
                             failures++
                         } finally {
                             if (token == generation) loading = false
-                            first.complete(Unit)
                         }
                         val retry = finishing?.takeIf { it === completion }?.retryDelay(current, hasPending(key))
                         if (retry == null && finishing === completion) completion = null
@@ -217,14 +233,12 @@ class ChatStore(
                     }
                 }
                 launch {
-                    // Older Harness builds can fail all history requests while
-                    // still delivering live events. Subscribe before a short turn ends.
-                    if (key.codex) first.await() else cached?.await()
+                    // Subscribe from the local cursor without waiting for the first network read.
+                    cached.join()
                     var reconnect = 0
                     while (isActive && token == generation) {
                         try {
-                            val args = key.params().put("lastSeq", maxOf(live.seq, current.latest))
-                            if (!key.codex) args.put("frameBatch",1)
+                            val args = key.params().put("lastSeq", maxOf(live.seq, current.latest)).put("frameBatch",1)
                             client.stream("/session/stream", args,ready = {
                                 launch(Dispatchers.Main.immediate) {
                                     if (token == generation) receiving = true
@@ -236,11 +250,11 @@ class ChatStore(
                                     val old = live
                                     live = live.reduce(frame, key.session)
                                     if (old === live) return@launch
-                                    if (!key.codex && live.running && live.draft.isNotBlank()) historyFailed = false
+                                    if (live.running) historyFailed = false
                                     if (old.projection !== live.projection) projected(key,live.projection)
                                     if (frame.str("type")=="session/resync-required") invalidate(key)
                                     else if (live.needsHistory) sync()
-                                    if (live.complete || !key.codex && live.streamedAnswer !== old.streamedAnswer &&
+                                    if (live.complete || live.streamedAnswer !== old.streamedAnswer &&
                                         live.confirmEnd(conversation()).complete) {
                                         completed(key)
                                         activity = activity.copy(running = false, pending = false, prediction = "", turnId = "")
@@ -368,6 +382,7 @@ class ChatStore(
         activeSends[send.slot] = scope.launch {
             try {
                 if (!persisted) withContext(disk) { store.pending(send) }
+                if (send.state == Delivery.Sending) ReplyInbox.submissions.tryEmit(send.key)
                 val result = deliver(HostDelivery(api), send, { update ->
                     pending[send.slot]?.let { pending[send.slot] = update.copy(after = it.after) }
                 })

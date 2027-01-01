@@ -78,6 +78,19 @@ test('DSH uses all v4 frames before RPC and notices appended replies on both cha
   assert.equal(early.hasMore, true);
 });
 
+test('the first sync page keeps the start of a Harness turn beyond the visible window', async t => {
+  const { ctx, file } = fixture(t);
+  fs.writeFileSync(file, frame(header, start, user, answer, end));
+  const sync = require('../lib/mobile/pilot-sync.js').install(ctx,'test');
+  try {
+    const page = await read(ctx, '&pilotSync=1&limit=2&fresh=1');
+    assert.deepEqual(page.items.map(row => row.seq), [2]);
+    assert.equal(page.items[0].turnLifecycle.startedAt, start.time);
+    assert.equal(page.items[0].turnLifecycle.endedAt, end.time);
+    assert.equal(page.hasMore, true);
+  } finally { sync.close(); }
+});
+
 test('partial, malformed or regressing logs fall back instead of committing a partial window', async t => {
   const { ctx, file } = fixture(t);
   for (const bytes of [frame(header, start, answer), frame({ ...header, id: 'other' }, start),

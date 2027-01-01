@@ -12,6 +12,15 @@ import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 class DrawerAndFavoriteTest {
+    @Test fun workspaceDotOnlyCountsRowsWithAnUnreadMarkerIncludingCollapsedRows() {
+        val job = Conversation(ThreadKey("pc","codex-current"),"","","",1,true,null,"")
+        val seen = job.copy(running=false)
+        val rows = listOf(job,job.copy(unread=true),seen,seen.copy(unread=true,archived=true),
+            seen.copy(unread=true,interaction="approval"))
+        assertFalse(rows.any { it.showUnread })
+        assertTrue((rows + seen.copy(unread=true)).any { it.showUnread })
+    }
+
     @get:Rule val temp = TemporaryFolder()
 
     @Test fun searchHitsKeepTheExactMessageAndDeviceForDuplicateProjectNames() {
