@@ -35,8 +35,8 @@ class Pilot(application: Application) : AndroidViewModel(application) {
     val links = mutableStateMapOf<String,LinkStatus>()
     val errors = mutableStateMapOf<String, String>()
     val statuses = mutableStateMapOf<String, Json>()
-    val chats = ChatStore(viewModelScope, disk, store, { id-> clients[id]?.takeIf {enabled(id)} },
-        ::toast, ::refresh,::updateProjection,::delivered)
+    val chats: ChatStore = ChatStore(viewModelScope, disk, store, { id-> clients[id]?.takeIf {enabled(id)} },
+        ::toast, ::refresh,::updateProjection,::delivered) { conversation }
     internal val boardJobs = mutableStateListOf<BoardJob>()
     internal var boardArrival by mutableStateOf<String?>(null)
     internal val clocks = TurnClocks()

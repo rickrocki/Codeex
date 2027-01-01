@@ -44,6 +44,8 @@ data class Catalog(
                 startedAt = row.optLong("runningSince",row.optLong("turnStartedAt",session.startedAt)),
                 turnStartedAt = row.optLong("turnStartedAt",session.turnStartedAt),
                 endedAt = timeMillis(row.obj("lastTurn").optLong("endedAt",session.endedAt)),
+                endedTurn = (row.obj("lastTurn").opt("turn") as? Number)?.toInt(),
+                outcome = row.obj("lastTurn").str("status"),
                 failure = row.obj("lastTurnError").str("message","code",fallback = row.str("lastTurnError"))
             )
         })

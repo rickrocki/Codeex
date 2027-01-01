@@ -17,7 +17,11 @@ data class LiveMessage(
     val lastResolvedId: String = "",
     val step: Int = 0,
     val lastActivity: Long = 0L,
-    val startedAt: Long = 0L
+    val startedAt: Long = 0L,
+    val streamedQuestion: Json? = null,
+    val streamedAnswer: Json? = null,
+    val outcome: String = "",
+    val endedAt: Long = 0L
 ) {
     fun reduce(frame: Json, sessionId: String? = null): LiveMessage {
         val envelope = frame.optJSONObject("payload") ?: frame
@@ -44,25 +48,41 @@ data class LiveMessage(
         }
         val data = payload.obj("data")
         val index = payload.optLong("seq")
-        val turn = data.optInt("turn", turn)
+        val turn = if (type == "session/live-steps") payload.optInt("turn",turn) else data.optInt("turn", turn)
         if (index in 1..seq) return this
         val step = data.optInt("step",step)
         if (turn > 0 && turn < this.turn && index == 0L) return this
         if (turn == this.turn && step < this.step && type == "assistant/chunk") return this
-        val next = copy(seq = maxOf(seq, index), turn = turn,
+        val harness = sessionId?.startsWith("codex-") != true
+        val reset = harness && (type == "turn/start" || turn != this.turn)
+        val base = if (!reset) this else copy(startedAt = 0, streamedQuestion = null, streamedAnswer = null,
+            outcome = "", endedAt = 0, draft = "", steps = emptyList())
+        val next = base.copy(seq = maxOf(seq, index), turn = turn,
             step = step, lastActivity = payload.optLong("time", lastActivity),
             needsHistory = index > seq + 1 && seq > 0, complete = false)
         return when (type) {
             "turn/start" -> next.copy(running = true, draft = "", progress = "", pending = null, step = 0,
                 startedAt = data.optLong("startedAt",data.optLong("turnStartedAt",payload.optLong("time"))),steps=emptyList())
-            "user/message" -> next.copy(needsHistory = true)
+            "user/message" -> next.copy(needsHistory = true,
+                streamedQuestion = if (harness) payload.streamedQuestion() ?: next.streamedQuestion else null)
             "turn/end", "turn/failed", "turn/cancelled" ->
-                next.copy(running = false, needsHistory = true, complete = true, pending = null, progress="")
+                next.copy(running = false, needsHistory = true, complete = true, pending = null, progress="",
+                    endedAt = payload.optLong("time",data.optLong("endedAt")),
+                    outcome = when (type) {
+                        "turn/failed" -> "error"
+                        "turn/cancelled" -> "aborted"
+                        else -> data.obj("reason").str("kind")
+                    })
             "assistant/message" -> {
                 val message = data.obj("message")
                 val text = message.rows("content").filter { it.str("type") == "text" }
                     .joinToString("\n") { it.str("text") }.ifEmpty { message.str("text") }
-                next.copy(draft = text.ifBlank { draft }, needsHistory = true)
+                // Only a settled text message can become a reply. A draft or a tool preamble cannot.
+                val answer = if (harness && index > 0 && text.isNotBlank() && !data.optBoolean("interrupted") &&
+                    message.rows("content").none { it.str("type") == "tool-call" })
+                    json("role" to "assistant", "text" to text, "turn" to turn, "seq" to index,
+                        "time" to payload.optLong("time")) else null
+                next.copy(draft = text.ifBlank { next.draft }, needsHistory = true, streamedAnswer = answer)
             }
             "assistant/chunk", "assistant/delta", "assistant/message-chunk", "message/chunk",
             "assistant/stream", "agent/message/delta" -> {
@@ -80,7 +100,7 @@ data class LiveMessage(
                 }
             }
             "session/live-steps" -> {
-                val activeTurn=payload.optInt("turn",turn)
+                val activeTurn=turn
                 if (activeTurn>0 && activeTurn<this.turn) return this
                 val initial=if (payload.optBoolean("full") || activeTurn>this.turn) emptyList() else steps
                 val merged=linkedMapOf<String,Json>()

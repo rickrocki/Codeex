@@ -109,6 +109,22 @@ async function* frames(request,signal) {
   const {sessionId} = request.payload;
   const frame=(type,fields,rpcId='stream-test')=>({rpcId,payload:{type,sessionId,...fields}});
   const event=(type,data,seq)=>frame('session/event',{event:{type,data,seq,time:Date.now()}});
+  if (sessionId === 'session-recovery') {
+    // The older plugin can emit a complete turn even when every page read fails.
+    const start = Date.now() - 14452;
+    const emit = (type,data,seq,ms) => frame('session/event',{event:{type,data,seq,time:start+ms}});
+    yield emit('turn/start',{turn:1},5,0);
+    yield emit('user/message',{role:'user',source:{kind:'user',rpcId:'mobile:demo'},
+      content:[{type:'text',text:'测试提问'}]},10,300);
+    yield emit('user/message',{role:'user',source:{kind:'agent-instructions'},
+      content:[{type:'text',text:'不显示的内部上下文'}]},11,320);
+    yield emit('assistant/message',{turn:1,step:2,message:{role:'assistant',
+      content:[{type:'reasoning',text:'内部推理'},{type:'text',text:'已收到完整回复'}]}},57,13000);
+    yield emit('step/end',{turn:1,step:2},58,13001);
+    yield emit('turn/end',{turn:1,reason:{kind:'completed'}},59,14452);
+    if (!signal.aborted) await new Promise(resolve=>signal.addEventListener('abort',resolve,{once:true}));
+    return;
+  }
   yield frame('session/jobs',{sessionId:'other-session',jobs:[{id:'wrong',label:'隔离',kind:'task',status:'running'}]});
   yield frame('session/jobs',{jobs:[{id:'a1',label:'整理资料',kind:'bash',status:'running',startedAt:Date.now()}]});
   yield frame('session/queue',{items:[{id:'queued',placement:'queued',

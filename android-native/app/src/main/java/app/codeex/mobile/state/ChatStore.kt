@@ -16,7 +16,8 @@ class ChatStore(
     private val report: (String) -> Unit,
     private val refresh: (String) -> Unit,
     private val projected: (ThreadKey,Json)->Unit,
-    private val delivery: (PendingSend)->Unit = {}
+    private val delivery: (PendingSend)->Unit = {},
+    private val conversation: () -> Conversation? = { null }
 ) {
     data class Position(val message: String, val offset: Int)
     private val positions = object : LinkedHashMap<ThreadKey,Position>(4,.75f,true) {
@@ -93,9 +94,25 @@ class ChatStore(
 
     fun completed(key: ThreadKey, endedAt: Long = 0, sequence: Long = live.seq) {
         if (key != selected) return
+        if (!key.codex) recoverReply(key)
         completion = CompletionRead(maxOf(sequence, completion?.sequence ?: 0L),
             maxOf(endedAt, completion?.endedAt ?: 0L))
         invalidate(key)
+    }
+
+    private fun recoverReply(key: ThreadKey) {
+        val row = conversation()?.takeIf { it.key == key }
+        val finished = live.confirmEnd(row)
+        val next = current.withStreamedReply(key, finished, pending.values, row?.turnStartedAt ?: 0) ?: return
+        live = finished.copy(draft = "", progress = "")
+        activity = activity.copy(running = false, pending = false)
+        current = next
+        pages[key] = next
+        loading = false
+        historyFailed = false
+        // Save the visible turn before removing the matching send from disk.
+        scope.launch(disk) { runCatching { store.savePage(key,next.snapshot()) } }
+        clearDelivered(key,next)
     }
 
     private fun invalidate(key: ThreadKey) {
@@ -156,7 +173,8 @@ class ChatStore(
                         } catch (e: CancellationException) { throw e }
                         catch (_: Exception) {
                             if (token != generation) break
-                            historyFailed = failures > 0 || current.rows.isEmpty()
+                            val caughtUp = !key.codex && current.coversStream(live) && (live.running || !hasPending(key))
+                            historyFailed = !caughtUp && (failures > 0 || current.rows.isEmpty())
                             failures++
                         } finally {
                             if (token == generation) loading = false
@@ -199,7 +217,9 @@ class ChatStore(
                     }
                 }
                 launch {
-                    first.await()
+                    // Older Harness builds can fail all history requests while
+                    // still delivering live events. Subscribe before a short turn ends.
+                    if (key.codex) first.await() else cached?.await()
                     var reconnect = 0
                     while (isActive && token == generation) {
                         try {
@@ -216,10 +236,12 @@ class ChatStore(
                                     val old = live
                                     live = live.reduce(frame, key.session)
                                     if (old === live) return@launch
+                                    if (!key.codex && live.running && live.draft.isNotBlank()) historyFailed = false
                                     if (old.projection !== live.projection) projected(key,live.projection)
                                     if (frame.str("type")=="session/resync-required") invalidate(key)
                                     else if (live.needsHistory) sync()
-                                    if (live.complete) {
+                                    if (live.complete || !key.codex && live.streamedAnswer !== old.streamedAnswer &&
+                                        live.confirmEnd(conversation()).complete) {
                                         completed(key)
                                         activity = activity.copy(running = false, pending = false, prediction = "", turnId = "")
                                         refresh(key.device)
