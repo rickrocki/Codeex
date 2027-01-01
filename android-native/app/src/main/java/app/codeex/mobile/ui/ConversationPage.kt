@@ -204,9 +204,13 @@ fun ConversationPage(current: Page = P.chats.current, live: LiveMessage = P.chat
         if (chat.loading && current.rows.isEmpty() && pending.isEmpty()) {
             CircularProgressIndicator(Modifier.align(Alignment.Center).size(22.dp), C.muted, strokeWidth = 2.dp)
         }
-        if (chat.offline) {
-            Label(tr(R.string.pilot_reconnect), 12, C.sub, modifier = Modifier.align(Alignment.TopCenter)
-                .background(C.card, RoundedCornerShape(10.dp)).flatTap { p.reconnect() }.padding(10.dp))
+        chatWarning(p.links[key.device]?.phase, chat.historyFailed)?.let { warning ->
+            val disconnected = warning == ChatWarning.Disconnected
+            Label(tr(if (disconnected) R.string.pilot_reconnect else R.string.pilot_history_retry),
+                12, C.sub, modifier = Modifier.align(Alignment.TopCenter)
+                .background(C.card, RoundedCornerShape(10.dp)).flatTap {
+                    if (disconnected) p.reconnect(key.device) else chat.retryHistory()
+                }.padding(10.dp))
         }
         if (!atBottom) Action(R.drawable.ic_chevrondownoutline14, tr(R.string.ui_chat_screen_backtobottom), 16, box = 38,
             modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp).shadow(5.dp, CircleShape).background(C.card)) {

@@ -19,6 +19,7 @@
     <string name="pilot_delivered" formatted="false">"Доставлено"</string>
     <string name="pilot_older" formatted="false">"Загрузить ранние сообщения"</string>
     <string name="pilot_reconnect" formatted="false">"Восстанавливаем соединение…"</string>
+    <string name="pilot_history_retry" formatted="false">"Не удалось синхронизировать сообщения. Повторная попытка…"</string>
     <string name="pilot_elapsed" formatted="false">" за %1$s"</string>
     <string name="pilot_copy_prompt" formatted="false">"Копировать вопрос"</string>
     <string name="pilot_no_steps" formatted="false">"Нет сведений о шагах"</string>

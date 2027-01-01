@@ -741,7 +741,7 @@ class Pilot(application: Application) : AndroidViewModel(application) {
         var lastRepair = 0L
         fun publish() {
             if (clients[id] !== api || !enabled(id) || !foreground) return
-            val receiving = selected?.device != id || (chats.receiving && !chats.offline)
+            val receiving = selected?.device != id || chats.receiving
             val state = LinkStatus.calculate(device,network.online,api.freshLink,receiving,misses,api.hasEvidence,status,health)
             links[id] = state
             val now = android.os.SystemClock.elapsedRealtime()
@@ -809,7 +809,11 @@ class Pilot(application: Application) : AndroidViewModel(application) {
         if (key != null && key.device == owner && previous != null) {
             val row = rows[key]
             val older = previous[key]
-            if (row?.running != older?.running || row?.interaction != older?.interaction ||
+            if (row != null && !row.running && (older?.running == true ||
+                    row.endedAt > (older?.endedAt ?: 0L))) {
+                chats.completed(key, row.endedAt)
+                loadInfo(key)
+            } else if (row?.running != older?.running || row?.interaction != older?.interaction ||
                 row?.pending?.str("rpcId") != older?.pending?.str("rpcId")) {
                 chats.sync()
                 loadInfo(key)

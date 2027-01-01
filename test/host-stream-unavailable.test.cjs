@@ -16,7 +16,7 @@ const Module = require('node:module')
 
 function memoryMux(before, after) {
   const file = require.resolve('../lib/mobile/host-bridge/event-synthesis.js');
-  const source = fs.readFileSync(file, 'utf8');
+  const source = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   assert.equal(source.split(before).length, 2, '变异必须命中唯一生产逻辑');
   const instance = new Module(file, module);
   instance.filename = file;

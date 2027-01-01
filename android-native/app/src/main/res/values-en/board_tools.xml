@@ -19,6 +19,7 @@
     <string name="pilot_delivered" formatted="false">"Delivered"</string>
     <string name="pilot_older" formatted="false">"Load earlier messages"</string>
     <string name="pilot_reconnect" formatted="false">"Disconnected. Reconnecting…"</string>
+    <string name="pilot_history_retry" formatted="false">"Message sync failed. Retrying…"</string>
     <string name="pilot_elapsed" formatted="false">" in %1$s"</string>
     <string name="pilot_copy_prompt" formatted="false">"Copy question"</string>
     <string name="pilot_no_steps" formatted="false">"No step details yet"</string>

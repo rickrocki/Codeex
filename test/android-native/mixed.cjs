@@ -36,6 +36,9 @@ function install(ctx, home) {
   }
   create('整理读书笔记','notes-1');
   add('notes-1','整理读书笔记','笔记已整理。');
+  if (fs.existsSync(path.join(home,'local-history'))) {
+    create('本地会话恢复','session-recovery');
+  }
   create('已存档的记录','notes-2');
   add('notes-2','存档测试','保留内容');
   archive.add('notes-2');
@@ -64,6 +67,7 @@ function install(ctx, home) {
       return ok({sessionId:copy.sessionId});
     },
     history:async({payload:p})=> {
+      if (p.sessionId === 'session-recovery') return {result:{ok:false,error:{code:'host-unavailable'}}};
       const rows = sessions.get(p.sessionId)?.events || [];
       const events = rows.filter(r => !p.beforeSeq || r.seq<p.beforeSeq);
       return ok({events,hasMore:false,lastSeq:events.at(-1)?.seq||0});

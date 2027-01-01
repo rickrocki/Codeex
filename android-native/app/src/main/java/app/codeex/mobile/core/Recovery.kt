@@ -6,6 +6,34 @@ import java.net.SocketException
 import java.net.ConnectException
 import java.net.NoRouteToHostException
 
+internal enum class ChatWarning { Disconnected, History }
+
+internal fun chatWarning(phase: LinkPhase?, historyFailed: Boolean): ChatWarning? = when {
+    phase == LinkPhase.Network || phase == LinkPhase.Offline -> ChatWarning.Disconnected
+    historyFailed -> ChatWarning.History
+    else -> null
+}
+
+/** A completion notification can arrive before the last durable message.
+ * Retry reads only, bounded even if an older host omits turn metadata. */
+internal class CompletionRead(val sequence: Long, val endedAt: Long) {
+    private var attempts = 0
+    fun retryDelay(page: Page, pending: Boolean): Long? {
+        val tail = page.historyTail()
+        val end = tail?.source?.optJSONObject("turnLifecycle")?.optLong("endedAt") ?: 0
+        if (!pending && page.latest >= sequence && tail != null && (!tail.user || tail.status != "completed") &&
+            tail.status in setOf("completed", "aborted", "error", "max-tokens") &&
+            (endedAt <= 0 || timeMillis(end) >= endedAt)) return null
+        return when (attempts++) {
+            0 -> 300L
+            1 -> 900L
+            2 -> 2100L
+            3 -> 4200L
+            else -> null
+        }
+    }
+}
+
 /** An idle keep-alive can be closed between checkout and the first response byte.
  * Retry once with a newly generated request, strictly for read-only calls. */
 internal suspend fun <T> recoverDisconnectedRead(read: suspend () -> T): T {

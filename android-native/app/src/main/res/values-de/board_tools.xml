@@ -19,6 +19,7 @@
     <string name="pilot_delivered" formatted="false">"Zugestellt"</string>
     <string name="pilot_older" formatted="false">"Ältere Nachrichten laden"</string>
     <string name="pilot_reconnect" formatted="false">"Verbindung wird wiederhergestellt…"</string>
+    <string name="pilot_history_retry" formatted="false">"Nachrichten konnten nicht synchronisiert werden. Neuer Versuch…"</string>
     <string name="pilot_elapsed" formatted="false">" in %1$s"</string>
     <string name="pilot_copy_prompt" formatted="false">"Frage kopieren"</string>
     <string name="pilot_no_steps" formatted="false">"Noch keine Schrittdetails"</string>

@@ -10,6 +10,26 @@ import org.junit.Test
 import java.io.IOException
 
 class ConversationTest {
+    @Test fun historyFailuresDoNotDeclareAWorkingLinkOffline() {
+        assertNull(chatWarning(LinkPhase.Ready,false))
+        assertEquals(ChatWarning.History,chatWarning(LinkPhase.Ready,true))
+        assertEquals(ChatWarning.History,chatWarning(LinkPhase.Recovering,true))
+        assertEquals(ChatWarning.Disconnected,chatWarning(LinkPhase.Network,false))
+        assertEquals(ChatWarning.Disconnected,chatWarning(LinkPhase.Offline,true))
+    }
+
+    @Test fun completionRetriesStopAndDoNotAcceptThePreviousTurn() {
+        val key = ThreadKey("host","session-one")
+        val end = 1798788522450L
+        val page = Page.parse(key,json("lastSeq" to 9,"items" to listOf(json("seq" to 8,
+            "role" to "assistant","text" to "旧回复","turnLifecycle" to json("state" to "completed","endedAt" to end)))))
+        assertNull(CompletionRead(9,end).retryDelay(page,false))
+        assertNotNull(CompletionRead(10,end).retryDelay(page,false))
+        assertNotNull(CompletionRead(9,end+1).retryDelay(page,false))
+        val missing = CompletionRead(9,end)
+        assertEquals(listOf(300L,900L,2100L,4200L,null),List(5) { missing.retryDelay(page,true) })
+    }
+
     @Test fun liveSnapshotsReplacePreviousListsAndRefuseOlderTurns() {
         val start=LiveMessage().reduce(json("type" to "turn/start","data" to json("turn" to 2),"seq" to 4))
         fun step(label:String,turn:Int=2,full:Boolean=false) = json("type" to "session/live-steps",

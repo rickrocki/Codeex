@@ -38,7 +38,7 @@ class ChatStore(
         private set
     var loadingOlder by mutableStateOf(false)
         private set
-    var offline by mutableStateOf(false)
+    var historyFailed by mutableStateOf(false)
         private set
     var receiving by mutableStateOf(false)
         private set
@@ -55,6 +55,7 @@ class ChatStore(
     private var changeId = 0L
     private var generation = 0L
     private var wake = Channel<Unit>(Channel.CONFLATED)
+    private var completion: CompletionRead? = null
 
     fun select(key: ThreadKey?) {
         if (selected == key && reader?.isActive == true) return
@@ -69,7 +70,8 @@ class ChatStore(
         live = LiveMessage(seq = current.latest)
         loadingOlder = false
         loading = key != null && current.rows.isEmpty()
-        offline = false
+        historyFailed = false
+        completion = null
         if (key != null) listen(key)
     }
 
@@ -86,6 +88,15 @@ class ChatStore(
     }
 
     fun sync() { wake.trySend(Unit) }
+
+    fun retryHistory() { selected?.let(::invalidate) }
+
+    fun completed(key: ThreadKey, endedAt: Long = 0, sequence: Long = live.seq) {
+        if (key != selected) return
+        completion = CompletionRead(maxOf(sequence, completion?.sequence ?: 0L),
+            maxOf(endedAt, completion?.endedAt ?: 0L))
+        invalidate(key)
+    }
 
     private fun invalidate(key: ThreadKey) {
         changed[key] = ++changeId
@@ -113,6 +124,7 @@ class ChatStore(
                 launch {
                     var failures = 0
                     while (isActive && token == generation) {
+                        val finishing = completion
                         try {
                             val previous = current
                             val canSkip = !live.running && !activity.running && !hasPending(key) &&
@@ -121,7 +133,7 @@ class ChatStore(
                                 previous.rows.lastOrNull()?.status == "completed"
                             val revision = changed[key]
                             val page = withContext(Dispatchers.Default) {
-                                client.synchronize(key, previous, canSkip, fresh = revision != null)
+                                client.synchronize(key, previous, canSkip, fresh = revision != null || finishing != null)
                             }
                             if (token != generation) break
                             if (revision != null && changed[key] == revision) changed.remove(key)
@@ -139,18 +151,20 @@ class ChatStore(
                             if (previous !== next) launch(disk) {
                                 runCatching { store.savePage(key,next.snapshot()) }
                             }
-                            offline = false
+                            historyFailed = false
                             failures = 0
                         } catch (e: CancellationException) { throw e }
                         catch (_: Exception) {
                             if (token != generation) break
-                            offline = failures > 0 || current.rows.isEmpty()
+                            historyFailed = failures > 0 || current.rows.isEmpty()
                             failures++
                         } finally {
                             if (token == generation) loading = false
                             first.complete(Unit)
                         }
-                        val wait = when {
+                        val retry = finishing?.takeIf { it === completion }?.retryDelay(current, hasPending(key))
+                        if (retry == null && finishing === completion) completion = null
+                        val wait = retry ?: when {
                             failures > 0 -> minOf(15_000L, 700L shl failures.coerceAtMost(5))
                             live.running || activity.running || hasPending(key) -> 2_800L
                             else -> 18_000L
@@ -165,11 +179,14 @@ class ChatStore(
                             val incoming = client.visibleActivity(key, !activity.running,current,activity)
                             if (token != generation) break
                             if (before.turn != live.turn || before.seq < live.seq && live.complete) continue
-                            if (activity.running != incoming.running || incoming.lastSeq > current.latest) sync()
-                            if (!key.codex && before.seq == live.seq && incoming.confirmsEnd(live,current) &&
-                                (live.running || current.historyTail()?.status=="running")) {
+                            val closed = !key.codex && before.seq == live.seq && incoming.confirmsEnd(live,current) &&
+                                (live.running || current.historyTail()?.status=="running")
+                            if (closed || (activity.running && !incoming.running && !incoming.pending &&
+                                    (key.codex || incoming.observedTurn != null))) {
+                                completed(key, sequence = maxOf(before.seq, incoming.lastSeq))
+                            } else if (activity.running != incoming.running || incoming.lastSeq > current.latest) sync()
+                            if (closed) {
                                 live = live.copy(running = false, needsHistory = true, complete = true, progress = "")
-                                invalidate(key)
                                 refresh(key.device)
                             } else if (key.codex && live.running && !incoming.running && incoming.lastSeq >= live.seq && incoming.lastSeq != 0L) {
                                 live = live.copy(running = false, needsHistory = true)
@@ -203,7 +220,7 @@ class ChatStore(
                                     if (frame.str("type")=="session/resync-required") invalidate(key)
                                     else if (live.needsHistory) sync()
                                     if (live.complete) {
-                                        invalidate(key)
+                                        completed(key)
                                         activity = activity.copy(running = false, pending = false, prediction = "", turnId = "")
                                         refresh(key.device)
                                     } else if (!key.codex && live.running && live.draft.isNotBlank() &&
