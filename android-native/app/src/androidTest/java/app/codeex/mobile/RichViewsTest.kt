@@ -130,6 +130,51 @@ class RichViewsTest {
         assertTrue("Double tap restores camera",reset.indices.count { original[it]!=reset[it] }<10)
     }
 
+    @Test fun reopenedPicturesStayBetweenThePromptAndActions() {
+        val activity=inst.startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+        val key=ThreadKey("synthetic","inline-pictures")
+        fun picture(width:Int,height:Int):RemoteFile {
+            val image=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888)
+            val bytes=java.io.ByteArrayOutputStream()
+            try {
+                image.eraseColor(0xff269399.toInt())
+                assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,bytes))
+            } finally { image.recycle() }
+            return RemoteFile(key,"screen.png",label="Sent picture",width=width,height=height,inline=bytes.toByteArray().b64())
+        }
+        val portrait=picture(90,200)
+        val cases=listOf(portrait,portrait.copy(width=0,height=0),picture(1,2000),picture(200,90))
+        val current=mutableStateOf<RemoteFile?>(null)
+        try {
+            inst.runOnMainSync {
+                val vm=ViewModelProvider(activity)[Pilot::class.java]
+                activity.setContent {
+                    PilotTheme(vm) {
+                        Column(Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState())) {
+                            Label("Prompt")
+                            current.value?.let { InlinePicture(it) } ?: Label("Other chat")
+                            Label("Actions")
+                        }
+                    }
+                }
+            }
+            val density=ctx.resources.displayMetrics.density
+            for (file in cases) {
+                find("Other chat")
+                inst.runOnMainSync { current.value=file }
+                val bounds=find("Sent picture")
+                assertTrue(bounds.top >= find("Prompt").bottom)
+                assertTrue(bounds.bottom <= find("Actions").top)
+                assertTrue(bounds.width() <= 240*density+1 && bounds.height() <= 360*density+1)
+                if (file.inline==portrait.inline) assertEquals(.45f,bounds.width().toFloat()/bounds.height(),.01f)
+                inst.runOnMainSync { current.value=null }
+            }
+        } finally {
+            inst.runOnMainSync { activity.finish() }
+            for (file in cases) File(ctx.cacheDir,"shared/${file.cacheKey}").deleteRecursively()
+        }
+    }
+
     @Test fun attachedPhotoRailOpensTheUploadedPixelsAndRemovesOnlyTheChosenItem() {
         val activity=inst.startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
         val root = File(ctx.cacheDir,"rail-"+java.util.UUID.randomUUID()).apply { mkdirs() }

@@ -34,6 +34,19 @@ import java.io.File
 
 internal val LocalPictures = compositionLocalOf<List<RemoteFile>> { emptyList() }
 
+private fun Modifier.inlinePictureSize(ratio: Float?): Modifier {
+    val maxWidth = 240.dp
+    val maxHeight = 360.dp
+    val minSide = 66.dp
+    if (ratio == null) return widthIn(max = maxWidth).heightIn(min = minSide, max = maxHeight)
+    // A fixed width followed by aspectRatio can force a long screenshot past
+    // maxHeight, even beyond what Compose can represent in Constraints.
+    return size(
+        width = (maxHeight * ratio).coerceIn(minSide, maxWidth),
+        height = (maxWidth / ratio).coerceIn(minSide, maxHeight)
+    )
+}
+
 @Composable
 fun InlinePicture(file: RemoteFile, pictures: List<RemoteFile> = LocalPictures.current) {
     val tr = LocalWords.current
@@ -58,14 +71,13 @@ fun InlinePicture(file: RemoteFile, pictures: List<RemoteFile> = LocalPictures.c
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) { error = p.message(e) }
     }
-    val ratio = file.aspectRatio
-    val reservation = if (ratio == null) Modifier else Modifier.fillMaxWidth().aspectRatio(ratio)
-    Box(Modifier.padding(vertical = 5.dp).widthIn(max = 240.dp).heightIn(min = 66.dp,max = 360.dp).then(reservation)
+    val ratio = file.aspectRatio ?: bitmap?.let { it.width.toFloat() / it.height }
+    Box(Modifier.padding(vertical = 5.dp).inlinePictureSize(ratio)
         .clip(RoundedCornerShape(10.dp)).background(C.soft).clickable {
             if (error.isEmpty()) p.visit(file,pictures) else retry++
         },contentAlignment = Alignment.Center) {
         bitmap?.let { img ->
-            Image(img.asImageBitmap(),file.label.ifBlank { tr(R.string.extra_art_group_image) },Modifier.fillMaxWidth().aspectRatio(img.width.toFloat()/img.height),
+            Image(img.asImageBitmap(),file.label.ifBlank { tr(R.string.extra_art_group_image) },Modifier.matchParentSize(),
                 contentScale = ContentScale.Fit)
         } ?: Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
             Glyph(R.drawable.ic_imageoutline16,22,C.blue)
