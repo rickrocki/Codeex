@@ -47,16 +47,35 @@ export async function input(req) {
   throw bad();
 }
 
-export async function panel(call, saved) {
+// Only the local authenticated mux knows which paired devices hold a live
+// channel. A relay tunnel, a LAN listener or a recent request cannot prove it.
+function connectedPhones(read) {
+  try {
+    const ids = read?.();
+    if (Array.isArray(ids)) return new Set(ids.filter(id => typeof id === 'string' && id));
+  } catch {}
+  return null;
+}
+
+export async function panel(call, saved, readConnections) {
   const [{ devices }, status] = await Promise.all([call('devices'), call('status')]);
   const { TIERS } = require('../lib/mobile/permissions.js');
+  const live = connectedPhones(readConnections);
+  const now = Date.now();
+  const time = at => Number.isSafeInteger(at) && at > 0 && at <= now ? at : 0;
+  const stale = status.sidecar?.state && status.sidecar.state !== 'healthy';
   return {
     engine: 'codex', name: saved.name, relayUrls: addresses(saved.relayUrls),
-    relay: status.tunnel?.state || 'off', lan: status.lan?.state || 'off',
+    relay: stale ? 'unknown' : status.tunnel?.state || 'unknown',
+    lan: stale ? 'unknown' : status.lan?.state || 'unknown',
+    connected: live ? devices.filter(d => live.has(d.deviceId)).length : null,
     lanEnabled: !!saved.lanEnabled, pairing: saved.pairingPolicy === 'code',
     enabled: !!saved.enabled, hasSecret: !!saved.registerSecret, hasLicense: !!saved.license,
     devices: devices.map(d => ({
       id: d.deviceId,
+      connected: live ? live.has(d.deviceId) : null,
+      lastSeenAt: time(d.lastSeenAt),
+      lastInteractionAt: time(status.interactions?.[d.deviceId]),
       name: String(d.name || d.model || d.platform || '手机').replace(/[\x00-\x1f\u202a-\u202e]/g,'').slice(0,80),
       tier: !Array.isArray(d.permissions) ? 'full' : Object.keys(TIERS).find(tier =>
         TIERS[tier].length === d.permissions.length && TIERS[tier].every(p => d.permissions.includes(p))) || 'custom',

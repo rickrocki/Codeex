@@ -20,7 +20,7 @@ namespace Codeex {
   internal class Engine {
     const string CliKey="CODEX_CLI_PATH";
     const string Tool=@"scripts\desktop\setup\integrate.cjs ";
-    const string Format="Pilot-Windows-v2.11";
+    const string Format="Pilot-Windows-v3.11";
     // Keep the existing data directory, installation receipt and mutex. Never
     // choose an executable just because another file exists beside the receipt.
     static bool Legacy(InstallRecord r) { return r.package==null || r.package.StartsWith("Codeex-Windows-v",StringComparison.Ordinal); }
@@ -50,18 +50,12 @@ namespace Codeex {
       }
       startup=Path.Combine(test?Path.Combine(sandbox,"Startup"):Environment.GetFolderPath(Environment.SpecialFolder.Startup),"Pilot.lnk");
       menu=Path.Combine(test?Path.Combine(sandbox,"Menu"):Environment.GetFolderPath(Environment.SpecialFolder.Programs),"Pilot.lnk");
-      // A source install made under packaged Codex may live in its redirected
-      // LocalAppData. Only adopt it when the existing shortcut points there.
-      if (!test && !File.Exists(Path.Combine(home,"installed.json"))) {
+      // Explorer and a packaged Codex parent can see different LocalAppData
+      // roots. Prefer the install selected by the existing Pilot shortcut.
+      if (String.Equals(home,Path.Combine(local,"Codeex"),StringComparison.OrdinalIgnoreCase)) {
         var redirected=Path.Combine(local,@"Packages\OpenAI.Codex_2p2nqsd0c76g0\LocalCache\Local\Codeex");
-        var previous=Path.Combine(redirected,"installed.json");
-        if (File.Exists(previous)) {
-          Plain(redirected);
-          Plain(previous);
-          var old=json.Deserialize<InstallRecord>(File.ReadAllText(previous));
-          if (old!=null && Regex.IsMatch(old.service??"",@"\Aservice-\d{8}-\d{6}-\d{3}\z") &&
-              OwnLink(Legacy(old)?LegacyLink(menu):menu,SafePath(redirected,old.protocol>0?Layout.Core+"/Pilot.Start.exe":old.service+"/"+ProgramName(old)),"")) home=redirected;
-        }
+        if (File.Exists(Path.Combine(redirected,"installed.json")) &&
+            IsShortcutHome(redirected) && !IsShortcutHome(home)) home=redirected;
       }
       receipt=Path.Combine(home,"installed.json");
       if (test) {
@@ -74,6 +68,15 @@ namespace Codeex {
       original=DesktopCli();
       using(var stream=Resource("payload.json")) using(var reader=new StreamReader(stream))
         files=json.Deserialize<Dictionary<string,string>>(reader.ReadToEnd());
+    }
+    bool IsShortcutHome(string root) {
+      try {
+        var existing=Layout.Read(root);
+        string entry=existing.protocol>0 ? Layout.Core+"/Pilot.Start.exe" : existing.service+"/"+ProgramName(existing);
+        string target=SafePath(root,entry);
+        return OwnLink(Legacy(existing)?LegacyLink(menu):menu,target,"") ||
+               OwnLink(Legacy(existing)?LegacyLink(startup):startup,target,"--background");
+      } catch {return false;}
     }
     static Stream Resource(string name) {
       return Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
@@ -235,7 +238,7 @@ namespace Codeex {
     internal void Start(bool background) {
       var record=Record();
       var dir=Path.Combine(home,record.service);
-      using(var process=Process.Start(new ProcessStartInfo(SafePath(dir,ProgramName(record)),background?"--background":"--pair"){
+      using(var process=Process.Start(new ProcessStartInfo(SafePath(dir,ProgramName(record)),background?"--background":""){
         UseShellExecute=false,WorkingDirectory=dir
       })) {}
     }
@@ -323,6 +326,7 @@ namespace Codeex {
         if(Directory.Exists(p) && !Directory.EnumerateFileSystemEntries(p).Any()) Directory.Delete(p);
     }
     internal void Install(bool steering,bool auto) {
+      Check(test,"本地试用包仅更新已有安装，请在原 Windows 账户运行。");
       Check(HasDesktop,"请先安装并登录 Windows 版 Codex。首次使用需要正常打开一次。");
       Check(!Installed && !File.Exists(menu) && (!auto || !File.Exists(startup)),"已有 Pilot 或同名快捷方式，已保留原安装。");
       Check(!steering || !HasOverride,"当前账户已有 CODEX_CLI_PATH。取消勾选实时追加后可以继续。");
@@ -400,8 +404,9 @@ namespace Codeex {
           var r=Record();
           if(r.package!=Format) return false;
           var dir=SafePath(home,r.service);
-          return CanLink || new[]{"modules.bin","Pilot.Bridge.exe","Pilot.exe"}.Any(name =>
-            files.ContainsKey(name) && Digest(SafePath(dir,name))!=files[name]);
+          return files.Keys.Where(name=>name=="modules.bin" || name=="Pilot.Bridge.exe" ||
+              name=="Pilot.exe" || name.StartsWith("workbench/") || name.EndsWith(".dll"))
+            .Any(name=>!File.Exists(SafePath(dir,name)) || Digest(SafePath(dir,name))!=files[name]);
         } catch {return false;}
       }
     }
@@ -517,9 +522,19 @@ namespace Codeex {
         }
         RequireStopped(oldDir,false);
         Check(Record().service==old.service && getCli()==before,"检测到安装状态变化，已停止切换。");
+        // The trial must open the old profile. Never run "init" or migrate
+        // credentials to a service directory during an in-place upgrade.
+        var relay=SafePath(home,"data/relay.json");
+        var credentials=SafePath(home,"data/relay-device-credentials.json");
+        Check(File.Exists(relay),"找不到原有连接配置，已停止更新并保留原版。");
+        var identityBefore=Digest(relay);
+        var devicesBefore=File.Exists(credentials)?Digest(credentials):null;
         progress("正在检查新版服务和本机连接…");
         candidate=Layout.Launch(SafePath(dir,"Pilot.exe"),"--background --trial"+(r.steering?" --steering":""));
         WaitForCandidate(candidate,dir,needShared);
+        Check(identityBefore==Digest(relay) && (devicesBefore==null ||
+          (File.Exists(credentials) && devicesBefore==Digest(credentials))),
+          "检测到连接配置或设备记录变动，未切换到新版。请确认旧版已完全退出后再试。");
         if (migration) {
           ChangeLink(menu,oldExe,"",undo);
           if(r.auto) ChangeLink(startup,oldExe,"--background",undo);

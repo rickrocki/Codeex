@@ -11,15 +11,24 @@
 
 已安装 v2.2 至 v2.10 的用户可以直接在「更新」页检查更新，或勾选「自动下载并安装正式版」，将窗口收起到托盘后等待自动切换。v2.1 及更早版本建议使用上面的手动更新步骤。
 
+## 桌面源码与发布顺序
+
+Windows 桌面源码在本仓库。界面和 Rust 搜索模块位于 `desktop-ui/`，WebView2 宿主、托盘和更新服务位于 `desktop/`。v3.11 的桌面源码在安装包发布后补录，合入主分支时保留了 #70 的 Gitee 更新源。历史安装包与合入后的源码有差异。
+
+以后先向 `main` 提交 PR，列明验证结果，检查通过后统一合并。获准发版后，从合并后的提交全新检出并构建，记录源码提交、版本、安装包摘要和更新清单。发布前确认该版本号未使用，保留已发布的标签和附件。
+
 ## 构建
 
-从源码仓库根目录在 64 位 Windows 上构建。使用 Windows PowerShell 5.1、.NET Framework 4.8 编译器、Git、Python 3.12 以上、官方签名的 Node.js 24.18.0 x64、npm、pnpm 和 Windows 自带 tar。首次在源码库执行 `pnpm install --frozen-lockfile --ignore-scripts`。锁文件中 npm 依赖的许可与版本也需要复核。
+从源码仓库根目录在 64 位 Windows 上构建。使用 Windows PowerShell 5.1、.NET Framework 4.8 编译器、Git、Python 3.12 以上、官方签名的 Node.js 24.18.0 x64、npm、pnpm 和 Windows 自带 tar。首次在源码库执行 `pnpm install --frozen-lockfile --ignore-scripts`，再执行 `npm ci --prefix desktop-ui --ignore-scripts`。界面使用已提交的 `desktop-ui/src/search-core.wasm`。修改 Rust 搜索源码后，请先安装 `wasm32-unknown-unknown` 目标并执行 `node desktop-ui/rust/build.mjs`。在本机安装 WebView2 Evergreen 运行时后再执行桌面验收。锁文件中 npm 依赖的许可与版本也需要复核。
 
 ```powershell
 $ErrorActionPreference = 'Stop'
 $kit = Join-Path $env:TEMP ('codeex-package-' + [guid]::NewGuid().ToString('N'))
 $tools = Join-Path $kit 'tools'
 [void][IO.Directory]::CreateDirectory($tools)
+$sdk = Join-Path $kit 'webview.zip'
+Invoke-WebRequest -UseBasicParsing -Uri 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.3537.50/microsoft.web.webview2.1.0.3537.50.nupkg' -OutFile $sdk
+Expand-Archive -LiteralPath $sdk -DestinationPath (Join-Path $kit 'webview')
 npm install --prefix $tools --ignore-scripts --no-audit --no-fund --no-save esbuild@0.25.10
 if ($LASTEXITCODE) { throw 'Cannot prepare esbuild' }
 Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/nodejs/node/v24.18.0/LICENSE' -OutFile "$kit\Node-LICENSE.txt"
@@ -35,7 +44,7 @@ if ($LASTEXITCODE) { throw 'Recovery test failed' }
 
 若要核验旧版升级，可在 Windows PowerShell 调用 `Test-Windows.ps1` 时用 `-PreviousSetup` 传入原版 v1.0、v1.3 和 v1.4 安装包路径数组。脚本会先校验旧版本各自的公开摘要，再验证升级、配对保留和卸载。
 
-交付文件为 `$kit\build\Pilot-Windows-v2.11-x64.exe`。构建中的 `payload`、包索引、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及预览图工具和 DeepSeek 模块的文件清单。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
+交付文件为 `$kit\build\Pilot-Windows-v3.11-x64.exe`。构建中的 `payload`、包索引、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及预览图工具和 DeepSeek 模块的文件清单。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
 
 ## 查看任务用时
 
@@ -66,7 +75,7 @@ Windows v1.10 起会把手机创建的项目登记到本机 Codex 的项目列�
 ## 发布核验
 
 1. 使用空白 Codex 主目录和独立桌面插件副本执行安装测试。测试过程会短暂启动测试服务和扫码面板，不使用真实设备配对。检查界面、状态、二维码、即时追加、文件预览、权限及还原。
-2. v2.11 在 Codeex 源码仓库标记 `v2.11`。更新仓库发布 `windows-v2.11` 并明确设置 `make_latest` 为 `false`，保证安卓客户端仍从 Latest 获取 APK 和更新清单。安卓发布要求见[发布流程](releases.md)。
+2. 只在获准发布时，从已验证的合并提交建立源码标签。Windows 更新使用独立的 `windows-v主版本.次版本` 标签和 `pilot-windows.json`，同步核对 Gitee 上的正式版及其附件。GitHub 兼容发布保持 `make_latest` 为 `false`，避免影响安卓更新。详见[发布流程](releases.md)。
 3. 核对 EXE 内嵌清单及每个文件摘要，确认无用户目录、个人中继、凭据、测试资料、项目源码包或源映射。核对 README 的链接和最终二进制摘要。只把审核过的 EXE 和公开 README 上传至 Release。
 4. 核对 GitHub 附件名、文件大小和摘要，使用无登录凭据的下载链接回读。原安卓附件应保持原编号和摘要。确认更新仓库 Latest 仍指向安卓正式版，并校验手机清单下载地址。
 

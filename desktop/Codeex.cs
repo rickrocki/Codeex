@@ -23,7 +23,7 @@ using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Pilot")]
 [assembly: AssemblyProduct("Pilot")]
-[assembly: AssemblyVersion("2.11.0.0")]
+[assembly: AssemblyVersion("3.11.0.0")]
 
 namespace Codeex {
   public class Endpoint { public int port {get;set;} public int pid {get;set;} public string key {get;set;} }
@@ -32,11 +32,15 @@ namespace Codeex {
     public Desktop desktop {get;set;}
   }
   public class Desktop { public bool connected {get;set;} public int running {get;set;} }
-  public class Device { public string name {get;set;} public string id {get;set;} public string tier {get;set;} }
+  public class Device {
+    public string name {get;set;} public string id {get;set;} public string tier {get;set;}
+    public bool? connected {get;set;} public long lastSeenAt {get;set;} public long lastInteractionAt {get;set;}
+  }
   public class Snapshot {
     public string name {get;set;} public string relay {get;set;} public string[] relayUrls {get;set;}
-    public string lan {get;set;} public Device[] devices {get;set;}
+    public string lan {get;set;} public Device[] devices {get;set;} public int? connected {get;set;}
     public bool lanEnabled {get;set;} public bool pairing {get;set;}
+    public bool enabled {get;set;} public string version {get;set;} public bool autoUpdate {get;set;}
     public bool hasLicense {get;set;} public bool hasSecret {get;set;}
   }
   public class Reply { public bool ok {get;set;} }
@@ -46,32 +50,53 @@ namespace Codeex {
     internal static readonly string Dir = Path.GetDirectoryName(
       Installation.PhysicalFile(Assembly.GetExecutingAssembly().Location));
     internal static readonly string Home = Directory.GetParent(Dir).FullName;
-    internal static byte[] Request(string path, object payload = null) {
-      var json = new JavaScriptSerializer();
+    internal static byte[] Request(string path, object payload = null, int expectedPid = 0) {
+      var json = new JavaScriptSerializer { MaxJsonLength = 16*1024*1024 };
       var ep = json.Deserialize<Endpoint>(File.ReadAllText(Path.Combine(Home, "data", "host.json")));
+      if (expectedPid!=0 && ep.pid!=expectedPid) throw new InvalidDataException();
       if (ep.port < 1 || ep.port > 65535 || !Regex.IsMatch(ep.key, @"\A[a-f0-9]{64}\z"))
         throw new InvalidDataException();
       var request = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + ep.port + path);
       request.Proxy = null;
       request.AllowAutoRedirect = false;
       request.KeepAlive = false;
-      request.Timeout = request.ReadWriteTimeout = 20000;
+      request.Timeout = request.ReadWriteTimeout = expectedPid!=0 ? 3500 : 20000;
       request.Headers["X-Codeex-Control"] = ep.key;
       if (payload != null) {
         request.Method = "POST";
         request.ContentType = "application/json; charset=utf-8";
-        var bytes = Encoding.UTF8.GetBytes(json.Serialize(payload));
+        // The WebView already produced JSON. Forward the validated payload
+        // directly to avoid serializing large pasted images twice.
+        var bytes = payload as byte[] ?? Encoding.UTF8.GetBytes(json.Serialize(payload));
         request.ContentLength = bytes.Length;
-        using (var stream = request.GetRequestStream()) stream.Write(bytes, 0, bytes.Length);
-        Array.Clear(bytes, 0, bytes.Length);
+        try { using (var stream = request.GetRequestStream()) stream.Write(bytes, 0, bytes.Length); }
+        finally { Array.Clear(bytes, 0, bytes.Length); }
       }
       using (var response = (HttpWebResponse)request.GetResponse()) {
-        if (response.StatusCode != HttpStatusCode.OK || response.ContentLength > 2097152)
+        int limit=path=="/codeex/workbench"?32*1024*1024:2097152;
+        if (response.StatusCode != HttpStatusCode.OK || response.ContentLength > limit)
           throw new InvalidDataException();
-        using (var buffer = new MemoryStream())
         using (var input = response.GetResponseStream()) {
-          input.CopyTo(buffer);
-          return buffer.ToArray();
+          // Read fixed-length replies straight into their final byte array.
+          if (response.ContentLength >= 0) {
+            var result = new byte[(int)response.ContentLength];
+            int offset=0;
+            while (offset < result.Length) {
+              int n = input.Read(result,offset,result.Length-offset);
+              if (n==0) throw new EndOfStreamException();
+              offset += n;
+            }
+            return result;
+          }
+          using (var buffer = new MemoryStream()) {
+            var chunk=new byte[16384];
+            int n;
+            while ((n=input.Read(chunk,0,chunk.Length))>0) {
+              if (buffer.Length+n>limit) throw new InvalidDataException();
+              buffer.Write(chunk,0,n);
+            }
+            return buffer.ToArray();
+          }
         }
       }
     }
@@ -121,284 +146,153 @@ namespace Codeex {
   internal sealed partial class App {
     readonly Application app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
     readonly Window window;
+    readonly PilotIsland island = new PilotIsland();
     readonly DispatcherTimer timer = new DispatcherTimer();
     Forms.NotifyIcon tray;
     Process child;
-    bool quitting, busy, refreshing, loaded, qrLoading;
-    string deviceSignature;
-    int failures, ticks, generation;
-    DateTime retryAt, qrUntil, noteUntil;
-    Snapshot latest;
+    bool quitting, busy;
+    int failures;
+    DateTime retryAt;
     EventWaitHandle activate, pairing, exit;
-    readonly string[] tabs = {"Home","Transfer","Device","Relay","Update"};
-    readonly string[] tiers = {"readonly","approve","full"};
-    T Ui<T>(string key) where T : class { return (T)window.FindName(key); }
-    TextBlock Label(string key) { return Ui<TextBlock>(key); }
-    Button Btn(string key) { return Ui<Button>(key); }
-    PasswordBox Field(string key) { return Ui<PasswordBox>(key); }
-    void Note(string text) { Label("Footer").Text = text; noteUntil = DateTime.UtcNow.AddSeconds(12); }
-    void Select(string choice) {
-      window.AllowDrop = choice == "Transfer";
-      HideDrop();
-      if (choice != "Home") HideCode();
-      foreach (var tab in tabs) {
-        bool active = tab == choice;
-        Ui<FrameworkElement>(tab + "Page").Visibility = active ? Visibility.Visible : Visibility.Collapsed;
-        Btn(tab + "Tab").Style = (Style)window.FindResource(active ? (object)"Primary" : typeof(Button));
-      }
-      Ui<ScrollViewer>("Pages").ScrollToTop();
-      if (choice == "Transfer" && window.IsVisible) RefreshTransfers();
-    }
+
     App() {
-      var asm = Assembly.GetExecutingAssembly();
-      using (var xaml = asm.GetManifestResourceStream("Window.xaml")) window = (Window)XamlReader.Load(xaml);
       var logo = new BitmapImage();
-      using (var src = asm.GetManifestResourceStream("icon.png")) {
-        logo.BeginInit(); logo.StreamSource = src; logo.CacheOption = BitmapCacheOption.OnLoad; logo.EndInit();
+      using (var src = Assembly.GetExecutingAssembly().GetManifestResourceStream("icon.png")) {
+        logo.BeginInit(); logo.StreamSource=src; logo.CacheOption=BitmapCacheOption.OnLoad; logo.EndInit();
       }
-      window.Icon = Ui<Image>("Logo").Source = logo;
-      foreach (string tab in tabs) Btn(tab + "Tab").Click += (s,e) => Select(tab);
-      InitTransfers();
+      window=new Window {
+        Title="Pilot Desktop", Icon=logo, MinWidth=830, MinHeight=560,
+        Width=Math.Min(1360,SystemParameters.WorkArea.Width),Height=Math.Min(880,SystemParameters.WorkArea.Height),
+        WindowStartupLocation=WindowStartupLocation.CenterScreen
+      };
+      window.Closing+=(s,e)=>{if(!quitting){e.Cancel=true;window.Hide();}};
       InitUpdates();
-      Select("Home");
-      Btn("ShowQR").Click += (s,e) => {
-        if (Ui<Image>("QR").Source == null) ShowCode(false); else HideCode();
-      };
-      Btn("RotateQR").Click += (s,e) => ShowCode(true);
-      Btn("Reset").Click += (s,e) => { if (latest != null) FillConfig(latest); };
-      Btn("Save").Click += (s,e) => SaveConfig();
-      window.Closing += (s,e) => {
-        if (quitting) return;
-        e.Cancel = true; HideCode(); window.Hide(); loaded = false;
-        Field("Secret").Clear(); Field("License").Clear();
-      };
-      window.StateChanged += (s,e) => { if (window.WindowState == WindowState.Minimized) HideCode(); };
-      Ui<FrameworkElement>("Body").IsEnabled = false;
     }
-    void HideCode() {
-      generation++;
-      Ui<Image>("QR").Source = null;
-      Btn("ShowQR").Content = "显示二维码";
+
+    sealed class PanelError : Exception { public PanelError(string message):base(message){} }
+    static string TextOf(Dictionary<string,object> p, string key) {
+      object value;
+      return p.TryGetValue(key,out value) && value is string ? (string)value : "";
     }
-    async void ShowCode(bool rotate) {
-      if (qrLoading || latest == null || !latest.pairing) return;
-      HideCode();
-      qrLoading = true;
-      int current = generation;
-      Btn("ShowQR").IsEnabled = Btn("RotateQR").IsEnabled = false;
-      byte[] png = null;
+    static bool Flag(Dictionary<string,object> p, string key) {
+      object value;
+      return p.TryGetValue(key,out value) && value is bool && (bool)value;
+    }
+    static Snapshot ReadPanel() {
+      var p=Control.Get<Snapshot>("/codeex/panel");
+      if(p==null || p.relayUrls==null || p.devices==null) throw new InvalidDataException();
+      p.version=WindowsUpdate.Current.ToString(2);
+      p.autoUpdate=!File.Exists(WindowsUpdate.Disabled);
+      return p;
+    }
+    void Confirm(string message) {
+      if(!WorkspaceActive || MessageBox.Show(window,message,"Pilot",MessageBoxButton.OKCancel,
+          MessageBoxImage.Question,MessageBoxResult.Cancel)!=MessageBoxResult.OK || !WorkspaceActive)
+        throw new OperationCanceledException();
+    }
+    async Task<object> SettingsRequest(string op, Dictionary<string,object> p) {
+      if(op=="panel")return await Task.Run(()=>ReadPanel());
+      if(busy || quitting || !WorkspaceActive)throw new PanelError("请返回工作台并等待当前操作完成。");
+      busy=true;
       try {
-        png = await Task.Run(() => {
-          if (rotate) Control.Request("/api/relay/regenerate", new {});
-          return Control.Request("/codeex/qr");
-        });
-        if (current != generation || !window.IsVisible) return;
-        using (var stream = new MemoryStream(png)) {
-          var image = new BitmapImage();
-          image.BeginInit(); image.CacheOption = BitmapCacheOption.OnLoad; image.StreamSource = stream; image.EndInit();
-          Ui<Image>("QR").Source = image;
+        var before=await Task.Run(()=>ReadPanel());
+        if(!WorkspaceActive)throw new OperationCanceledException();
+        if(op=="qr") {
+          if(!before.pairing) throw new PanelError("请先在网络设置中允许新设备配对。");
+          int visible=visibilityVersion;
+          byte[] png=null;
+          try {
+            if(Flag(p,"rotate")) {
+              Confirm("更换配对码后，原二维码立即失效。已配对设备不受影响。继续吗？");
+              await Task.Run(()=>Control.Request("/api/relay/regenerate",new {}));
+            }
+            png=await Task.Run(()=>Control.Request("/codeex/qr"));
+            if(visible!=visibilityVersion || !WorkspaceActive) throw new OperationCanceledException();
+            return new {image="data:image/png;base64,"+Convert.ToBase64String(png),
+              expiresAt=DateTimeOffset.UtcNow.AddMinutes(2).ToUnixTimeMilliseconds()};
+          } catch(OperationCanceledException){throw;}
+          catch {throw new PanelError("未能生成二维码，请检查局域网或中继连接。");}
+          finally { if(png!=null) Array.Clear(png,0,png.Length); }
         }
-        Btn("ShowQR").Content = "隐藏二维码";
-        qrUntil = DateTime.UtcNow.AddMinutes(2);
-        Note("二维码将在 2 分钟后隐藏。换码可让原二维码立即失效。");
-      } catch { Note("未能生成二维码，请确认局域网或中继已连通，再重试。"); }
-      finally {
-        if (png != null) Array.Clear(png, 0, png.Length);
-        qrLoading = false;
-        Btn("ShowQR").IsEnabled = Btn("RotateQR").IsEnabled = latest != null && latest.pairing;
-      }
-    }
-    void FillConfig(Snapshot data) {
-      Ui<TextBox>("Routes").Text = String.Join(Environment.NewLine, data.relayUrls);
-      Label("SecretLabel").Text = data.hasSecret ? "注册密钥（已保存）" : "注册密钥（选填）";
-      Label("LicenseLabel").Text = data.hasLicense ? "激活码（已保存）" : "激活码（选填）";
-      Field("Secret").Clear(); Field("License").Clear();
-      Ui<CheckBox>("Clear").IsChecked = false;
-      Ui<CheckBox>("Lan").IsChecked = data.lanEnabled;
-      Ui<CheckBox>("Pairing").IsChecked = data.pairing;
-      loaded = true;
-    }
-    void SaveConfig() {
-      if (busy || latest == null) return;
-      var urls = Ui<TextBox>("Routes").Text.Split('\n').Select(s => s.Trim().TrimEnd('/'))
-        .Where(s => s.Length > 0).Distinct().ToArray();
-      bool lan = Ui<CheckBox>("Lan").IsChecked == true;
-      if (urls.Length == 0 && !lan) { Note("请保留至少一种连接方式。"); return; }
-      foreach (var s in urls) {
-        Uri u;
-        if (s.Length > 500 || !Uri.TryCreate(s, UriKind.Absolute, out u) ||
-            (u.Scheme != "http" && u.Scheme != "https") || u.UserInfo != "" ||
-            u.Query != "" || u.Fragment != "" || Regex.IsMatch(s, @"[\s\\]")) {
-          Note("请检查中继地址。地址中不能包含账号、密码、空格或查询参数。"); return;
+        if(transfer!=null)throw new PanelError("请等待当前文件传输结束后再更改设置。");
+        string route;
+        object data;
+        if(op=="config") {
+          object raw;
+          if(!p.TryGetValue("relayUrls",out raw) || !(raw is System.Collections.IList) ||
+             !p.ContainsKey("lan") || !(p["lan"] is bool) || !p.ContainsKey("pairing") || !(p["pairing"] is bool))
+            throw new PanelError("网络设置不完整。");
+          var urls=((System.Collections.IList)raw).Cast<string>().Select(v=>v.Trim().TrimEnd('/'))
+            .Where(v=>v.Length>0).Distinct().ToArray();
+          bool lan=Flag(p,"lan"),clear=Flag(p,"clear");
+          if(urls.Length==0 && !lan)throw new PanelError("请保留至少一种连接方式。");
+          if(urls.Length>64)throw new PanelError("中继地址最多 64 条。");
+          foreach(var s in urls) {
+            Uri u;
+            if(s.Length>500 || !Uri.TryCreate(s,UriKind.Absolute,out u) ||
+                (u.Scheme!="http" && u.Scheme!="https") || u.UserInfo!="" ||
+                u.Query!="" || u.Fragment!="" || Regex.IsMatch(s,@"[\s\\?#]"))
+              throw new PanelError("请检查中继地址，不能包含账号、密码、空格或查询参数。");
+          }
+          string secret=TextOf(p,"registerSecret"),license=TextOf(p,"license");
+          if(secret.Length>512 || license.Length>200)throw new PanelError("注册密钥或激活码过长。");
+          if(!urls.SequenceEqual(before.relayUrls) || clear)
+            Confirm("更改中继地址或清除凭据会移除旧密钥和激活码，手机可能需要重新配对。继续吗？");
+          route="/codeex/config";
+          data=new {lan,relayUrls=urls,pairing=Flag(p,"pairing"),
+            registerSecret=clear?"":secret.Length==0?null:secret,
+            license=clear?"":license.Length==0?null:license};
+        } else {
+          string deviceId=TextOf(p,"deviceId");
+          var device=before.devices.FirstOrDefault(d=>d.id==deviceId);
+          if(device==null)throw new PanelError("设备已变更，请刷新后重试。");
+          if(op=="revoke") {
+            Confirm("解除「"+device.name+"」与 Codex 的配对？该手机的 DeepSeek 配对不受影响。");
+            route="/api/relay/devices/revoke";
+            data=new {deviceId};
+          } else if(op=="device") {
+            string tier=TextOf(p,"tier");
+            int i=Array.IndexOf(new[]{"readonly","approve","full"},tier);
+            if(i<0)throw new PanelError("请选择有效的权限。");
+            if(device.tier==tier)return before;
+            Confirm("将「"+device.name+"」的权限改为「"+new[]{"只读","只读和审批","完整权限"}[i]+"」？");
+            route="/api/relay/devices/permissions";
+            data=new {deviceId,tier};
+          } else throw new PanelError("无效设置。");
         }
-      }
-      bool clear = Ui<CheckBox>("Clear").IsChecked == true;
-      string secret = Field("Secret").Password, license = Field("License").Password;
-      bool changed = !urls.SequenceEqual(latest.relayUrls);
-      if ((changed || clear) && MessageBox.Show(window,
-        "只会更改 Codex 的中继。旧密钥和激活码会被清除，已配对的手机可能需要重新扫码。继续吗？",
-        "Pilot", MessageBoxButton.OKCancel, MessageBoxImage.Information) != MessageBoxResult.OK) return;
-      HideCode();
-      ActionRequest("/codeex/config", new {
-        lan, relayUrls = urls, pairing = Ui<CheckBox>("Pairing").IsChecked == true,
-        registerSecret = clear ? "" : secret.Length == 0 ? null : secret,
-        license = clear ? "" : license.Length == 0 ? null : license
-      }, "设置已保存，请在扫码配对页确认当前线路。", true);
+        if(!WorkspaceActive || quitting || closingService)throw new OperationCanceledException();
+        var reply=await Task.Run(()=>Control.Get<Reply>(route,data));
+        if(reply==null || !reply.ok)throw new PanelError("操作尚未确认，请刷新后核对当前设置。");
+        return await Task.Run(()=>ReadPanel());
+      } finally {busy=false;}
     }
-    async void ActionRequest(string route, object payload, string text, bool config = false) {
-      if (busy) return;
-      busy = true;
-      Ui<FrameworkElement>("Body").IsEnabled = false;
-      try {
-        var reply = await Task.Run(() => Control.Get<Reply>(route,payload));
-        if (config) {
-          loaded = false; Field("Secret").Clear(); Field("License").Clear();
-        }
-        Note(reply.ok ? text : "设置尚未完全生效，请检查线路后重试。");
-      } catch { Note("操作未确认，请核对当前设置和服务状态后重试。"); }
-      finally {
-        busy = false;
-        deviceSignature = null;
-        Ui<FrameworkElement>("Body").IsEnabled = latest != null;
-        Refresh(true);
-      }
-    }
-    void DeviceList(Device[] devices) {
-      string signature = new JavaScriptSerializer().Serialize(devices);
-      if (deviceSignature == signature) return;
-      if (deviceSignature != null) { HideCode(); Note("设备列表已更新。"); }
-      deviceSignature = signature;
-      TransferDevices(devices);
-      var rows = Ui<StackPanel>("DeviceRows").Children;
-      rows.Clear();
-      Btn("DeviceTab").Content = "我的设备  " + devices.Length;
-      if (devices.Length == 0) rows.Add(new TextBlock {Text="尚未配对手机。请先在「扫码配对」显示二维码。"});
-      foreach (var d in devices) {
-        var row = new DockPanel { Margin=new Thickness(0,5,0,9) };
-        var revoke = new Button { Content="解除配对", Foreground=Brushes.Firebrick, Margin=new Thickness(8,0,0,0) };
-        revoke.Click += (s,e) => {
-          if (MessageBox.Show(window, "解除这台手机与 Codex 的配对？该手机的 DSH 配对不受影响。",
-              "Pilot", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
-            ActionRequest("/api/relay/devices/revoke", new {deviceId=d.id}, "已解除配对。");
-        };
-        DockPanel.SetDock(revoke,Dock.Right); row.Children.Add(revoke);
-        var tier = new ComboBox { Width=124, VerticalContentAlignment=VerticalAlignment.Center,
-          ItemsSource=new string[]{"只读","只读和审批","完整权限"}, SelectedIndex=Array.IndexOf(tiers,d.tier) };
-        var update = new Button {Content="应用", Margin=new Thickness(8,0,0,0)};
-        update.Click += (s,e) => {
-          if (tier.SelectedIndex < 0) return;
-          string permission = tiers[tier.SelectedIndex];
-          if (permission == d.tier) return;
-          if (MessageBox.Show(window, "将这台手机的权限更改为「" + tier.SelectedItem + "」？",
-              "Pilot", MessageBoxButton.OKCancel, MessageBoxImage.Question) == MessageBoxResult.OK)
-            ActionRequest("/api/relay/devices/permissions", new {deviceId=d.id,tier=permission}, "权限已更新。");
-        };
-        DockPanel.SetDock(update,Dock.Right); row.Children.Add(update);
-        DockPanel.SetDock(tier,Dock.Right); row.Children.Add(tier);
-        row.Children.Add(new TextBlock {Text=d.name, TextTrimming=TextTrimming.CharacterEllipsis,
-          VerticalAlignment=VerticalAlignment.Center, Margin=new Thickness(0,0,10,0)});
-        rows.Add(row);
-      }
-    }
-    void Render(Snapshot data) {
-      latest = data;
-      Ui<FrameworkElement>("Body").IsEnabled = !busy;
-      Label("HostName").Text = data.name;
-      Label("QrHint").Text = data.pairing ? "请在自己的手机上扫码" : "新设备配对已关闭";
-      Btn("ShowQR").IsEnabled = Btn("RotateQR").IsEnabled = data.pairing && !qrLoading;
-      if (!data.pairing) HideCode();
-      string link = data.relayUrls.Length == 0 ? "未设置" : data.relay == "connected" ? "在线" : "未连接";
-      Label("Transport").Text = "局域网" + (!data.lanEnabled ? "已关闭" : data.lan == "listening" ? "可用" : "未就绪")
-        + "    ·    中继" + link;
-      string route = data.relayUrls.Length == 0 ? "" : new Uri(data.relayUrls[0]).GetLeftPart(UriPartial.Authority);
-      Label("RelayName").Text = route + (data.relayUrls.Length > 1 ? " 等 " + data.relayUrls.Length + " 条" : "");
-      Label("RelayName").ToolTip = route;
-      DeviceList(data.devices);
-      if (!loaded) FillConfig(data);
-    }
-    void RenderStatus(Status data) {
-      Label("Health").Text = data.ready ? "Codex 已就绪" : "请检查 Codex";
-      Label("Catalog").Text = data.ready ? data.projects + " 个项目    ·    " + data.sessions + " 条会话" : "未能读取 Codex 会话";
-      Label("Desktop").Text = data.desktop != null && data.desktop.connected ?
-        "可向桌面任务追加指令" : "桌面未接入，可从手机发起任务";
-    }
-    async void Refresh(bool full) {
-      if (refreshing || busy || !window.IsVisible || quitting) return;
-      refreshing = true;
-      try {
-        var data = await Task.Run(() => Control.Get<Snapshot>("/codeex/panel"));
-        if (quitting || !window.IsVisible || busy) return;
-        Render(data);
-        if (full) {
-          var status = await Task.Run(() => Control.Get<Status>("/codeex/status"));
-          if (!quitting && window.IsVisible && !busy) RenderStatus(status);
-        }
-      } catch {
-        if (quitting || !window.IsVisible) return;
-        HideCode(); latest = null;
-        Label("Health").Text = "等待本机服务";
-        Ui<FrameworkElement>("Body").IsEnabled = false;
-        if (failures > 1) Note("服务启动未成功。请检查 Node.js 和 Pilot 安装目录。");
-      } finally { refreshing = false; }
-    }
-    void Open() {
-      if (quitting) return;
-      if (!window.IsVisible) { Select(transfer == null ? "Home" : "Transfer"); window.Show(); }
-      if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
-      window.Activate(); Refresh(true);
-    }
-    void OpenPairing() {
-      if (quitting) return;
-      // Even when a QR was already shown, an external request only opens
-      // the pairing tab. Revealing a QR requires a local click.
-      HideCode();
-      Select("Home");
-      Open();
-    }
+    // A launcher or tray action can select the page, never reveal a QR code.
+    void OpenPairing() { NavigateWorkspace("pairing"); }
     readonly DateTime trialLimit=DateTime.UtcNow.AddSeconds(70);
     void Tick() {
       if (quitting) return;
-      if (exit.WaitOne(0)) { Quit(); return; }
+      if (closingService) return;
+      if (exit.WaitOne(0)) { TryExit(false); return; }
       if (Control.Trial) {
         if (Layout.Current(Control.Home,Control.Dir)) Control.Trial=false;
-        else if (DateTime.UtcNow>trialLimit) { Quit(); return; }
+        else if (DateTime.UtcNow>trialLimit) { TryExit(false); return; }
       }
       if (!Control.Trial && pairing.WaitOne(0)) OpenPairing();
-      else if (!Control.Trial && activate.WaitOne(0)) Open();
+      else if (!Control.Trial && activate.WaitOne(0)) OpenWorkspace();
       if (child != null && child.HasExited) {
         child.Dispose(); child = null;
         retryAt = DateTime.UtcNow.AddSeconds(Math.Min(60, 2 << Math.Min(failures++,5)));
-        HideCode();
+        SendEvent(new { @event="disconnect" });
       }
       if (child == null && DateTime.UtcNow >= retryAt) {
         try { child = Control.Start(); }
         catch { failures++; retryAt = DateTime.UtcNow.AddSeconds(12); }
       }
       if (child != null && !child.HasExited && (DateTime.Now - child.StartTime).TotalSeconds > 90) failures = 0;
+      CheckExitWait();
+      if (quitting || closingService) return;
       UpdateTick();
-      if (!window.IsVisible) return;
-      if (Ui<Image>("QR").Source != null && DateTime.UtcNow >= qrUntil) HideCode();
-      if (DateTime.UtcNow > noteUntil) Label("Footer").Text = "关闭窗口后，Pilot 会继续在系统托盘运行。";
-      ticks++;
-      if (ticks % 4 == 0) Refresh(ticks % 24 == 0 || latest == null);
-      if (ticks % 4 == 0 && Ui<FrameworkElement>("TransferPage").IsVisible) RefreshTransfers();
-    }
-    async void Quit() {
-      if (quitting || busy) return;
-      if (transfer != null) {
-        Open(); Select("Transfer");
-        Note("请先等待文件传输完成，或取消传输后再退出。");
-        return;
-      }
-      quitting = true;
-      try {
-        if (child != null && !child.HasExited) {
-          await Task.Run(() => Control.Request("/codeex/stop", new {}));
-        }
-      } catch {
-        quitting = false; Open(); Note("请等待手机任务结束和服务连接恢复后，再退出 Pilot。"); return;
-      }
-      timer.Stop(); tray.Visible = false; app.Shutdown();
+      if(child!=null && !child.HasExited) island.Pulse(child.Id);
     }
     void Run(bool background, EventWaitHandle handle, EventWaitHandle pair, EventWaitHandle stop) {
       activate = handle;
@@ -406,17 +300,23 @@ namespace Codeex {
       exit = stop;
       using (tray = new Forms.NotifyIcon()) {
         tray.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
-        tray.Text = "Pilot · Codex 手机连接";
+        tray.Text = "Pilot Desktop";
+        cancelWaitMenu=new Forms.MenuItem("取消等待退出",(s,e)=>window.Dispatcher.BeginInvoke(new Action(CancelExitWait))) { Visible=false };
+        quitMenu=new Forms.MenuItem("退出 Pilot 服务",(s,e)=>window.Dispatcher.BeginInvoke(new Action(Quit)));
         tray.ContextMenu = new Forms.ContextMenu(new[] {
-          new Forms.MenuItem("打开 Pilot", (s,e) => window.Dispatcher.BeginInvoke(new Action(Open))),
-          new Forms.MenuItem("文件互传", (s,e) => window.Dispatcher.BeginInvoke(new Action(() => { Open(); Select("Transfer"); }))),
-          new Forms.MenuItem("检查更新", (s,e) => window.Dispatcher.BeginInvoke(new Action(() => { Open(); Select("Update"); CheckUpdate(true); }))),
-          new Forms.MenuItem("退出 Pilot 服务", (s,e) => window.Dispatcher.BeginInvoke(new Action(Quit)))
+          new Forms.MenuItem("打开 Pilot", (s,e) => window.Dispatcher.BeginInvoke(new Action(OpenWorkspace))),
+          new Forms.MenuItem("手机连接", (s,e) => window.Dispatcher.BeginInvoke(new Action(OpenPairing))),
+          new Forms.MenuItem("文件互传", (s,e) => window.Dispatcher.BeginInvoke(new Action(() => { NavigateWorkspace("transfer"); }))),
+          new Forms.MenuItem("检查更新", (s,e) => window.Dispatcher.BeginInvoke(new Action(() => { NavigateWorkspace("update"); CheckUpdate(true); }))),
+          cancelWaitMenu, quitMenu
         });
-        tray.DoubleClick += (s,e) => window.Dispatcher.BeginInvoke(new Action(Open));
+        tray.DoubleClick += (s,e) => window.Dispatcher.BeginInvoke(new Action(OpenWorkspace));
         tray.Visible = true;
         app.Exit += (s,e) => {
+          island.Close();
           tray.Visible = false;
+          foreach(var file in dragFiles.ToArray()) ForgetDrag(file);
+          if (browser != null) browser.Dispose();
           if (child != null) {
             try { child.StandardInput.Close(); } catch {}
             child.Dispose();
@@ -430,42 +330,15 @@ namespace Codeex {
         app.Startup += (s,e) => {
           timer.Start();
           Tick();
-          if (!background && !window.IsVisible && !quitting) Open();
+          if (!background && !window.IsVisible && !quitting) OpenWorkspace();
         };
         app.Run();
-      }
-    }
-    // The preview path never starts a service or opens the data directory.
-    void Preview(string dir) {
-      var sample = new Snapshot {name="Codex · LAPTOP",lan="listening",pairing=true,lanEnabled=true,
-        relay="connected",relayUrls=new[]{"https://relay.example.com"},
-        devices=new[]{new Device {name="Android 测试手机",id="example",tier="full"}}};
-      Render(sample);
-      PreviewTransfers();
-      RenderStatus(new Status {ready=true,sessions=26,projects=3,desktop=new Desktop {connected=true}});
-      var root = (FrameworkElement)window.Content;
-      foreach (var tab in tabs) {
-        Select(tab);
-        var bounds = new Size(744,572);
-        root.Width = bounds.Width - root.Margin.Left - root.Margin.Right;
-        root.Height = bounds.Height - root.Margin.Top - root.Margin.Bottom;
-        root.Measure(bounds); root.Arrange(new Rect(bounds)); root.UpdateLayout();
-        var visual = new DrawingVisual();
-        using (var dc = visual.RenderOpen()) {
-          dc.DrawRectangle(window.Background,null,new Rect(bounds));
-          var brush = new VisualBrush(root);
-          dc.DrawRectangle(brush,null,new Rect(root.Margin.Left,root.Margin.Top,root.ActualWidth,root.ActualHeight));
-        }
-        var target = new RenderTargetBitmap(744,572,96,96,PixelFormats.Pbgra32);
-        target.Render(visual);
-        var png = new PngBitmapEncoder(); png.Frames.Add(BitmapFrame.Create(target));
-        using (var output = new FileStream(Path.Combine(dir,tab+".png"),FileMode.CreateNew)) png.Save(output);
       }
     }
     [STAThread]
     public static int Main(string[] args) {
       try {
-        if (args.Length == 2 && args[0] == "--preview") { new App().Preview(args[1]); return 0; }
+        if (args.Contains("--preview")) return 2;
         string id = @"Local\Codeex." + WindowsIdentity.GetCurrent().User.Value;
         using (var sha = SHA256.Create()) id += "." + BitConverter.ToString(
           sha.ComputeHash(Encoding.UTF8.GetBytes(Control.Home.ToUpperInvariant()))).Replace("-","").Substring(0,20);
@@ -478,6 +351,7 @@ namespace Codeex {
           Control.Trial=args.Contains("--trial");
           bool background = args.Contains("--background");
           if (!first) { if (!background) (args.Contains("--pair") ? pair : signal).Set(); return 0; }
+          if (args.Contains("--pair") && !background) pair.Set();
           try { new App().Run(background,signal,pair,stop); } finally { mutex.ReleaseMutex(); }
         }
         return 0;

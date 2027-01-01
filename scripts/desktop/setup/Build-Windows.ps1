@@ -9,16 +9,27 @@ $fx=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $csc=Join-Path $fx 'csc.exe'
 $wpf=Join-Path $fx 'WPF'
 $package=Join-Path $work 'payload'
-$setup=Join-Path $work 'Pilot-Windows-v2.11-x64.exe'
+$setup=Join-Path $work 'Pilot-Windows-v3.11-x64.exe'
 if(Test-Path -LiteralPath $work){throw 'Use an empty new working directory.'}
 $sig=Get-AuthenticodeSignature -FilePath (Get-Command node.exe).Source
 if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'CN=OpenJS Foundation,') {throw 'Use official Node.js for Windows.'}
 [void][IO.Directory]::CreateDirectory($work)
+Push-Location (Join-Path $root 'desktop-ui')
+try {
+  & node.exe node_modules/vite/bin/vite.js build
+  if ($LASTEXITCODE) {throw 'Desktop UI build failed.'}
+  $css=Get-ChildItem -LiteralPath 'dist/assets' -Filter '*.css' | ForEach-Object { [IO.File]::ReadAllText($_.FullName) }
+  if (($css -join '') -notmatch 'pilot-msg-bubble' -or ($css -join '') -match '(?:^|})\.bubble\{[^}]*width:28px') {throw 'Stale desktop UI output.'}
+} finally { Pop-Location }
 $thumbnail=Join-Path $work 'Pilot.Thumbnail.exe'
 & $csc '/nologo' '/optimize+' '/platform:x64' '/target:exe' "/out:$thumbnail" "/r:$wpf\WindowsBase.dll" "/r:$wpf\PresentationCore.dll" "/r:System.Xaml.dll" "$root\desktop\Thumbnail.cs"
 if($LASTEXITCODE){throw 'Thumbnail build failed.'}
 & node.exe "$PSScriptRoot\pack.cjs" $package "$inputs\tools" "$inputs\Node-LICENSE.txt" $thumbnail
 if($LASTEXITCODE){throw 'Runtime build failed.'}
+Copy-Item -LiteralPath "$inputs\webview\lib\net462\Microsoft.Web.WebView2.Core.dll","$inputs\webview\lib\net462\Microsoft.Web.WebView2.Wpf.dll","$inputs\webview\runtimes\win-x64\native\WebView2Loader.dll" -Destination $package
+Copy-Item -LiteralPath "$inputs\webview\LICENSE.txt" -Destination "$package\licenses\WebView2.txt"
+Copy-Item -LiteralPath "$inputs\webview\NOTICE.txt" -Destination "$package\licenses\WebView2-notice.txt"
+Copy-Item -LiteralPath "$root\desktop-ui\dist" -Destination "$package\workbench" -Recurse
 $exe=Join-Path $package 'Pilot.exe'
 & "$root\scripts\desktop\Build-Codeex.ps1" -Output $exe | Out-Null
 $common=@('/nologo','/optimize+','/platform:x64','/codepage:65001','/r:System.Web.Extensions.dll','/r:Microsoft.CSharp.dll')
@@ -48,7 +59,7 @@ $gui=@('/r:System.IO.Compression.dll','/r:System.Xaml.dll',"/r:$wpf\WindowsBase.
 if($LASTEXITCODE){throw 'Setup build failed.'}
 # Old clients require the original filename and version resource. Both
 # launchers install the exact same Pilot payload and use the same UI.
-$compat=Join-Path $work 'Codeex-Windows-v2.11-x64.exe'
+$compat=Join-Path $work 'Codeex-Windows-v3.11-x64.exe'
 & $csc @common '/target:winexe' '/define:LEGACY_UPDATE' "/out:$compat" "/win32icon:$work\setup.ico" @gui
 if($LASTEXITCODE){throw 'Compatibility setup build failed.'}
 Get-FileHash -LiteralPath $setup,$compat -Algorithm SHA256 | Select-Object -ExpandProperty Hash

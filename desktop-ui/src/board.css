@@ -1,0 +1,70 @@
+/* Keep the board as the only scroll parent for tab-to-card navigation. */
+.shell .panes.freeboard {
+  position:relative; isolation:isolate; display:block;
+  padding:0; overflow:auto; overflow-anchor:none; overscroll-behavior:contain;
+}
+.board-extent { pointer-events:none }
+.freeboard .pane {
+  position:absolute; left:0; top:0;
+  background:linear-gradient(137deg,var(--hover),transparent 33%),var(--glass);
+  box-shadow:0 5px 14px #143c7510,inset 0 1px 0 var(--edge),inset 0 0 9px #ffffff28;
+  transition:box-shadow .2s ease;
+}
+.freeboard .pane.stacked,.freeboard .pane.moving {
+  background:linear-gradient(135deg,var(--hover),transparent 38%),var(--sheet);
+  backdrop-filter:blur(16px) saturate(125%);
+}
+.freeboard .pane.focused {
+  box-shadow:0 7px 19px #20447821,0 0 0 1px #72baff70,inset 0 1px 3px var(--edge)
+}
+.shell .freeboard .pane.moving {
+  box-shadow:0 16px 38px #12336532,0 3px 8px #21589727,0 0 0 1px #70bdffb0,inset 0 1px 3px var(--edge);
+  will-change:transform
+}
+.freeboard.arranging .pane {
+  transition:transform .245s cubic-bezier(.22,.78,.18,1),height .245s ease-out,width .245s ease-out,box-shadow .2s
+}
+.freeboard.dragging .rim:before { animation-play-state:paused }
+.freeboard .pilot-chat-caption,.board-grip { cursor:move; touch-action:none; user-select:none }
+.freeboard .pilot-chat-caption button {cursor:pointer}
+.board-grip {position:absolute; z-index:16}
+.board-grip.n,.board-grip.s {left:16px; right:16px; height:6px}
+.board-grip.e,.board-grip.w {top:16px; bottom:16px; width:5px}
+.board-grip.n,.board-grip.nw,.board-grip.ne {top:0}
+.board-grip.s,.board-grip.sw,.board-grip.se {bottom:0}
+.board-grip.e,.board-grip.ne,.board-grip.se {right:0}
+.board-grip.w,.board-grip.nw,.board-grip.sw {left:0}
+.board-grip.corner {width:16px; height:16px}
+.board-grip.nw,.board-grip.se {cursor:nwse-resize}
+.board-grip.ne,.board-grip.sw {cursor:nesw-resize}
+.board-grip.corner::after {
+  content:""; position:absolute; inset:3px;
+  border-top:2px solid var(--accent); border-left:2px solid var(--accent); border-top-left-radius:10px;
+  opacity:0; transition:opacity .12s
+}
+.board-grip.corner.ne::after {rotate:90deg}
+.board-grip.corner.se::after {rotate:180deg}
+.board-grip.corner.sw::after {rotate:270deg}
+.board-grip.corner:hover::after {opacity:.8}
+.board-guide {
+  position:absolute; z-index:20; pointer-events:none; background:var(--accent);
+  box-shadow:0 0 2px var(--edge)
+}
+.board-guide.gap {background:#cf60ae}
+.board-guide.gap::before,.board-guide.gap::after {
+  position:absolute; content:""; width:1px; height:9px; background:inherit; top:-4px
+}
+.board-guide.gap::after {right:0}
+.board-guide.gap.vertical::before,.board-guide.gap.vertical::after {width:9px; height:1px; left:-4px; top:0}
+.board-guide.gap.vertical::after {top:auto; bottom:0}
+.board-menu {
+  position:fixed; z-index:26; width:158px; max-height:calc(100dvh - 12px); overflow:auto;
+  border:1px solid var(--edge); border-radius:15px; padding:5px;
+  background:color-mix(in srgb,var(--sheet) 68%,var(--bg));
+  box-shadow:0 13px 39px #15294330,0 1px 6px #172c4514; backdrop-filter:blur(26px)
+}
+.board-menu button {display:flex; height:33px; gap:10px; justify-content:flex-start; width:100%; padding:0 12px; font-size:13px}
+.board-menu button:enabled:hover,.board-menu button:focus-visible {background:var(--tint); outline:none}
+.board-menu button:disabled {opacity:.38}
+.board-menu hr {height:1px; border:0; background:var(--line); margin:4px 7px}
+.board-menu .board-close {color:var(--danger)}

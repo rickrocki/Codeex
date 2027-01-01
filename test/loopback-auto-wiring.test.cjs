@@ -115,7 +115,7 @@ test('变异：去掉开机恢复，guard 不回填', () => {
 test('变异：note 改成每次都写盘，重复 note 的断言转红', () => {
   assert.throws(() => {
     const mutant = loadMutated(src => replaceOnce(src,
-      'if (saved.state !== snap.state || saved.reason !== snap.reason) {', 'if (true) {'));
+      'if (canPersist() && (saved.state !== snap.state || saved.reason !== snap.reason)) {', 'if (true) {'));
     const f = fake();
     const w = mutant(f.deps);
     w.note({ state: 'blocked', reason: '被抢' });
@@ -161,3 +161,18 @@ test('变异：抹掉任一接线，装配守卫必须转红', () => {
     assert.throws(() => assertWiring(impl, control), assert.AssertionError, `抹掉 ${before} 必须转红`);
   }
 });
+
+test('trial diagnostics update memory only until the new service commits',()=>{
+  const {deps,saved}=fake()
+  let trial=true
+  const wire=createLoopbackAutoWiring({...deps,canPersist:()=>!trial})
+  const prior=JSON.stringify(deps.state)
+  const result=wire.note({state:'ok',reason:'probe'})
+  assert.equal(result.state,'ok')
+  assert.equal(saved.length,0)
+  assert.equal(JSON.stringify(deps.state),prior)
+  trial=false
+  wire.note({state:'ok',reason:'probe'})
+  assert.equal(saved.length,1)
+  assert.equal(deps.state.loopbackVerdict.state,'ok')
+})
