@@ -95,7 +95,7 @@ function New-PilotTestTray([string]$Dir) {
     $network=Get-Content "$desktop\WindowsUpdate.cs" -Raw -Encoding UTF8
     $fetch='FetchWithFallback(target, direct => FetchOnce(url,target,limit,asset,direct,progress));'
     if(!$network.Contains($fetch)){throw 'Cannot isolate network transport'}
-    $network=$network.Replace($fetch,'using(var data=File.OpenRead(Path.Combine(Control.Home,asset?"fixture.exe":"fixture.json"))) CopyDownload(data,target,limit,progress);')
+    $network=$network.Replace($fetch,'using(var data=File.OpenRead(Path.Combine(Control.Home,asset?(url.EndsWith(".json")?"manifest.json":"fixture.exe"):"fixture.json"))) CopyDownload(data,target,limit,progress);')
     [IO.File]::WriteAllText("$Sandbox\Agent.cs",$agent)
     [IO.File]::WriteAllText("$Sandbox\Network.cs",$network)
     $common=@('/nologo','/optimize+','/platform:x64','/target:winexe','/codepage:65001','/r:System.Web.Extensions.dll','/r:Microsoft.CSharp.dll')
@@ -114,9 +114,10 @@ function New-PilotTestTray([string]$Dir) {
       "/resource:$Build\payload.zip,payload.zip","/resource:$Build\payload.json,payload.json")
     & "$fx\csc.exe" @common "/out:$homeRoot\fixture.exe" @gui @layout "$PSScriptRoot\Engine.cs" "$Sandbox\Setup.cs"
     if($LASTEXITCODE){throw 'Cannot compile sandbox installer'}
-    $asset=@{name='Pilot-Windows-v2.11-x64.exe';state='uploaded';size=(Get-Item "$homeRoot\fixture.exe").Length;
-      digest='sha256:'+(Get-FileHash "$homeRoot\fixture.exe").Hash.ToLowerInvariant();id=100}
-    $release=@{tag_name='windows-v2.11';draft=$false;prerelease=$false;assets=@($asset)}
+    $manifest=@{schema=1;tag='windows-v2.11';name='Pilot-Windows-v2.11-x64.exe';size=(Get-Item "$homeRoot\fixture.exe").Length;
+      sha256=(Get-FileHash "$homeRoot\fixture.exe").Hash.ToLowerInvariant()}
+    [IO.File]::WriteAllText("$homeRoot\manifest.json",($manifest|ConvertTo-Json -Compress))
+    $release=@{tag_name=$manifest.tag;prerelease=$false;assets=@(@{name=$manifest.name},@{name='pilot-windows.json'})}
     [IO.File]::WriteAllText("$homeRoot\fixture.json",('['+($release|ConvertTo-Json -Depth 5 -Compress)+']'))
   }
   Write-PilotJson "$Dir\inventory.json" $table

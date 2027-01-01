@@ -41,8 +41,8 @@ $stream=[IO.File]::Open("$Sandbox\installer.png",'CreateNew')
 try{$png.Save($stream)}finally{$stream.Close()}
 $window.Close()
 'WPF setup rendered'
-# Verify the delivered updater without consuming any GitHub quota.
-Add-Type -TypeDefinition @"
+# Verify the delivered updater without consuming any Gitee quota.
+Add-Type -ReferencedAssemblies System.Web.Extensions,System -TypeDefinition @"
 using System;
 using System.IO;
 using System.Net;
@@ -61,6 +61,26 @@ public static class CheckCodeexRoutes {
         MethodInfo describe = updater.GetMethod("Describe", flags);
         MethodInfo fetch = updater.GetMethod("FetchWithFallback", flags);
         MethodInfo copy = updater.GetMethod("CopyDownload", flags);
+        var select = updater.GetMethod("SelectRelease", flags);
+        var serializer = new System.Web.Script.Serialization.JavaScriptSerializer();
+        Func<string,string> row = tag => "{'tag_name':'windows-v"+tag+"','prerelease':false,'assets':["+
+            "{'name':'Pilot-Windows-v"+tag+"-x64.exe'},{'name':'pilot-windows.json'}]}";
+        string json = "["+row("3.9")+","+row("3.10")+","+row("4.0").Replace("false","true")+","+
+            row("5.0").Replace("pilot-windows.json","codeex-update.json")+","+row("6.0").Replace("windows-v","v")+"]";
+        var list = serializer.Deserialize(json,select.GetParameters()[0].ParameterType);
+        var chosen = select.Invoke(null,new object[]{list});
+        var instance = BindingFlags.NonPublic | BindingFlags.Instance;
+        if (chosen==null || (string)updater.GetField("Tag",instance).GetValue(chosen)!="windows-v3.10")
+            throw new Exception("Unexpected Windows release");
+        var read = updater.GetMethod("ReadManifest",instance);
+        string manifest = "{'schema':1,'name':'Pilot-Windows-v3.10-x64.exe','tag':'windows-v3.10',"+
+            "'size':10,'sha256':'"+new string('a',64)+"'}";
+        read.Invoke(chosen,new object[]{manifest});
+        foreach (var bad in new[]{manifest.Replace("windows-v3.10","windows-v4.0"),manifest.Replace("Pilot","Other"),
+            manifest.Replace(":10",":0"),manifest.Replace("aaaa","z")}) {
+            try { read.Invoke(chosen,new object[]{bad}); throw new Exception("Accepted mismatched manifest"); }
+            catch (TargetInvocationException ex) { if (!(ex.InnerException is InvalidDataException)) throw; }
+        }
         var record = new ProgressRecorder();
         using (var input = new MemoryStream(new byte[131072]))
         using (var destination = new MemoryStream()) {

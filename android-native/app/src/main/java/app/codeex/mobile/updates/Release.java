@@ -5,6 +5,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
 import android.os.Build;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.*;
 import java.net.*;
@@ -12,7 +13,7 @@ import java.security.MessageDigest;
 import java.util.Locale;
 import javax.net.ssl.HttpsURLConnection;
 
-/** A public GitHub Releases feed. Never uses chat, relay, device or account credentials. */
+/** A public Gitee Releases feed. Never uses chat, relay, device or account credentials. */
 final class Release {
     static final String PKG = "app.codeex.mobile";
     static final long MAX_APK = 300L * 1024 * 1024;
@@ -24,11 +25,11 @@ final class Release {
         Problem(String message) { super(message); }
     }
     static String repository(String text) throws Problem {
-        String value = text.trim().replaceFirst("(?i)^https://github\\.com/", "").replaceFirst("/+$", "");
+        String value = text.trim().replaceFirst("(?i)^https://gitee\\.com/", "").replaceFirst("/+$", "");
         if (value.endsWith(".git")) value = value.substring(0, value.length()-4);
-        if (!value.matches("[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?/[A-Za-z0-9_.-]{1,100}")
+        if (!value.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,63}/[A-Za-z0-9_.-]{1,100}")
                 || value.endsWith("/.") || value.endsWith("/..") || value.split("/")[0].contains("--")) {
-            throw new Problem("请填写 GitHub 用户名和仓库名，例如 owner/Pilot。");
+            throw new Problem("请填写 Gitee 用户名和仓库名，例如 owner/Pilot。");
         }
         return value;
     }
@@ -51,21 +52,50 @@ final class Release {
             throw new Problem("更新清单不符合 Pilot 格式，请检查发布文件。");
         }
     }
-    static String asset(String source, String item) throws Problem {
-        return "https://github.com/" + repository(source) + "/releases/latest/download/" + item;
+    static String asset(String source, String tag, String item) throws Problem {
+        return "https://gitee.com/" + repository(source) + "/releases/download/" + tag + "/" + item;
     }
+
+    static boolean hasFile(JSONArray files, String name) {
+        for (int i = 0; i < files.length(); i++) {
+            JSONObject file = files.optJSONObject(i);
+            if (file != null && name.equals(file.optString("name"))) return true;
+        }
+        return false;
+    }
+
+    // Both platforms share Latest. Compare numeric version parts within Android only.
+    static JSONObject select(JSONArray releases) {
+        JSONObject best = null;
+        int highest = -1;
+        for (int i = 0; i < releases.length(); i++) {
+            JSONObject row = releases.optJSONObject(i);
+            if (row == null || row.optBoolean("prerelease", true) || row.optBoolean("draft")) continue;
+            String tag = row.optString("tag_name");
+            JSONArray files = row.optJSONArray("assets");
+            if (!tag.matches("v[1-9][0-9]{0,3}\\.(0|[1-9][0-9]{0,3})") || files == null
+                    || !hasFile(files, "codeex-update.json")) continue;
+            int dot = tag.indexOf('.');
+            int version = Integer.parseInt(tag.substring(1, dot)) * 10000 + Integer.parseInt(tag.substring(dot+1));
+            if (version > highest) {
+                highest = version;
+                best = row;
+            }
+        }
+        return best;
+    }
+
     static boolean permitted(URL url) {
         String host = url.getHost().toLowerCase(Locale.ROOT);
         return "https".equals(url.getProtocol()) && url.getUserInfo() == null
                 && (url.getPort() == -1 || url.getPort() == 443)
-                && ("github.com".equals(host) || "release-assets.githubusercontent.com".equals(host)
-                || "objects.githubusercontent.com".equals(host) || "github-releases.githubusercontent.com".equals(host));
+                && ("gitee.com".equals(host) || "foruda.gitee.com".equals(host));
     }
     interface Progress { void update(int percent); }
     static void fetch(String link, OutputStream out, long limit, Progress progress) throws IOException {
         URL url = new URL(link);
         for (int hops = 0; hops <= 5; ++hops) {
-            if (!permitted(url)) throw new Problem("下载地址不属于 GitHub，已停止。");
+            if (!permitted(url)) throw new Problem("下载地址不属于 Gitee，已停止。");
             HttpsURLConnection conn = (HttpsURLConnection)url.openConnection();
             conn.setRequestProperty("User-Agent","Pilot-Android-Updates");
             conn.setRequestProperty("Accept-Encoding","identity");
@@ -77,13 +107,13 @@ final class Release {
                 int status = conn.getResponseCode();
                 if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
                     String next = conn.getHeaderField("Location");
-                    if (next == null) throw new Problem("GitHub 下载链接无效。");
+                    if (next == null) throw new Problem("Gitee 下载链接无效。");
                     url = new URL(url, next);
                     continue;
                 }
                 if (status == 404) throw new Problem("未找到发布文件。请确认仓库公开，且正式版本已上传更新清单和安装包。");
-                if (status == 429 || status == 403) throw new Problem("GitHub 暂时限制了访问，请稍后重试。");
-                if (status != 200) throw new Problem("GitHub 暂时不可用，请稍后重试。");
+                if (status == 429 || status == 403) throw new Problem("Gitee 暂时限制了访问，请稍后重试。");
+                if (status != 200) throw new Problem("Gitee 暂时不可用，请稍后重试。");
                 if (conn.getContentLengthLong() > limit) throw new Problem("文件超过预期大小，已停止。");
                 try (InputStream in = conn.getInputStream()) {
                     byte[] buffer = new byte[32768];
@@ -102,12 +132,33 @@ final class Release {
                 return;
             } finally { conn.disconnect(); }
         }
-        throw new Problem("GitHub 重定向次数过多。");
+        throw new Problem("Gitee 重定向次数过多。");
     }
     static Release check(String repo) throws IOException {
         ByteArrayOutputStream data = new ByteArrayOutputStream();
-        fetch(asset(repo,"codeex-update.json"),data,32768,null);
-        return new Release(repo, data.toString("UTF-8"));
+        try {
+            for (int page = 1; page <= 5; page++) {
+                data.reset();
+                fetch("https://gitee.com/api/v5/repos/" + repository(repo)
+                        + "/releases?per_page=100&page=" + page, data, 2097152, null);
+                JSONArray rows = new JSONArray(data.toString("UTF-8"));
+                JSONObject row = select(rows);
+                if (row == null) {
+                    if (rows.length() < 100) break;
+                    continue;
+                }
+                String tag = row.getString("tag_name");
+                data.reset();
+                fetch(asset(repo, tag, "codeex-update.json"), data, 32768, null);
+                Release release = new Release(repo, data.toString("UTF-8"));
+                if (!tag.equals(release.name) || !hasFile(row.getJSONArray("assets"), release.file))
+                    throw new Problem("更新清单与 Gitee 发行版不匹配。");
+                return release;
+            }
+        } catch (org.json.JSONException invalid) {
+            throw new Problem("无法读取 Gitee 发行版列表。");
+        }
+        throw new Problem("未找到安卓正式版。");
     }
     static int flags() { return Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES; }
     static long version(PackageInfo info) { return Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode; }
@@ -148,7 +199,7 @@ final class Release {
         File temp = File.createTempFile("codeex-", ".apk",ctx.getCacheDir());
         try {
             try (OutputStream out = new BufferedOutputStream(new FileOutputStream(temp))) {
-                fetch(asset(repo,file),out,size,progress);
+                fetch(asset(repo,name,file),out,size,progress);
             }
             verify(ctx,temp);
             if (!temp.renameTo(target)) throw new Problem("本机空间不足，无法保存安装包。");

@@ -136,14 +136,14 @@ public final class UpdatesActivity extends Activity {
         check.setOnClickListener(v -> check());
         add(version,check,10);
         LinearLayout settings = group(body);
-        settings.addView(label("GitHub 更新源",17,ink,true));
-        add(settings,label("默认从 Pilot 的 GitHub 发布页检查正式版。清空后保存可恢复默认更新源。",13,muted,false),5);
+        settings.addView(label("Gitee 更新源",17,ink,true));
+        add(settings,label("默认从 Pilot 的 Gitee 发布页检查正式版。清空后保存可恢复默认更新源。",13,muted,false),5);
         source=new EditText(this);
         source.setSingleLine(true);
         source.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         source.setTextSize(16); source.setTextColor(ink); source.setHintTextColor(muted);
         source.setHint(UpdateJob.DEFAULT_REPO);
-        source.setContentDescription("GitHub 仓库");
+        source.setContentDescription("Gitee 仓库");
         source.setFilters(new InputFilter[]{new InputFilter.LengthFilter(190)});
         source.setBackground(surface(field,11));
         source.setPadding(dp(13),dp(13),dp(13),dp(13));
