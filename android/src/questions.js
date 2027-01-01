@@ -15,7 +15,6 @@ function codeexQuestionActions(react, ui, args) {
   const skip = args[3];
   const session = card && card.sessionId;
   const rpc = card && card.rpcId;
-  const codex = typeof session === 'string' && session.startsWith('codex-');
   const question = card && card.questions && card.questions[index];
   const id = question && question.id;
   const state = react.useMemo(function codeexNewCard() {
@@ -25,7 +24,6 @@ function codeexQuestionActions(react, ui, args) {
   }, [session, rpc]);
 
   react.useLayoutEffect(function codeexWatchCard() {
-    if (!codex) return;
     state.active = true;
     state.index = index;
     state.id = id;
@@ -42,9 +40,8 @@ function codeexQuestionActions(react, ui, args) {
       blur.remove();
       focus.remove();
     };
-  }, [state, index, id, codex]);
+  }, [state, index, id]);
 
-  if (!codex) return [submit, skip];
   function codeexCanAnswer() {
     return state.active && state.index === index && state.id === id && ui.AppState.currentState === 'active';
   }

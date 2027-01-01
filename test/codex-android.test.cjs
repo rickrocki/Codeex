@@ -588,7 +588,7 @@ test('a background question survives resume, replay, short taps and duplicate pr
 });
 
 test('only one continuous hold on the current Codex question can skip it', async () => {
-  const { render, skipped, sent, submit, listeners } = questionDock();
+  const { render, skipped, sent } = questionDock();
   const first = render();
   first.button.onPressIn(touch(0));
   const second = render('two');
@@ -606,11 +606,27 @@ test('only one continuous hold on the current Codex question can skip it', async
   assert.deepEqual(sent, [[{ ...skipped, skipConfirmed: true }]]);
   const next = render('two', 0, undefined, 'codex-other');
   await assert.rejects(next.submit([skipped]), /确认/);
-  const skip = () => {};
-  const native = render('two', 0, skip, 'dsh');
-  assert.equal(native.submit, submit);
-  assert.equal(native.button.onPress, skip);
-  assert.equal(native.button.onPressIn, undefined);
+});
+
+test('DSH waits through background, short taps and replaced questions, and accepts an explicit hold', async () => {
+  const {render, skipped, sent, focus, close, listeners} = questionDock();
+  const card = id => render(id, 0, undefined, 'dsh-session');
+  const first = card('before');
+  first.button.onPressIn(touch(0));
+  const next = card('after');
+  first.button.onPress(touch(1200));
+  next.button.onPressIn(touch(1300));
+  focus('background');
+  focus('active');
+  next.button.onPress(touch(2300));
+  next.button.onPressIn(touch(2400));
+  next.button.onPress(touch(3199));
+  await assert.rejects(next.submit([skipped]), /确认/);
+  assert.deepEqual(sent, []);
+  next.button.onPressIn(touch(3300));
+  next.button.onPress(touch(4100));
+  assert.deepEqual(sent, [[{...skipped, skipConfirmed:true}]]);
+  close();
   assert.equal(listeners.size, 0);
 });
 
@@ -647,7 +663,6 @@ test('progress retries silently and keeps heartbeats on the same device and conv
   const { codeexActivityScope: scope, codeexAfterMessage: after, codeexProgressTime: clock } = mod;
   const sessionId = 'codex-one';
   const bubble = Object.freeze({ text: 'answer' });
-  assert.equal(scope([null, null, null, 'dsh'], bubble), bubble);
   let state, value;
   const requests = [];
   const hooks = [];
@@ -709,7 +724,7 @@ test('progress retries silently and keeps heartbeats on the same device and conv
   assert.equal(line('codex-old-7', sessionId), null);
   assert.equal(line('codex-turn-7', 'codex-two'), null);
   assert.match(line('codex-turn-7', sessionId).children[0], /运行了命令\n.*正在思考/);
-  assert.equal(after(bubble, { seq: 7 }, { sessionId: 'dsh' }), bubble);
+  assert.equal(line('codex-turn-7', 'dsh'), null);
 });
 
 test('completed Codex turns group requests above elapsed time with one divider and leave source rows intact', () => {
@@ -743,7 +758,7 @@ test('completed Codex turns group requests above elapsed time with one divider a
   assert.equal(shown[10].conclusion, false);
   assert.equal(rows[1], header);
   assert.equal(answer.conclusion, true);
-  assert.equal(mod.codeexCompletedRows('dsh-other', rows), rows);
+  assert.deepEqual(mod.codeexCompletedRows('dsh-other', rows), shown);
   assert.equal(layout(shown), shown);
   for (const untouched of [
     [user, header, progress, follow1],
@@ -753,6 +768,73 @@ test('completed Codex turns group requests above elapsed time with one divider a
     [user, header, follow1, message(1, 'assistant', 7, { turnLifecycle: { state: 'error', turn: 1, seq: 8 } })],
     [user, header, follow1, message(1, 'assistant', 7, { turnLifecycle: { state: 'completed', turn: 1, seq: 9 } })],
   ]) assert.equal(layout(untouched), untouched);
+});
+
+test('DSH checks a missing end once, ignoring optimistic question replies and stale observations', async () => {
+  const timers = new Map(), requests = [];
+  const mod = {AbortController, setTimeout(fn, delay) {timers.set(fn, delay); return fn;},
+    clearTimeout(fn) {timers.delete(fn);}};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../android/src/activity.js'), 'utf8'), mod);
+  const global = vm.runInContext('globalThis', mod);
+  const key = Symbol.for('app.codeex.currentChat');
+  let watch, repairs = 0;
+  const react = {
+    createContext: () => ({Provider:'context'}), useContext: () => null,
+    createElement: (type, props) => ({type, props}),
+    useMemo: fn => fn(), useRef: current => ({current}), useState: initial => [initial, assert.fail],
+    useLayoutEffect: fn => fn(), useEffect(fn) { if (fn.name === 'codeexActivityWatch') watch = fn; },
+  };
+  const head = {known:true, running:false, turn:5, seq:15, pending:false};
+  const api = {base: path => path, headers: () => ({}), unwrap: r => r,
+    request(path) { requests.push(path); return head; }};
+  const last = {turn:5, seq:15, role:'assistant', text:'完成'};
+  const local = {pending:true, kind:'question-reply', seq:999};
+  const view = mod.codeexActivityScope([react, {AppState:{currentState:'active'}}, api,
+    'dsh-session', [last, local], true, true, {}, []], 'body');
+  view.type(view.props);
+  const chat = global[key];
+  chat[6].resync = () => repairs++;
+  async function probe(change = () => {}) {
+    const stop = watch();
+    const [[fn, delay]] = timers;
+    assert.equal(delay, 180);
+    change();
+    await fn();
+    stop();
+  }
+  assert.equal(chat[2], 15);
+  await probe();
+  assert.equal(repairs, 1);
+  await probe(() => head.pending = true);
+  await probe(() => Object.assign(head,{pending:false,running:true}));
+  await probe(() => Object.assign(head,{running:false,turn:6}));
+  await probe(() => Object.assign(head,{turn:5,known:false}));
+  await probe(() => {head.known = true; global[key] = [api,'dsh-other'];});
+  assert.equal(repairs, 1);
+  assert.ok(requests.every(url => url === '/api/mobile/v1/session/head?resume=1&sessionId=dsh-session'));
+  assert.equal(mod.codeexTurnEnded([{...last, turnLifecycle:{turn:5,state:'completed',seq:17}}, local], 5), true);
+});
+
+test('DSH folds the final answer across step and usage events, without hiding a new turn', () => {
+  const {codeexTurnEnded: ended, codeexCompletedRows: layout} = require('../android/src/activity.js');
+  const turnLifecycle = {turn:5, state:'completed', seq:18};
+  const row = (seq, role) => ({kind:'message', item:{role, seq, turn:5, text:'text', turnLifecycle}});
+  const process = {kind:'turn-process', id:'five', status:'closed', turn:5};
+  const progress = row(9, 'assistant'), extra = row(10, 'user');
+  const final = {...row(15, 'assistant'), conclusion:true};
+  const rows = [process, progress, extra, final];
+  const shown = layout('harness', rows);
+  assert.deepEqual(shown.slice(0, 3), [extra, process, progress]);
+  assert.equal(shown[3].conclusion, false);
+  assert.equal(ended([final.item], 5), true);
+  assert.equal(ended([final.item], 6), false);
+  assert.equal(ended([final.item, {...extra.item, pending:true}], null), false);
+  for (const state of ['running', 'error', 'aborted']) {
+    const item = {...final.item, turnLifecycle:{...turnLifecycle,state}};
+    assert.equal(ended([item], 5), state !== 'running');
+    const incomplete = [process, extra, {...final, item}];
+    assert.equal(layout('harness', incomplete), incomplete);
+  }
 });
 
 test('native completed disclosure folds only progress, including activity attached to user rows', () => {
@@ -1065,11 +1147,11 @@ test('a Codex-only phone starts on Codex and can still switch tabs after adding 
   assert.equal(ui().codeexSelected(false, null, [rows[0]]), false);
 });
 
-test('Codex sends directly with either busy menu setting and leaves DSH unchanged', () => {
+test('Codex and DSH allow direct follow-ups from the send key or Enter', () => {
   const { codeexImmediate: send } = ui();
   assert.equal(send('codex-123', false), true);
   assert.equal(send('codex-123', true), true);
-  assert.equal(send('other', false), false);
+  assert.equal(send('other', false), true);
   assert.equal(send('other', true), true);
   assert.equal(send(undefined, false), false);
 });

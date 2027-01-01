@@ -259,7 +259,7 @@ test('a hanging receipt query cannot stall the outbox or settle a later attempt'
   assert.deepEqual(settled, [['mobile-2', 'unknown', 10000]]);
 });
 
-test('chat lifecycle retains the verified Codex stream but closes a DSH stream on leave', t => {
+test('chat lifecycle retains verified Codex and Harness streams and closes an untracked stream', t => {
   const key = Symbol.for('app.codeex.currentChat');
   const check = Symbol.for('app.codeex.resumeCheck');
   t.after(() => { delete globalThis[key]; delete globalThis[check]; });
@@ -273,8 +273,8 @@ test('chat lifecycle retains the verified Codex stream but closes a DSH stream o
   });
   const { subscribeChatStreamLifecycle } = requireModule(2567);
   const ref = current => ({ current });
-  for (const sessionId of ['codex-one', 'dsh-two']) {
-    globalThis[key] = [api, sessionId, 9, true];
+  for (const sessionId of ['codex-one', 'dsh-two', 'untracked']) {
+    globalThis[key] = [api, sessionId, 9, true, null, null, sessionId === 'untracked' ? null : {}];
     const stream = ref(true);
     const dispose = subscribeChatStreamLifecycle({
       sessionId, streamConnectedRef: stream, foregroundRecoveryAtRef: ref(20),
@@ -282,7 +282,7 @@ test('chat lifecycle retains the verified Codex stream but closes a DSH stream o
       stopPolling: () => log.push('poll'), closeStream: () => log.push('stream'),
     });
     leave();
-    if (sessionId === 'codex-one') {
+    if (sessionId !== 'untracked') {
       globalThis[check](true, api, sessionId);
       resume({ manual: false });
       assert.deepEqual(log, []);

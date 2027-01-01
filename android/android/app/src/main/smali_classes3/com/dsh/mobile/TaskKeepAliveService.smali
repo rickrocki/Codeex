@@ -36147,12 +36147,8 @@
 
     .line 197
     .line 198
-    invoke-virtual {v11}, Lcom/dsh/mobile/TaskKeepAliveService$SessionState;->getTitle()Ljava/lang/String;
-
-    .line 199
-    .line 200
-    .line 201
-    move-result-object v10
+    # Overview, pending and expanded notifications all use counts only.
+    const-string v10, ""
 
     .line 202
     if-eqz v10, :cond_c
@@ -36271,12 +36267,7 @@
 
     .line 253
     .line 254
-    invoke-virtual {v14}, Lcom/dsh/mobile/TaskKeepAliveService$SessionState;->getTitle()Ljava/lang/String;
-
-    .line 255
-    .line 256
-    .line 257
-    move-result-object v13
+    const-string v13, ""
 
     .line 258
     if-eqz v13, :cond_10
@@ -36453,12 +36444,7 @@
 
     .line 340
     .line 341
-    invoke-virtual/range {v16 .. v16}, Lcom/dsh/mobile/TaskKeepAliveService$SessionState;->getTitle()Ljava/lang/String;
-
-    .line 342
-    .line 343
-    .line 344
-    move-result-object v16
+    const-string v16, ""
 
     .line 345
     invoke-static/range {v16 .. v16}, Lrq2;->R(Ljava/lang/CharSequence;)Ljava/lang/CharSequence;

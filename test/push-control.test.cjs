@@ -48,8 +48,8 @@ function fixture(t, state = { controlToken: TOKEN, instanceId: 'instance-1' }, o
 
 test('完成 / 失败 / 审批 / 提问都打 /push/send，且带设备令牌', async (t) => {
   const { posts, notifier } = fixture(t);
-  await notifier.notifyInteraction('session-1', approval);
-  await notifier.notifyInteraction('session-1', question);
+  await notifier.notifyInteraction('session-1', approval, {title:'Secret session title'});
+  await notifier.notifyInteraction('session-1', question, 'Secret session title');
   await notifier.notifyTurnEnded('session-1', { turn: 1, status: 'completed' }, 'Task');
   await notifier.notifyTurnEnded('session-1', { turn: 2, status: 'failed' }, 'Task');
   await drain();
@@ -58,6 +58,8 @@ test('完成 / 失败 / 审批 / 提问都打 /push/send，且带设备令牌', 
   assert.deepEqual(posts.map(p => p.payload.interaction?.kind || p.payload.kind),
     ['approval', 'question', 'completed', 'failed']);
   for (const post of posts) {
+    assert.equal(post.payload.title, 'Pilot');
+    assert.ok(!post.body.includes('Secret session title'));
     assert.equal(post.url, `${BASE}/push/send`);
     assert.equal(post.method, 'POST');
     assert.equal(post.headers.authorization, `Bearer ${TOKEN}`);

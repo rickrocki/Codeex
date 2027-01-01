@@ -327,75 +327,10 @@
     .line 2
     .line 3
     .line 4
-    iget-object v0, p0, Lcom/dsh/mobile/TaskKeepAliveService$MonitorEvent;->sessionTitle:Ljava/lang/String;
-
-    .line 5
-    .line 6
-    invoke-static {v0}, Lrq2;->x(Ljava/lang/CharSequence;)Z
-
-    .line 7
-    .line 8
-    .line 9
-    move-result v1
-
-    .line 10
+    # Pending text resources take a display name. Keep session metadata for navigation only.
+    const-string v0, "Pilot"
     const/4 v2, 0x0
 
-    .line 11
-    if-eqz v1, :cond_0
-
-    .line 12
-    .line 13
-    move-object v0, v2
-
-    .line 14
-    :cond_0
-    if-nez v0, :cond_1
-
-    .line 15
-    .line 16
-    sget v0, Lcom/dsh/mobile/R$string;->notify_unknown_session:I
-
-    .line 17
-    .line 18
-    iget-object v1, p0, Lcom/dsh/mobile/TaskKeepAliveService$MonitorEvent;->sessionId:Ljava/lang/String;
-
-    .line 19
-    .line 20
-    const/16 v3, 0x8
-
-    .line 21
-    .line 22
-    invoke-static {v3, v1}, Lrq2;->Q(ILjava/lang/String;)Ljava/lang/String;
-
-    .line 23
-    .line 24
-    .line 25
-    move-result-object v1
-
-    .line 26
-    filled-new-array {v1}, [Ljava/lang/Object;
-
-    .line 27
-    .line 28
-    .line 29
-    move-result-object v1
-
-    .line 30
-    invoke-virtual {p1, v0, v1}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
-
-    .line 31
-    .line 32
-    .line 33
-    move-result-object v0
-
-    .line 34
-    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-
-    .line 35
-    .line 36
-    .line 37
-    :cond_1
     iget-object v1, p0, Lcom/dsh/mobile/TaskKeepAliveService$MonitorEvent;->kind:Lcom/dsh/mobile/TaskKeepAliveService$EventKind;
 
     .line 38
@@ -591,124 +526,16 @@
 
     .line 130
     :cond_6
-    iget-object v1, p0, Lcom/dsh/mobile/TaskKeepAliveService$MonitorEvent;->detail:Ljava/lang/String;
-
-    .line 131
-    .line 132
-    if-eqz v1, :cond_8
-
-    .line 133
-    .line 134
-    invoke-static {v1}, Lrq2;->x(Ljava/lang/CharSequence;)Z
-
-    .line 135
-    .line 136
-    .line 137
-    move-result v1
-
-    .line 138
-    if-nez v1, :cond_8
-
-    .line 139
-    .line 140
-    sget v1, Lcom/dsh/mobile/R$string;->notify_body_with_detail:I
-
-    .line 141
-    .line 142
-    iget-object p0, p0, Lcom/dsh/mobile/TaskKeepAliveService$MonitorEvent;->detail:Ljava/lang/String;
-
-    .line 143
-    .line 144
-    const/16 v2, 0x50
-
-    .line 145
-    .line 146
-    invoke-static {v2, p0}, Lrq2;->Q(ILjava/lang/String;)Ljava/lang/String;
-
-    .line 147
-    .line 148
-    .line 149
-    move-result-object p0
-
-    .line 150
-    filled-new-array {v0, p0}, [Ljava/lang/Object;
-
-    .line 151
-    .line 152
-    .line 153
-    move-result-object p0
-
-    .line 154
-    invoke-virtual {p1, v1, p0}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
-
-    .line 155
-    .line 156
-    .line 157
-    move-result-object p0
-
-    .line 158
-    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-
-    .line 159
-    .line 160
-    .line 161
-    return-object p0
-
-    .line 162
     :cond_7
-    iget-object v1, p0, Lcom/dsh/mobile/TaskKeepAliveService$MonitorEvent;->detail:Ljava/lang/String;
+    iget-object v0, p0, Lcom/dsh/mobile/TaskKeepAliveService$MonitorEvent;->detail:Ljava/lang/String;
+    if-eqz v0, :empty_detail
+    const/16 v1, 0x50
+    invoke-static {v1, v0}, Lrq2;->Q(ILjava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
 
-    .line 163
-    .line 164
-    if-eqz v1, :cond_8
-
-    .line 165
-    .line 166
-    invoke-static {v1}, Lrq2;->x(Ljava/lang/CharSequence;)Z
-
-    .line 167
-    .line 168
-    .line 169
-    move-result v1
-
-    .line 170
-    if-nez v1, :cond_8
-
-    .line 171
-    .line 172
-    sget v1, Lcom/dsh/mobile/R$string;->notify_body_with_detail:I
-
-    .line 173
-    .line 174
-    iget-object p0, p0, Lcom/dsh/mobile/TaskKeepAliveService$MonitorEvent;->detail:Ljava/lang/String;
-
-    .line 175
-    .line 176
-    filled-new-array {v0, p0}, [Ljava/lang/Object;
-
-    .line 177
-    .line 178
-    .line 179
-    move-result-object p0
-
-    .line 180
-    invoke-virtual {p1, v1, p0}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
-
-    .line 181
-    .line 182
-    .line 183
-    move-result-object p0
-
-    .line 184
-    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-
-    .line 185
-    .line 186
-    .line 187
-    return-object p0
-
-    .line 188
-    :cond_8
+    :empty_detail
+    const-string v0, ""
     return-object v0
 .end method
 

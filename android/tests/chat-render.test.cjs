@@ -34,7 +34,7 @@ test('a draft keeps the same message list host when Codex assigns its session ID
   assert.equal(draft.type, view('codex-created').type);
   assert.equal(draft.type(draft.props).props.children, list);
   for (const run of effects) run();
-  assert.equal(view('deepseek-existing'), list);
+  assert.equal(view('deepseek-existing').type, draft.type);
 });
 
 test('a retained chat paints before activation without waking its stream or enabling either composer', () => {
