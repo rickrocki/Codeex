@@ -28,7 +28,9 @@ class HarnessTurnTest {
 
     @Test fun endBelongsOnlyToTheLastAnswerAndCannotHideANewTurn() {
         val page=Page(listOf(row(7,"progress"),row(9,"final")))
-        val rows=transcript(page.rows)
+        val display=transcript(page.rows)
+        assertEquals("final",display.visible().single().text)
+        val rows=display.visible(setOf("seq-9"))
         assertEquals("",rows.first().status)
         assertEquals("completed",rows.last().status)
         assertFalse(page.isTurnRunning(LiveMessage(),ActivityState(),stale))
@@ -38,6 +40,36 @@ class HarnessTurnTest {
         for(status in listOf("aborted","error","max-tokens"))
             assertFalse(Page(listOf(row(9,"closed",status))).isTurnRunning(LiveMessage(),ActivityState(),stale))
         assertTrue(Page(listOf(row(13,"newer"))).isTurnRunning(LiveMessage(),ActivityState(),stale))
+    }
+
+    @Test fun progressStaysPlainUntilCompletionAndFoldsOnlyWithItsOwnAnswer() {
+        val prompt = row(1,"check").copy(user=true)
+        val first = row(2,"reading")
+        val second = row(4,"testing")
+        val answer = row(6,"done").let { it.copy(source=it.source.copyWith("codeexFinal" to true)) }
+        val live = listOf(prompt,first,second).map { it.copy(status="running") }
+        val running = transcript(live)
+        assertEquals(listOf("check","reading","testing"),running.visible().map { it.text })
+        assertEquals(setOf(first.id,second.id),running.progress)
+        assertTrue(running.visible().drop(1).all { it.status.isEmpty() && it.elapsed < 0 && it.process.isEmpty() })
+        val next = row(14,"another","running").copy(turn=5)
+        val done = transcript(listOf(prompt,first,second,answer,row(8,"late"),next),runningTurn=5)
+        assertEquals(listOf("check","done","another"),done.visible().map { it.text })
+        assertEquals(answer.id,done.foldedUnder[second.id])
+        assertEquals(listOf("check","reading","testing","done","late","another"),
+            done.visible(setOf(answer.id)).map { it.text })
+        assertEquals("done",done.visible().single { it.status=="completed" && !it.user }.text)
+    }
+
+    @Test fun abortsAndErrorsPreserveTheLatestExplanation() {
+        for (state in listOf("aborted","error","max-tokens")) {
+            val rows = listOf(row(2,"start",state),row(5,"partial",state),
+                row(9,"",state).copy(kind=if (state=="max-tokens") state else "turn-$state"))
+            val display = transcript(rows)
+            assertTrue(display.foldedUnder.isEmpty())
+            assertEquals(rows.map { it.id },display.visible().map { it.id })
+            assertEquals(state,display.visible().last().status)
+        }
     }
 
     @Test fun lateEndNeedsAnExplicitMatchingHeadAndIgnoresAnOptimisticReply() {

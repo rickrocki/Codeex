@@ -93,12 +93,12 @@ class ConversationTest {
         val rows = (1..4).map { seq -> Message.parse(key,json("id" to "$seq","seq" to seq,"turn" to (seq+1)/2,
             "role" to if (seq % 2 == 1) "user" else "assistant","text" to "$seq")) }
         val groups = listOf(json("seq" to 1,"text" to "运行了命令"),json("seq" to 3,"text" to "构建了项目"))
-        val rendered = transcript(rows,groups)
+        val rendered = transcript(rows,groups).visible()
         assertEquals("运行了命令",runSteps(null,rendered[1]).single().title)
         assertEquals("构建了项目",runSteps(null,rendered[3]).single().title)
         assertNull(runSteps(null,rendered[3]).single().request(key))
         assertTrue(rendered[0].process.isEmpty())
-        assertEquals("构建了项目",runSteps(null,transcript(rows.takeLast(2),groups).last()).single().title)
+        assertEquals("构建了项目",runSteps(null,transcript(rows.takeLast(2),groups).visible().last()).single().title)
     }
 
     @Test fun displayMathLeavesLiteralCodeAndCurrencyAlone() {
@@ -125,7 +125,7 @@ class ConversationTest {
             json("type" to "tool-call","callId" to "c1")))
         val reply = json("id" to "a","role" to "assistant","turn" to 1,"text" to "已检查")
         val full = listOf(opener,tool,reply).map { Message.parse(key,it) }
-        val rows = transcript(full)
+        val rows = transcript(full).visible()
         assertEquals(listOf("u","a"),rows.map { it.id })
         val inline = runSteps(null,rows.last()).single()
         assertEquals("读取文件",inline.title)

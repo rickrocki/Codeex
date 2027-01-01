@@ -137,6 +137,70 @@ class RichViewsTest {
         assertTrue("Double tap restores camera",reset.indices.count { original[it]!=reset[it] }<10)
     }
 
+    @Test fun conversationFoldsProgressWhenTheAnswerArrives() {
+        val activity = inst.startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+        val address = ThreadKey("synthetic","codex-progress")
+        val first = "我会先检查安卓端的输入框。"
+        val second = "已定位到点击事件，正在验证修改。"
+        val answer = "已修复点击输入框误填的问题。"
+        fun page(done: Boolean): Page {
+            val texts = listOf("检查输入框",first,second) + if (done) listOf(answer) else emptyList()
+            return Page(texts.mapIndexed { index,text ->
+                Message("m$index",index.toLong(),1,index == 0,text,0,
+                    status=if (done) "completed" else "running",
+                    process=if (index == 0) listOf(json("kind" to "activity","summary" to "检查输入事件")) else emptyList())
+            })
+        }
+        val current = mutableStateOf(page(false))
+        val generation = mutableIntStateOf(0)
+        fun count(label: String) = nodes().count { it.text?.toString() == label || it.contentDescription?.toString() == label }
+        fun checkCollapsed() {
+            val deadline = SystemClock.uptimeMillis()+3000
+            while (count(first)+count(second)>0 && SystemClock.uptimeMillis()<deadline) SystemClock.sleep(50)
+            assertEquals(0,count(first)+count(second))
+            assertEquals(1,count("复制回答"))
+        }
+        lateinit var vm: Pilot
+        try {
+            inst.runOnMainSync {
+                vm = ViewModelProvider(activity)[Pilot::class.java]
+                vm.chats.select(address)
+                activity.setContent {
+                    PilotTheme(vm) {
+                        Box(Modifier.fillMaxSize().background(C.background).systemBarsPadding()) {
+                            key(generation.intValue) { ConversationPage(current.value) }
+                        }
+                    }
+                }
+            }
+            val top = find(first)
+            val bottom = find(second)
+            val gap = (bottom.top - top.bottom)/ctx.resources.displayMetrics.density
+            assertTrue("Unexpected paragraph gap $gap",gap in 16f..30f)
+            assertEquals(0,count("运行中"))
+            assertEquals(0,count("复制回答"))
+            snap("progress-running")
+            inst.runOnMainSync { current.value = page(true) }
+            find(answer)
+            find("已完成")
+            checkCollapsed()
+            snap("progress-done")
+            tap(find("已完成"))
+            find(first)
+            find(second)
+            find("检查输入事件",partial=true)
+            assertEquals(1,count("复制回答"))
+            tap(find("已完成"))
+            find(answer)
+            checkCollapsed()
+            inst.runOnMainSync { vm.findMessage = "m1" }
+            find(first)
+            inst.runOnMainSync { generation.intValue++ }
+            find("已完成")
+            checkCollapsed()
+        } finally { inst.runOnMainSync { activity.finish() } }
+    }
+
     @Test fun reopenedPicturesStayBetweenThePromptAndActions() {
         val activity=inst.startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
         val key=ThreadKey("synthetic","inline-pictures")

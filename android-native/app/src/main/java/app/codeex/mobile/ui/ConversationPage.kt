@@ -45,26 +45,29 @@ fun shortTime(time: Long, clock: Boolean = false): String {
 }
 
 @Composable
-fun ConversationPage() {
+fun ConversationPage(current: Page = P.chats.current) {
     val tr = LocalWords.current
     val p = P
     val key = p.selected ?: return
     val reader = rememberReadAloud(key)
     val chat = p.chats
-    val current = chat.current
     val outbox = chat.pending.values.filter { it.key == key }
     val receipts = remember(current.rows,outbox) { deliveryMatches(key,current.rows,outbox) }
     val pending = outbox.filterNot { it.id in receipts }.sortedByDescending { it.created }
     val live = chat.live
     val draft = visibleAnswer(key.codex, live.draft, true).takeIf { it.isNotBlank() && it != current.rows.lastOrNull()?.text }
-    val showRunning = p.running && p.pendingCard == null && !chat.activity.pending
-    val streaming = draft != null || showRunning
+    val runningTurn = if (p.running) live.turn.takeIf { live.running && it > 0 }
+        ?: chat.activity.observedTurn ?: current.historyTail()?.turn else null
     val list = key(key) { rememberLazyListState() }
     val scope = rememberCoroutineScope()
     val atBottom by remember(list) { derivedStateOf { list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset < 80 } }
-    val rows = remember(current.rows, chat.activity.items) { transcript(current.rows,chat.activity.items).asReversed() }
+    val display = remember(current.rows, chat.activity.items, runningTurn) {
+        transcript(current.rows,chat.activity.items,runningTurn)
+    }
+    var expanded by remember(key) { mutableStateOf(emptySet<String>()) }
+    val rows = remember(display,expanded) { display.visible(expanded).asReversed() }
     val jump = p.findMessage
-    val first = pending.size + (if (streaming) 1 else 0)
+    val first = pending.size + (if (draft != null) 1 else 0)
     val dragging by list.interactionSource.collectIsDraggedAsState()
     val follow = p.options.enabled("follow")
     val saved = remember(key) { chat.position(key) }
@@ -82,8 +85,9 @@ fun ConversationPage() {
     }
     LaunchedEffect(key,current.oldest,restored,jump,chat.loading) {
         if (restored || chat.loading || jump != null || saved == null) return@LaunchedEffect
-        val anchor = rows.indexOfFirst { it.id == saved.message }
-        if (anchor >= 0) list.scrollToItem(first+anchor,saved.offset) else attached = true
+        val target = display.foldedUnder[saved.message] ?: saved.message
+        val anchor = rows.indexOfFirst { it.id == target }
+        if (anchor >= 0) list.scrollToItem(first+anchor,if (target == saved.message) saved.offset else 0) else attached = true
         restored = true
     }
     val footer = rows.firstOrNull()?.id
@@ -104,40 +108,29 @@ fun ConversationPage() {
     LaunchedEffect(highlighted) {
         if(highlighted!=null) { delay(1700);highlighted=null }
     }
-    LaunchedEffect(jump,current,chat.loading,first) {
-        if (jump == null || chat.loading) return@LaunchedEffect
+    LaunchedEffect(jump,rows,chat.loading,first) {
+        if (jump == null) return@LaunchedEffect
         attached = false
         restored = true
+        val summary = display.foldedUnder[jump]
+        if (summary != null && summary !in expanded) {
+            expanded += summary
+            return@LaunchedEffect
+        }
         val index = rows.indexOfFirst { it.id == jump }
         if (index >= 0) {
             list.scrollToItem(first + index)
             highlighted=jump
             p.findMessage = null
-        } else if (current.more) chat.loadOlder() else p.findMessage = null
+        } else if (!chat.loading) {
+            if (current.more) chat.loadOlder() else p.findMessage = null
+        }
     }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), state = list, reverseLayout = true,
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 16.dp)) {
-            if (streaming) item("live") {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
-                    if (draft != null) Markdown(draft, key)
-                    if (showRunning) {
-                        var showSteps by remember(key,live.turn) { mutableStateOf(false) }
-                        Row(Modifier.fillMaxWidth().clickable(enabled=live.steps.isNotEmpty()) {showSteps=!showSteps}
-                            .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Wave()
-                            Label(live.progress.ifBlank { chat.activity.live.ifBlank { tr(R.string.ui_chat_liveactivity_running) } },
-                                13,C.sub,modifier=Modifier.weight(1f),lines=2)
-                            val row = p.conversation ?: Conversation(key,p.title,p.workspace,"",0L,true,null,"")
-                            RelativeTime(if (row.running) row else row.copy(running=true),13)
-                            if (live.steps.isNotEmpty()) Glyph(R.drawable.ic_chevrondownoutline14,13,C.sub,
-                                modifier=Modifier.rotate(if(showSteps)180f else 0f))
-                        }
-                        if (showSteps) live.steps.forEachIndexed { index,data ->
-                            key(data.str("key","id","callId"),index) { TimelineRow(key,RunStep.parse(data)) }
-                        }
-                    }
-                }
+            if (draft != null) item("live") {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp)) { Markdown(draft, key) }
             }
             items(pending, key = { "pending-" + it.id }) { send ->
                 Column(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalAlignment = Alignment.End) {
@@ -159,7 +152,12 @@ fun ConversationPage() {
             items(rows, key = { key.storage + "/" + it.id }, contentType = { it.user }) { item ->
                 Box(Modifier.fillMaxWidth().background(if (item.id==highlighted) C.blue.copy(alpha=.08f)
                     else Color.Transparent,RoundedCornerShape(12.dp))) {
-                    SelectionActions(key,item) { MessageRow(key,item,reader) }
+                    SelectionActions(key,item) {
+                        val details = item.id in expanded
+                        MessageRow(key,item,reader,item.id in display.progress,details) {
+                            expanded = if (details) expanded - item.id else expanded + item.id
+                        }
+                    }
                 }
             }
             if (current.more) item("more") {
@@ -195,7 +193,10 @@ private fun UserBubble(text: String) {
 }
 
 @Composable
-private fun MessageRow(key: ThreadKey, message: Message,reader: ReadAloud) {
+private fun MessageRow(
+    key: ThreadKey, message: Message, reader: ReadAloud,
+    progress: Boolean, details: Boolean, toggleDetails: () -> Unit
+) {
     val tr = LocalWords.current
     val p = P
     val context = LocalContext.current
@@ -205,15 +206,14 @@ private fun MessageRow(key: ThreadKey, message: Message,reader: ReadAloud) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = if (message.user) Alignment.End else Alignment.Start) {
         if (message.user) UserBubble(message.text)
         else {
-            if (message.elapsed >= 0 || message.status.isNotEmpty() || message.process.isNotEmpty() || message.changes.isNotEmpty()) {
-                var details by remember(message.id) { mutableStateOf(false) }
+            if (!progress && (message.elapsed >= 0 || message.status.isNotEmpty() ||
+                    message.process.isNotEmpty() || message.changes.isNotEmpty())) {
                 if (details) RunDetails(key, message)
-                Row(Modifier.fillMaxWidth().flatTap { details = !details }.padding(horizontal = 2.dp, vertical = 11.dp),
+                Row(Modifier.fillMaxWidth().flatTap { toggleDetails() }.padding(horizontal = 2.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     val status = when (message.status) {
                         "failed","error","max-tokens" -> tr(R.string.ui_tasknotifications_failed)
                         "cancelled","interrupted","stopped","aborted" -> tr(R.string.ui_chat_process_status_aborted)
-                        "running" -> tr(R.string.ui_chat_liveactivity_running)
                         else -> tr(R.string.ui_chat_liveactivity_donestatus)
                     }
                     Label(status + if (message.elapsed >= 0) tr(R.string.pilot_elapsed,tr.duration(message.elapsed)) else "",
@@ -250,7 +250,8 @@ private fun MessageRow(key: ThreadKey, message: Message,reader: ReadAloud) {
             RowItem(tr(R.string.extra_write_card).replace("{name}",file.name),file.path,
                 icon=R.drawable.ic_fileoutline16) {p.visit(file)}
         }
-        if (message.text.isNotEmpty() || files.isNotEmpty()) Row(Modifier.align(Alignment.End).padding(top = 6.dp, bottom = if (message.user) 4.dp else 8.dp),
+        if (progress) Spacer(Modifier.height(20.dp))
+        else if (message.text.isNotEmpty() || files.isNotEmpty()) Row(Modifier.align(Alignment.End).padding(top = 6.dp, bottom = if (message.user) 4.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if (!message.user) Box(Modifier.size(38.dp).clip(CircleShape).combinedClickable(
                 onClick={context.copyText(message.text)},onLongClickLabel=tr(R.string.extra_write_action),
@@ -292,20 +293,15 @@ private fun RunDetails(key: ThreadKey, message: Message) {
     var response by remember(key,message.turn) { mutableStateOf<Json?>(null) }
     var failed by remember(key,message.turn) { mutableStateOf(false) }
     var retry by remember(key,message.turn) { mutableIntStateOf(0) }
-    val live = message.status == "running"
-    LaunchedEffect(key,message.turn,live,retry) {
-        do {
-            failed = false
-            try {
-                val args = key.params().apply {
-                    if (message.source.has("turn") || message.turn > 0) put("turn",message.turn)
-                }
-                response = p.client(key.device).get("/session/run-timeline",args)
-            } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { failed = true }
-            if (!live) break
-            delay(2500)
-        } while (isActive)
+    LaunchedEffect(key,message.turn,retry) {
+        failed = false
+        try {
+            val args = key.params().apply {
+                if (message.source.has("turn") || message.turn > 0) put("turn",message.turn)
+            }
+            response = p.client(key.device).get("/session/run-timeline",args)
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) { failed = true }
     }
     val display = remember(response,message.process) { runSteps(response,message) }
     Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp)) {
