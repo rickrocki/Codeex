@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.SystemClock
+import app.codeex.mobile.R
 import app.codeex.mobile.core.*
 import kotlinx.coroutines.*
 import java.util.Locale
@@ -47,10 +48,19 @@ internal class LiveIndicator(private val context: Context, private val prefs: Sh
                 val note = Alerts.running(context,title,detail,key,active)
                 val builder = Notification.Builder.recoverBuilder(context,note)
                 var next = tasks.expiry
-                if (active) {
-                    if (Build.VERSION.SDK_INT >= 36) runCatching {
+                if (active && tasks.mode == LiveTasks.RUN) {
+                    builder.setSmallIcon(R.drawable.ic_stat_task)
+                }
+                if (active && Build.VERSION.SDK_INT >= 36) {
+                    runCatching {
                         Notification.Builder::class.java.getMethod("setRequestPromotedOngoing",Boolean::class.javaPrimitiveType)
                             .invoke(builder,true)
+                    }
+                    tasks.shortText?.let { text ->
+                        for (arg in listOf(String::class.java,CharSequence::class.java)) {
+                            if (runCatching { Notification.Builder::class.java.getMethod("setShortCriticalText",arg)
+                                    .invoke(builder,text) }.isSuccess) break
+                        }
                     }
                 }
                 if (animate) {
@@ -61,13 +71,6 @@ internal class LiveIndicator(private val context: Context, private val prefs: Sh
                         if (next == 0L || tick < next) next = tick
                     }
                     IslandArt.paint(builder,question,index)
-                    if (Build.VERSION.SDK_INT >= 36) {
-                        val text = if (question) (if (zh) "待回答" else "Reply") else (if (zh) "已完成" else "Done")
-                        for (arg in listOf(String::class.java,CharSequence::class.java)) {
-                            if (runCatching { Notification.Builder::class.java.getMethod("setShortCriticalText",arg)
-                                    .invoke(builder,text) }.isSuccess) break
-                        }
-                    }
                 }
                 ensureActive()
                 manager.notify(Alerts.MONITOR,builder.build())

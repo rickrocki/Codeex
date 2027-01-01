@@ -11,7 +11,7 @@ final class LiveTasks {
     private Set<Object> questions = Collections.emptySet();
     int mode, count;
     long started, expiry;
-    String summary;
+    String summary, shortText;
 
     void update(Map<?, ?> states, long now, boolean zh) {
         Map<Object, LiveSession> next = new LinkedHashMap<>();
@@ -52,6 +52,13 @@ final class LiveTasks {
         mode = nextMode;
         count = next.size();
         expiry = done.isEmpty() ? 0 : Collections.min(done.values());
+        // Keep the full task counts in the notification, separate from the status bar.
+        shortText = switch (mode) {
+            case RUN -> run > 0 ? (zh ? "进行中" : "Busy") : null;
+            case ASK -> zh ? "待回答" : "Reply";
+            case DONE -> zh ? "已完成" : "Done";
+            default -> null;
+        };
         int pending = asking.size() + review;
         String busy = zh ? run + " 个任务运行中" : run + " running";
         String action = !asking.isEmpty() ? (zh ? asking.size() + " 个待回答" : asking.size() + " to answer")
