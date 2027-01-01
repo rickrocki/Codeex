@@ -21,9 +21,9 @@ Windows 配套构建及隔离验收见 [Windows 安装包维护](windows-distrib
 
 ## 维护者从 GitHub 发布
 
-1. 合并并复核源码仓库 `main` 的改动，复制完整提交 SHA。打开更新仓库的 [Android 工作流](https://github.com/rickrocki/Codeex-Updates/actions/workflows/android.yml)，选 `main` 和默认的 `check`，先检查下一版。检查不调用签名密钥、不上传安装包，也不发布。
-2. 确认分发授权和变更内容后，重新选择 `Run workflow`，改为 `release`，填入已核对的源码 SHA 和公开更新说明，勾选分发确认。系统根据当前 Latest 自动递增构建号，612 对应 v1.0，622 对应 v1.10，623 对应 v2.0，644 对应 v2.21，645 对应 v3.0。无需手工改版本常量。
-3. 在本次运行的摘要中核对源码提交、版本、构建号和待签包摘要。进入 `Review deployments`，勾选 `codeex-signing` 并批准。两名授权维护者中的任一人可独立操作。不要批准非预期的运行。
+1. 合并并复核源码仓库 `main` 的改动，复制完整提交 SHA。打开更新仓库的 [Android 工作流](https://github.com/rickrocki/Codeex-Updates/actions/workflows/android.yml)，选 `main` 和默认的 `check`，填入源码 SHA。演练使用 Gradle 缓存，将未签名 APK 和复核记录在公开仓库的 Actions 中保留一天，不签名、不发布。
+2. 确认分发授权和变更内容后，重新选择 `Run workflow`，改为 `release`，填入已核对的源码 SHA 和公开更新说明，勾选分发确认。工作流自动复用一天内通过演练、安卓目录与发布工具相同且构建号匹配的 APK，未命中时重新构建。系统根据当前 Latest 自动递增构建号，612 对应 v1.0，622 对应 v1.10，623 对应 v2.0，644 对应 v2.21，645 对应 v3.0。无需手工改版本常量。
+3. 在本次运行的摘要中核对源码提交、版本、构建号和待签包摘要。仅合入桌面端或文档改动时，已审核提交仍在 `main` 历史中且 `android-native/` 内容相同即可继续。进入 `Review deployments`，勾选 `codeex-signing` 并批准。两名授权维护者中的任一人可独立操作。不要批准非预期的运行。
 4. 检查发布结果和手机「设置 → 应用更新」。发布流程拒绝覆盖旧标签。若留下草稿，先核实原因及附件，避免重复上传。详情见[发布手册](https://github.com/rickrocki/Codeex-Updates#readme)。
 
 ## 本地构建安卓版本
