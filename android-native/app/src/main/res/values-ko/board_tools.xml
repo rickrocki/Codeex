@@ -19,6 +19,7 @@
     <string name="pilot_delivered" formatted="false">"전송됨"</string>
     <string name="pilot_older" formatted="false">"이전 메시지 불러오기"</string>
     <string name="pilot_reconnect" formatted="false">"다시 연결하는 중…"</string>
+    <string name="pilot_history_retry" formatted="false">"메시지 동기화 실패. 다시 시도 중…"</string>
     <string name="pilot_elapsed" formatted="false">" · %1$s 소요"</string>
     <string name="pilot_copy_prompt" formatted="false">"질문 복사"</string>
     <string name="pilot_no_steps" formatted="false">"단계 세부정보 없음"</string>

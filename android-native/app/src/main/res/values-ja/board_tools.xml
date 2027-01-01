@@ -19,6 +19,7 @@
     <string name="pilot_delivered" formatted="false">"送信済み"</string>
     <string name="pilot_older" formatted="false">"以前のメッセージを読み込む"</string>
     <string name="pilot_reconnect" formatted="false">"再接続しています…"</string>
+    <string name="pilot_history_retry" formatted="false">"メッセージの同期に失敗しました。再試行中…"</string>
     <string name="pilot_elapsed" formatted="false">"（%1$s）"</string>
     <string name="pilot_copy_prompt" formatted="false">"質問をコピー"</string>
     <string name="pilot_no_steps" formatted="false">"ステップの詳細はありません"</string>

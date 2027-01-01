@@ -19,6 +19,7 @@
     <string name="pilot_delivered" formatted="false">"已送达"</string>
     <string name="pilot_older" formatted="false">"加载更早的消息"</string>
     <string name="pilot_reconnect" formatted="false">"连接已断开，正在重连"</string>
+    <string name="pilot_history_retry" formatted="false">"消息同步失败，正在重试"</string>
     <string name="pilot_elapsed" formatted="false">"，用时 %1$s"</string>
     <string name="pilot_copy_prompt" formatted="false">"复制提问"</string>
     <string name="pilot_no_steps" formatted="false">"暂无步骤详情"</string>

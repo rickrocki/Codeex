@@ -16,7 +16,7 @@ class DesktopInteropTest {
     // expose TEMP as an 8.3 alias while the desktop resolves long paths.
     @get:Rule val directory = TemporaryFolder(File("build").absoluteFile)
 
-    private fun desktop(mixed: Boolean = false, git: Boolean = false, events:Boolean=false,
+    private fun desktop(mixed: Boolean = false, git: Boolean = false, events:Boolean=false, localHistory:Boolean=false,
                         scenario: suspend CoroutineScope.(File,Device,MobileClient)->Unit) = runBlocking {
         val fixture = File("../../test/android-native/desktop.cjs")
         assumeTrue("The desktop interop suite runs in a Codeex checkout with Node dependencies.",
@@ -26,6 +26,7 @@ class DesktopInteropTest {
         if (mixed) File(home,"mixed").createNewFile()
         if (git) File(home,"git-test").createNewFile()
         if (events) File(home,"mixed-events").createNewFile()
+        if (localHistory) File(home,"local-history").createNewFile()
         val log = File(home,"server.log")
         val host = ProcessBuilder("node",fixture.absolutePath, home.absolutePath)
             .redirectErrorStream(true).redirectOutput(log).start()
@@ -48,6 +49,35 @@ class DesktopInteropTest {
         }
         Unit
     }
+
+    @Test fun localHistoryRecoversThroughEncryptedChatWhenHarnessHistoryFails() =
+        desktop(mixed=true,localHistory=true) { home,_,api ->
+            val key = api.catalog(Catalog()).sessions.single { it.key.session == "session-recovery" }.key
+            val dir = File(home,"data/sessions/notes/session-recovery").apply { mkdirs() }
+            val log = File(dir,"session.v4.jsonl")
+            val now = System.currentTimeMillis()
+            fun append(type:String, seq:Int, data:Json) {
+                log.appendText(json("type" to type,"seq" to seq,"time" to now+seq,"data" to data).toString()+"\n")
+            }
+            log.writeText(json("type" to "session","version" to 4,"id" to key.session).toString()+"\n")
+            append("turn/start",0,json("turn" to 1))
+            val content = listOf(json("type" to "text","text" to "测试提问"))
+            append("user/message",1,json("role" to "user","source" to json("kind" to "user"),"content" to content))
+            val initial = api.synchronize(key,Page(),false)
+            val pending = PendingSend(key,json("clientMessageId" to "test","content" to content),
+                "测试提问",now,Delivery.Accepted)
+            assertEquals(1L,deliveryMatches(key,initial.rows,listOf(pending))["test"])
+            val completion = CompletionRead(3,now+3)
+            assertEquals(300L,completion.retryDelay(initial,false))
+            append("assistant/message",2,json("turn" to 1,"step" to 1,"message" to json("role" to "assistant",
+                "content" to listOf(json("type" to "text","text" to "已从本地恢复")))))
+            append("turn/end",3,json("turn" to 1,"reason" to json("kind" to "completed")))
+            val page = api.synchronize(key,initial,false,fresh=true)
+            assertEquals(listOf("测试提问","已从本地恢复"),page.rows.map { it.text })
+            assertEquals(3L,page.latest)
+            assertNull(completion.retryDelay(page,false))
+            assertEquals(1,api.activity(key).observedTurn)
+        }
 
     @Test fun mixedHostRoutesCommandsReferencesAndSendsToTheRightProvider() = desktop(true) { home,device,api ->
         assertEquals(device.instance,api.check().str("instanceId"))

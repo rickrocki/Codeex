@@ -19,6 +19,7 @@
     <string name="pilot_delivered" formatted="false">"Teslim edildi"</string>
     <string name="pilot_older" formatted="false">"Önceki mesajları yükle"</string>
     <string name="pilot_reconnect" formatted="false">"Yeniden bağlanılıyor…"</string>
+    <string name="pilot_history_retry" formatted="false">"Mesajlar eşitlenemedi. Yeniden deneniyor…"</string>
     <string name="pilot_elapsed" formatted="false">" · %1$s"</string>
     <string name="pilot_copy_prompt" formatted="false">"Soruyu kopyala"</string>
     <string name="pilot_no_steps" formatted="false">"Adım ayrıntısı yok"</string>

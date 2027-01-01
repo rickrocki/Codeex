@@ -19,6 +19,7 @@
     <string name="pilot_delivered" formatted="false">"Distribué"</string>
     <string name="pilot_older" formatted="false">"Charger les messages précédents"</string>
     <string name="pilot_reconnect" formatted="false">"Reconnexion en cours…"</string>
+    <string name="pilot_history_retry" formatted="false">"Échec de la synchronisation des messages. Nouvel essai…"</string>
     <string name="pilot_elapsed" formatted="false">" en %1$s"</string>
     <string name="pilot_copy_prompt" formatted="false">"Copier la question"</string>
     <string name="pilot_no_steps" formatted="false">"Aucun détail pour le moment"</string>
