@@ -5,6 +5,24 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class StreamHistoryTest {
+    @Test fun savedBodySurvivesLostEndNewTurnAndLateCompletion() {
+        val body = start.reduce(question).reduce(answer())
+        val saved = Page().withStreamedReply(key,body,emptyList(),saveBody=true)!!
+        assertEquals("running",saved.historyTail()?.status)
+        assertEquals(-1L,saved.historyTail()?.elapsed)
+        assertEquals("最终回复",Page.parse(key,saved.snapshot()).historyTail()?.text)
+        val next = body.reduce(event("turn/start",11,json("turn" to 3)))
+            .reduce(event("assistant/message",12,json("turn" to 3,"message" to json("text" to "第二条"))))
+        val both = saved.withStreamedReply(key,next,emptyList(),saveBody=true)!!
+        assertSame(both,both.closeRecordedTurn(key,end().put("sessionId","session-other")))
+        val late = both.closeRecordedTurn(key,end())
+        assertEquals(listOf("最终回复","第二条"),late.rows.filterNot { it.user }.map { it.text })
+        assertEquals(6000L,late.rows.first { !it.user }.elapsed)
+        assertEquals(12L,late.latest)
+        assertEquals("running",late.historyTail()?.status)
+        assertSame(late,late.closeRecordedTurn(key,end()))
+    }
+
     private val key = ThreadKey("host","session-test")
     private val now = 1798800000000L
     private fun event(type: String, seq: Int, data: Json) =

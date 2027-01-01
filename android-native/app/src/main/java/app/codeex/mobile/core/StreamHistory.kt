@@ -62,16 +62,17 @@ internal fun LiveMessage.confirmEnd(row: Conversation?): LiveMessage {
 /** A stream is evidence for this reply only. Force a full read next time so
  * missing process details and earlier messages can still be filled in. */
 internal fun Page.withStreamedReply(
-    key: ThreadKey, live: LiveMessage, outbox: Collection<PendingSend>
+    key: ThreadKey, live: LiveMessage, outbox: Collection<PendingSend>, saveBody: Boolean = false
 ): Page? {
-    if (live.running || live.outcome != "completed" || live.pending != null) return null
+    val waiting = saveBody && live.outcome.isEmpty() && !live.complete
+    if (!waiting && (live.running || live.outcome != "completed" || live.pending != null)) return null
     val answer = live.streamedAnswer ?: return null
     if (key.codex != answer.optBoolean("codeexFinal")) return null
     val turn = live.turn
     val seq = answer.optLong("seq")
     val end = timeMillis(live.endedAt)
     if (answer.optInt("turn") != turn || seq <= 0 || latest > live.seq ||
-        !answer.fitsEnd(end) || end <= 0) return null
+        !waiting && (!answer.fitsEnd(end) || end <= 0)) return null
     val tail = historyTail()
     if (tail != null && (tail.turn > turn || tail.seq > seq ||
         tail.turn == turn && tail.status in setOf("completed","error","aborted","max-tokens"))) return null
@@ -94,9 +95,10 @@ internal fun Page.withStreamedReply(
     val start = sequenceOf(live.startedAt, known?.source?.obj("turnLifecycle")?.optLong("startedAt"),
         known?.takeIf { it.seq > 0 }?.time, question?.optLong("time"))
         .filterNotNull().map(::timeMillis).firstOrNull { it in 1..timeMillis(answer.optLong("time")) }
-    val life = json("turn" to turn, "state" to live.outcome, "seq" to live.seq,
-        "startedAt" to start, "endedAt" to end)
+    val life = json("turn" to turn, "state" to if (waiting) "running" else live.outcome, "seq" to live.seq,
+        "startedAt" to start, "endedAt" to end.takeUnless { waiting })
     val previousAnswer = rows.lastOrNull { !it.user && it.seq == seq }
+    if (waiting && previousAnswer != null) return null
     val reply = (previousAnswer?.source ?: answer).copyWith("turnLifecycle" to life,
         "fromStream" to true, "text" to answer.str("text"))
     if (live.steps.isNotEmpty() && !reply.has("turnProcess")) reply.put("turnProcess",json("steps" to live.steps))
@@ -107,4 +109,28 @@ internal fun Page.withStreamedReply(
     }
     updated += Message.parse(key,reply)
     return copy(rows = updated, latest = live.seq, generation = "")
+}
+
+// A delayed terminal frame belongs to its own turn, even after the receive
+// cursor has moved on. Updating it must not change the live turn or its draft.
+internal fun Page.closeRecordedTurn(key: ThreadKey, frame: Json): Page {
+    val payload = frame.optJSONObject("payload") ?: frame
+    if (payload.str("sessionId",fallback=key.session) != key.session) return this
+    if (payload.str("type") == "batch") return payload.rows("events").fold(this) { page, child ->
+        if (child.str("type") == "turn/end") page.closeRecordedTurn(key,child) else page
+    }
+    val event = if (payload.str("type") == "session/event") payload.obj("event") else payload
+    if (event.str("type") != "turn/end" || event.str("sessionId",fallback=key.session) != key.session) return this
+    val data = event.obj("data")
+    val turn = data.optInt("turn",-1)
+    val state = data.obj("reason").str("kind")
+    val seq = event.optLong("seq")
+    val end = timeMillis(event.optLong("time",data.optLong("endedAt")))
+    if (turn < 0 || seq <= 0 || end <= 0 || state !in setOf("completed","error","aborted","max-tokens")) return this
+    val tail = rows.lastOrNull { it.turn == turn } ?: return this
+    if (tail.user || tail.seq >= seq || tail.status != "running" || !tail.source.fitsEnd(end)) return this
+    val life = tail.source.obj("turnLifecycle").copyWith("turn" to turn, "state" to state,
+        "seq" to seq, "endedAt" to end)
+    val result = Message.parse(key,tail.source.copyWith("turnLifecycle" to life))
+    return copy(rows=rows.map { if (it === tail) result else it },latest=maxOf(latest,seq))
 }

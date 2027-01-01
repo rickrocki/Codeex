@@ -117,38 +117,26 @@ write('licenses/Libraries.txt',Array.from(notices,([k,v])=>k+'\n\n'+v+'\n').sort
 write('config/public-relay-lines.json','{"schema":1,"lines":[]}');
 write('extension-registry/index.json','{"plugins":[]}');
 
-// Ship a complete Pilot adapter. Harness runs its own Node, so compile the
-// shared runtime to CommonJS here rather than sharing V8 bytecode.
+// Harness runs only the local control adapter. The Windows service owns
+// mobile routing, device credentials, pairing and all remote connections.
 const files = {};
 const emit = (file, content) => {
   write('deepseek/' + file, content);
   files[file] = sha(content);
 };
-for (const { target, body } of entries.values()) {
-  if (!/^(lib|dsh-mobile-credentials)\//.test(target)) continue;
-  emit(target, 'const __url=require("node:url").pathToFileURL(__filename).href;\n' + body);
-}
-for (const name of ['ws','bonjour-service','qrcode','@deepseek-ai/schemastery','yaml']) {
-  const file = 'node_modules/'+name+'/index.js';
-  emit(file, fs.readFileSync(path.join(out,file)));
-}
-emit('runtime/Pilot.Thumbnail.exe',fs.readFileSync(thumbnail));
-emit('package.json', JSON.stringify({
-  ...select(['version','aihubLocal','dshMobileHostActions','dshMobileExtensions','dsh']),
-  name:'pilot-harness', type:'commonjs', main:'entry.mjs',
-  exports:{'.':'./entry.mjs','./client':'./lib/client.js','./package.json':'./package.json',
-    './locale/*.json':'./locale/*.json'},
+const control = esbuild.buildSync({
+  ...options, target:'node22', entryPoints:['lib/mobile/harness-control.js'], bundle:true,
+  write:false, metafile:true, external:['@deepseek-ai/dsh-tools','@deepseek-ai/dsh-host-apiproxy/package.json',
+    'bufferutil','utf-8-validate','canvas'],
+});
+assert(!Object.keys(control.metafile.inputs).some(name=>name==='lib/impl.js' || name.includes('/relay/')));
+emit('control.cjs',control.outputFiles[0].contents);
+emit('package.json',JSON.stringify({
+  ...select(['version','aihubLocal']), dsh:{bundle:{patch:'./cordis.patch.yml'}},
+  name:'pilot-harness',type:'commonjs',main:'entry.mjs',exports:{'.':'./entry.mjs','./package.json':'./package.json'},
 }));
-emit('entry.mjs', 'import impl from "./lib/impl.js";export const {inject,applyPilotDeepSeek:apply}=impl;export const name="pilot-harness";\n');
-emit('lib/client.js',esbuild.transformSync(read('lib/client.js').replaceAll('dsh-mobile-plugin','pilot-harness'),
-  { minify:true, target:'es2022', legalComments:'none', charset:'utf8' }).code);
-for (const file of tracked) {
-  if (/^locale\/[a-zA-Z_-]+\.json$/.test(file) || ['lib/panel/index.html','icon.png'].includes(file))
-    emit(file, fs.readFileSync(file));
-}
-for (const file of ['config/public-relay-lines.json','extension-registry/index.json','licenses/Libraries.txt','licenses/AIHub.txt'])
-  emit(file,fs.readFileSync(path.join(out,file)));
-assert(files['lib/mobile/pilot-sync.js'] && files['lib/sidecar-facade-worker.cjs']);
+emit('entry.mjs', 'import adapter from "./control.cjs";export const inject=["typertGateway"];export const apply=adapter.apply;export const name="pilot-harness";\n');
+for (const file of ['licenses/Libraries.txt','licenses/AIHub.txt']) emit(file,fs.readFileSync(path.join(out,file)));
 write('deepseek/manifest.json',JSON.stringify(files));
 for (const f of ['.agents/plugins/marketplace.json','plugins/codeex/.codex-plugin/plugin.json','plugins/codeex/assets/icon.png']) {
   assert(tracked.has('codex-plugin/'+f));
@@ -156,6 +144,6 @@ for (const f of ['.agents/plugins/marketplace.json','plugins/codeex/.codex-plugi
 }
 const skill='codex-plugin/plugins/codeex/skills/codeex/';
 const header=read(skill+'SKILL.md').split('##')[0].split('# Pilot 手机连接')[0];
-write(skill+'SKILL.md',header+'# Pilot 手机连接\n\n只在用户要求时调用本技能目录内的 Pilot.Plugin.exe，使用绝对路径。查询连接执行 Status，显示配对窗口执行 Pair。仅在 PairingWindow 为 true 时提示用户在电脑点击「显示二维码」并用 Pilot 扫码。只报告连接状态和设备数量。配对数量不表示手机在线。不要读取配置、会话、设备明细，不输出二维码、地址或凭据，不替用户授权或解绑。DeepSeek 在 DeepSeek Harness 的手机面板单独配对。\n');
+write(skill+'SKILL.md',header+'# Pilot 手机连接\n\n只在用户要求时调用本技能目录内的 Pilot.Plugin.exe，使用绝对路径。查询连接执行 Status，显示配对窗口执行 Pair。仅在 PairingWindow 为 true 时提示用户在电脑点击「显示二维码」并用 Pilot 扫码。只报告连接状态和设备数量。配对数量不表示手机在线。不要读取配置、会话、设备明细，不输出二维码、地址或凭据，不替用户授权或解绑。DeepSeek 通过同一个 Pilot 手机连接访问。\n');
 console.log('Compiled',entries.size,'runtime modules,',notices.size,'third-party notices.');
 console.log('Runtime imports:',[...dependencies].filter(k=>!require('node:module').isBuiltin(k)).sort().join(', '));

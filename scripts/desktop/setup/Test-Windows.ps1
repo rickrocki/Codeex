@@ -16,7 +16,7 @@ $env:GIT_TERMINAL_PROMPT='0'
 $env:CODEX_CLI_PATH=$null
 [void][IO.Directory]::CreateDirectory($env:CODEX_HOME)
 $before=[Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')
-$setup="$Build\Pilot-Windows-v3.11-x64.exe"
+$setup="$Build\Pilot-Windows-v3.12-x64.exe"
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Drawing
 $assembly=[Reflection.Assembly]::LoadFile($setup)
 $mode=[Reflection.BindingFlags]'Instance,NonPublic,Public'
@@ -243,7 +243,7 @@ foreach ($previous in $PreviousSetup) {
   } else {
     $stableBridge=(Get-FileHash -LiteralPath "$Build\payload\entry\Pilot.Bridge.exe").Hash
   }
-  if ($after.package -ne 'Pilot-Windows-v3.11' -or $after.service -eq $record.service -or
+  if ($after.package -ne 'Pilot-Windows-v3.12' -or $after.service -eq $record.service -or
       !$after.steering -or $env:CODEX_CLI_PATH -ne "$homeRoot\core-v1\Pilot.Bridge.exe" -or
       !(Test-Path -LiteralPath $override) -or (Test-Path -LiteralPath "$Sandbox\Menu\Codeex.lnk") -or
       (Test-Path -LiteralPath "$Sandbox\Startup\Codeex.lnk") -or !(Test-Path -LiteralPath "$Sandbox\Menu\Pilot.lnk") -or
@@ -259,7 +259,7 @@ foreach ($previous in $PreviousSetup) {
     throw 'Could not verify the previous version backup.'
   }
   } finally {
-    if($after.package -eq 'Pilot-Windows-v3.11' -and $after.service -match '^service-\d{8}-\d{6}-\d{3}$'){
+    if($after.package -eq 'Pilot-Windows-v3.12' -and $after.service -match '^service-\d{8}-\d{6}-\d{3}$'){
       Start-Process -WindowStyle Hidden -Wait -FilePath "$current\Pilot.exe" -WorkingDirectory $current -ArgumentList '--shutdown'
     }
   }
@@ -368,7 +368,7 @@ foreach ($providerMode in @('clean','legacy')) {
   Invoke-CodeexTestStep DeepSeek @($false)
   $active=(Get-Content "$profile\package.json" -Raw|ConvertFrom-Json).dsh.profile.bundles
   if($active -contains 'dsh-mobile-plugin' -or $active -notcontains 'pilot-harness'){throw 'Wrong active provider.'}
-  if(!(Test-Path -LiteralPath "$profile\vendor\pilot-harness\lib\mobile\pilot-sync.js")){throw 'Missing Pilot sync module.'}
+  if(!(Test-Path -LiteralPath "$profile\vendor\pilot-harness\control.cjs")){throw 'Missing Pilot local control module.'}
   & "$Build\payload\runtime\node.exe" -e "import(require('url').pathToFileURL(process.argv[1]).href).then(m=>{if(typeof m.apply!=='function'||m.name!=='pilot-harness')process.exit(1)})" "$live\entry.mjs"
   if($LASTEXITCODE){throw 'Failed Pilot Harness adapter load.'}
   Invoke-CodeexTestStep DeepSeek @($true)

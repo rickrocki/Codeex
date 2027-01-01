@@ -870,6 +870,7 @@ class Pilot(application: Application) : AndroidViewModel(application) {
         modelRequests[index] = viewModelScope.launch {
             runCatching {
                 val args = key?.params() ?: Json()
+                if (draft && wanted == false) args.put("engine","deepseek")
                 if (fresh) args.put("fresh",1)
                 var parsed = Models.parse(service.get("/session/models", args))
                 if (key == null) models[id] = parsed

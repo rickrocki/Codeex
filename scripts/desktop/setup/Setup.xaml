@@ -42,7 +42,7 @@
           <TextBlock Text="Pilot Desktop" FontWeight="Bold" FontFamily="Segoe UI" FontSize="26"/>
           <TextBlock Text="本地试用版 · 多任务工作台" Style="{StaticResource Hint}"/>
         </StackPanel>
-        <TextBlock Grid.Column="2" Text="v3.11   /   Windows x64" FontFamily="Segoe UI" FontSize="13" Foreground="#637492" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="2" Text="v3.12   /   Windows x64" FontFamily="Segoe UI" FontSize="13" Foreground="#637492" VerticalAlignment="Center"/>
       </Grid>
       <StackPanel x:Name="Actions">
         <Border Style="{StaticResource Card}">
@@ -57,7 +57,7 @@
         <Border Style="{StaticResource Card}" Margin="0,12,0,0">
           <StackPanel>
             <TextBlock Text="DeepSeek Harness · 可选" FontSize="18" FontWeight="SemiBold"/>
-            <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,14" Text="先退出 Harness。接入时会备份桌面配置并保留已有手机配对和中继。完成后重开 Harness，在 Pilot 中切换服务。以后也可单独运行此安装包接入或还原。"/>
+            <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,14" Text="先退出 Harness。安装本机控制模块后重新打开 Harness，手机使用 Pilot 的配对即可切换 Codex 和 DeepSeek。原 Harness 手机连接将停用。"/>
             <StackPanel Orientation="Horizontal">
               <Button x:Name="Deep" Content="接入 DeepSeek Harness"/>
               <Button x:Name="Restore" Content="还原接入前配置" Margin="8,0,0,0" Background="Transparent"/>
@@ -66,7 +66,7 @@
         </Border>
       </StackPanel>
       <ProgressBar x:Name="Busy" Visibility="Collapsed" Height="4" Margin="0,15,0,0" Foreground="#3551B0"/>
-      <TextBlock x:Name="Note" Style="{StaticResource Hint}" Margin="2,14,2,0" Text="Pilot 更新保留已有手机配对、权限和中继。DeepSeek Harness 可独立接入。"/>
+      <TextBlock x:Name="Note" Style="{StaticResource Hint}" Margin="2,14,2,0" Text="Pilot 更新保留电脑配对、权限和中继。使用 DeepSeek 时请同时更新本机控制模块。"/>
     </StackPanel>
   </ScrollViewer>
 </Window>

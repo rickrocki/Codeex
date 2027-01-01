@@ -100,7 +100,8 @@ async function main() {
     status: async () => ({ connected: true, owners: new Map() }),
     prediction: async (id, turn) => ({ sourceTurnId: turn, text: '继续整理' })
   };
-  const app = await host.start({ allowTest: true, engine: { client: new Runtime(), desktop, home, newCwd: directory, settingsFile: null } });
+  const harness=fs.existsSync(path.join(home,'local-agent')) ? require('./local-agent.cjs')(home) : undefined;
+  const app = await host.start({ allowTest: true, engine: { client: new Runtime(), desktop, home, newCwd: directory, settingsFile: null,harness } });
   if (fs.existsSync(path.join(home,'git-test'))) {
     // Git routes require an explicit host registration, independent of the session catalog.
     app.ctx.get('apiProxy').workspace.list = async () => ({
@@ -134,6 +135,7 @@ async function main() {
   const poll = setInterval(async () => {
     if (fs.existsSync(path.join(home,'done'))) {
       clearInterval(poll);
+      harness?.close();
       await app.close();
       process.exit(0);
     }

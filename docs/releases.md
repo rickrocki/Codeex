@@ -15,7 +15,7 @@
 
 [Windows 安装包和配对说明](windows-distribution.md)由电脑端维护。安卓 v1.7 支持互传目标备注和短暂断网重试。单独发布 Windows 版本时在更新仓库使用 `windows-v版本号` 标签，并保留最新安卓正式版的 Latest 标记。`v1.x`、`v2.x` 和 `v3.x` 在更新仓库由安卓工作流分配。
 
-Windows 配套构建及隔离验收见 [Windows 安装包维护](windows-distribution.md)。发布说明和附件应提供 Codex 与 DeepSeek 各自的安装及扫码路径。Windows 版单独维护，更新 Windows 或说明文件时无需改动手机更新清单。
+Windows 配套构建及隔离验收见 [Windows 安装包维护](windows-distribution.md)。Windows v3.12 起，Codex 和已接入的 DeepSeek 共用 Pilot Windows 配对。Windows 版单独维护，更新 Windows 或说明文件时无需改动手机更新清单。
 
 发布安卓改版前需核对该次分发授权。[移动客户端服务条款](https://ai-hub.wnluo.com/terms)对客户端和开源电脑插件分别规定。电脑插件的 MIT 许可及学习用途声明均不替代移动客户端的分发许可。以下是安卓构建及取得相应授权后的发布流程。
 

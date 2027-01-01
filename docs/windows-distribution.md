@@ -4,9 +4,9 @@
 
 ## 更新 Windows 电脑端
 
-1. 下载 [Windows v3.11 x64 安装程序](https://gitee.com/sinsimito/codeex-updates/releases/download/windows-v3.11/Pilot-Windows-v3.11-x64.exe)。等手机任务、待答问题和文件传输结束，退出系统托盘里的 Codeex 或 Pilot。Codex 可以保持运行。
+1. 下载 [Windows v3.12 x64 安装程序](https://gitee.com/sinsimito/codeex-updates/releases/download/windows-v3.12/Pilot-Windows-v3.12-x64.exe)。等手机任务、待答问题和文件传输结束，退出系统托盘里的 Codeex 或 Pilot。Codex 可以保持运行。
 2. 运行安装程序，点击「更新 Codex 配套」。原有配对和转发器设置会保留，已打开的 Codex 沿用原桥接，下一次正常启动 Codex 时会自动选用新版。源码安装继续使用原有维护入口。
-3. 如果使用 DeepSeek，退出 DeepSeek Harness，点击「安装 DeepSeek 配套」后重新打开 Harness。
+3. 使用 DeepSeek 时先退出 Harness，在本次安装器点击「接入 DeepSeek Harness」，再打开 Harness。手机只需配对 Pilot Windows 一次。已配对 Pilot 的用户可以在同一台电脑下切换服务，原先单独配对的 Harness 条目停止接收消息。
 4. 在手机发起任务，电脑进入同一对话并追加指令。再换电脑发起，手机追加。启用转发器后，两边都应保留原对话和当前任务。
 
 已安装 v2.2 至 v2.10 的用户可以直接在「更新」页检查更新，或勾选「自动下载并安装正式版」，将窗口收起到托盘后等待自动切换。v2.1 及更早版本建议使用上面的手动更新步骤。
@@ -44,7 +44,7 @@ if ($LASTEXITCODE) { throw 'Recovery test failed' }
 
 若要核验旧版升级，可在 Windows PowerShell 调用 `Test-Windows.ps1` 时用 `-PreviousSetup` 传入原版 v1.0、v1.3 和 v1.4 安装包路径数组。脚本会先校验旧版本各自的公开摘要，再验证升级、配对保留和卸载。
 
-交付文件为 `$kit\build\Pilot-Windows-v3.11-x64.exe`。构建中的 `payload`、包索引、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及预览图工具和 DeepSeek 模块的文件清单。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
+交付文件为 `$kit\build\Pilot-Windows-v3.12-x64.exe`。构建中的 `payload`、包索引、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及预览图工具和 DeepSeek 模块的文件清单。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
 
 ## 查看任务用时
 
@@ -68,8 +68,8 @@ Windows v1.10 起会把手机创建的项目登记到本机 Codex 的项目列�
 
 - Codex 运行时使用随附 Node 和已编译的程序模块。调用当前用户已安装的 Codex CLI 注册本地市场并复核插件状态，保留实际市场目录。转发器只在用户勾选且未检测到已有覆盖设置时设置当前账户的 `CODEX_CLI_PATH`。旧版源代码安装不会被本安装程序就地覆盖。
 - 新安装只开启局域网，程序在目标电脑生成本机身份。卸载只移除本安装程序登记的插件、快捷方式、启动设置和匹配的程序文件，保留本地数据目录。卸载前请从托盘退出服务并正常退出 Codex。保留对应版本的安装程序供移除时核对。
-- 退出 DeepSeek Harness，点击安装器的「安装 DeepSeek 配套」。Pilot 会将 `pilot-harness` 注册到桌面配置中，替换旧手机连接入口并保留配对。重开 Harness 后在手机面板配对。原始配置备份在 `~/.dsh/backups/pilot-harness`，退出 Harness 后可用安装器还原。
-- Windows 在各服务的数据目录内维护 `pilot-*.sqlite`，记录目录、变更和近期消息。每个会话最多缓存最近 2,000 条文字或附件消息。SQLite 保存文字、工具名称与次数、文件路径或附件编号，历史指纹用于识别编辑和回退。原始图片、文件内容和工具参数、输出不写入该消息表。更早的历史按需从原服务读取。手机端沿用现有 SQLite 缓存。
+- 接入 DeepSeek 前，请在 Pilot 中确认已配对设备及其权限。已授权设备将按原权限使用两种服务。Harness 中的 `pilot-harness` 只提供本机控制通道，原手机服务停止运行。首次安装时备份配置到 `~/.dsh/backups/pilot-harness`，后续更新保留其他模块的改动。
+- Windows 在各服务的数据目录内维护 `pilot-*.sqlite`，记录目录、变更和近期消息。每个会话最多缓存最近 2,000 条文字或附件消息。SQLite 保存文字、工具名称与次数、文件路径或附件编号，历史指纹用于识别编辑和回退。原始图片、文件内容和工具参数、输出不写入该消息表。Windows 直接读取 Codex 的 rollout 和 DSH 的 v4 会话日志，目录、指令、审批和临时输出由对应的本机服务提供。手机端沿用现有 SQLite 缓存。
 - Windows 应用没有发布者签名，不应要求下载者关闭安全功能。第三方模块、运行时和上游电脑插件的许可随程序保留。二进制和编译后的插件可被分析，必须从输入中排除签名材料、账号、中继、身份和会话。不要依赖代码编译来保护秘密。
 
 ## 发布核验

@@ -3,7 +3,7 @@ package app.codeex.mobile.core
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -24,8 +24,9 @@ internal class ReplyInbox(
     }
 
     private class Feed {
-        val answer = MutableStateFlow(LiveMessage())
-        val end = MutableStateFlow<Conversation?>(null)
+        val updates = Channel<Pair<LiveMessage,Json?>>(32)
+        @Volatile var end: Conversation? = null
+        @Volatile var latest = LiveMessage()
         val saved = MutableStateFlow<Page?>(null)
         lateinit var job: Job
         var expiry: Job? = null
@@ -48,12 +49,13 @@ internal class ReplyInbox(
             try {
                 var live = LiveMessage(seq = cached(key)?.latest ?: 0)
                 launch {
-                    feed.answer.combine(feed.end) { answer, end -> answer.confirmEnd(end) }.collect { finished ->
-                        if (finished.outcome != "completed" || finished.streamedAnswer == null) return@collect
+                    for ((answer,frame) in feed.updates) {
+                        val finished = answer.confirmEnd(feed.end)
                         try {
                             val page = cached(key) ?: Page()
                             val pending = if (!key.codex && finished.streamedQuestion == null) outbox(key) else emptyList()
-                            val next = page.withStreamedReply(key,finished,pending) ?: return@collect
+                            val next = page.withStreamedReply(key,finished,pending,saveBody=true)
+                                ?: frame?.let { page.closeRecordedTurn(key,it) }?.takeUnless { it === page } ?: continue
                             ensureActive()
                             save(key,next)
                             feed.saved.value = next
@@ -68,8 +70,11 @@ internal class ReplyInbox(
                         api.stream("/session/stream",args) { _, frame ->
                             val old = live
                             live = old.reduce(frame,key.session)
-                            if (live.streamedAnswer !== old.streamedAnswer || live.complete)
-                                feed.answer.value = live
+                            feed.latest = live
+                            if (live.streamedAnswer !== old.streamedAnswer && live.streamedAnswer != null ||
+                                live.complete && live !== old || frame.str("type") == "turn/end") {
+                                if (!feed.updates.trySend(live to frame).isSuccess) throw java.io.IOException("同步队列繁忙")
+                            }
                             retry = 0
                         }
                     } catch (e: CancellationException) { throw e }
@@ -94,7 +99,10 @@ internal class ReplyInbox(
         val key = row.key
         val feed = feeds.remove(key)
         feed?.expiry?.cancel()
-        feed?.end?.value = row
+        if (feed != null) {
+            feed.end = row
+            feed.updates.trySend(feed.latest to null)
+        }
         return scope.async {
             try {
                 fun caughtUp() = cached(key)?.containsReply(row) == true

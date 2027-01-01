@@ -5,7 +5,7 @@
     <string name="pilot_inherit_project" formatted="false">"跟随工作区设置"</string>
     <string name="pilot_inherit_global" formatted="false">"跟随全局设置"</string>
     <string name="pilot_pair_scan" formatted="false">"扫描电脑上的二维码"</string>
-    <string name="pilot_pair_open" formatted="false">"打开 DeepSeek Harness，点击左下角的手机图标，扫描配对二维码。"</string>
+    <string name="pilot_pair_open" formatted="false">"在电脑上的 Pilot 打开手机连接，扫描配对二维码即可使用 Codex 和已接入的 DeepSeek Harness。"</string>
     <string name="pilot_pair_camera" formatted="false">"请允许相机权限，或从相册中选择二维码"</string>
     <string name="pilot_pair_bad_code" formatted="false">"无法读取二维码，请选择清晰的图片"</string>
     <string name="pilot_pair_camera_off" formatted="false">"未能打开相机，请从相册中选择二维码"</string>

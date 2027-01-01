@@ -250,7 +250,7 @@ data class Page(
         if (!older && previous.hasStreamedAnswer) {
             val reply = previous.historyTail()!!
             if (latest < previous.latest || rows.none { it.seq > reply.seq ||
-                    it.seq == reply.seq && !it.user && it.status == "completed" }) return previous
+                    it.seq == reply.seq && !it.user && (reply.status == "running" || it.status == "completed") }) return previous
         }
         if (previous.rows.isEmpty() || (generation.isNotEmpty() && previous.generation.isNotEmpty() &&
                 previous.generation != generation)) return this

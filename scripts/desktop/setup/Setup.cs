@@ -19,7 +19,7 @@ using System.Windows.Media.Imaging;
 [assembly: AssemblyTitle("Pilot 安装程序")]
 [assembly: AssemblyProduct("Pilot")]
 #endif
-[assembly: AssemblyVersion("3.11.0.0")]
+[assembly: AssemblyVersion("3.12.0.0")]
 
 namespace Codeex {
   internal sealed class Setup {
@@ -59,7 +59,7 @@ namespace Codeex {
       if(working)return;
       var text=restore
         ? "请先退出 DeepSeek Harness。确认恢复首次接入前的桌面配置？原有手机配对和中继会保留。"
-        : "请先退出 DeepSeek Harness。确认安装或更新 Pilot 接入模块？首次接入会备份原配置，原有手机配对和中继会保留。";
+        : "请先退出 DeepSeek Harness。确认安装或更新本机控制模块？接入后已配对的 Pilot 设备可按现有权限使用 DeepSeek。原 Harness 手机入口将停用。";
       if(!Confirm(text))return;
       Work(()=>engine.DeepSeek(restore),restore
         ? "已还原接入前的配置。请重开 DeepSeek Harness。"
