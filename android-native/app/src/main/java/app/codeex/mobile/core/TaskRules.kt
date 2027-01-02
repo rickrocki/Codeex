@@ -55,14 +55,18 @@ fun taskSignal(before: Json?, row: Json): TaskSignal? {
     val end = turn.optLong("endedAt")
     if (end > 0 && turn.optLong("readAt") >= end) return null
     val status = turn.str("status")
-    if (status in listOf("cancelled","canceled","interrupted","stopped")) return null
-    val failed = row.optJSONObject("lastTurnError") != null || status == "failed"
-    val previous = before?.obj("lastTurn")
-    val advanced = previous != null && end > 0 && (end > previous.optLong("endedAt") ||
+    if (status in listOf("cancelled","canceled","interrupted","stopped","incomplete")) return null
+    // A history read can add lastTurn to an idle row. Only the host knows
+    // whether that turn is unread for this device, including after a restart.
+    val error = row.optJSONObject("lastTurnError") != null
+    if (row.opt("completed") == false && !error) return null
+    val failed = error || status == "failed"
+    val previous = before?.optJSONObject("lastTurn")
+    val advanced = previous != null && previous.optLong("endedAt") > 0 && (end > previous.optLong("endedAt") ||
         (end == previous.optLong("endedAt") && turn.optLong("turn") > previous.optLong("turn")))
     val stopped = before?.optBoolean("running") == true && !row.optBoolean("running")
     val unread = row.optBoolean("completed") && before?.optBoolean("completed") != true
-    val changedFailure = failed && (before == null || previous?.str("status") != "failed" && before.optJSONObject("lastTurnError") == null)
+    val changedFailure = error && before?.optJSONObject("lastTurnError") == null
     if (!unread && !stopped && !advanced && !changedFailure) return null
     if (row.optBoolean("running") && !advanced) return null
     val event = if (failed) TaskEvent.Failed else TaskEvent.Completed

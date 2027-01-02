@@ -79,6 +79,28 @@ class LocalStoreTest {
         }
     }
 
+    @Test fun unifiedPairingReplacesStandaloneHarnessAcrossMonitorAndAppRestarts() {
+        val context = Sandbox(InstrumentationRegistry.getInstrumentation().targetContext)
+        try {
+            fun device(id:String) = Device(json("instanceId" to id,"deviceId" to "same-phone","alias" to "DSH"))
+            LocalStore(context).use { store ->
+                store.saveDevices(listOf(device("old"),device("pilot").edit("name" to "Codex · PC"),
+                    device("uncached").edit("name" to "PC"),device("second").edit("pilotUnified" to true)))
+                val med = json("workspaceId" to "med")
+                store.saveCatalog("old",json("workspaces" to listOf(med)))
+                store.saveCatalog("pilot",json("workspaces" to listOf(med,json("workspaceId" to "aihub-local-codex"))))
+                store.prefs.edit().putString("active","old").putString("last","old/session-1").commit()
+                assertEquals(listOf("pilot","second"),store.pilotDevices().map { it.id })
+                assertFalse(store.prefs.contains("active"))
+                assertFalse(store.prefs.contains("last"))
+            }
+            LocalStore(context).use { store ->
+                assertEquals(listOf("pilot","second"),store.devices().map { it.id })
+                assertNotNull(store.catalog("pilot"))
+            }
+        } finally { context.clear() }
+    }
+
     @Test fun legacyIndexAndAssetsStayIntactAfterNativeRemoval() {
         val context = Sandbox(InstrumentationRegistry.getInstrumentation().targetContext)
         try {

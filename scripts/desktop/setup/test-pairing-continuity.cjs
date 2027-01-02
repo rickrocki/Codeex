@@ -35,7 +35,7 @@ async function main() {
     fs.writeFileSync(marker,JSON.stringify({credential:issued.credential,keyId,deviceKey,previous:receipt.package}),{flag:'wx',mode:0o600});
     return;
   }
-  check(process.argv[2]==='verify' && receipt.package==='Pilot-Windows-v3.13');
+  check(process.argv[2]==='verify' && receipt.package==='Pilot-Windows-v3.14');
   const prior=read(marker), current=records.find(prior.credential,settings.instanceId);
   check(current && current.keyId===prior.keyId && current.deviceKey===prior.deviceKey);
   check(current.deviceId==='pilot-test-android' && JSON.stringify(current.permissions)===JSON.stringify(permissions));
@@ -48,6 +48,6 @@ async function main() {
   check(panel.devices.length===1 && panel.devices[0].id===current.deviceId && panel.devices[0].tier==='approve');
   check(JSON.stringify(panel.relayUrls)===JSON.stringify(relayUrls));
   fs.unlinkSync(marker);
-  console.log(prior.previous+' credential, encryption key, device permissions and both relay addresses verified by v3.13');
+  console.log(prior.previous+' credential, encryption key, device permissions and both relay addresses verified by v3.14');
 }
 main().catch(()=>{console.error('Pilot synthetic pairing continuity check failed');process.exitCode=1;});

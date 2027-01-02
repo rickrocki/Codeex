@@ -56,7 +56,7 @@ enum class Route {
 }
 
 enum class Panel {
-    None, Drawer, More, Outline, Attach, Model, ModelList, Permission, Host, Workspace,
+    None, Drawer, More, Outline, Attach, Model, ModelList, Permission, Host, Service, Workspace,
     SessionActions, CreateWorkspace, AddConnection, NewChat, Filter, Appearance, Image,
     File, SaveAnswer, Agent, RunInfo, Options, Tag, Rename, PickDirectory, History, Tool,
     WorkspaceAlerts, SessionAlerts, BusySend, Artifacts

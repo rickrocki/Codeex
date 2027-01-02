@@ -11,6 +11,39 @@ const {CodexRuntime} = require('../lib/mobile/codex/runtime.js');
 const {chatHistory} = require('../lib/mobile/dsh-history.js');
 const registry = require('../lib/mobile/agent-registry.js');
 
+test('periodic usage scans read old DSH turns without publishing completion facts', async t => {
+  const home=fs.mkdtempSync(path.join(os.tmpdir(),'pilot-usage-'));
+  const previous=process.env.DSH_HOME;
+  const ledger=require('../lib/mobile/stats-ledger.cjs');
+  const {lastTurnOf}=require('../lib/mobile/session-last-turn.js');
+  process.env.DSH_HOME=home;
+  ledger.forgetLedger();
+  t.after(()=>{
+    ledger.forgetLedger();
+    if (previous===undefined) delete process.env.DSH_HOME; else process.env.DSH_HOME=previous;
+    fs.rmSync(home,{recursive:true,force:true});
+  });
+  const id='session-historical', dir=path.join(home,'sessions','demo',id);
+  fs.mkdirSync(dir,{recursive:true});
+  const time=Date.now()-86400000;
+  const events=[{id,type:'session',version:4,createdAt:time},
+    {type:'turn/start',seq:0,time,data:{turn:1}},
+    {type:'assistant/message',seq:1,time:time+1,data:{turn:1,role:'assistant',text:'done'}},
+    {type:'turn/end',seq:2,time:time+2,data:{turn:1,reason:{kind:'completed'}}}];
+  fs.writeFileSync(path.join(dir,'session.v4.jsonl.zstd'),
+    zstdCompressSync(Buffer.from(events.map(e=>JSON.stringify(e)).join('\n')+'\n')));
+  const base={events:{},sessions:{}}, ctx={apiProxy:base};
+  const driver=installHarness(ctx,base,{home,request:async({domain,method})=>({result:{ok:true,
+    value:{items:domain==='sessions' && method==='list' ? [{sessionId:id,updatedAt:time+2,running:false}] : []}}})});
+  t.after(()=>driver.close());
+  const stats=await require('../lib/mobile/stats-collect.cjs').collectStats(ctx,{periodic:true,force:true});
+  assert.equal(stats.sessions[id]?.lastSeq,2);
+  assert.equal(lastTurnOf(ctx,id),undefined);
+  assert.equal(fs.existsSync(path.join(home,'read-receipts.json')),false);
+  await driver.history({sessionId:id,maxMessages:200});
+  assert.equal(lastTurnOf(ctx,id)?.endedAt,time+2);
+});
+
 test('Codex and Harness share registration without probing the plugin context', () => {
   const ctx=new Proxy({}, {get(){throw Error('cannot get property without inject');}});
   const first=registry.attach(ctx,'codex',1);

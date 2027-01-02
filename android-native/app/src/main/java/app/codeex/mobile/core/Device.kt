@@ -95,6 +95,18 @@ class Device(val credentials: Json) {
     val endpoints = candidates(mode,allEndpoints,false)
     fun edit(vararg entries: Pair<String, Any?>) = Device(credentials.copyWith(*entries))
 
+    // Before the capability flag, every Pilot desktop included a reserved
+    // Codex workspace. A phone alias is user editable and cannot identify it.
+    internal fun isStandaloneHarness(cached: Json?, desktops: Set<String>): Boolean {
+        if (credentials.optBoolean("pilotUnified")) return false
+        val projects = cached?.rows("workspaces").orEmpty().map { it.str("workspaceId","id") }.filter(String::isNotBlank)
+        val sessions = cached?.rows("items").orEmpty().map { it.str("sessionId") }
+        if (projects.any(::isCodexWorkspace) || sessions.any { it.startsWith("codex-") }) return false
+        val name = host.removePrefix("DSH · ").removePrefix("DeepSeek · ")
+        return projects.isNotEmpty() || sessions.any { it.startsWith("session-") } ||
+            (!codex && name in desktops) || host.substringBefore(" · ").lowercase() in listOf("dsh","deepseek","deepseek harness")
+    }
+
     /** Only authenticated status replies can replace routes. A missing field on an older
      * desktop is different from explicitly clearing a relay configuration. */
     internal fun updatedRoutes(data: Json, via: Endpoint): Device {
@@ -109,7 +121,8 @@ class Device(val credentials: Json) {
             data.opt("remoteEnabled")==false || data.optJSONArray("relayConfigUrls")!=null -> data.relayAddresses()
             else -> (data.relayAddresses()+oldRelay).distinct()
         }.take(4)
-        if (lan==oldLan && remote==oldRelay) return this
-        return edit("pilotEndpoints" to json("lanUrls" to lan,"relayUrls" to remote))
+        val unified = data.optBoolean("pilotUnified") || credentials.optBoolean("pilotUnified")
+        if (lan==oldLan && remote==oldRelay && unified==credentials.optBoolean("pilotUnified")) return this
+        return edit("pilotEndpoints" to json("lanUrls" to lan,"relayUrls" to remote), "pilotUnified" to unified)
     }
 }

@@ -34,7 +34,7 @@ class TaskResponseReceiver:BroadcastReceiver() {
                 withTimeout(8500L) {
                     LocalStore(app).use { store->
                         if(store.prefs.getBoolean("off-${key.device}",false)) return@withTimeout
-                        val host=store.devices().singleOrNull {it.id==key.device}?:return@withTimeout
+                        val host=store.pilotDevices().singleOrNull {it.id==key.device}?:return@withTimeout
                         MobileClient(host,app.getSystemService(ConnectivityManager::class.java).onCellular()).use {client->
                             val accepted=client.respondToNotification(action,reply)
                             if(accepted) Alerts.clearIfCurrent(app,key,action.rpc)

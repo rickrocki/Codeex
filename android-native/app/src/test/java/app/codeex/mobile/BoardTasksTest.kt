@@ -75,6 +75,25 @@ class BoardTasksTest {
         assertEquals(standard.id,restart.restore(listOf(a,standard),a.id))
     }
 
+    @Test fun serviceSwitchKeepsTheSameComputerAndSeparatesWorkspacesAndModels() {
+        val standard = workspace("aihub-local-codex")
+        val med = workspace("med")
+        val other = workspace("other")
+        val all = listOf(standard,other,med)
+        val history = WorkspaceHistory("""["id:med"]""")
+        assertEquals(standard,history.forService(all,true,"med"))
+        assertEquals(med,history.forService(all,false,standard.id))
+        assertEquals(other,history.forService(all,false,other.id))
+        assertNull(history.forService(listOf(standard),false,"med"))
+        val deep = ChatModel("deepseek","flash","Flash")
+        val gpt = ChatModel("codex","gpt","GPT")
+        val models = Models(listOf(deep,gpt),deep,"")
+        assertEquals(gpt,models.forService(true)?.selected)
+        assertEquals(listOf(deep),models.forService(false)?.choices)
+        assertNull(Models(listOf(deep),deep,"").forService(true))
+        assertEquals("DSH · 家里 · Med",boardDetail(row("session-dsh"),"Codex · 家里","Med"))
+    }
+
     @Test fun labelContainsEngineComputerAndWorkspaceAndSwipeCanBeCancelledBothWays() {
         assertEquals("Codex · 家里 · 列表",boardDetail(row("codex-1"),"Codex · 家里","列表"))
         assertEquals("DSH · 家里 · 列表",boardDetail(row("1"),"DeepSeek · 家里","列表"))

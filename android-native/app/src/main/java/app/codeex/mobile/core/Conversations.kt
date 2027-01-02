@@ -113,6 +113,14 @@ data class Models(
 ) {
     fun optionsFor(provider: String?) = options.takeIf { provider == optionProvider }.orEmpty()
 
+    fun forService(codex: Boolean): Models? {
+        val matching = choices.filter { (it.provider == "codex") == codex }
+        if (matching.isEmpty() && choices.isNotEmpty()) return null
+        val current = selected?.takeIf { (it.provider == "codex") == codex } ?: matching.firstOrNull()
+        return copy(choices = matching, selected = current,
+            permissions = if (codex) permissions else "", options = optionsFor(current?.provider))
+    }
+
     fun changed(provider: String, optionId: String, value: String): Models {
         if (optionProvider != provider) return this
         return copy(options = options.map { if (it.id == optionId) it.copy(value = value) else it })
