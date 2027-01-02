@@ -33,6 +33,7 @@ import app.codeex.mobile.files.*
 import java.io.File
 
 internal val LocalPictures = compositionLocalOf<List<RemoteFile>> { emptyList() }
+internal val MessageThumbnailSize = 56.dp
 
 private fun Modifier.inlinePictureSize(ratio: Float?): Modifier {
     val maxWidth = 240.dp
@@ -48,38 +49,46 @@ private fun Modifier.inlinePictureSize(ratio: Float?): Modifier {
 }
 
 @Composable
-fun InlinePicture(file: RemoteFile, pictures: List<RemoteFile> = LocalPictures.current) {
+fun InlinePicture(file: RemoteFile, pictures: List<RemoteFile> = LocalPictures.current, thumbnail: Boolean = false) {
     val tr = LocalWords.current
     val p = P
-    if (file.path.startsWith("https://") || file.path.startsWith("http://")) {
-        Label(file.label.ifBlank { tr(R.string.extra_art_group_image) },14,C.blue,modifier = Modifier.flatTap { p.visit(file) })
+    val label = file.label.ifBlank { tr(R.string.extra_art_group_image) }
+    val web = file.path.startsWith("https://", true) || file.path.startsWith("http://", true)
+    if (web && !thumbnail) {
+        Label(label,14,C.blue,modifier = Modifier.flatTap { p.visit(file) })
         return
     }
     var retry by remember(file) { mutableIntStateOf(0) }
     var error by remember(file) { mutableStateOf("") }
-    val bitmap by produceState<Bitmap?>(null, file, retry) {
+    val limit = if (thumbnail) 300 else 900
+    val bitmap by produceState<Bitmap?>(null, file, retry, limit) {
         value = null
         error = ""
+        if (web) return@produceState
         try {
             value = withContext(Dispatchers.IO) {
                 val small = if (file.localImage.isNotEmpty()) try {
-                    readBitmap(p.fetchFile(file,thumbnail = true),900)
+                    readBitmap(p.fetchFile(file,thumbnail = true),limit)
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (_: Exception) { null } else null
-                small ?: readBitmap(p.fetchFile(file,force = retry > 0),900) ?: error(tr(R.string.pilot_file_image_missing))
+                small ?: readBitmap(p.fetchFile(file,force = retry > 0),limit) ?: error(tr(R.string.pilot_file_image_missing))
             }
         } catch (e: kotlinx.coroutines.CancellationException) { throw e }
         catch (e: Exception) { error = p.message(e) }
     }
     val ratio = file.aspectRatio ?: bitmap?.let { it.width.toFloat() / it.height }
-    Box(Modifier.padding(vertical = 5.dp).inlinePictureSize(ratio)
+    val frame = if (thumbnail) Modifier.size(MessageThumbnailSize) else Modifier.padding(vertical = 5.dp).inlinePictureSize(ratio)
+    Box(frame
         .clip(RoundedCornerShape(10.dp)).background(C.soft).clickable {
             if (error.isEmpty()) p.visit(file,pictures) else retry++
         },contentAlignment = Alignment.Center) {
         bitmap?.let { img ->
-            Image(img.asImageBitmap(),file.label.ifBlank { tr(R.string.extra_art_group_image) },Modifier.matchParentSize(),
-                contentScale = ContentScale.Fit)
-        } ?: Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+            Image(img.asImageBitmap(),label,Modifier.matchParentSize(),
+                contentScale = if (thumbnail) ContentScale.Crop else ContentScale.Fit)
+        } ?: if (thumbnail) {
+            if (error.isEmpty()) Glyph(R.drawable.ic_imageoutline16,22,C.sub,label)
+            else Glyph(R.drawable.ic_reloadoutline16,22,C.blue,tr(R.string.ui_common_retry) + " " + label)
+        } else Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
             Glyph(R.drawable.ic_imageoutline16,22,C.blue)
             Label(if (error.isEmpty()) file.name else error + " · " + tr(R.string.ui_common_retry),13,C.blue,modifier = Modifier.padding(start = 9.dp),lines = 2)
         }

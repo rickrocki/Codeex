@@ -1,6 +1,7 @@
 package app.codeex.mobile.ui
 
 import android.graphics.Bitmap
+import android.os.SystemClock
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -10,6 +11,7 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -22,7 +24,6 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DraftAttachments(address: String, rows: List<Json>, photos: DraftPhotos, remove: (Json) -> Unit) {
     val tr = LocalWords.current
@@ -32,39 +33,48 @@ internal fun DraftAttachments(address: String, rows: List<Json>, photos: DraftPh
         }
     }
     var selected by remember(address) { mutableStateOf<Json?>(null) }
+    var lastRemoval by remember(address) { mutableStateOf<Pair<Int,Long>?>(null) }
+    val doubleTapTimeout = LocalViewConfiguration.current.doubleTapTimeoutMillis
     val shape = RoundedCornerShape(8.dp)
     val labelRemove = tr(R.string.ui_edgerail_settings_remove)
-    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 5.dp)
-        .heightIn(max = 165.dp).verticalScroll(rememberScrollState()).padding(vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         rows.forEachIndexed { index,row ->
             key(row,index) {
                 val name = row.str("name","title",fallback = tr(R.string.extra_art_group_image))
                 val photo = files[row]
-                if (photo != null) {
+                if (row.str("type") == "image") {
                     val preview by produceState<Bitmap?>(null,photo) {
-                        value = withContext(Dispatchers.IO) { readBitmap(photo,300) }
+                        value = if (photo == null) null else withContext(Dispatchers.IO) { readBitmap(photo,300) }
                     }
-                    Box(Modifier.size(48.dp)) {
-                        Box(Modifier.matchParentSize().clip(shape).background(C.soft).clickable { selected = row },
+                    Box(Modifier.size(MessageThumbnailSize + 12.dp)) {
+                        Box(Modifier.align(Alignment.BottomStart).size(MessageThumbnailSize).clip(shape)
+                            .background(C.soft).clickable(enabled = photo != null) { selected = row },
                             contentAlignment = Alignment.Center) {
                             val bitmap = preview
                             if (bitmap != null) Image(bitmap.asImageBitmap(),name,Modifier.fillMaxSize(),
                                 contentScale=ContentScale.Crop)
                             else Glyph(R.drawable.ic_imageoutline16,20,C.sub,name)
-                            if (photo.extension == "raw") Label(tr(R.string.ui_chat_launcher_rawshort),9,
+                            if (photo?.extension == "raw") Label(tr(R.string.ui_chat_launcher_rawshort),9,
                                 Color.White,FontWeight.SemiBold,Modifier.align(Alignment.TopStart).padding(2.dp)
                                     .background(Color.Black.copy(alpha=.5f),RoundedCornerShape(4.dp))
                                     .padding(horizontal=3.dp),lines=1)
                         }
-                        Action(R.drawable.ic_closeoutline16,"$labelRemove $name",12,Color.White,20,
-                            Modifier.align(Alignment.TopEnd).offset(x=5.dp,y=(-5).dp)
-                                .background(Color.Black.copy(alpha=.7f),CircleShape)) { remove(row) }
+                        Action(R.drawable.ic_closeoutline16,"$labelRemove $name",13,Color.White,24,
+                            Modifier.align(Alignment.TopEnd).background(Color.Black.copy(alpha=.7f),CircleShape)) {
+                            // A second tap at the same spot could remove the next photo as it slides over.
+                            val now = SystemClock.uptimeMillis()
+                            val last = lastRemoval
+                            if (last == null || last.first != index || now - last.second > doubleTapTimeout) {
+                                lastRemoval = index to now
+                                remove(row)
+                            }
+                        }
                     }
                 } else {
                     Row(Modifier.background(C.soft,shape).padding(horizontal=10.dp,vertical=8.dp),
                         horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
-                        Glyph(if (row.str("type")=="image") R.drawable.ic_imageoutline16 else R.drawable.ic_fileoutline16)
+                        Glyph(R.drawable.ic_fileoutline16)
                         Label(name,13,modifier=Modifier.widthIn(max = 150.dp),lines=1)
                         Action(R.drawable.ic_closeoutline16,"$labelRemove $name",13,box=20) { remove(row) }
                     }
