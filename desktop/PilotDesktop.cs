@@ -245,6 +245,40 @@ namespace Codeex {
       } catch(PanelError){throw;}
       catch {throw new PanelError("无法读取拖入的文件，请用文件选择按钮。");}
     }
+    // Only a verified assistant attachment may reach the shell. The UI can
+    // request a reveal, but cannot promote an unknown extension to "open".
+    static System.Diagnostics.ProcessStartInfo DocumentAction(string file, bool reveal) {
+      if (String.IsNullOrEmpty(file) || !System.Text.RegularExpressions.Regex.IsMatch(file,@"^[A-Za-z]:\\") ||
+          file.IndexOfAny(new[]{'"','\r','\n','\0'})>=0 || file.IndexOf(':',2)>=0 ||
+          !String.Equals(Path.GetFullPath(file),file,StringComparison.OrdinalIgnoreCase))
+        throw new PanelError("附件路径无效。");
+      if (!File.Exists(file)) throw new PanelError("文件已移动或删除，找不到原文件。");
+      for (string path=file;path!=null;path=Path.GetDirectoryName(path))
+        if ((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)
+          throw new PanelError("附件路径已变化，请核对原文件。");
+      if (!reveal && System.Text.RegularExpressions.Regex.IsMatch(Path.GetExtension(file),
+          @"^\.(pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|txt|md|csv)$",
+          System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant))
+        return new System.Diagnostics.ProcessStartInfo(file){UseShellExecute=true,Verb="open"};
+      var explorer=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe");
+      return new System.Diagnostics.ProcessStartInfo(explorer,"/select,\""+file+"\""){UseShellExecute=false};
+    }
+
+    static bool LaunchDocument(string file,bool reveal) {
+      try {
+        var action=DocumentAction(file,reveal);
+        try {
+          using(var process=System.Diagnostics.Process.Start(action)){}
+          return false;
+        } catch(System.ComponentModel.Win32Exception ex) {
+          if(!action.UseShellExecute || (ex.NativeErrorCode!=1155 && ex.NativeErrorCode!=31))throw;
+          using(var process=System.Diagnostics.Process.Start(DocumentAction(file,true))){}
+          return true;
+        }
+      } catch(PanelError){throw;}
+      catch {throw new PanelError("无法打开附件，请检查文件权限或选择「在文件夹中显示」。");}
+    }
+
     async void OnDesktopMessage(object sender,CoreWebView2WebMessageReceivedEventArgs e) {
       if(e.Source!=Origin || quitting)return;
       var json=new JavaScriptSerializer{MaxJsonLength=16*1024*1024};
@@ -315,6 +349,20 @@ namespace Codeex {
             if(body.Length>15*1024*1024) return json.Serialize(new{ok=false,error="指令与附件过大，请拆分发送。"});
             return Encoding.UTF8.GetString(Control.Request("/codeex/workbench",body));
           });
+          if(op=="document"){
+            var response=json.Deserialize<Dictionary<string,object>>(result);
+            if(Flag(response,"ok")){
+              var verified=response["data"] as Dictionary<string,object>;
+              if(verified==null || !TextOf(payload,"id").StartsWith("codex-",StringComparison.Ordinal) ||
+                  TextOf(payload,"engine")=="deepseek" || TextOf(verified,"file")!=TextOf(payload,"file"))
+                throw new PanelError("请重新打开原会话后再试。");
+              if(!WorkspaceActive || quitting || closingService)throw new OperationCanceledException();
+              var file=TextOf(verified,"file");
+              var reveal=Flag(payload,"reveal") || !Flag(verified,"canOpen");
+              bool fallback=await Task.Run(()=>LaunchDocument(file,reveal));
+              result=json.Serialize(new{ok=true,data=new{fallback}});
+            }
+          }
         }
       } catch(PanelError err) {result=json.Serialize(new{ok=false,error=err.Message});}
       catch(TransferError err) {result=json.Serialize(new{ok=false,error=err.Message});}

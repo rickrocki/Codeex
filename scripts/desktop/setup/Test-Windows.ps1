@@ -16,7 +16,7 @@ $env:GIT_TERMINAL_PROMPT='0'
 $env:CODEX_CLI_PATH=$null
 [void][IO.Directory]::CreateDirectory($env:CODEX_HOME)
 $before=[Environment]::GetEnvironmentVariable('CODEX_CLI_PATH','User')
-$setup="$Build\Pilot-Windows-v3.14-x64.exe"
+$setup="$Build\Pilot-Windows-v3.15-x64.exe"
 Add-Type -AssemblyName PresentationFramework,PresentationCore,WindowsBase,System.Drawing
 $assembly=[Reflection.Assembly]::LoadFile($setup)
 $mode=[Reflection.BindingFlags]'Instance,NonPublic,Public'
@@ -157,6 +157,7 @@ $homeRoot=Join-Path $Sandbox 'Codeex'
 # Optional real upgrades from earlier public Windows installers. No
 # fixture may touch a user preference or run an unverified executable.
 $legacyHashes=@{
+  'Pilot-Windows-v3.14-x64.exe'='36682fc3abc568c1729dd3be3c13fddfdd4b511a1ee66ff8c15135bed8aa7097'
   'Pilot-Windows-v2.11-x64.exe'='2cbf6ab29961b4de6ba42cd4ea932eefcba98874be03df89f2a6cd84f316ec32'
   'Pilot-Windows-v3.10-x64.exe'='740b223c6989677ac1c8f85fc3b0ea9fccd8f3ac15bb28c81bc898f18046b311'
   'Pilot-Windows-v3.9-x64.exe'='ddb9f1fa88a1a3ec17a9d1e626cb45716653c35ac9c33f2ac90af4e3b4794cf1'
@@ -189,7 +190,7 @@ foreach ($previous in $PreviousSetup) {
   $oldType=$old.GetType('Codeex.Engine',$true)
   $oldEngine=$oldType.GetConstructors($mode)[0].Invoke(@([Action[string]]{param($message)},$Sandbox))
   $oldType.GetMethod('Install',$mode).Invoke($oldEngine,@($true,$true))
-  $knownProfile=$name -in @('Pilot-Windows-v2.7-x64.exe','Pilot-Windows-v3.0-x64.exe','Pilot-Windows-v3.1-x64.exe','Pilot-Windows-v3.2-x64.exe','Pilot-Windows-v3.3-x64.exe','Pilot-Windows-v3.4-x64.exe','Pilot-Windows-v3.5-x64.exe','Pilot-Windows-v3.6-x64.exe','Pilot-Windows-v3.7-x64.exe','Pilot-Windows-v3.8-x64.exe','Pilot-Windows-v3.9-x64.exe','Pilot-Windows-v3.10-x64.exe','Pilot-Windows-v2.11-x64.exe')
+  $knownProfile=$name -in @('Pilot-Windows-v3.14-x64.exe','Pilot-Windows-v2.7-x64.exe','Pilot-Windows-v3.0-x64.exe','Pilot-Windows-v3.1-x64.exe','Pilot-Windows-v3.2-x64.exe','Pilot-Windows-v3.3-x64.exe','Pilot-Windows-v3.4-x64.exe','Pilot-Windows-v3.5-x64.exe','Pilot-Windows-v3.6-x64.exe','Pilot-Windows-v3.7-x64.exe','Pilot-Windows-v3.8-x64.exe','Pilot-Windows-v3.9-x64.exe','Pilot-Windows-v3.10-x64.exe','Pilot-Windows-v2.11-x64.exe')
   if ($knownProfile) { $sourceTag=$name.Split('-')[2].Replace('.','') }
   if ($knownProfile) {
     $seedRecord=Get-Content -LiteralPath "$homeRoot\installed.json" -Raw -Encoding UTF8|ConvertFrom-Json
@@ -243,7 +244,7 @@ foreach ($previous in $PreviousSetup) {
   } else {
     $stableBridge=(Get-FileHash -LiteralPath "$Build\payload\entry\Pilot.Bridge.exe").Hash
   }
-  if ($after.package -ne 'Pilot-Windows-v3.14' -or $after.service -eq $record.service -or
+  if ($after.package -ne 'Pilot-Windows-v3.15' -or $after.service -eq $record.service -or
       !$after.steering -or $env:CODEX_CLI_PATH -ne "$homeRoot\core-v1\Pilot.Bridge.exe" -or
       !(Test-Path -LiteralPath $override) -or (Test-Path -LiteralPath "$Sandbox\Menu\Codeex.lnk") -or
       (Test-Path -LiteralPath "$Sandbox\Startup\Codeex.lnk") -or !(Test-Path -LiteralPath "$Sandbox\Menu\Pilot.lnk") -or
@@ -259,7 +260,7 @@ foreach ($previous in $PreviousSetup) {
     throw 'Could not verify the previous version backup.'
   }
   } finally {
-    if($after.package -eq 'Pilot-Windows-v3.14' -and $after.service -match '^service-\d{8}-\d{6}-\d{3}$'){
+    if($after.package -eq 'Pilot-Windows-v3.15' -and $after.service -match '^service-\d{8}-\d{6}-\d{3}$'){
       Start-Process -WindowStyle Hidden -Wait -FilePath "$current\Pilot.exe" -WorkingDirectory $current -ArgumentList '--shutdown'
     }
   }

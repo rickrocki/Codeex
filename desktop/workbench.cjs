@@ -217,15 +217,50 @@ async function imagePreview(rt,row,{seq,file}) {
   denied();
 }
 
-function normalize(rows) {
-  return rows.filter(r=>r.role!=='tool'||r.files!=='[]').map(r=>({
-    seq:r.seq,role:r.role,time:r.time,text:r.text,files:JSON.parse(r.files),tools:JSON.parse(r.tools)
-  }));
+// The cache is for display only. On each user action resolve the link again
+// against one assistant event, including when the view came from SQLite.
+const documentType = /\.(?:pdf|docx?|xlsx?|pptx?|odt|ods|odp|rtf|txt|md|csv)$/i;
+const raster = /\.(?:png|jpe?g|webp|gif)$/i;
+async function documentTarget(rt,row,{seq,file}) {
+  const denied=()=>fail('这条回复中没有可打开的本地附件。');
+  if (!Number.isSafeInteger(seq) || seq<1 || typeof file!=='string' || !file || file.length>8192) denied();
+  const event=(await rt.transcript(row)).events[seq-1];
+  if (event?.seq!==seq || event.type!=='assistant/message') denied();
+  for (const block of (event.data.message || event.data).content) {
+    if (block.type!=='text') continue;
+    const {files}=replyFiles(block.text,row.cwd);
+    // Compare the exact resolved spelling as well as the message sequence.
+    if (![...files.values()].includes(file)) continue;
+    const result=await resolveCodexFile({cwd:row.cwd,files},file.replaceAll('%','%25'));
+    if (result.status===404) fail('文件已移动或删除，找不到原文件。');
+    if (!result.ok || result.target!==file) denied();
+    const stat=await require('node:fs/promises').lstat(file).catch(()=>null);
+    if (!stat?.isFile() || stat.nlink!==1) fail('附件已变化或不可用，请核对原文件。');
+    return {file,canOpen:documentType.test(file)};
+  }
+  denied();
+}
+
+function normalize(rows,cwd) {
+  return rows.filter(r=>r.role!=='tool'||r.files!=='[]').map(r=>{
+    const row={seq:r.seq,role:r.role,time:r.time,text:r.text,files:JSON.parse(r.files),tools:JSON.parse(r.tools)};
+    if (r.role!=='assistant' || !r.text || (!r.text.includes('](') && !r.text.includes(':codex-file-citation{'))) return row;
+    const legacy=new Set(row.files), images=new Set(), documents=new Map();
+    const parsed=replyFiles(r.text,cwd,false,(file,original,href)=>{
+      if (original) legacy.delete(original);
+      if (raster.test(file)) images.add(file.replaceAll('\\','/'));
+      else documents.set(file,{file,href,canOpen:documentType.test(file)});
+    });
+    row.text=parsed.text;
+    row.files=[...new Set([...legacy,...images])];
+    if (documents.size) row.documents=[...documents.values()];
+    return row;
+  });
 }
 // The same transcript is shared by the app-server, phone and desktop. Deltas
 // do not mutate its durable tail. Do not hash or write those same 200 events
 // on each repaint. A rollback has a new transcript or a new event identity.
-function pageView(sync, id, tr, before, draft) {
+function pageView(sync, id, tr, before, draft, cwd) {
   const hit = !before && views.get(tr);
   if (hit && hit.last === tr.events.at(-1) && hit.length === tr.events.length &&
       hit.revision === tr.activity.toolsVersion && hit.draft === draft) return hit.data;
@@ -234,7 +269,7 @@ function pageView(sync, id, tr, before, draft) {
   const messages = project(page.events,tr.activity.tools);
   if (before) sync?.page(id,page.events,before,tr.activity.tools,messages);
   else if (!draft) version = sync?.history(id,page.events,page.hasMore,tr.activity.tools,messages);
-  const projected = normalize(messages);
+  const projected = normalize(messages,cwd);
   const rows = before ? projected : projected.slice(-48);
   const data = {rows, oldest:projected.length>rows.length ? rows[0].seq : page.events[0]?.seq,
     more:page.hasMore || rows.length<projected.length, version, pageKey:randomUUID(),
@@ -264,10 +299,11 @@ async function route(ctx, request) {
   const tid = id.slice(6);
   const run = rt.active.get(tid);
   const known = run?.row || rt.catalog.rows.get(tid);
+  if (op==='document') return documentTarget(rt,run?.row || await rt.catalog.require(id),request);
   if (op==='imagePreview') return imagePreview(rt,run?.row || await rt.catalog.require(id),request);
   if (op==='cache') {
     if (!known) return {rows:[]};
-    return {rows:normalize(sync?.tail(id) || [])};
+    return {rows:normalize(sync?.tail(id) || [],known.cwd)};
   }
   if (op==='options') {
     const row = known || await rt.catalog.require(id);
@@ -299,7 +335,7 @@ async function route(ctx, request) {
     if (!before && turn && tr.turnId===turn) rt.asyncQuestions.sync(row,tr);
     if (!before && !writer && !turn && !desktop?.failed) rt.asyncQuestions.clear(tid);
     const interactive=cards(id);
-    const page = pageView(sync,id,tr,before,row.draft);
+    const page = pageView(sync,id,tr,before,row.draft,row.cwd);
     const activity = tr.activity.page(page.oldest || 0, before,running,owner);
     return {...page,composer:running || interactive.length ? undefined : composer,
       rows:!before && page.pageKey===request.ifPage ? null : page.rows,

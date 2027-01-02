@@ -4,7 +4,7 @@
 
 ## 更新 Windows 电脑端
 
-1. 下载 [Windows v3.14 x64 安装程序](https://gitee.com/sinsimito/codeex-updates/releases/download/windows-v3.14/Pilot-Windows-v3.14-x64.exe)。等手机任务、待答问题和文件传输结束，退出系统托盘里的 Codeex 或 Pilot。Codex 可以保持运行。
+1. 下载 [Windows v3.15 x64 安装程序](https://gitee.com/sinsimito/codeex-updates/releases/download/windows-v3.15/Pilot-Windows-v3.15-x64.exe)。等手机任务、待答问题和文件传输结束，退出系统托盘里的 Codeex 或 Pilot。Codex 可以保持运行。
 2. 运行安装程序，点击「更新 Codex 配套」。原有配对和转发器设置会保留，已打开的 Codex 沿用原桥接，下一次正常启动 Codex 时会自动选用新版。源码安装继续使用原有维护入口。
 3. 使用 DeepSeek 时先退出 Harness，在本次安装器点击「接入 DeepSeek Harness」，再打开 Harness。手机只需配对 Pilot Windows 一次。已配对 Pilot 的用户可以在同一台电脑下切换服务，原先单独配对的 Harness 条目停止接收消息。
 4. 在手机发起任务，电脑进入同一对话并追加指令。再换电脑发起，手机追加。启用转发器后，两边都应保留原对话和当前任务。
@@ -44,7 +44,7 @@ if ($LASTEXITCODE) { throw 'Recovery test failed' }
 
 若要核验旧版升级，可在 Windows PowerShell 调用 `Test-Windows.ps1` 时用 `-PreviousSetup` 传入原版 v1.0、v1.3 和 v1.4 安装包路径数组。脚本会先校验旧版本各自的公开摘要，再验证升级、配对保留和卸载。
 
-交付文件为 `$kit\build\Pilot-Windows-v3.14-x64.exe`。构建中的 `payload`、包索引、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及预览图工具和 DeepSeek 模块的文件清单。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
+交付文件为 `$kit\build\Pilot-Windows-v3.15-x64.exe`。构建中的 `payload`、包索引、临时测试资料均留在本地。打包器核验 Node 签名、运行时与许可摘要，以及预览图工具和 DeepSeek 模块的文件清单。升级运行时需同步更新验证值、重新编译 V8 代码并重跑测试。不同构建可能生成不同的二进制摘要，公布校验值前必须对最终 EXE 重新计算 SHA-256。
 
 ## 查看任务用时
 
