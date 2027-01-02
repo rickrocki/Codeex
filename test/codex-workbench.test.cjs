@@ -563,6 +563,51 @@ test('external status flags invalidate a conditional list and distinguish non-tr
   }
 });
 
+test('desktop turns old Codex citations and markdown into scoped document actions',async t=>{
+  const {call,notify}=fixture(t);
+  const doc=choose('试用 文档 (修改版).docx','word').path;
+  const pdf=choose('正式阅读 版.pdf','pdf').path;
+  const sheet=choose('预算 (1).xlsx','sheet').path;
+  const url=require('node:url').pathToFileURL(pdf).href;
+  const cite=':codex-file-citation{path="'+doc.replaceAll('\\','/')+'" purpose="output"}';
+  const text='- **Word 可编辑版** '+cite+'\n- [**PDF 正式阅读版**]('+url+')\n'+
+    '[预算]('+sheet+')\n::codex-file-citation{path='+JSON.stringify(doc)+' purpose="output"}';
+  await call('send',{mode:'start',text:'整理附件'});
+  notify('item/completed',{item:{type:'agentMessage',id:'files',text}});
+  const {rows}=await call('history');
+  const one=rows.find(r=>r.role==='assistant');
+  assert.doesNotMatch(one.text,/codex-file-citation|purpose=/);
+  assert.deepEqual(one.files,[]);
+  assert.deepEqual(one.documents.map(d=>d.file),[doc,pdf,sheet]);
+  for(const {file,href,canOpen} of one.documents){
+    assert.equal(canOpen,true);
+    assert.ok(one.text.includes(']('+href+')'));
+    assert.deepEqual(await call('document',{seq:one.seq,file}),{file,canOpen:true});
+  }
+  fs.unlinkSync(pdf);
+  await assert.rejects(call('document',{seq:one.seq,file:pdf}),/移动或删除/);
+});
+
+test('desktop documents reject substituted files, other turns, code, user text and unsafe targets',async t=>{
+  const {call,notify,rt}=fixture(t);
+  const file=choose('本轮.pdf','pdf').path, other=choose('另一份.docx','word').path;
+  const script=choose('示例.cmd','example').path;
+  const alias=path.join(rt.newCwd,'alias.pdf');
+  fs.linkSync(file,alias);
+  await call('send',{mode:'start',text:'[我的]('+other+')'});
+  notify('item/completed',{item:{type:'agentMessage',id:'first',text:'[附件]('+file+')\n`[示例]('+other+')`\n[脚本]('+script+')'}});
+  notify('item/completed',{item:{type:'agentMessage',id:'second',text:'另一条回复'}});
+  const {rows:[user,one,two]}=await call('history');
+  const read=(seq,file)=>call('document',{seq,file});
+  await assert.rejects(read(one.seq,file),/已变化/);
+  fs.unlinkSync(alias);
+  assert.deepEqual(await read(one.seq,script),{file:script,canOpen:false});
+  await assert.rejects(read(user.seq,other));
+  await assert.rejects(read(two.seq,file));
+  for(const bad of [other,alias,'//server/share/test.pdf','https://example.invalid/test.pdf','../test.pdf',null,[]])
+    await assert.rejects(read(one.seq,bad));
+});
+
 test('desktop previews only the linked raster image on this exact Codex message',async t=>{
   const {call,notify,rt}=fixture(t);
   const first=choose('五卡 整理 (1).png',Buffer.from(pngBody,'base64'));

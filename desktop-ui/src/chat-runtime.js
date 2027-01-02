@@ -121,7 +121,7 @@ export function cachedRenderer(render,limit=1024*1024) {
   return (message,text)=>{
     const hit=cache.get(message)
     if (hit?.text===text) return hit.html
-    const html=render(text)
+    const html=render(text,message)
     if (html.length<=limit) cache.set(message,{text,html})
     return html
   }

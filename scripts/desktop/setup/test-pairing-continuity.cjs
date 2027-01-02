@@ -24,7 +24,7 @@ async function main() {
   const permissions=['view','files.read','approve'];
   const relayUrls=['http://127.0.0.1:1','http://127.0.0.1:2'];
   if(process.argv[2]==='seed'){
-    check(['Pilot-Windows-v2.7','Pilot-Windows-v3.0','Pilot-Windows-v3.1','Pilot-Windows-v3.2','Pilot-Windows-v3.3','Pilot-Windows-v3.4','Pilot-Windows-v3.5','Pilot-Windows-v3.6','Pilot-Windows-v3.7','Pilot-Windows-v3.8','Pilot-Windows-v3.9','Pilot-Windows-v3.10','Pilot-Windows-v2.11'].includes(receipt.package) && !fs.existsSync(marker));
+    check(['Pilot-Windows-v3.14','Pilot-Windows-v2.7','Pilot-Windows-v3.0','Pilot-Windows-v3.1','Pilot-Windows-v3.2','Pilot-Windows-v3.3','Pilot-Windows-v3.4','Pilot-Windows-v3.5','Pilot-Windows-v3.6','Pilot-Windows-v3.7','Pilot-Windows-v3.8','Pilot-Windows-v3.9','Pilot-Windows-v3.10','Pilot-Windows-v2.11'].includes(receipt.package) && !fs.existsSync(marker));
     check(!settings.relayUrls.length && records.listDevices(settings.instanceId).length===0);
     Object.assign(settings,{relayUrl:relayUrls[0],relayUrls,registerSecret:randomBytes(24).toString('hex'),
       enabled:false,lanEnabled:false,lanDiscoveryEnabled:false});
@@ -35,7 +35,7 @@ async function main() {
     fs.writeFileSync(marker,JSON.stringify({credential:issued.credential,keyId,deviceKey,previous:receipt.package}),{flag:'wx',mode:0o600});
     return;
   }
-  check(process.argv[2]==='verify' && receipt.package==='Pilot-Windows-v3.14');
+  check(process.argv[2]==='verify' && receipt.package==='Pilot-Windows-v3.15');
   const prior=read(marker), current=records.find(prior.credential,settings.instanceId);
   check(current && current.keyId===prior.keyId && current.deviceKey===prior.deviceKey);
   check(current.deviceId==='pilot-test-android' && JSON.stringify(current.permissions)===JSON.stringify(permissions));
@@ -48,6 +48,6 @@ async function main() {
   check(panel.devices.length===1 && panel.devices[0].id===current.deviceId && panel.devices[0].tier==='approve');
   check(JSON.stringify(panel.relayUrls)===JSON.stringify(relayUrls));
   fs.unlinkSync(marker);
-  console.log(prior.previous+' credential, encryption key, device permissions and both relay addresses verified by v3.14');
+  console.log(prior.previous+' credential, encryption key, device permissions and both relay addresses verified by v3.15');
 }
 main().catch(()=>{console.error('Pilot synthetic pairing continuity check failed');process.exitCode=1;});

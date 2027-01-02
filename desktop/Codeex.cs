@@ -23,7 +23,7 @@ using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Pilot")]
 [assembly: AssemblyProduct("Pilot")]
-[assembly: AssemblyVersion("3.14.0.0")]
+[assembly: AssemblyVersion("3.15.0.0")]
 
 namespace Codeex {
   public class Endpoint { public int port {get;set;} public int pid {get;set;} public string key {get;set;} }

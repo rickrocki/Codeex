@@ -1,16 +1,28 @@
 <script module>
-  import { marked } from 'marked'
+  import { marked, Marked } from 'marked'
   import DOMPurify from 'dompurify'
   import { cachedRenderer } from './chat-runtime'
   const clock = new Intl.DateTimeFormat([], {hour:'2-digit',minute:'2-digit',hour12:false})
   const calendar = new Intl.DateTimeFormat([], {dateStyle:'short',timeStyle:'medium'})
 
-  function render(text) {
+  // Only the desktop service can attach a document to a message. Markdown
+  // labels are display text. Never follow their href or accept raw buttons.
+  function render(text,message) {
     try {
-      const html = marked.parse(text, { async: false, breaks: true })
+      const docs=message.documents
+      const parser=docs?.length ? new Marked({renderer:{
+        html(){return ''},
+        link(token){
+          const label=this.parser.parseInline(token.tokens)
+          const index=docs.findIndex(d=>d.href===token.href)
+          if(index<0)return label
+          return '<button type="button" value="'+index+'">'+(label||'查看附件')+'</button>'
+        }
+      }}) : marked
+      const html = parser.parse(text, { async: false, breaks: true })
       return DOMPurify.sanitize(html, {
-        ALLOWED_TAGS: ['h1','h2','h3','h4','h5','h6','p','i','em','strong','b','s','del','pre','code','ul','ol','li','hr','table','thead','tbody','th','td','tr','br','blockquote','kbd','sup','sub'],
-        ALLOWED_ATTR: ['start','colspan','rowspan'],
+        ALLOWED_TAGS: ['h1','h2','h3','h4','h5','h6','p','i','em','strong','b','s','del','pre','code','ul','ol','li','hr','table','thead','tbody','th','td','tr','br','blockquote','kbd','sup','sub',...(docs?.length?['button']:[])],
+        ALLOWED_ATTR: ['start','colspan','rowspan','type','value'],
         ALLOW_DATA_ATTR:false
       })
     } catch { return text.replaceAll('&','&amp;').replaceAll('<','&lt;') }
@@ -19,7 +31,8 @@
 </script>
 
 <script>
-  import { Copy, FileText, Image as Photo } from 'lucide-svelte'
+  import { Copy, FileText, FolderOpen, Image as Photo } from 'lucide-svelte'
+  import { call } from './api'
   import ChatPicture from './ChatPicture.svelte'
   export let id=''
   export let message
@@ -28,6 +41,24 @@
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); notify('已复制') }
     catch { notify('无法写入剪贴板，请选中文字复制。') }
+  }
+  let opening=false
+  async function openDocument(doc,reveal=false) {
+    if(opening || !doc || !id?.startsWith('codex-')) return
+    opening=true
+    try {
+      const result=await call('document',{id,seq:message.seq,file:doc.file,reveal:reveal||!doc.canOpen})
+      if(result?.fallback) notify('没有可用的默认应用，已在文件夹中选中附件。')
+    } catch(e) { notify(e.message || '打开附件失败，请检查文件是否存在。') }
+    finally { opening=false }
+  }
+  function inlineLinks(node) {
+    function activate(event) {
+      const button=event.target.closest('button[value]')
+      if(button && node.contains(button)) openDocument(message.documents?.[Number(button.value)])
+    }
+    node.addEventListener('click',activate)
+    return {destroy:()=>node.removeEventListener('click',activate)}
   }
   function preview(file) {
     if (/^codeex:[0-9a-f]{64}$/.test(file)) return true
@@ -43,7 +74,20 @@
 <article class={["pilot-msg",{"pilot-msg-own":user}]} data-seq={message.seq}>
   <div class="pilot-msg-body">
     {#if user && text}<div class="pilot-msg-bubble">{text}</div>
-    {:else if text}<div class="pilot-msg-rich">{@html html}</div>{/if}
+    {:else if text}<div class="pilot-msg-rich" use:inlineLinks>{@html html}</div>{/if}
+    {#each message.documents || [] as doc}
+      {@const name=doc.file.split(/[\\/]/).pop()}
+      <div class="pilot-document">
+        <button class="doc-open" title={(doc.canOpen?'打开附件':'在文件夹中显示')+' · '+doc.file} disabled={opening}
+          onclick={()=>openDocument(doc)}>
+          <FileText size={17}/><span>{name}</span>
+        </button>
+        {#if doc.canOpen}
+          <button title="在文件夹中显示" aria-label={'在文件夹中显示 '+name} disabled={opening} onclick={()=>openDocument(doc,true)}><FolderOpen size={15}/></button>
+        {/if}
+        <button title="复制文件路径" aria-label={'复制文件路径 '+name} onclick={()=>copy(doc.file)}><Copy size={14}/></button>
+      </div>
+    {/each}
     {#each (message.files || []) as file}
       {#if id && !id.startsWith('dsh:') && preview(file) && (!user || file.startsWith('codeex:'))}
         {#key file}
@@ -77,6 +121,13 @@
   .pilot-msg-own .pilot-msg-meta{justify-content:flex-end}
   .pilot-msg-meta button{opacity:0}
   article:hover .pilot-msg-meta button,.pilot-msg-meta button:focus-visible{opacity:1}
+  .pilot-msg-rich :global(button[value]){display:inline;border:0;padding:0;background:none;font:inherit;color:var(--accent);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;cursor:pointer;text-align:left}
+  .pilot-document{display:flex;width:fit-content;max-width:100%;box-sizing:border-box;gap:2px;margin:6px 0;padding:3px;background:var(--tint);border:1px solid var(--line);border-radius:12px;box-shadow:inset 0 1px 0 #ffffff42}
+  .pilot-document button{flex:none;gap:7px;padding:6px 7px;border-radius:9px;color:var(--muted)}
+  .pilot-document .doc-open{flex:1;min-width:0;color:var(--ink);font-size:13px}
+  .doc-open span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left;unicode-bidi:plaintext}
+  .doc-open :global(svg){color:var(--accent);flex:none}
+  .pilot-document button:hover{background:var(--tint);color:var(--accent)}
   .pilot-msg-file{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--line);border-radius:8px;gap:6px;margin:6px 6px 0 0;padding:6px 9px;color:var(--muted);font-size:12px}
   .pilot-msg-file span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
   .pilot-msg-file :global(svg){flex-shrink:0}

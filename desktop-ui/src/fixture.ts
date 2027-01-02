@@ -49,7 +49,7 @@ export async function simulate(op:string,b:any,files?:File[]){
  const rows=harness?harnessRows:codexRows
  const r=rows.find(t=>t.id===b.id)
  if(op==='panel'||op==='device'||op==='config'||op==='revoke')return panel
- if(op==='update')return {version:'3.14',autoUpdate:true}
+ if(op==='update')return {version:'3.15',autoUpdate:true}
  if(op==='transfer')return {items,busy:false}
  if(op==='capture'){const c=document.createElement('canvas');c.width=64;c.height=64;return {name:'区域截图.png',dataUrl:c.toDataURL()}}
  if(op==='list')return {rows:structuredClone(rows),groups}

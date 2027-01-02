@@ -29,6 +29,22 @@ class Smoke {
         try {check.Invoke(app,new object[]{payload});throw new Exception("Unsafe attachment accepted");}
         catch(TargetInvocationException failure) {if(!(failure.InnerException is InvalidDataException)) throw;}
       }
+      var action=type.GetMethod("DocumentAction",BindingFlags.NonPublic|BindingFlags.Static);
+      foreach(string ext in new[]{".docx",".pdf",".xlsx",".cmd"}) {
+        var path=Path.Combine(sandbox,"测试 文档 (1)"+ext);
+        File.WriteAllText(path,"fixture");
+        try {
+          foreach(bool reveal in new[]{false,true}) {
+            var info=(System.Diagnostics.ProcessStartInfo)action.Invoke(null,new object[]{path,reveal});
+            if(!reveal && ext!=".cmd") {
+              if(!info.UseShellExecute || info.FileName!=path || info.Verb!="open" || info.Arguments!="")
+                throw new Exception("Wrong attachment command");
+            } else if(info.UseShellExecute || Path.GetFileName(info.FileName)!="explorer.exe" ||
+                      info.Arguments!="/select,\""+path+"\"") throw new Exception("Unsafe document command");
+          }
+        } finally { File.Delete(path); }
+      }
+      Console.WriteLine("Windows document actions and safe reveal passed.");
       Console.WriteLine("Native attachment session and file-change checks passed.");
     } finally { File.Delete(file); }
   }
