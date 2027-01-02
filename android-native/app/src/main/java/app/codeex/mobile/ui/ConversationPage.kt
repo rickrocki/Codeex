@@ -220,12 +220,17 @@ fun ConversationPage(current: Page = P.chats.current, live: LiveMessage = P.chat
 }
 
 @Composable
-private fun UserBubble(text: String) {
-    val c = C
-    if (text.isEmpty()) return
-    Box(Modifier.widthIn(max = (LocalChatWidth.current * .83f))
-        .background(c.bubble, RoundedCornerShape(21.dp)).padding(horizontal = 15.dp, vertical = 11.dp)) {
-        SelectionContainer { Label(text, 14, height = 22) }
+private fun UserBubble(text: String, pictures: List<RemoteFile> = emptyList()) {
+    Column(Modifier.widthIn(max = LocalChatWidth.current * .83f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (pictures.isNotEmpty()) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(pictures, key = { it.identity }) { file -> InlinePicture(file, pictures, thumbnail = true) }
+            }
+        }
+        if (text.isNotEmpty()) Box(Modifier.align(Alignment.End)
+            .background(C.bubble, RoundedCornerShape(21.dp)).padding(horizontal = 15.dp, vertical = 11.dp)) {
+            SelectionContainer { Label(text, 14, height = 22) }
+        }
     }
 }
 
@@ -263,9 +268,13 @@ private fun MessageRow(
     val context = LocalContext.current
     val bookmarked = p.favorites.any { it.key == key && it.id == message.id }
     val c = C
-    val files = remember(message) { messageFiles(key, message) }
+    val files = remember(key, message) { messageFiles(key, message) }
+    val (pictures, attachments) = remember(files, message.user, message.text) {
+        files.filter { !it.linked && (it.path.isEmpty() || it.path !in message.text) }
+            .partition { message.user && it.image }
+    }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = if (message.user) Alignment.End else Alignment.Start) {
-        if (message.user) UserBubble(message.text)
+        if (message.user) UserBubble(message.text, pictures)
         else {
             if (details) {
                 RunDetails(key, message)
@@ -283,11 +292,9 @@ private fun MessageRow(
                 CompositionLocalProvider(LocalPictures provides files) { Markdown(message.text, key) }
             }
         }
-        for (file in files) {
-            if (file.linked) continue
-            if (file.image && (file.path.isEmpty() || file.path !in message.text))
-                InlinePicture(file,files)
-            else if (!file.image && (file.path.isEmpty() || !message.text.contains(file.path))) {
+        for (file in attachments) {
+            if (file.image) InlinePicture(file,files)
+            else {
                 Row(Modifier.padding(vertical = 5.dp).background(c.card, RoundedCornerShape(10.dp))
                     .clickable { p.visit(file) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Glyph(R.drawable.ic_fileoutline16, 18, c.blue)

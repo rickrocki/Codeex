@@ -66,7 +66,7 @@ class RichViewsTest {
         return result
     }
 
-    private fun find(label:String,partial:Boolean=false):Rect {
+    private fun find(label:String,partial:Boolean=false,minWidth:Int=0):Rect {
         val end=SystemClock.uptimeMillis()+6000
         while(SystemClock.uptimeMillis()<end) {
             val node=nodes().firstOrNull { row ->
@@ -75,7 +75,7 @@ class RichViewsTest {
             }
             if (node!=null) {
                 val bounds=Rect().apply { node.getBoundsInScreen(this) }
-                if(!bounds.isEmpty) return bounds
+                if(!bounds.isEmpty && bounds.width()>=minWidth) return bounds
             }
             SystemClock.sleep(100)
         }
@@ -91,6 +91,22 @@ class RichViewsTest {
             e.recycle()
             if(type==MotionEvent.ACTION_DOWN) during?.invoke()
             SystemClock.sleep(if(type==MotionEvent.ACTION_DOWN) hold else 45)
+        }
+        inst.waitForIdleSync()
+    }
+
+    private fun drag(bounds:Rect,dx:Float,dy:Float) {
+        val start=SystemClock.uptimeMillis()
+        for (i in 0..12) {
+            val e=MotionEvent.obtain(start,SystemClock.uptimeMillis(),when(i) {
+                0 -> MotionEvent.ACTION_DOWN
+                12 -> MotionEvent.ACTION_UP
+                else -> MotionEvent.ACTION_MOVE
+            },bounds.exactCenterX()+dx*bounds.width()*i/12f,bounds.exactCenterY()+dy*bounds.height()*i/12f,0)
+            e.source=InputDevice.SOURCE_TOUCHSCREEN
+            inst.sendPointerSync(e)
+            e.recycle()
+            SystemClock.sleep(20)
         }
         inst.waitForIdleSync()
     }
@@ -233,18 +249,80 @@ class RichViewsTest {
         } finally { inst.runOnMainSync { activity.finish() } }
     }
 
+    private fun png(width:Int,height:Int,color:Int=0xff269399.toInt()):String {
+        val image=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888)
+        val bytes=java.io.ByteArrayOutputStream()
+        try {
+            image.eraseColor(color)
+            assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,bytes))
+        } finally { image.recycle() }
+        return bytes.toByteArray().b64()
+    }
+
+    @Test fun sentPhotosStayAboveThePromptAndOpenTheChosenFullImage() {
+        val activity=inst.startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
+        val key=ThreadKey("synthetic","sent-photos")
+        val prompt="这两张图片有什么区别？"
+        val photos=List(9) { i ->
+            val data=if (i==0 || i==8) png(180,800) else png(600,240,0xff7041cc.toInt()+i*0x1100)
+            json("type" to "image","name" to "photo-$i.png","data" to data)
+        }
+        val page=Page(listOf(
+            Message("single",1,1,true,"这是一张长截图",0,blocks=photos.takeLast(1)),
+            Message("pair",2,2,true,prompt,0,blocks=photos.take(2)),
+            Message("many",3,3,true,"",0,blocks=photos.subList(2,8))
+        ))
+        try {
+            inst.runOnMainSync {
+                val vm=ViewModelProvider(activity)[Pilot::class.java]
+                vm.chats.select(key)
+                activity.setContent {
+                    PilotTheme(vm) {
+                        Box(Modifier.fillMaxSize().background(C.background).systemBarsPadding()) {
+                            if (vm.panel==Panel.Image) Preview() else ConversationPage(page,LiveMessage())
+                        }
+                    }
+                }
+            }
+            val density=ctx.resources.displayMetrics.density
+            // Wait for the bitmap, since the smaller loading icon has the same accessible label.
+            fun thumbnail(index:Int)=find("photo-$index.png",minWidth=(48*density).roundToInt())
+            val first=thumbnail(0)
+            val second=thumbnail(1)
+            val text=find(prompt)
+            val single=thumbnail(8)
+            assertEquals(first.height(),single.height())
+            assertTrue(single.bottom<find("这是一张长截图").top)
+            assertEquals(56f,first.width()/density,1f)
+            assertEquals(first.width(),first.height())
+            assertEquals(first.top,second.top)
+            assertTrue(first.right<second.left && second.bottom<text.top)
+            assertEquals(15f,(text.left-first.left)/density,1f)
+            assertTrue(nodes().none { it.contentDescription?.startsWith("移除")==true })
+            snap("sent-thumbnails")
+            tap(second)
+            find("2 / 2")
+            assertTrue(find("photo-1.png").height()>second.height()*2)
+            tap(find("返回"))
+            assertEquals(first,thumbnail(0))
+            val third=thumbnail(4)
+            drag(third,-2f,0f)
+            snap("sent-scrolled")
+            val last=thumbnail(7)
+            assertTrue(last.centerY() in third.top..third.bottom)
+            tap(last)
+            find("6 / 6")
+        } finally {
+            inst.runOnMainSync { activity.finish() }
+            for (photo in photos) File(ctx.cacheDir,"shared/${RemoteFile.fromBlock(key,photo).cacheKey}").deleteRecursively()
+        }
+    }
+
     @Test fun reopenedPicturesStayBetweenThePromptAndActions() {
         val activity=inst.startActivitySync(Intent(ctx,MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as MainActivity
         val key=ThreadKey("synthetic","inline-pictures")
-        fun picture(width:Int,height:Int):RemoteFile {
-            val image=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888)
-            val bytes=java.io.ByteArrayOutputStream()
-            try {
-                image.eraseColor(0xff269399.toInt())
-                assertTrue(image.compress(Bitmap.CompressFormat.PNG,100,bytes))
-            } finally { image.recycle() }
-            return RemoteFile(key,"screen.png",label="Sent picture",width=width,height=height,inline=bytes.toByteArray().b64())
-        }
+        fun picture(width:Int,height:Int)=RemoteFile(key,"screen.png",label="Sent picture",
+            width=width,height=height,inline=png(width,height))
         val portrait=picture(90,200)
         val cases=listOf(portrait,portrait.copy(width=0,height=0),picture(1,2000),picture(200,90))
         val current=mutableStateOf<RemoteFile?>(null)
@@ -283,7 +361,7 @@ class RichViewsTest {
         val root = File(ctx.cacheDir,"rail-"+java.util.UUID.randomUUID()).apply { mkdirs() }
         val photos = app.codeex.mobile.files.DraftPhotos(root)
         val address = "qa/thread"
-        val rows = (0..1).map { i ->
+        val rows = (0..2).map { i ->
             val name = "preview-$i.png"
             val block=json("type" to "image","name" to name,"uploadId" to "image-$i")
             val bitmap=Bitmap.createBitmap(300,200,Bitmap.Config.ARGB_8888)
@@ -295,22 +373,35 @@ class RichViewsTest {
             block
         }
         val selected=java.util.concurrent.LinkedBlockingQueue<Json>()
+        val remaining=mutableStateOf(rows)
         try {
             inst.runOnMainSync {
                 val vm=ViewModelProvider(activity)[Pilot::class.java]
                 activity.setContent {
                     PilotTheme(vm) {
                         Box(Modifier.fillMaxSize().background(C.card).systemBarsPadding().padding(top=36.dp)) {
-                            DraftAttachments(address,rows,photos) { selected.offer(it) }
+                            DraftAttachments(address,remaining.value,photos) { removed ->
+                                selected.offer(removed)
+                                remaining.value = remaining.value - removed
+                            }
                         }
                     }
                 }
             }
             find("原图")
-            tap(find("preview-1.png"))
-            find("2 / 2")
+            snap("draft-thumbnails")
+            val image=find("preview-1.png")
+            val close=find("移除 preview-1.png")
+            assertTrue(close.centerX()>=image.right-1 && close.centerY()<=image.top+1)
+            tap(image)
+            find("2 / 3")
             tap(find("移除"))
             assertSame(rows[1],selected.poll(2,java.util.concurrent.TimeUnit.SECONDS))
+            val first=find("移除 preview-0.png")
+            tap(first)
+            tap(first)
+            assertSame(rows[0],selected.poll(2,java.util.concurrent.TimeUnit.SECONDS))
+            find("preview-2.png")
             assertTrue(selected.isEmpty())
         } finally {
             inst.runOnMainSync {activity.finish()}
@@ -402,29 +493,14 @@ class RichViewsTest {
                 }
             }
             val bounds=find(photo.name)
-            fun drag(dx:Float,dy:Float) {
-                val start=SystemClock.uptimeMillis()
-                for (i in 0..12) {
-                    val e=MotionEvent.obtain(start,SystemClock.uptimeMillis(),when(i) {
-                        0 -> MotionEvent.ACTION_DOWN
-                        12 -> MotionEvent.ACTION_UP
-                        else -> MotionEvent.ACTION_MOVE
-                    },bounds.exactCenterX()+dx*bounds.width()*i/12f,bounds.exactCenterY()+dy*bounds.height()*i/12f,0)
-                    e.source=InputDevice.SOURCE_TOUCHSCREEN
-                    inst.sendPointerSync(e)
-                    e.recycle()
-                    SystemClock.sleep(20)
-                }
-                inst.waitForIdleSync()
-            }
             tap(bounds);tap(bounds)
-            drag(-.4f,0f)
-            drag(-.4f,0f)
+            drag(bounds,-.4f,0f)
+            drag(bounds,-.4f,0f)
             assertTrue("Zoom should retain page",actions.isEmpty())
             tap(bounds);tap(bounds)
-            drag(-.4f,0f)
-            drag(.4f,0f)
-            drag(0f,.35f)
+            drag(bounds,-.4f,0f)
+            drag(bounds,.4f,0f)
+            drag(bounds,0f,.35f)
             assertEquals(listOf("1","-1","close"),actions.toList())
         } finally {inst.runOnMainSync {activity.finish()};photo.delete()}
     }
