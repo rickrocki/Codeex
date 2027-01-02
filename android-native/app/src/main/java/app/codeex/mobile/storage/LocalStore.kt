@@ -81,12 +81,34 @@ class LocalStore(private val context: Context) : SQLiteOpenHelper(context, "pilo
         }
     }
 
-    fun saveDevices(devices: List<Device>) {
+    fun saveDevices(devices: List<Device>) = synchronized(pairingLock) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key())
         val value = JSONArray(devices.map { it.credentials }).toString().toByteArray()
         val encrypted = cipher.iv + cipher.doFinal(value)
         check(prefs.edit().putString("devices", encrypted.b64()).commit()) { "无法保存配对信息" }
+    }
+
+    // The foreground UI and the background service can start in either order.
+    // Retire the old credential before either one opens a connection.
+    fun pilotDevices(): List<Device> = synchronized(pairingLock) {
+        val all = devices()
+        val desktops = all.filter { it.host.startsWith("Codex · ") }
+            .map { it.host.removePrefix("Codex · ") }.toSet()
+        val keep = all.filterNot { device ->
+            !device.credentials.optBoolean("pilotUnified") &&
+                device.isStandaloneHarness(runCatching { catalog(device.id) }.getOrNull(), desktops)
+        }
+        if (keep.size != all.size) {
+            saveDevices(keep)
+            val retired = (all - keep.toSet()).map { it.id }.toSet()
+            val edit = prefs.edit()
+            if (prefs.getString("active",null).orEmpty() in retired) edit.remove("active")
+            if (prefs.getString("last",null).orEmpty().substringBefore('/') in retired) edit.remove("last")
+            for (id in retired) edit.remove("off-$id")
+            edit.apply()
+        }
+        keep
     }
 
     fun devices(): List<Device> {
@@ -284,6 +306,7 @@ class LocalStore(private val context: Context) : SQLiteOpenHelper(context, "pilo
     fun removePending(id: String) = put("send", id, "")
 
     internal companion object {
+        private val pairingLock = Any()
         private const val PART = 192 * 1024
         val updates = MutableSharedFlow<ThreadKey>(extraBufferCapacity=32, onBufferOverflow=BufferOverflow.DROP_OLDEST)
     }

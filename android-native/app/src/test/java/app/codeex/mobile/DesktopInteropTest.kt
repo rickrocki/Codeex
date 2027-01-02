@@ -227,6 +227,8 @@ class DesktopInteropTest {
     }
 
     @Test fun singlePairingControlsTheSameHarnessSessionAndReadsOnlyItsLocalFrames() = desktop(localAgent=true) { home, device, api ->
+        assertTrue(api.check().optBoolean("pilotUnified"))
+        assertTrue(api.currentDevice.credentials.optBoolean("pilotUnified"))
         val cat=api.catalog(Catalog())
         assertEquals(2,cat.sessions.count { it.key.codex })
         val key=cat.sessions.single { it.key.session=="session-local-demo" }.key
@@ -234,6 +236,10 @@ class DesktopInteropTest {
         assertEquals("local-dsh",cat.sessions.single{it.key==key}.workspace)
         val model=Models.parse(api.get("/session/models",json("engine" to "deepseek"))).selected
         assertEquals("deepseek-flash",model?.model)
+        val codex=Models.parse(api.get("/session/models",json("engine" to "codex"))).forService(true)
+        assertEquals("codex",codex?.selected?.provider)
+        val back=Models.parse(api.get("/session/models",json("engine" to "deepseek"))).forService(false)
+        assertEquals(model,back?.selected)
         val disk = java.util.concurrent.atomic.AtomicReference<Page>()
         val inbox=ReplyInbox(this,api,{disk.get()},{emptyList()}) { _,page -> disk.set(page) }
         try {

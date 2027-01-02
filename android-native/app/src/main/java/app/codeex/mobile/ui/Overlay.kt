@@ -77,6 +77,17 @@ fun Overlay() {
             }
             MenuEntry(R.drawable.ic_plusoutline16, tr(R.string.pilot_add_device)) { p.show(Route.Pair) }
         }
+        Panel.Service -> Floating(Alignment.BottomStart, Modifier.padding(start = 14.dp, bottom = 177.dp).width(220.dp)) {
+            for (codex in listOf(true,false)) {
+                val name = if (codex) "Codex" else "DSH"
+                val available = p.catalogs[p.owner]?.workspaces?.any { it.codex == codex } == true
+                if (available) MenuEntry(R.drawable.ic_sparkleoutline14,name,p.codex == codex) {
+                    p.chooseService(codex)
+                    close()
+                } else Label(name + " · " + tr(R.string.pilot_device_unavailable),13,C.sub,modifier=Modifier.padding(13.dp))
+            }
+            MenuEntry(R.drawable.ic_devicegeneric16,tr(R.string.pilot_pick_computer)) { p.panel = Panel.Host }
+        }
         Panel.Workspace -> Floating(Alignment.BottomStart, Modifier.padding(start = 60.dp, bottom = 177.dp).width(250.dp)) {
             for (item in p.orderedWorkspaces(p.owner)) {
                 MenuEntry(R.drawable.ic_folderoutline18, item.title, item.id == p.workspaceRow?.id) {

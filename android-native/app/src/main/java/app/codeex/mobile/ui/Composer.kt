@@ -164,19 +164,27 @@ internal fun ProjectSelectors() {
     val tr = LocalWords.current
     val p = P
     val vm = p.device
-    val name = vm?.name ?: tr(R.string.pilot_pick_computer)
+    val multiple = p.devices.count { p.enabled(it.id) } > 1
     val icon = when (vm?.credentials?.str("hostPlatform")) {
         "linux" -> R.drawable.ic_linux16
         "darwin" -> R.drawable.ic_apple16
         else -> R.drawable.ic_windows16
     }
     FlowRow(Modifier.fillMaxWidth().padding(start = 9.dp, end = 12.dp, bottom = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-        Row(Modifier.widthIn(max = 155.dp).height(38.dp).flatTap { p.panel = Panel.Host },
+        horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (multiple || vm == null) Row(Modifier.widthIn(max = 112.dp).height(38.dp).flatTap { p.panel = Panel.Host },
             verticalAlignment = Alignment.CenterVertically) {
             Glyph(icon, 13, C.text)
             Spacer(Modifier.width(5.dp))
-            Label(name, 12, C.text, FontWeight.Medium, Modifier.weight(1f, false), 1)
+            Label(vm?.name ?: tr(R.string.pilot_pick_computer), 12, C.text, FontWeight.Medium, Modifier.weight(1f, false), 1)
+            Spacer(Modifier.width(5.dp))
+            Glyph(R.drawable.ic_chevrondownoutline14, 11)
+        }
+        if (vm != null) Row(Modifier.height(38.dp).flatTap { p.panel = Panel.Service },
+            verticalAlignment = Alignment.CenterVertically) {
+            Glyph(R.drawable.ic_sparkleoutline14, 14, C.text)
+            Spacer(Modifier.width(5.dp))
+            Label(if (p.codex) "Codex" else "DSH", 12, C.text, FontWeight.Medium)
             Spacer(Modifier.width(5.dp))
             Glyph(R.drawable.ic_chevrondownoutline14, 11)
         }

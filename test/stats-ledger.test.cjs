@@ -1762,7 +1762,7 @@ test('SQLite统计：权威revision增长、服务换代与故障都不会冻结
 
 test('变异证明：改回静态JSONL跳过会被SQLite增长断言抓住', async () => {
   const file = require.resolve('../lib/mobile/stats-collect.cjs');
-  const source = fs.readFileSync(file, 'utf8');
+  const source = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const from = 'const logUnchanged = storage\n        ? !!(snapshot && revisionMatches';
   const to = 'const logUnchanged = storage\n        ? !!(snapshot && true';
   assert.ok(source.includes(from), '变异必须命中权威修订比较');

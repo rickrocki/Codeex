@@ -8,7 +8,7 @@ using System.Threading;
 using System.Web.Script.Serialization;
 [assembly: AssemblyProduct("Pilot")]
 [assembly: AssemblyTitle("Pilot 更新服务")]
-[assembly: AssemblyVersion("3.13.0.0")]
+[assembly: AssemblyVersion("3.14.0.0")]
 
 namespace Codeex {
   internal static class Control {

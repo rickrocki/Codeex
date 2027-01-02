@@ -170,6 +170,23 @@ class ConversationTest {
         assertFalse(changed.changed(event,"sessions",key.device,key.session,null).enabled(event,key,"folder",true))
     }
 
+    @Test fun historyBackfillsNeverNotifyEvenWhenTheLedgerEvictsAnOldTurn() {
+        val empty = json("running" to false,"completed" to false)
+        repeat(68) {
+            val last = json("turn" to it+1,"endedAt" to 1793015874071L+it,"status" to "completed")
+            val old = empty.copyWith("lastTurn" to last)
+            assertNull(taskSignal(empty,old))
+            assertNull(taskSignal(null,old))
+            assertNull(taskSignal(empty.copyWith("running" to true),old))
+            assertNull(taskSignal(old,old.copyWith("lastTurn" to last.copyWith("endedAt" to 1793016000000L))))
+            assertNull(taskSignal(empty,old.copyWith("lastTurn" to last.copyWith("status" to "failed"))))
+            assertNull(taskSignal(Json(),json("lastTurn" to last)))
+            assertEquals(TaskEvent.Completed,taskSignal(empty,old.copyWith("completed" to true))?.event)
+            assertEquals(TaskEvent.Failed,taskSignal(empty,old.copyWith("lastTurnError" to json("code" to "error")))?.event)
+            assertEquals(TaskEvent.Pending,taskSignal(empty,old.copyWith("pendingInteraction" to "approval"))?.event)
+        }
+    }
+
     @Test fun alertsDetectQuickConsecutiveTurnsDoNotReplayReadAndRecognizeNewQuestions() {
         fun turn(n: Int,status: String="completed",read: Long=0) =
             json("running" to false,"completed" to true,"lastTurn" to json("turn" to n,"status" to status,

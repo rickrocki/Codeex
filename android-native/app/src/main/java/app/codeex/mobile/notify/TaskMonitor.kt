@@ -43,7 +43,7 @@ class TaskMonitor : Service() {
         val earlier = worker
         worker = scope.launch {
             earlier?.cancelAndJoin()
-            val hosts = runCatching { store.devices() }.getOrDefault(emptyList())
+            val hosts = runCatching { store.pilotDevices() }.getOrDefault(emptyList())
                 .filterNot { store.prefs.getBoolean("off-${it.id}",false) }
             if (hosts.isEmpty()) { stopSelf(startId); return@launch }
             val ids = hosts.map { it.id }.toSet()

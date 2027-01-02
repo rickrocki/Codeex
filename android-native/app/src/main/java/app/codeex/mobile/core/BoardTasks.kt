@@ -36,7 +36,7 @@ internal fun boardSessions(rows: List<Conversation>, jobs: List<BoardJob>): List
 
 internal fun boardDetail(row: Conversation, hostName: String, folder: String): String {
     val host = hostName.removePrefix("Codex · ").removePrefix("DSH · ").removePrefix("DeepSeek · ")
-    val engine = if (row.key.codex || isCodexWorkspace(row.workspace) || hostName.startsWith("Codex · ")) "Codex" else "DSH"
+    val engine = if (row.key.codex || isCodexWorkspace(row.workspace)) "Codex" else "DSH"
     val context = when {
         row.waiting.isNotEmpty() -> row.pending?.rows("questions")?.firstOrNull()?.str("question").orEmpty()
         row.running -> row.progress.trim()
@@ -102,6 +102,12 @@ internal class WorkspaceHistory(saved: String) {
     fun ordered(rows: List<Workspace>): List<Workspace> {
         val pinned = default(rows)
         return rows.sortedByDescending { if (it == pinned) Long.MAX_VALUE else ranks[it.recentKey] ?: 0 }
+    }
+    fun forService(rows: List<Workspace>, codex: Boolean, saved: String): Workspace? {
+        val matches = rows.filter { it.codex == codex }
+        return matches.find { it.id == saved }
+            ?: matches.filter { it.recentKey in ranks }.maxByOrNull { ranks.getValue(it.recentKey) }
+            ?: default(matches) ?: matches.firstOrNull()
     }
     fun restore(rows: List<Workspace>, fallback: String): String {
         if (initial != null) return (rows.find { it.recentKey == initial } ?: default(rows))?.id

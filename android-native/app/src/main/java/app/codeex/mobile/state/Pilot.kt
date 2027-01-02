@@ -47,7 +47,13 @@ class Pilot(application: Application) : AndroidViewModel(application) {
     private fun history(id: String) = workspaceHistory.getOrPut(id) { WorkspaceHistory(options.text("workspace-recent-$id")) }
     fun orderedWorkspaces(id: String): List<Workspace> {
         val ranks = WorkspaceHistory(options.text("workspace-recent-$id"))
-        return ranks.ordered(catalogs[id]?.workspaces.orEmpty())
+        return ranks.ordered(catalogs[id]?.workspaces.orEmpty().filter { it.codex == codex })
+    }
+    fun chooseService(wanted: Boolean) {
+        val rows = catalogs[owner]?.workspaces.orEmpty()
+        val next = history(owner).forService(rows,wanted,options.text("project-$owner-$wanted")) ?: return
+        workspaceRow?.let { options.set("project-$owner-${it.codex}", it.id) }
+        choose(owner, next.id)
     }
     private fun recordSubmission(send: PendingSend, project: Workspace?, issued: Long) {
         if (project == null || send.key.device != project.device) return
@@ -87,7 +93,12 @@ class Pilot(application: Application) : AndroidViewModel(application) {
             if (updated == null) boardJobs.removeAt(i) else if (updated != job) boardJobs[i] = updated
         }
     }
-    fun boardDescription(row: Conversation) = boardDetail(row,hostName(row.key.device),project(row))
+    fun boardDescription(row: Conversation): String {
+        val host = devices.find { it.id == row.key.device }
+        val name = host?.name?.takeUnless { it.lowercase() in listOf("codex","dsh","deepseek") }
+            ?: host?.host.orEmpty()
+        return boardDetail(row,name,project(row))
+    }
     fun turnStart(row: Conversation, now: Long): Long =
         clocks.observe(row,now,chat=if (row.key == selected && chats.live.running) chats.live.startedAt else 0)
     val favorites = mutableStateListOf<Favorite>()
@@ -277,11 +288,10 @@ class Pilot(application: Application) : AndroidViewModel(application) {
     val selected get() = chats.selected
     val device get() = devices.firstOrNull { it.id == owner }
     val workspaceRow get() = catalogs[owner]?.workspaces?.firstOrNull { it.id == workspace }
-        ?: catalogs[owner]?.workspaces?.firstOrNull()
     val rows get() = devices.filter { enabled(it.id) }.flatMap { catalogs[it.id]?.sessions.orEmpty() }
     val conversation get() = selected?.let { key -> catalogs[key.device]?.sessions?.firstOrNull { it.key == key }
         ?: archives[key.device]?.firstOrNull { it.key == key } }
-    private fun isCodex(key: ThreadKey?) = key?.codex ?: workspaceRow?.codex ?: device?.codex ?: true
+    private fun isCodex(key: ThreadKey?) = key?.codex ?: workspace.takeIf { it.isNotBlank() }?.let(::isCodexWorkspace) ?: true
     val codex get() = isCodex(selected)
     internal fun draftIdFor(key: ThreadKey?) = key?.storage ?: "$owner/new/$workspace"
     val draftId get() = draftIdFor(selected)
@@ -289,12 +299,11 @@ class Pilot(application: Application) : AndroidViewModel(application) {
     val attachments get() = draftAttachments[draftId].orEmpty()
     // The incoming board can read its own composer without changing the active chat.
     private fun modelsFor(key: ThreadKey?): Models? {
-        models[draftIdFor(key)]?.let { return it }
-        val codex = isCodex(key)
-        return models[owner]?.takeIf { it.selected?.let { m -> (m.provider == "codex") == codex } != false }
-            ?: models.entries.firstOrNull { (k, v) -> k.startsWith("$owner/") && (v.selected?.provider == "codex") == codex }?.value
+        return models[draftIdFor(key)] ?: models["$owner/service/${isCodex(key)}"]
     }
-    internal fun modelFor(key: ThreadKey?) = picks[draftIdFor(key)] ?: modelsFor(key)?.selected
+    internal fun modelFor(key: ThreadKey?) = picks[draftIdFor(key)]?.takeIf {
+        (it.provider == "codex") == isCodex(key)
+    } ?: modelsFor(key)?.selected
     internal fun permissionFor(key: ThreadKey?) = permissions[draftIdFor(key)] ?: info[key]?.permission ?: modelsFor(key)?.permissions.orEmpty()
     internal fun permissionChoicesFor(key: ThreadKey?) = when {
         key != null -> info[key]?.allowed.orEmpty()
@@ -316,8 +325,8 @@ class Pilot(application: Application) : AndroidViewModel(application) {
                 withContext(disk) {
                     if (!store.migrate()) migrationIssue = "有旧设备需要重新配对，原有记录已保留。"
                 }
+                val restored = withContext(disk) { store.pilotDevices() }
                 options.reload()
-                val restored = withContext(disk) { store.devices() }
                 for (host in restored) addClient(host)
                 val mapping = restored.filter { row -> row.phoneId != row.id && restored.count { it.phoneId==row.phoneId }==1 &&
                     restored.none { it.id==row.phoneId } }.associate { it.phoneId to it.id }
@@ -470,6 +479,8 @@ class Pilot(application: Application) : AndroidViewModel(application) {
         options.set("active", host)
         workspace = project ?: history(host).restore(catalogs[host]?.workspaces.orEmpty(),options.text("workspace-$host"))
         options.set("workspace-$host", workspace)
+        workspaceRow?.let { options.set("project-$host-${it.codex}", it.id) }
+        drawerService = null
         loadModels()
     }
 
@@ -601,9 +612,17 @@ class Pilot(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    suspend fun importEntry(card: Json) {
-        val result = pair(Invite.migration(card), json("name" to Build.MODEL, "platform" to "android",
+    private suspend fun pairDesktop(invite: Invite): Device {
+        val host = pair(invite, json("name" to Build.MODEL, "platform" to "android",
             "model" to Build.MODEL, "osVersion" to Build.VERSION.RELEASE))
+        return MobileClient(host, network.cellular).use { api ->
+            check(api.check().optBoolean("pilotUnified")) { "请更新 Pilot Windows 并使用电脑端的统一配对二维码" }
+            api.currentDevice.edit("pilotUnified" to true)
+        }
+    }
+
+    suspend fun importEntry(card: Json) {
+        val result = pairDesktop(Invite.migration(card))
         persist(result)
         options.set("onboarded", true)
         if (owner.isBlank()) choose(result.id)
@@ -616,8 +635,7 @@ class Pilot(application: Application) : AndroidViewModel(application) {
         launch {
             try {
                 val invite = Invite.read(text)
-                val result = pair(invite, json("name" to Build.MODEL, "platform" to "android",
-                    "model" to Build.MODEL, "osVersion" to Build.VERSION.RELEASE))
+                val result = pairDesktop(invite)
                 persist(result)
                 owner = result.id
                 options.set("active", result.id)
@@ -714,7 +732,8 @@ class Pilot(application: Application) : AndroidViewModel(application) {
                     catalogs[id] = updated
                     reconcileBoard(id)
                     errors.remove(id)
-                    if (models[id] == null) loadModels(id, null)
+                    if (owner == id && selected == null && models[draftId] == null &&
+                        modelRequests[draftId]?.isActive != true) loadModels(id, null)
                     ticks++
                 } catch (e: CancellationException) { throw e }
                 catch (e: Exception) {
@@ -791,9 +810,15 @@ class Pilot(application: Application) : AndroidViewModel(application) {
                     row.copy(unread = false) else row
             })
             catalogs[id] = clean
-            if (id == owner && selected == null && clean.workspaces.isNotEmpty() && (restoreWorkspace || workspace.isBlank())) {
-                workspace = history(id).restore(clean.workspaces,options.text("workspace-$id"))
-                restoreWorkspace = false
+            if (id == owner && selected == null && clean.workspaces.isNotEmpty()) {
+                if (restoreWorkspace || workspace.isBlank()) {
+                    workspace = history(id).restore(clean.workspaces,options.text("workspace-$id"))
+                    restoreWorkspace = false
+                } else if (workspaceRow == null) {
+                    history(id).forService(clean.workspaces,codex,options.text("project-$id-$codex"))?.let {
+                        workspace = it.id
+                    }
+                }
             }
             connections[id] = service.connected
             scopeSave { store.saveCatalog(id, clean.source) }
@@ -861,22 +886,21 @@ class Pilot(application: Application) : AndroidViewModel(application) {
     fun loadModels(id: String = owner, key: ThreadKey? = selected, fresh: Boolean = false) {
         val service = clients[id] ?: return
         if (!enabled(id) || key != null && key.device != id) return
-        val draft = id == owner && key == null && selected == null
-        val address = if (draft) draftId else id
-        val wanted = if (draft) codex else key?.codex
-        val project = if (draft) workspace else ""
-        val index = key?.storage ?: address
+        val draft = key == null
+        if (draft && (id != owner || selected != null || workspaceRow == null)) return
+        val wanted = isCodex(key)
+        val project = workspace
+        val index = draftIdFor(key)
         modelRequests.remove(index)?.cancel()
         modelRequests[index] = viewModelScope.launch {
             runCatching {
                 val args = key?.params() ?: Json()
-                if (draft && wanted == false) args.put("engine","deepseek")
+                if (draft) args.put("engine",if (wanted) "codex" else "deepseek")
                 if (fresh) args.put("fresh",1)
                 var parsed = Models.parse(service.get("/session/models", args))
-                if (key == null) models[id] = parsed
                 // A mixed desktop may supply only one service for the empty-session query.
                 // Read the catalog of a matching session without changing that session.
-                if (draft && wanted != null && (parsed.selected == null || (parsed.selected.provider == "codex") != wanted)) {
+                if (draft && (parsed.selected == null || (parsed.selected.provider == "codex") != wanted)) {
                     val sessions = catalogs[id]?.sessions.orEmpty().filter { it.inService(wanted) && !it.archived }
                     val sample = sessions.find { it.workspace == project } ?: sessions.firstOrNull()
                     if (sample == null) {
@@ -889,9 +913,11 @@ class Pilot(application: Application) : AndroidViewModel(application) {
                 }
                 ensureActive()
                 if (clients[id] === service) {
-                    models[index] = parsed
+                    val matching = parsed.forService(wanted) ?: return@runCatching
+                    if (draft) models["$id/service/$wanted"] = matching
+                    models[index] = matching
                     val old = picks[index]
-                    if (old != null && parsed.choices.none { it.model == old.model && it.provider == old.provider }) picks.remove(index)
+                    if (old != null && matching.choices.none { it.model == old.model && it.provider == old.provider }) picks.remove(index)
                 }
             }
         }
@@ -979,6 +1005,7 @@ class Pilot(application: Application) : AndroidViewModel(application) {
     }
 
     fun chooseModel(item: ChatModel) {
+        if ((item.provider == "codex") != codex) return
         val address = draftId
         val old = picks[address]
         picks[address] = item
@@ -1137,9 +1164,9 @@ class Pilot(application: Application) : AndroidViewModel(application) {
         val files = attachments.toList()
         if (attachmentProgress != null || (original.isBlank() && files.isEmpty())) return
         val api = clients[id]?.takeIf { enabled(id) } ?: return toast(words(R.string.pilot_first_connect))
-        val project = workspaceRow
+        val project = workspaceRow ?: return toast(words(R.string.pilot_device_unavailable))
         val modelAtTap = model
-        val picked = picks[address]
+        val picked = picks[address]?.takeIf { it == modelAtTap }
         val permission = permissions[address]
         val team = teams[address] == true && statuses[id]?.optBoolean("teamAvailable") == true
         val issued = ++order
@@ -1147,7 +1174,7 @@ class Pilot(application: Application) : AndroidViewModel(application) {
         val title = original.trim().replace(Regex("\\s+")," ").take(100).ifBlank {
             files.firstOrNull()?.str("name").orEmpty().ifBlank { words(R.string.extra_art_group_image) }
         }
-        val task = BoardJob(token,id,project?.id.orEmpty(),title,System.currentTimeMillis())
+        val task = BoardJob(token,id,project.id,title,System.currentTimeMillis())
         draftSaves.remove(address)?.cancel()
         drafts.remove(address)
         longDrafts.remove(address)
@@ -1161,9 +1188,10 @@ class Pilot(application: Application) : AndroidViewModel(application) {
         launch {
             try {
                 withContext(disk) { store.stageBoard(token,address,original,files) }
-                val created = api.post("/session/new",json("workspaceId" to project?.id,
-                    "cwd" to project?.path?.takeIf(String::isNotBlank),"requestId" to token))
+                val created = api.post("/session/new",json("workspaceId" to project.id,
+                    "cwd" to project.path.takeIf(String::isNotBlank),"requestId" to token))
                 val key = ThreadKey(id,created.getString("sessionId"))
+                check(key.codex == project.codex) { "工作区服务已变化，请重新选择" }
                 val index = boardJobs.indexOfFirst { it.id==token }
                 if (index >= 0) boardJobs[index] = task.copy(session=key.session)
                 if (clients[id] !== api || !enabled(id)) throw UserMessage(R.string.pilot_device_unavailable)
@@ -1228,6 +1256,7 @@ class Pilot(application: Application) : AndroidViewModel(application) {
         val extra = if(card==null) attachments else emptyList()
         if (text.isEmpty() && extra.isEmpty() || sending || attachmentProgress != null) return
         val workspaceAtTap = workspaceRow
+        if (key == null && workspaceAtTap == null) return toast(words(R.string.pilot_device_unavailable))
         val project = workspaceAtTap?.id
         val issued = ++order
         val api = clients[target] ?: return toast(words(R.string.pilot_first_connect))
@@ -1240,6 +1269,7 @@ class Pilot(application: Application) : AndroidViewModel(application) {
                 val destination = key ?: run {
                     val result = api.post("/session/new", json("workspaceId" to project, "requestId" to newId()))
                     val created = ThreadKey(target, result.getString("sessionId"))
+                    check(created.codex == workspaceAtTap?.codex) { "工作区服务已变化，请重新选择" }
                     if (!created.codex && teams[draftKey] == true && statuses[target]?.optBoolean("teamAvailable") == true) {
                         api.post("/session/team-mode",created.params().put("enabled",true))
                         teams[created.storage] = true
